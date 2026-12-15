@@ -4,6 +4,7 @@
   "scripts": {
     "start": "bun run build.ts --open",
     "build": "bun run build.ts",
-    "dev": "swift build --package-path native && bun run main.ts"
+    "dev": "swift build --package-path native && bun run main.ts",
+    "hybrid": "swift build --package-path native && bun run examples/hybrid.ts"
   }
 }
