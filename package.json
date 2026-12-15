@@ -1,0 +1,9 @@
+{
+  "name": "glasswave",
+  "private": true,
+  "scripts": {
+    "start": "bun run build.ts --open",
+    "build": "bun run build.ts",
+    "dev": "swift build --package-path native && bun run main.ts"
+  }
+}
