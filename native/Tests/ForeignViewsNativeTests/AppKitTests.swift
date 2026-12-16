@@ -1,0 +1,127 @@
+import AppKit
+import Testing
+@testable import ForeignViewsNative
+
+private func packed(_ records: [[String]], columns: Int = 2) -> Data {
+    var data = Data()
+    func word(_ size: Int) { withUnsafeBytes(of: UInt32(size).littleEndian) { data.append(contentsOf: $0) } }
+    word(records.count)
+    word(columns)
+    for record in records {
+        for text in record {
+            word(text.utf8.count)
+            data.append(contentsOf: text.utf8)
+        }
+    }
+    return data
+}
+
+private let spec = #"[{"title":"Level","width":90},{"title":"Message","width":210,"mono":true}]"#
+private let sample = [["alpha","Note","Hello"],["beta","Fault","Łódź 👋"],["gamma","Note","Morning"]]
+private let encoded = packed(sample)
+@MainActor private var events: [(String, Int, String)] = []
+@MainActor private func target() -> Element {
+    Element(id: 1, kind: .native) { _, _, _, revision, ptr, count in
+        MainActor.assumeIsolated {
+            guard let ptr,
+                  let object = try? JSONSerialization.jsonObject(with: Data(bytes: ptr, count: Int(count))) as? [String: Any],
+                  let name = object["name"] as? String else { return }
+            events.append((name, Int(revision), String(describing: object["value"] ?? "")))
+        }
+    }
+}
+
+@MainActor @Test func tableChecksBoundsAndSnapshotRevisions() throws {
+    let options = TableControl.Options(columnSpec: spec, revision: 1)
+    let state = try TableControl.prepare(options, data: encoded, previous: nil)
+    #expect(state.records.cells[3] == "Łódź 👋")
+    let invalid = [Data(), Data(encoded.dropLast()), encoded + [0], packed(sample + [sample[0]]),
+                   packed([["","a","b"]]), packed(sample, columns: 3)]
+    for data in invalid {
+        #expect(throws: (any Error).self) { try TableControl.prepare(options, data: data, previous: nil) }
+    }
+    let changed = packed(sample.reversed())
+    #expect(throws: (any Error).self) { try TableControl.prepare(options, data: changed, previous: state) }
+    let valid = try TableControl.prepare(.init(columnSpec: spec, revision: 2), data: changed, previous: state)
+    #expect(throws: (any Error).self) { try TableControl.prepare(options, data: changed, previous: valid) }
+    var bad = options
+    bad.filterColumn = 2
+    #expect(throws: (any Error).self) { try TableControl.prepare(bad, data: encoded, previous: state) }
+}
+
+@MainActor @Test func tableUsesRealKeyboardAndPreservesAKeyAcrossReorders() throws {
+    _ = NSApplication.shared
+    events = []
+    let model = target()
+    let control = TableControl(context: NativeContext(model))
+    let table = control.table
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 420, height: 230),
+                          styleMask: [.titled, .resizable], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = control.view
+    defer { control.dismantle(); window.close() }
+    let first = try TableControl.prepare(.init(columnSpec: spec, revision: 1, selection: "alpha"), data: encoded, previous: nil)
+    control.update(first)
+    control.view.layoutSubtreeIfNeeded()
+    #expect(table.numberOfRows == 3)
+    #expect(control.key(table.selectedRow) == "alpha")
+    #expect(events.map(\.0) == ["onCount"])
+    #expect(window.makeFirstResponder(table))
+    let arrow = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.function,.numericPad],
+        timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\u{F701}",
+        charactersIgnoringModifiers: "\u{F701}", isARepeat: false, keyCode: 125))
+    table.keyDown(with: arrow)
+    #expect(control.key(table.selectedRow) == "beta")
+    #expect(events.last?.0 == "onSelect")
+    #expect(events.last?.1 == 1)
+    #expect(events.last?.2 == "beta")
+    let reversed = packed([sample[1],sample[2],sample[0]])
+    let second = try TableControl.prepare(.init(columnSpec: spec, revision: 2, selection: "alpha"), data: reversed, previous: first)
+    control.update(second)
+    #expect(control.key(table.selectedRow) == "beta")
+    #expect(table.selectedRow == 0)
+    var options = second.options
+    options.query = "ŁÓdź"
+    let searched = try TableControl.prepare(options, data: reversed, previous: second)
+    #expect(second.records === searched.records)
+    control.update(searched)
+    #expect(table.numberOfRows == 1)
+    #expect(control.key(table.selectedRow) == "beta")
+    options.filterValue = "Note"
+    control.update(try TableControl.prepare(options, data: reversed, previous: searched))
+    #expect(table.numberOfRows == 0)
+    #expect(table.selectedRow == -1)
+    #expect(events.filter { $0.0 == "onSelect" }.count == 1)
+    #expect(events.last?.2 == "0")
+    #expect(window.firstResponder === table)
+    control.dismantle()
+    #expect(table.target == nil && table.delegate == nil && table.dataSource == nil)
+    #expect(control.key(0) == nil)
+}
+
+@MainActor @Test func nativeContainerFillsBoundsAndReordersChildrenInPlace() throws {
+    _ = NSApplication.shared
+    let model = target()
+    let context = NativeContext(model)
+    let stack = StackControl(context: context)
+    let root = WindowContent(frame: NSRect(x: 0, y: 0, width: 360, height: 120))
+    let a = NSView(), b = NSView()
+    a.heightAnchor.constraint(equalToConstant: 25).isActive = true
+    let options = try JSONDecoder().decode(StackControl.Options.self, from: Data(#"{"vertical":true,"padding":10,"spacing":8}"#.utf8))
+    stack.update(options)
+    stack.setChildren([a, b])
+    root.install(stack.view)
+    root.layoutSubtreeIfNeeded()
+    #expect(a.frame.width == 340)
+    #expect(b.frame.height == 67)
+    stack.setChildren([b, a])
+    root.layoutSubtreeIfNeeded()
+    #expect(stack.stack.arrangedSubviews == [b, a])
+    stack.setChildren([b])
+    root.layoutSubtreeIfNeeded()
+    #expect(a.superview == nil)
+    #expect(b.frame.height == 100)
+    stack.dismantle()
+    root.install(nil)
+    #expect(root.subviews.isEmpty)
+}

@@ -163,7 +163,10 @@ export class Instance {
     };
     switch (event) {
       case EventID.native:
-        if (this.kind === "native") return dispatchModule(this.input, text);
+        if (this.kind === "native") {
+          if (second && this.input.revision !== second) return;
+          return dispatchModule(this.input, text);
+        }
         return;
       case EventID.press: return invoke("onPress");
       case EventID.submit: return invoke("onSubmit");
@@ -260,6 +263,9 @@ export class HostTree {
   onCommit?: (stats: CommitStats, packet: Uint8Array) => void;
 
   constructor(readonly submit: Submit, private report: (error: unknown) => void) {}
+
+  /** Queue one microtask commit for imperative updates. */
+  invalidate() { schedule(this); }
 
   private unsubscribe(node: Instance) {
     const watch = this.subscriptions.get(node);

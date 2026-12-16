@@ -32,6 +32,7 @@
     "scheduler": "0.28.0",
     "solid-js": "^1.9.17",
     "@foreign-views/core": "workspace:*",
+    "@foreign-views/appkit": "workspace:*",
     "@foreign-views/react": "workspace:*",
     "@foreign-views/solid": "workspace:*"
   },

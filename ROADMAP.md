@@ -10,9 +10,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 - [ ] <a name="fv-14"></a>**FV-14 · Register native components and retain view instances** (large) · **In progress**\
   Resolve versioned factories once, apply validated binary updates to live instances and release removed views. Cover unsupported types, malformed packets, identity, events, teardown and a real extension outside the host.
-- [ ] <a name="fv-15"></a>**FV-15 · Expose AppKit directly from TypeScript** (large) · **In progress**\
-  Build a plain TypeScript window, stacks, split views, controls and a reusable table. Verify batching, bounds, row identity, selection and cleanup without a JSX renderer or SwiftUI root.
-- [ ] <a name="fv-16"></a>**FV-16 · Ship Logbook** (medium)\
+- [ ] <a name="fv-16"></a>**FV-16 · Ship Logbook** (medium) · **In progress**\
   Search, filter and inspect a large log, then load a local file. Build a standalone app using only the AppKit package and TypeScript. Verify native keyboard selection, a clean shutdown and no application-specific Swift.
 - [ ] <a name="fv-17"></a>**FV-17 · Compose SwiftUI, AppKit and Metal** (large)\
   Use SwiftUI controls, an AppKit table and a Metal surface in one window. Exercise both embedding directions, prove native lifetime across updates and use the same extension from React and Solid.
@@ -46,6 +44,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-15"></a>**FV-15 · Expose AppKit directly from TypeScript**. [TypeScript views](packages/appkit) use AppKit controls and a reusable table. [Native tests](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) cover keyboard navigation, bounds and identity. [Worker tests](packages/appkit/tests/views.test.ts) cover batching and stale events.
 - [x] <a name="fv-13"></a>**FV-13 · Share test utilities across renderers**. [Core](packages/core/testing.ts) dispatches input and records update packets for [React and Solid tests](docs/sdk.md#test-a-view-without-a-window). The [renderer isolation test](packages/core/tests/testing.test.tsx) verifies that inputs reach the correct root.
 - [x] <a name="fv-12"></a>**FV-12 · License Foreign Views under MIT**. All workspace manifests declare [MIT](LICENSE). The [bundle check](tools/verify-bundles.ts) verifies the license in each signed app.
 - [x] <a name="fv-11"></a>**FV-11 · Keep runnable demos in apps and snippets in the guides**. The [React and Solid counters](docs/sdk.md#run-the-same-counter) live in the docs. [Waveform](apps/waveform) has its own [tests](apps/waveform/tests/App.test.tsx) and standalone build.

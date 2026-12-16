@@ -1,0 +1,14 @@
+{
+  "name": "@foreign-views/appkit",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "type": "module",
+  "exports": {
+    ".": "./index.ts",
+    "./testing": "./testing.ts"
+  },
+  "dependencies": {
+    "@foreign-views/core": "workspace:*"
+  }
+}

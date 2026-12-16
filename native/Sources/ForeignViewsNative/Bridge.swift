@@ -94,7 +94,10 @@ public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping Event
         return onMain {
             guard Host.shared.window == nil else { return 0 }
             let registry = NativeRegistry()
-            do { try LinkedModules.install(in: registry) }
+            do {
+                try BuiltinModules.install(in: registry)
+                try LinkedModules.install(in: registry)
+            }
             catch { print("Failed to register native modules", error); return 0 }
             Host.shared.open(spec, registry: registry, sink: sink)
             return 1

@@ -14,9 +14,9 @@ import SwiftUI
     }
 
     public func emit(_ name: String) { emit(name, Optional<Int>.none) }
-    public func emit<T: Encodable>(_ name: String, _ value: T) {
+    public func emit<T: Encodable>(_ name: String, _ value: T, revision: Int = 0) {
         guard let element, element.live, let data = try? JSONEncoder().encode(Event(name: name, value: value)) else { return }
-        element.emit(.native, text: String(decoding: data, as: UTF8.self))
+        element.emit(.native, 0, Double(revision), text: String(decoding: data, as: UTF8.self))
     }
 }
 

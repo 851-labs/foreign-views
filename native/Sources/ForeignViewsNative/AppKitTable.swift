@@ -1,0 +1,248 @@
+import AppKit
+
+struct TableColumn: Decodable, Equatable {
+    let title: String
+    let width: CGFloat
+    let minWidth: CGFloat?
+    let mono, secondary, bold: Bool?
+    let colors: [String: Int]?
+}
+
+/// Immutable group of rows. Reused when only presentation or selection changes.
+final class TableRecords {
+    let bytes: Data
+    let columnCount: Int
+    private(set) var keys: [String] = []
+    private(set) var cells: [String] = []
+    private(set) var lookup: [String: Int] = [:]
+    private(set) var search: [String] = []
+
+    init(_ bytes: Data, columns: Int) throws {
+        self.bytes = bytes
+        columnCount = columns
+        try bytes.withUnsafeBytes { data in
+            var reader = Reader(data: data)
+            let count = Int(try reader.u32())
+            guard try reader.u32() == columns, count <= 1_000_000,
+                  count <= reader.remaining / (4 * (columns + 1)) else { throw WireError.invalid("table extent") }
+            keys.reserveCapacity(count)
+            lookup.reserveCapacity(count)
+            cells.reserveCapacity(count * columns)
+            search.reserveCapacity(count)
+            for row in 0..<count {
+                let id = try reader.string()
+                guard !id.isEmpty, lookup.updateValue(row, forKey: id) == nil else { throw WireError.invalid("missing or duplicate record ID") }
+                keys.append(id)
+                let start = cells.count
+                for _ in 0..<columns { cells.append(try reader.string()) }
+                search.append(cells[start...].joined(separator: " ").lowercased())
+            }
+            guard reader.remaining == 0 else { throw WireError.invalid("trailing row data") }
+        }
+    }
+}
+
+@MainActor final class TableControl: NSObject, NativeComponent, NSTableViewDataSource, NSTableViewDelegate {
+    struct Options: Decodable {
+        let columnSpec: String
+        let revision: Int
+        var selection, query, filterValue: String?
+        var filterColumn, focusToken, revealToken: Int?
+        var rowHeight: CGFloat?
+        var header, alternating, reuse: Bool?
+    }
+    struct State {
+        let options: Options
+        let columns: [TableColumn]
+        let records: TableRecords
+    }
+
+    static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State {
+        guard let data, data.count <= 60 * 1024 * 1024, (1...9_007_199_254_740_991).contains(options.revision),
+              options.revision >= (previous?.options.revision ?? 1),
+              (12...1024).contains(options.rowHeight ?? 28) else { throw WireError.invalid("invalid table configuration") }
+        let columns: [TableColumn]
+        if let previous, previous.options.columnSpec == options.columnSpec { columns = previous.columns }
+        else {
+            columns = try JSONDecoder().decode([TableColumn].self, from: Data(options.columnSpec.utf8))
+            guard (1...64).contains(columns.count), columns.allSatisfy({ column in
+                let minimum = column.minWidth ?? 24
+                return minimum >= 1 && column.width >= minimum && column.width <= 100_000
+            }) else { throw WireError.invalid("invalid columns") }
+        }
+        if let col = options.filterColumn, !columns.indices.contains(col) { throw WireError.invalid("filter column") }
+        let records: TableRecords
+        if let previous, previous.records.bytes == data, columns.count == previous.columns.count {
+            records = previous.records
+        } else {
+            if let previous, options.revision <= previous.options.revision { throw WireError.invalid("stale table data") }
+            records = try TableRecords(data, columns: columns.count)
+        }
+        return State(options: options, columns: columns, records: records)
+    }
+
+    let table = NSTableView()
+    let scroll = NSScrollView()
+    var view: NSView { scroll }
+    private let context: NativeContext
+    private var state: State?
+    private var filtered: [Int]?
+    private var applying = false
+    private(set) var cellRequests = 0
+    private(set) var cellsMade = 0
+    private(set) var rowsMade = 0
+
+    init(context: NativeContext) {
+        self.context = context
+        super.init()
+        table.allowsEmptySelection = true
+        table.allowsMultipleSelection = false
+        table.columnAutoresizingStyle = .lastColumnOnlyAutoresizingStyle
+        table.allowsColumnReordering = false
+        table.intercellSpacing = NSSize(width: 6, height: 1)
+        table.delegate = self
+        table.dataSource = self
+        table.target = self
+        table.doubleAction = #selector(activate)
+        scroll.documentView = table
+        scroll.hasVerticalScroller = true
+        scroll.hasHorizontalScroller = true
+        scroll.autohidesScrollers = true
+    }
+
+    private func index(_ row: Int) -> Int? {
+        guard let state, row >= 0 else { return nil }
+        if let filtered { return filtered.indices.contains(row) ? filtered[row] : nil }
+        return state.records.keys.indices.contains(row) ? row : nil
+    }
+
+    func key(_ row: Int) -> String? {
+        guard let record = index(row) else { return nil }
+        return state?.records.keys[record]
+    }
+
+    private func position(_ key: String?) -> Int? {
+        guard let key, let index = state?.records.lookup[key] else { return nil }
+        if let filtered { return filtered.firstIndex(of: index) }
+        return index
+    }
+
+    func update(_ next: State) {
+        applying = true
+        defer { applying = false }
+        let old = state?.options, options = next.options
+        let columnsChanged = next.columns != state?.columns
+        let filtering = old?.query != options.query || old?.filterColumn != options.filterColumn
+            || old?.filterValue != options.filterValue
+        let reload = filtering || next.records !== state?.records || columnsChanged || old?.reuse != options.reuse
+        let selected = key(table.selectedRow)
+        let requested = old?.selection != options.selection || old?.revealToken != options.revealToken
+        state = next
+        if columnsChanged {
+            for column in table.tableColumns { table.removeTableColumn(column) }
+            for (n, spec) in next.columns.enumerated() {
+                let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("c" + String(n)))
+                column.title = spec.title
+                column.minWidth = spec.minWidth ?? 24
+                column.width = spec.width
+                table.addTableColumn(column)
+            }
+        }
+        if old?.rowHeight != options.rowHeight || old == nil { table.rowHeight = options.rowHeight ?? 28 }
+        if options.header == false { table.headerView = nil }
+        else if table.headerView == nil { table.headerView = NSTableHeaderView() }
+        table.usesAlternatingRowBackgroundColors = options.alternating ?? true
+
+        if reload {
+            let phrase = options.query?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+            let scope = options.filterValue
+            if phrase.isEmpty && scope == nil { filtered = nil }
+            else {
+                let records = next.records
+                filtered = records.keys.indices.filter { index in
+                    if let scope, records.cells[index * records.columnCount + (options.filterColumn ?? 0)] != scope { return false }
+                    return phrase.isEmpty || records.search[index].contains(phrase)
+                }
+            }
+            table.reloadData()
+            context.emit("onCount", numberOfRows(in: table), revision: options.revision)
+        }
+        if requested || reload {
+            let wanted = requested ? options.selection : (selected ?? options.selection)
+            if let row = position(wanted) {
+                if table.selectedRow != row { table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) }
+                if requested || filtering { table.scrollRowToVisible(row) }
+            } else {
+                table.deselectAll(nil)
+                if filtering && numberOfRows(in: table) > 0 { table.scrollRowToVisible(0) }
+            }
+        }
+        if let token = options.focusToken, token != old?.focusToken {
+            DispatchQueue.main.async { [weak self] in
+                guard let self, self.context.isMounted else { return }
+                self.table.window?.makeFirstResponder(self.table)
+            }
+        }
+    }
+
+    func numberOfRows(in tableView: NSTableView) -> Int { filtered?.count ?? state?.records.keys.count ?? 0 }
+
+    func tableView(_ tableView: NSTableView, rowViewForRow row: Int) -> NSTableRowView? {
+        let key = NSUserInterfaceItemIdentifier("row")
+        if state?.options.reuse != false, let row = tableView.makeView(withIdentifier: key, owner: nil) as? NSTableRowView { return row }
+        let rowView = NSTableRowView()
+        if state?.options.reuse != false { rowView.identifier = key }
+        rowsMade += 1
+        return rowView
+    }
+
+    func tableView(_ tableView: NSTableView, viewFor column: NSTableColumn?, row: Int) -> NSView? {
+        guard let id = column?.identifier, let col = Int(id.rawValue.dropFirst()),
+              let state, state.columns.indices.contains(col), let record = index(row) else { return nil }
+        cellRequests += 1
+        let cell: NSTableCellView
+        if state.options.reuse != false, let old = tableView.makeView(withIdentifier: id, owner: nil) as? NSTableCellView {
+            cell = old
+        } else {
+            cell = NSTableCellView()
+            if state.options.reuse != false { cell.identifier = id }
+            let field = NSTextField(labelWithString: "")
+            field.translatesAutoresizingMaskIntoConstraints = false
+            field.lineBreakMode = .byTruncatingTail
+            field.maximumNumberOfLines = 1
+            cell.textField = field
+            cell.addSubview(field)
+            NSLayoutConstraint.activate([
+                field.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
+                field.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -4),
+                field.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
+            ])
+            cellsMade += 1
+        }
+        let field = cell.textField!
+        let spec = state.columns[col]
+        let value = state.records.cells[record * state.columns.count + col]
+        let weight: NSFont.Weight = spec.bold == true ? .semibold : .regular
+        field.font = spec.mono == true ? .monospacedSystemFont(ofSize: 12, weight: weight) : .systemFont(ofSize: 13, weight: weight)
+        field.stringValue = value
+        field.textColor = spec.colors?[value].map(NSColor.init(fvRGB:)) ?? (spec.secondary == true ? .secondaryLabelColor : .labelColor)
+        return cell
+    }
+
+    func tableViewSelectionDidChange(_ note: Notification) {
+        guard !applying, let state else { return }
+        context.emit("onSelect", key(table.selectedRow) ?? "", revision: state.options.revision)
+    }
+    @objc private func activate() {
+        guard let state, let id = key(table.clickedRow) else { return }
+        context.emit("onActivate", id, revision: state.options.revision)
+    }
+    func dismantle() {
+        table.delegate = nil
+        table.dataSource = nil
+        table.target = nil
+        table.doubleAction = nil
+        state = nil
+        filtered = nil
+    }
+}

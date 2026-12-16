@@ -5,6 +5,7 @@
     "": {
       "name": "foreign-views",
       "dependencies": {
+        "@foreign-views/appkit": "workspace:*",
         "@foreign-views/core": "workspace:*",
         "@foreign-views/react": "workspace:*",
         "@foreign-views/solid": "workspace:*",
@@ -22,6 +23,13 @@
         "react-refresh": "0.18.0",
         "solid-refresh": "^0.7.8",
         "typescript": "6.0.2",
+      },
+    },
+    "packages/appkit": {
+      "name": "@foreign-views/appkit",
+      "version": "0.2.0",
+      "dependencies": {
+        "@foreign-views/core": "workspace:*",
       },
     },
     "packages/core": {
@@ -109,6 +117,8 @@
     "@babel/traverse": ["@babel/traverse@7.29.20", "", { "dependencies": { "@babel/code-frame": "^7.29.20", "@babel/generator": "^7.29.20", "@babel/helper-globals": "^7.29.17", "@babel/parser": "^7.29.20", "@babel/template": "^7.29.17", "@babel/types": "^7.29.20", "debug": "^4.3.1" } }, "sha512-yJWBUn9KwtMmRXwyAd0fSntKcxke1Mre5zP58Img03DpZnp1Rz/w4OFAn0y/7Jz3EaaonB8ENwe68URV8d8Rhg=="],
 
     "@babel/types": ["@babel/types@7.29.20", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.20", "@babel/helper-validator-identifier": "^7.29.20" } }, "sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg=="],
+
+    "@foreign-views/appkit": ["@foreign-views/appkit@workspace:packages/appkit"],
 
     "@foreign-views/core": ["@foreign-views/core@workspace:packages/core"],
 
