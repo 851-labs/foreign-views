@@ -8,6 +8,7 @@ import { request } from "@foreign-views/core/inspect/client";
 import { bindings, buildModules } from "./modules";
 import { bundlePanel } from "./embed";
 import { checkWindow } from "./window-check";
+import reading from "./reading-module.json";
 
 const root = resolve(import.meta.dir, "..");
 const html = await readFile(join(root, "docs/index.html"), "utf8");
@@ -39,6 +40,9 @@ for (const [,name,source] of html.matchAll(/<pre data-file="([^"]+)"><code>([\s\
   snippets.set(name, code + "\n");
 }
 
+assert.deepEqual(JSON.parse(snippets.get("SwitchStyle.json")!),
+  reading.views.find(v => v.type === "SystemToggle")!.initializer.modifiers,
+  "The documented switch should use the tested modifiers");
 const guides = new Map<string, string>();
 for (const file of ["README.md","ROADMAP.md", ...(await readdir(join(root,"docs"))).filter(f => f.endsWith(".md")).map(f => "docs/" + f)]) {
   guides.set(resolve(root, file), await readFile(resolve(root,file), "utf8"));

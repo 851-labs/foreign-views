@@ -70,6 +70,7 @@ struct ActionScene: View {
     private func reflects(_ enabled: Bool) -> Bool {
         let raw: Any? = button("Notifications")?.accessibilityValue?()
         return (raw as? NSNumber)?.boolValue == enabled &&
+            button("Reset")?.isAccessibilityEnabled?() == enabled &&
             controls.contains { title($0) == (enabled ? "Enabled" : "Disabled") }
     }
 
@@ -81,7 +82,13 @@ struct ActionScene: View {
     }
 
     private func reading() async -> String {
-        guard await wait({ button("Show pages left") != nil && button("Read to page 58") != nil }) else {
+        func toggle(_ on: Bool) -> Bool {
+            let name = "Show pages left"
+            let value: Any? = button(name)?.accessibilityValue?()
+            return (value as? NSNumber)?.boolValue == on && controls.filter { title($0) == name }.count == 1
+        }
+        guard await wait({ toggle(false) && button("Read to page 58") != nil }) else {
+            print("[reading] missing action " + inventory())
             return inventory()
         }
         func gauge(_ page: Double) -> Bool {
@@ -103,7 +110,7 @@ struct ActionScene: View {
         guard stepper.sendAction(stepper.action, to: stepper.target) else { return "increment" }
         guard await wait({ button("Read to page 59") != nil && gauge(49) }),
               button("Show pages left")?.accessibilityPerformPress?() == true,
-              await wait({ controls.contains(where: { title($0) == "71 left" }) }) else {
+              await wait({ toggle(true) && controls.contains(where: { title($0) == "71 left" }) }) else {
             print("[reading] after toggle " + inventory())
             return "binding"
         }

@@ -1,18 +1,14 @@
 import { defineNativeView, type EventType, type NativeDefinition, type PropType } from "./modules";
 import { serviceShape, type NativeServiceDefinition } from "./services";
-import { scalar, type Records } from "./records";
+import type { Records } from "./records";
 import { createHash } from "node:crypto";
 import { controlBody, controlGuards, parseControl, type AppKitControl } from "./control-generator";
+import { initializerBody, parseInitializer, type SwiftInitializer } from "./swiftui-generator";
+import { identifier, keys, object } from "./manifest";
+export type { SwiftInitializer, InitializerArgument, SwiftModifier, ModifierArgument } from "./swiftui-generator";
 export { controlMember } from "./control-generator";
 export type { AppKitControl } from "./control-generator";
 
-export type InitializerArgument = { label: string } &
-  ({ value: string } | { binding: string } | { action: string } | { slot: string });
-export interface SwiftInitializer {
-  type: string;
-  arguments: InitializerArgument[];
-  minimumMacOS?: string;
-}
 export interface Extension extends NativeDefinition {
   initializer?: SwiftInitializer;
   control?: AppKitControl;
@@ -36,23 +32,6 @@ function swiftType(t: PropType | EventType, prefix: string) {
   const name = Object.hasOwn(types, base) ? types[base as keyof typeof types] : prefix + base;
   return (t.includes("[]") ? "[" + name + "]" : name) + (t.endsWith("?") ? "?" : "");
 }
-const reserved = new Set(["ForeignViewsModules", "ForeignViewsNative", "SwiftUI", "AppKit", "Swift", "Foundation",
-  "NativeContext","NativeBindingUpdate","Binding","NativeRegistrar","NativeChildren","NativeComponent","NativeControllerComponent","NativeSwiftComponent","ForeignViewsBindings",
-  "NativeService","NativeServiceOperation","NativeServiceFailure","NativeRecord","NativeFieldValue","NativeBudget","Codable","Sendable","Equatable","Encodable","Decodable",
-  "String","Int","Double","Bool","Optional","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
-
-function object(raw: unknown, name: string): Record<string, unknown> {
-  if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("Expected an object for " + name);
-  return raw as Record<string, unknown>;
-}
-function keys(raw: Record<string, unknown>, permitted: string[]) {
-  for (const key of Object.keys(raw)) if (!permitted.includes(key)) throw Error("Unexpected key " + key);
-}
-function identifier(raw: unknown) {
-  if (typeof raw !== "string" || !/^[A-Z][a-zA-Z0-9_]{0,63}$/.test(raw) || reserved.has(raw))
-    throw Error("Expected a unique Swift type or module identifier starting with an uppercase letter");
-  return raw;
-}
 function dictionary<T extends string>(raw: unknown) {
   const sorted = Object.entries(object(raw, "properties or events")).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0);
   for (const [name, value] of sorted) {
@@ -75,65 +54,6 @@ function nativeName(raw: unknown) {
   if (typeof raw !== "string" || raw.startsWith("appkit.") || raw.startsWith("foreign."))
     throw Error("Choose an app-specific versioned name");
   return raw;
-}
-
-/** Describe one concrete initializer call. All expressions come from fields
- * already checked by the view schema. Swift resolves overloads and generics. */
-function parseInitializer(raw: unknown, spec: NativeDefinition): SwiftInitializer {
-  const input = object(raw, "SwiftUI initializer");
-  keys(input, ["type", "arguments", "minimumMacOS"]);
-  const type = identifier(input.type);
-  const { minimumMacOS } = input;
-  if (minimumMacOS !== undefined &&
-      (typeof minimumMacOS !== "string" || !/^(?:2[6-9]|[3-9][0-9])\.(?:0|[1-9][0-9]?)$/.test(minimumMacOS)))
-    throw Error("Expected a minimumMacOS string such as 26.1");
-  if (!Array.isArray(input.arguments) || input.arguments.length > 64)
-    throw Error("Expected an ordered list of up to 64 SwiftUI initializer arguments");
-  if (spec.records || (spec.children && !spec.slots))
-    throw Error("Use scalar properties and named slots with a SwiftUI initializer");
-  const missing = new Set<string>();
-  for (const [key, value] of Object.entries(spec.props)) {
-    if (!scalar(value.replace(/\?$/, ""))) throw Error("Expected a scalar initializer value for " + key);
-    missing.add((Object.hasOwn(spec.bindings ?? {}, key) ? "binding:" : "value:") + key);
-  }
-  const edits = new Set(Object.values(spec.bindings ?? {}));
-  for (const [name, value] of Object.entries(spec.events)) {
-    if (edits.has(name)) continue;
-    if (value !== "void") throw Error("Initializer actions must be void events");
-    missing.add("action:" + name);
-  }
-  for (const name of spec.slots ?? []) missing.add("slot:" + name);
-  const args = input.arguments.map((raw): InitializerArgument => {
-    const arg = object(raw, "initializer argument");
-    keys(arg, ["label", "value", "binding", "action", "slot"]);
-    const label = arg.label;
-    if (typeof label !== "string" || !/^(?:_|[a-zA-Z][a-zA-Z0-9_]{0,63})$/.test(label))
-      throw Error("Expected a Swift argument label or _ for an unlabeled argument");
-    const names = Object.keys(arg).filter(key => key !== "label");
-    const key = names[0], name = arg[key];
-    if (names.length !== 1 || typeof name !== "string" || !missing.delete(key + ":" + name))
-      throw Error("Expected exactly one unused value, binding, action or slot for " + label);
-    return { label, [key]: name } as InitializerArgument;
-  });
-  if (missing.size) throw Error("Unused initializer fields in " + spec.name + " " + [...missing].join(", "));
-  return { type, arguments: args, ...(minimumMacOS && { minimumMacOS }) };
-}
-
-function initializerBody(type: string, init: SwiftInitializer) {
-  const args = init.arguments;
-  const expressions = args.map(arg => {
-    const prefix = arg.label === "_" ? "" : arg.label + ": ";
-    if ("value" in arg) return prefix + "options.`" + arg.value + "`";
-    if ("binding" in arg) return prefix + "bindings.`" + arg.binding + "`";
-    if ("action" in arg) return prefix + "{ events." + arg.action + "() }";
-    return prefix + "{ slots.`" + arg.slot + "` }";
-  });
-  return [
-    ...(args.some(a => "binding" in a) ? ["        let bindings = " + type + "Bindings(context, options)"] : []),
-    ...(args.some(a => "action" in a) ? ["        let events = " + type + "Events(context: context)"] : []),
-    ...(args.some(a => "slot" in a) ? ["        let slots = " + type + "Slots(children)"] : []),
-    "        SwiftUI." + init.type + "(" + expressions.join(", ") + ")",
-  ];
 }
 
 function parseService(raw: unknown): Service {

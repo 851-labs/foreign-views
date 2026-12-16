@@ -34,10 +34,11 @@ export default function App() {
   const toggle = new api.NotificationsView({enabled:false, onChange(value, edit) {
     if (value && edit.isCurrent() && edit.revision === 1) update(true);
   }}, {caption:new Text("Notifications")});
-  const reset = new api.ResetView({onReset() { if (toggle.props.enabled) update(false); }}, {caption:new Text("Reset")});
+  const reset = new api.ResetView({locked:true, onReset() { if (toggle.props.enabled) update(false); }}, {caption:new Text("Reset")});
   function update(enabled: boolean) {
     batch(() => {
       toggle.set({enabled});
+      reset.set({locked:!enabled});
       summary.set({text:enabled ? "Enabled" : "Disabled"});
       indicator.set({fraction:enabled ? 1 : 0});
       checks.set({phase:enabled ? 1 : 2});
@@ -70,7 +71,7 @@ export default function App() {
       content:<Summary text={${read} === 1 ? "Enabled" : "Disabled"} />, label:<Text>Details</Text>,
     }} />
     <Indicator fraction={${read} === 1 ? 1 : 0} slots={{caption:<Text>Status</Text>}} />
-    <Reset onReset={() => { if (${read} === 1) setPhase(2); }} slots={{caption:<Text>Reset</Text>}} />
+    <Reset locked={${read} !== 1} onReset={() => { if (${read} === 1) setPhase(2); }} slots={{caption:<Text>Reset</Text>}} />
     <Button disabled onPress={() => {}} label={${solid ? "result()" : "result"}} />
     <Checks phase={${read}} layout={{height:1}} onResult={setResult} />
   </VStack></ActionScene>;
@@ -122,16 +123,43 @@ try {
   await bindings(dir, false);
   await buildModules(dir, "debug");
 
-  // A syntactically valid but nonexistent overload must fail at build time.
+  async function compile(raw: unknown, expectedError?: RegExp) {
+    const probe = file("Probe.swift");
+    await writeFile(probe, generateSwift(parseModule(raw)));
+    const swift = Bun.spawn(["swiftc", "-typecheck", "-swift-version", "6", "-warnings-as-errors",
+      "-I", "native/.build/debug", "-I", "native/.build/debug/Modules", probe], {stdout:"ignore", stderr:"pipe"});
+    const diagnostics = await new Response(swift.stderr).text();
+    const exit = await swift.exited;
+    if (expectedError) {
+      assert.notEqual(exit, 0, "An invalid SwiftUI call compiled");
+      assert.match(diagnostics, expectedError);
+    } else assert.equal(exit, 0, diagnostics);
+  }
   const raw = await Bun.file(file(controls + "/module.json")).json();
-  raw.views[0].initializer.arguments[0].label = "incorrectArgument";
-  const bad = file("Invalid.swift");
-  await writeFile(bad, generateSwift(parseModule(raw)));
-  const swift = Bun.spawn(["swiftc", "-typecheck", "-swift-version", "6", "-I", "native/.build/debug",
-    "-I", "native/.build/debug/Modules", bad], { stdout:"ignore", stderr:"pipe" });
-  const diagnostics = await new Response(swift.stderr).text();
-  assert.notEqual(await swift.exited, 0, "An invalid Toggle initializer should not compile");
-  assert.match(diagnostics, /incorrectArgument/);
+  const init = raw.views[0].initializer;
+  init.arguments[0].label = "incorrectArgument";
+  await compile(raw,/incorrectArgument/);
+  init.arguments[0].label = "isOn";
+  init.modifiers = [{name:"invalidStyleName",arguments:[]}];
+  await compile(raw,/invalidStyleName/);
+  init.modifiers = [{name:"toggleStyle",arguments:[{label:"_",member:"invalidStyleMember"}]}];
+  await compile(raw,/invalidStyleMember/);
+  init.modifiers = [{name:"disabled",arguments:[{label:"_",literal:"yes"}]}];
+  await compile(raw,/Bool/);
+  // Quotes, controls and a Swift interpolation marker must remain data.
+  init.modifiers = [{name:"help",arguments:[{label:"_",literal:'"🌊\\(invalidExpression())\n\u0000'}]}];
+  await compile(raw);
+  // Fields used only in a modifier also need their native contexts.
+  await compile({module:"PopoverFixture",views:[{
+    name:"fixture.popover@1",type:"Showing",kind:"swiftui",
+    props:{title:"string", visible:"boolean"}, events:{onLoad:"void", onEdit:"boolean"},
+    bindings:{visible:"onEdit"}, slots:["body"],
+    initializer:{type:"Text", arguments:[{label:"_",value:"title"}], modifiers:[
+      {name:"accessibilityLabel",arguments:[{label:"_",value:"title"}]},
+      {name:"onAppear",arguments:[{label:"perform", action:"onLoad"}]},
+      {name:"popover",arguments:[{label:"isPresented",binding:"visible"},{label:"content",slot:"body"}]},
+    ]},
+  }]});
   const entries: Record<string,string> = { "App.ts":imperative, "React.tsx":jsx(false), "Solid.tsx":jsx(true) };
   for (const adapter of ["appkit","react","solid"] as const) {
     const suffix = adapter === "appkit" ? ".ts" : ".tsx";

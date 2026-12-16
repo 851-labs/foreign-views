@@ -4,11 +4,11 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-46"></a>**FV-46 · Give generated SwiftUI controls ordered modifiers** (medium) · **In progress**\
-  Generate typed modifier calls on a system initializer. Preserve call order and bindings, exercise a real control, and require invalid signatures to fail during compilation.
+The first [implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
 ## Shipped
 
+- [x] <a name="fv-46"></a>**FV-46 · Give generated SwiftUI controls ordered modifiers**. [Ordered modifiers](docs/modules.md#apply-swiftui-modifiers-in-order) support typed fields, actions, slots, static members and literal values. [Six live windows](tools/verify-initializers.ts) verified the resulting controls, including one named switch and a button enabled by a prop. Invalid signatures fail compilation.
 - [x] <a name="fv-45"></a>**FV-45 · Find AppKit properties with the installed compiler**. [AppKit discovery](docs/modules.md#discover-appkit-controls) checked 469 class and property pairs on SDKs 27.2 and 27.3. The [detached project](tools/verify-appkit.ts) exercised four exports, including a 68-edit burst, after the source was removed.
 - [x] <a name="fv-44"></a>**FV-44 · Generate an AppKit control from a declaration**. [AppKit declarations](docs/modules.md#generate-an-appkit-control) support ordered setters, native target-action and revisioned values. The [live check](tools/verify-controls.ts) drove 68 slider actions, a switch and a reset in three renderers. [Packet tests](native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) checked late replies, transaction rejection, identity and disposal.
 - [x] <a name="fv-43"></a>**FV-43 · Build a portable project with generated SwiftUI controls**. The [reading tracker](docs/sdk.md#try-generated-swiftui-controls) uses SwiftUI Stepper, Gauge and Toggle in three adapters with no handwritten Swift. [Live checks](tools/verify-initializers.ts) advanced the stepper, checked the gauge, toggled the label and reset the book. [Detached projects](tools/verify-projects.ts) passed regeneration, live edits, signing and launch without source.

@@ -15,7 +15,7 @@
     }
   }, {
     "type": "Reset", "name": "system.reset@1", "kind": "swiftui",
-    "props": {},
+    "props": { "locked": "boolean" },
     "events": { "onReset": "void" },
     "slots": ["caption"],
     "initializer": {
@@ -23,6 +23,10 @@
       "arguments": [
         { "label": "action", "action": "onReset" },
         { "label": "label", "slot": "caption" }
+      ],
+      "modifiers": [
+        { "name": "buttonStyle", "arguments": [{ "label": "_", "member": "bordered" }] },
+        { "name": "disabled", "arguments": [{ "label": "_", "value": "locked" }] }
       ]
     }
   }, {

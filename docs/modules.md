@@ -160,7 +160,7 @@ For JSX, import `nativeComponent` and `Text` from the React or Solid adapter. Wr
 
 ### Map arguments in declaration order
 
-Use the argument label from the Swift call or `_` for an unlabeled argument. The generator accepts up to 64 arguments. Each takes one of the following fields. Reference each declared input, slot and unbound event exactly once.
+Use the argument label from the Swift call or `_` for an unlabeled argument. The generator accepts up to 64 arguments. Each takes one of the following fields. Use every declared field in the initializer or its modifiers. Each binding, slot and unbound event has one use. A modifier may read a scalar prop again.
 
 | Argument | Supplied by | Swift expression |
 | --- | --- | --- |
@@ -171,9 +171,39 @@ Use the argument label from the Swift call or `_` for an unlabeled argument. The
 
 Set `"minimumMacOS": "27.0"` inside `initializer` for an API introduced after macOS 26. The factory and registry call both carry availability guards. Compilation still requires an SDK containing the named API. On an older OS, a required control fails the window preflight. To make it optional, omit that definition from `requires`, then call `supportsNativeView(Notifications, nativeCapabilities())` in your app builder and render a fallback when it returns false. These helpers come from `@foreign-views/core`.
 
-This path covers a single public SwiftUI initializer. The Swift compiler checks actual availability, argument order and generic constraints. For range expressions, custom modifiers, delegates, closures with parameters, collections, app-specific values or native resources, use a Swift implementation. There is no raw code field in the manifest.
+### Apply SwiftUI modifiers in order
 
-`bun run check:initializers` compiles [six definitions](../packages/core/tests/fixtures/initializers/module.json), exercises Toggle and Button through their native accessibility actions and checks the label in a DisclosureGroup. A test-only SwiftUI environment makes the controls accessible inside each test window. It also verifies a simulated future OS requirement and rejection of an incorrect Swift label. Three additional [reading trackers](sdk.md#try-generated-swiftui-controls) drive the AppKit stepper action, read the gauge and use the native toggle and reset actions.
+Add `modifiers` beside `arguments` in the initializer. This example turns the notification toggle into a small teal switch and supplies a help string.
+
+```json
+{
+  "type": "Toggle",
+  "arguments": [
+    { "label": "isOn", "binding": "enabled" },
+    { "label": "label", "slot": "caption" }
+  ],
+  "modifiers": [
+    { "name": "toggleStyle", "arguments": [{ "label": "_", "member": "switch" }] },
+    { "name": "controlSize", "arguments": [{ "label": "_", "member": "small" }] },
+    { "name": "tint", "arguments": [{ "label": "_", "member": "teal" }] },
+    { "name": "accessibilityElement", "arguments": [{ "label": "children", "member": "combine" }] },
+    { "name": "help", "arguments": [{ "label": "_", "literal": "Send an alert for new messages" }] }
+  ]
+}
+```
+
+Swift sees `.toggleStyle(.switch).controlSize(.small).tint(.teal).accessibilityElement(children: .combine).help("Send an alert for new messages")`. The [generator](../packages/core/swiftui-generator.ts) preserves the order, including repeated calls. Padding before a background affects the area that receives the background. Padding after it adds space outside. Changing the order changes the interface fingerprint. Regenerate bindings and rebuild after editing the declaration.
+
+Each modifier takes up to eight arguments. A chain can have up to 16 calls. A zero-argument modifier such as `monospacedDigit` uses `"arguments": []`. Use the same four field references as above or one of the following constants.
+
+- `member` selects a single static member such as `switch`. Swift infers the type from the argument.
+- `literal` accepts a boolean, a finite number within the safe integer range or a string of at most 1,024 UTF-16 units. Swift interpolation markers stay literal.
+
+To change a modifier as the app runs, declare a prop such as `"locked": "boolean"` and add `{"name":"disabled","arguments":[{"label":"_","value":"locked"}]}`. Setting `locked` updates the SwiftUI view. Use a named slot for a view builder or a void event for an action. [Tests](../packages/core/tests/initializers.test.ts) cover ordering, repeated scalar reads and field validation.
+
+The Swift compiler checks actual availability, argument order and generic constraints. For range expressions, custom Swift types, delegates, closures with parameters, collections or native resources, use a Swift implementation. There is no raw code field in the manifest.
+
+`bun run check:initializers` compiles [six definitions](../packages/core/tests/fixtures/initializers/module.json). It changes a button’s disabled state, activates Toggle and Button through their native accessibility actions and checks the label in a DisclosureGroup. A test-only SwiftUI environment makes the controls accessible inside each test window. It also verifies a simulated future OS requirement and rejection of incorrect labels, styles and types. Three additional [reading trackers](sdk.md#try-generated-swiftui-controls) drive the AppKit stepper action, read the gauge and use the native toggle and reset actions.
 
 ## Run the working module
 

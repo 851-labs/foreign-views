@@ -1,3 +1,4 @@
+import { minimumVersion } from "./manifest";
 import type { NativeDefinition } from "./modules";
 import { scalar } from "./records";
 
@@ -33,12 +34,10 @@ function record(input: unknown, keys: string[]) {
 
 export function parseControl(raw: unknown, spec: NativeDefinition): AppKitControl {
   const input = record(raw,["type","properties","action","minimumMacOS"]);
-  const {type,action,minimumMacOS} = input;
+  const {type,action} = input;
   if (typeof type !== "string" || !/^NS[A-Z][A-Za-z0-9]{0,61}$/.test(type))
     throw Error("Use the name of an AppKit control such as NSSlider");
-  if (minimumMacOS !== undefined &&
-      (typeof minimumMacOS !== "string" || !/^(?:2[6-9]|[3-9][0-9])\.(?:0|[1-9][0-9]?)$/.test(minimumMacOS)))
-    throw Error("Expected a minimumMacOS string such as 26.1");
+  const minimumMacOS = minimumVersion(input.minimumMacOS);
   if (spec.records || spec.commands || spec.binary || spec.children)
     throw Error("Use a Swift component for custom AppKit data, commands or children");
   if (!Array.isArray(input.properties) || input.properties.length > 64)

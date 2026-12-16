@@ -213,9 +213,9 @@ cd ../Reading
 bun install --ignore-scripts
 bun run check
 bun run dev</code></pre>
-        <p>Use the Stepper to turn one page or press Return to advance by ten. Check <strong>Show pages left</strong> and edit the book title. The setting and page survive the edit.</p>
+        <p>Use the Stepper to turn one page or press Return to advance by ten. Turn on <strong>Show pages left</strong> and edit the book title. The setting and page survive the edit.</p>
         <figure data-app="Reading"><img width="460" height="316" src="media/reading-window.jpg" alt="The Long Crossing at 40 percent with native SwiftUI controls"></figure>
-        <p>The app uses <a href="#module-initializers">generated initializers</a>. Edit <code>native/module.json</code> to change the SwiftUI calls, run <code>bun run modules</code>, then restart.</p>
+        <p>The app uses <a href="#module-initializers">generated initializers</a> with <a href="#module-styles">SwiftUI modifiers</a>. Edit <code>native/module.json</code> to change the SwiftUI calls, run <code>bun run modules</code>, then restart.</p>
         <h2 id="run-native">Run an AppKit app</h2>
         <pre><code>bun run dev logbook</code></pre>
         <p>Type <strong>queue</strong> into <a href="#logbook">Logbook</a> and choose Errors. Search and selection run against 100,000 local sample records. Open <a href="#scope">Scope</a> in a second Terminal window to try SwiftUI and Metal.</p>
@@ -844,6 +844,17 @@ bun run dev Preferences</code></pre>
         <p>Swift checks the argument labels and overload. Use <code>_</code> for an unlabeled argument. Use <code>value</code> for a scalar prop, <code>binding</code> for a two-way value, <code>action</code> for a void callback and <code>slot</code> for a view builder. An optional <code>minimumMacOS</code> string such as <code>"27.0"</code> gates registration. For complex types or custom behavior, write the view in Swift.</p>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#generate-a-swiftui-initializer">Argument mapping and availability</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/fixtures/initializers/module.json">Six declarations</a></p>
 
+        <h2 id="module-styles">Style a SwiftUI control</h2>
+        <p>In the <a href="#reading-project">reading tracker</a>, the toggle accepts a title and a binding. These entries in <code>initializer.modifiers</code> apply SwiftUI calls in order. The last two expose a single named control to accessibility tools.</p>
+        <pre data-file="SwitchStyle.json"><code>[
+  { "name": "toggleStyle", "arguments": [{ "label": "_", "member": "switch" }] },
+  { "name": "controlSize", "arguments": [{ "label": "_", "member": "small" }] },
+  { "name": "tint", "arguments": [{ "label": "_", "member": "teal" }] },
+  { "name": "accessibilityElement", "arguments": [{ "label": "children", "member": "combine" }] },
+  { "name": "accessibilityLabel", "arguments": [{ "label": "_", "value": "title" }] }
+]</code></pre>
+        <p>Use <code>member</code> for a style such as <code>.teal</code>, <code>literal</code> for a constant or <code>value</code> for a prop that changes while the app runs. You can also pass bindings, named slots and actions. Regenerate the bindings and restart after changing a declaration.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#apply-swiftui-modifiers-in-order">Modifier arguments and validation</a></p>
         <h2 id="module-slots">Named slots</h2>
         <p>Use <code>"slots": ["label", "heading"]</code> in place of <code>"children": true</code> to put content in separate parts of a SwiftUI view. In <a href="#scope">Scope</a>, the button uses <code>slots.label</code>. The popover uses <code>slots.heading</code>. Their native groups keep separate identities even if one contains several views.</p>
         <p>Pass a keyed object as the constructor’s second argument in plain TypeScript. In JSX, wrap the definition with <code>nativeComponent</code> and pass a <code>slots</code> prop. The order of the object’s keys doesn’t matter. Adding or reordering names in the manifest changes the compiled interface.</p>

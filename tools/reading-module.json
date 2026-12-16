@@ -23,6 +23,10 @@
             "label": "value",
             "binding": "value"
           }
+        ],
+        "modifiers": [
+          { "name": "monospacedDigit", "arguments": [] },
+          { "name": "help", "arguments": [{ "label": "_", "literal": "Move one page at a time" }] }
         ]
       },
       "bindings": {
@@ -48,6 +52,10 @@
             "label": "label",
             "slot": "label"
           }
+        ],
+        "modifiers": [
+          { "name": "gaugeStyle", "arguments": [{ "label": "_", "member": "linearCapacity" }] },
+          { "name": "tint", "arguments": [{ "label": "_", "member": "teal" }] }
         ]
       },
       "slots": [
@@ -76,6 +84,13 @@
             "label": "isOn",
             "binding": "isOn"
           }
+        ],
+        "modifiers": [
+          { "name": "toggleStyle", "arguments": [{ "label": "_", "member": "switch" }] },
+          { "name": "controlSize", "arguments": [{ "label": "_", "member": "small" }] },
+          { "name": "tint", "arguments": [{ "label": "_", "member": "teal" }] },
+          { "name": "accessibilityElement", "arguments": [{ "label": "children", "member": "combine" }] },
+          { "name": "accessibilityLabel", "arguments": [{ "label": "_", "value": "title" }] }
         ]
       },
       "bindings": {

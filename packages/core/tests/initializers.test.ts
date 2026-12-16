@@ -65,3 +65,62 @@ test("the generator checks each field once and accepts identifiers only", () => 
     {events:{...base.events, onPress:"boolean"}}, {props:{...base.props,value:"integer?"}},
   ]) expect(() => parse(toggle,extra)).toThrow();
 });
+
+test("SwiftUI preserves modifier order and includes style, order and constants in the contract", () => {
+  const style = {name:"toggleStyle",arguments:[{label:"_",member:"switch"}]};
+  const before = {name:"padding",arguments:[{label:"_",literal:6}]};
+  const after = {name:"padding",arguments:[{label:"_",literal:8}]};
+  const background = {name:"background",arguments:[{label:"_",member:"blue"}]};
+  const digit = {name:"monospacedDigit",arguments:[]};
+  const render = (modifiers:unknown[]) => parse({...toggle,modifiers});
+  const result = render([style,before,background,after,digit]);
+  const swift = generateSwift(result);
+  expect(swift).toContain([
+    "SwiftUI.Toggle(isOn: bindings.`checked`, label: { slots.`name` })",
+    ".toggleStyle(.switch)", ".padding(6)", ".background(.blue)", ".padding(8)", ".monospacedDigit()",
+  ].join("\n            "));
+  expect(generateTypeScript([result])).not.toContain("toggleStyle");
+  const hash = (...ms:unknown[]) => render(ms).views[0].contract;
+  expect(hash()).toBe(parse().views[0].contract);
+  expect(hash(style)).toBe(hash({arguments:[{member:"switch",label:"_"}],name:"toggleStyle"}));
+  expect(hash(style)).not.toBe(hash());
+  expect(hash(before,background,after)).not.toBe(hash(after,background,before));
+  expect(hash(before)).not.toBe(hash(after));
+  expect(hash(style)).not.toBe(hash({name:"toggleStyle",arguments:[{label:"_",member:"button"}]}));
+});
+
+test("modifier-only inputs install binding, event and slot context and preserve string data", () => {
+  const field = {name:"help",arguments:[{label:"_",value:"hint"}]};
+  const m = parse({type:"Text",arguments:[{label:"_",value:"title"}],modifiers:[
+    field,
+    {name:"accessibilityLabel",arguments:[{label:"_",value:"title"}]},
+    {name:"disabled",arguments:[{label:"_",literal:false}]},
+    {name:"onAppear",arguments:[{label:"perform",action:"onLoad"}]},
+    {name:"popover",arguments:[{label:"isPresented",binding:"checked"},{label:"content",slot:"name"}]},
+    {name:"accessibilityHint",arguments:[{label:"_",literal:'🌊\n"\\(never())\u0000'}]},
+  ]}, {props:{...base.props,title:"string",hint:"string"},events:{...base.events,onLoad:"void"}});
+  const swift = generateSwift(m);
+  for (const text of [
+    "let bindings = PreferenceBindings", "let events = PreferenceEvents", "let slots = PreferenceSlots",
+    ".help(options.`hint`)", ".accessibilityLabel(options.`title`)", ".disabled(false)",
+    ".onAppear(perform: { events.onLoad() })",
+    ".popover(isPresented: bindings.`checked`, content: { slots.`name` })",
+    '.accessibilityHint("🌊\\u{a}\\u{22}\\u{5c}(never())\\u{0}")',
+  ]) expect(swift).toContain(text);
+});
+
+test("styles only admit bounded, structured arguments and each declared field has a single source", () => {
+  const mod = {name:"help", arguments:[{label:"_",literal:"Info"}]};
+  const invalid = (modifiers: unknown) => expect(() => parse({...toggle,modifiers})).toThrow();
+  for (const chain of [null,"",{},Array(17).fill(mod),[0],[{name:"padding"}],
+    [{...mod,extra:1}], [{...mod,arguments:Array(9).fill(mod.arguments[0])}]]) invalid(chain);
+  for (const name of ["a()", ".blue", "blue.red", "bad\n", "name) }", "super", "self", "a".repeat(65), 2]) {
+    invalid([{...mod,name}]);
+    invalid([{...mod,arguments:[{label:"_",member:name}]}]);
+  }
+  for (const literal of [undefined, null, {}, [], NaN, Infinity, 2**54, "\udc00", "a".repeat(1025)])
+    invalid([{...mod,arguments:[{label:"_",literal}]}]);
+  for (const arg of [{slot:"name"},{binding:"checked"},{value:"checked"},{literal:1,member:"blue"},{raw:"x"},{value:"other"}])
+    invalid([{...mod,arguments:[{label:"_",...arg}]}]);
+  expect(() => parse({...toggle,arguments:[...args,{label:"_",member:"small"}]})).toThrow();
+});

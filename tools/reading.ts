@@ -1,5 +1,5 @@
-// The starter uses a pinned copy of "bun run swiftui Stepper Gauge Toggle
-// --emit". Project creation stays independent of the local Xcode version.
+// The starter adds styles to a pinned "bun run swiftui Stepper Gauge Toggle
+// --emit" declaration. Project creation stays independent of the SDK scan.
 import { generateTypeScript, parseModule } from "@foreign-views/core/generator";
 import declaration from "./reading-module.json";
 import type { Adapter } from "./starter";

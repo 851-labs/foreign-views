@@ -96,8 +96,9 @@ export function starter(adapter: Adapter, name: string, swiftui = false) {
 switch between percentage and pages left, then edit \`${file}\`. The page and
 display setting survive the edit. Restart after changing window options or native code.
 
-The SwiftUI declarations are in \`native/module.json\`. To inspect or extend them,
-run the local SDK scanner and regenerate TypeScript after editing the JSON.
+The SwiftUI declarations are in \`native/module.json\`. The SDK scanner shows
+the starting calls. This project adds ordered modifiers for the gauge, stepper
+and switch. Regenerate TypeScript and restart after editing the JSON.
 
 \`\`\`sh
 bun run swiftui Stepper Gauge Toggle --emit

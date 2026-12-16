@@ -28,7 +28,12 @@ try {
     if (swiftui) {
       const module = await Bun.file(join(project, "native/module.json")).json();
       const emitted = await $`bun run swiftui Stepper Gauge Toggle --emit`.cwd(project).quiet();
-      assert.deepEqual(emitted.json(),module,"Starter declarations must match discovery");
+      // The starter adds control-specific styles to the discovered calls.
+      for (const view of module.views) {
+        assert(view.initializer.modifiers.length > 0);
+        delete view.initializer.modifiers;
+      }
+      assert.deepEqual(emitted.json(),module,"Starter initializers must match discovery");
       const generated = join(project,"foreign-views.generated.ts");
       const original = await Bun.file(generated).text();
       await rm(generated);
