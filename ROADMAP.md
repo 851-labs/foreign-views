@@ -6,6 +6,11 @@
 
 The [native implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
+## In progress
+
+- [ ] <a name="fv-70"></a>**FV-70 · Native window toolbars and sidebars**. Expose AppKit toolbars, searchable actions, split panes and source lists through the SDK. Check React, Solid and TypeScript against the same native controls, including resize, menu targeting, focus and teardown.
+- [ ] <a name="fv-71"></a>**FV-71 · Run Mail with only TypeScript and TSX**. Use the public toolbar and sidebar. Generalize the optional native row renderer and keep search, keyboard navigation, context menus and composition working in both list modes. Verify the demo offscreen and in both packaged runtimes.
+
 ## Shipped
 
 - [x] <a name="fv-69"></a>**FV-69 · Right-click a mailbox in the Mail demo**. [Mailbox actions](docs/mail-table.md#try-it) open the clicked folder or mark it read. The [Mail tests](apps/mail/tests/App.test.tsx) cover aggregate and account folders, pending headers, search scope, selection, disabled actions and undo.
