@@ -8,7 +8,9 @@
 
 ### 1. How long until the user sees content?
 
-Use [Legend’s Hello World workload](https://github.com/LegendApp/framework-benchmarks/blob/main/HelloWorld/benchmark/README.md). Build matching release apps with a 1280 × 720 point content area, white background and centered 32-point “Hello, world!” text. Use the stock SwiftUI target and add the two Foreign Views targets. The [runner](https://github.com/LegendApp/framework-benchmarks/blob/main/docs/BENCHMARKS.md) needs an active display, screen recording access for its capture helper, Bun, Xcode tools, FFmpeg and ffprobe.
+Run `bun run bench:launch` to compare handwritten SwiftUI and AppKit, TypeScript targeting each, and React and Solid targeting SwiftUI on this Mac. `--smoke` checks a single launch per mode and app without warmup. Run the full command for timings. The [runner](../benchmarks/launch/run.ts) records the first of three matching own-window samples as an upper bound on when text appeared. It records AppKit’s key-window notification and physical footprint separately with no sampler running. The [probe](../benchmarks/launch/Measure.swift) uses only the benchmark app’s own window and discards every image.
+
+For a separate comparison using continuous recording, use [Legend’s Hello World workload](https://github.com/LegendApp/framework-benchmarks/blob/main/HelloWorld/benchmark/README.md). Build matching release apps with a 1280 × 720 point content area, white background and centered 32-point “Hello, world!” text. Use the stock SwiftUI target and add the two Foreign Views targets. The [runner](https://github.com/LegendApp/framework-benchmarks/blob/main/docs/BENCHMARKS.md) needs an active display, screen recording access for its capture helper, Bun, Xcode tools, FFmpeg and ffprobe.
 
 Record launch to window appearance and launch to readable text separately. Use the first of three consecutive matching video frames for each milestone. A blank window can appear well before the first label. Sample settled physical memory in separate launches with capture off, since recording can alter memory use. Count the runtime and libraries shipped inside each app.
 
@@ -30,6 +32,7 @@ From the checkout, run each command with inspection and tracing disabled. Save t
 
 | Command | Scope | Output |
 | --- | --- | --- |
+| `bun run bench:launch` | Six matched release windows, activation, glyph verification and process memory | `.build/bench/launch.json` |
 | `bun run bench:compare` | Pulse event dispatch through React or Solid and binary encoding, with a separate tree parity check | `.build/bench/comparison.json` |
 | `bun run bench` | React encoding, separate Swift model updates and Relay list operations | `.build/bench/results.json` |
 | `bun run bench:edits` | Keyed edits in an AppKit table, Swift application and layout through submission | `.build/bench/edits.json` |
