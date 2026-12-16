@@ -6,16 +6,14 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Experiments
 
+**P2** · Measure the benefit before adoption.
 
-**P2** · Measure the benefit before adopting either change.
-
-- [ ] <a name="fv-07"></a>**FV-07 · Try compiling static JSX subtrees** (large) · **In progress**\
-  Compare mount and update costs for the same [Pulse screen](docs/comparison.md) with and without the optimization. Check output, event handlers and hot reload in both renderers. Record whether the savings justify the compiler complexity.
-- [ ] <a name="fv-08"></a>**FV-08 · Evaluate native row recycling** (large)\
+- [ ] <a name="fv-08"></a>**FV-08 · Evaluate native row recycling** (large) · **In progress**\
   Compare scrolling with and without native view reuse for different messages under the same workload. Check focus, selection, VoiceOver and Switch Control. An old callback must never act on the new message. Keep the existing path if the benefit is negligible or accessibility regresses.
 
 ## Shipped
 
+- [x] <a name="fv-07"></a>**FV-07 · Try compiling static JSX subtrees**. [Pulse results](docs/static-jsx.md) cover both renderers, 94 inputs, four live edits and 21 paired rounds. Keep the compiler isolated. The small savings did not reduce wire traffic.
 - [x] <a name="fv-19"></a>**FV-19 · Link native benchmark fixtures to the complete host**. [Swift benchmarks](benchmarks/native.ts) build an isolated, optimized copy of the complete host. The [bridge check](benchmarks/run.tsx) confirms a 23-byte patch for 1 through 10,000 rows.
 - [x] <a name="fv-06"></a>**FV-06 · Extend direct bindings beyond text**. [Control bindings](docs/bindings.md#bind-a-control) update disabled, selected and opacity directly. [Tests](packages/core/tests/property-bindings.test.tsx) verify per-property packets, ownership, errors and cleanup. [AppKit](packages/appkit/tests/views.test.ts) supports layout bindings.
 - [x] <a name="fv-05"></a>**FV-05 · Replay interactions with a controllable clock**. A [controllable test clock](docs/sdk.md#replay-time) drives [the same playback sequence](apps/pulse/tests/parity.test.ts) in React and Solid, including the 124/125 ms boundary. [Real windows](tools/verify-inspector.ts) exercise the system intervals.

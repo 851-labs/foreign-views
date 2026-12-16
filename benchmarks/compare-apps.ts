@@ -17,14 +17,14 @@ export interface App {
 
 // Use the two shipped components. Solid JSX needs its universal transform,
 // whereas Bun can load the React TSX entry directly.
-export async function pulseApps() {
-  const { app } = await compileSolid(import.meta.dir + "/../apps/pulse-solid/App.tsx");
+export async function pulseApps(react: typeof Pulse = Pulse, solid = import.meta.dir + "/../apps/pulse-solid/App.tsx") {
+  const { app } = await compileSolid(solid);
   return [
     {
       name: "React", options: windowOptions,
       create(submit: Submit, props: PulseProps = {}): App {
         const root = reactRoot(submit, fail);
-        return { ...root, mount: () => root.render(createElement<PulseProps>(Pulse, props)) };
+        return { ...root, mount: () => root.render(createElement<PulseProps>(react, props)) };
       },
     },
     {

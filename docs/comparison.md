@@ -14,6 +14,8 @@ Run `bun test ./apps/pulse/tests/parity.test.ts`. The [tests](../apps/pulse/test
 
 The tests also exercise mute, tempo rounding, shift, clear and reset. One check feeds two slider values and a button press into a single event batch. Repeating the resulting values must emit zero packets. The [clock replay](sdk.md#replay-time) starts both apps at step 16 at 120 BPM. At 124 ms no packets have been sent since pressing Play. At 125 ms both playheads wrap to step 1 and their packets have the same size. It also checks pause, tempo changes, reset and timer cancellation after unmount. Run `bun run check:inspector` to exercise both real windows on system time.
 
+The [static JSX experiment](static-jsx.md) also compares original and transformed versions of each screen, including live edits.
+
 ## Measure JS work
 
 Run `bun run bench:compare`. The [benchmark](../benchmarks/compare.ts) runs production React and the production Solid client in one Bun process. It prints a table and saves the runtime versions, sample counts and results in `.build/bench/comparison.json`.

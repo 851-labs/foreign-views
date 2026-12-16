@@ -3,9 +3,8 @@ import { mkdir } from "node:fs/promises";
 import { cpus } from "node:os";
 import { input, pulseApps, snapshot, type App } from "./compare-apps";
 
-if (process.env.NODE_ENV !== "production") throw Error("Use bun run bench:compare for production runtimes.");
-const renderers = await pulseApps();
-const warmups = 64, samples = 256;
+type Pair = Awaited<ReturnType<typeof pulseApps>>;
+export const warmups = 64, samples = 256;
 type Workload = { operation: string; steps: [label: string, tempo?: number][] };
 const workloads: Workload[] = [
   { operation: "Mount", steps: [] },
@@ -23,7 +22,7 @@ function prepare(app: App, { steps }: Workload, i: number) {
   return () => app.dispatch(events);
 }
 
-function time(task: Workload) {
+function time(task: Workload, renderers: Pair) {
   const runs = renderers.map(() => [] as number[]);
   const fresh = () => renderers.map(r => r.create(() => {}));
   const mounted = task.steps.length ? fresh() : undefined;
@@ -53,7 +52,7 @@ function time(task: Workload) {
 
 // Replay a full 16-step cycle on separately instrumented roots. Count nodes
 // checked before diffing, then commands, properties and bytes actually sent.
-function probe(task: Workload) {
+function probe(task: Workload, renderers: Pair) {
   const count = task.steps.length ? 16 : 1;
   const totals = renderers.map(() => ({ checks: 0, packets: 0, commands: 0, properties: 0, bytes: 0 }));
   const pair = renderers.map((r, i) => {
@@ -94,16 +93,24 @@ function probe(task: Workload) {
   }
 }
 
-const timings = workloads.map(time);
-const results = workloads.flatMap((task, i) => {
-  const work = probe(task);
-  return renderers.map((r, j) => ({ operation: task.operation, renderer: r.name, ...timings[i][j], ...work[j] }));
-});
-const environment = { cpu: cpus()[0].model, arch: process.arch, bun: Bun.version,
+export function compare(renderers: Pair) {
+  if (process.env.NODE_ENV !== "production" || renderers.length !== 2)
+    throw Error("Compare a pair of production runtimes");
+  const timings = workloads.map(task => time(task, renderers));
+  return workloads.flatMap((task, i) => {
+    const work = probe(task, renderers);
+    return renderers.map((r, j) => ({ operation: task.operation, renderer: r.name, ...timings[i][j], ...work[j] }));
+  });
+}
+
+export const environment = { cpu: cpus()[0].model, arch: process.arch, bun: Bun.version,
   react: require("react").version, solid: require("solid-js/package.json").version };
-const dir = ".build/bench";
-await mkdir(dir, { recursive: true });
-await Bun.write(dir + "/comparison.json", JSON.stringify({ environment, warmups, samples, results }, null, 2) + "\n");
-console.log("Pulse, production JS through packet encoding. Excludes FFI, SwiftUI and display.");
-console.log("Per action. Checks count host nodes considered for a patch. See docs/comparison.md.");
-console.table(results.map(r => ({ ...r, medianMs: +r.medianMs.toFixed(5), p95Ms: +r.p95Ms.toFixed(5) })));
+if (import.meta.main) {
+  const results = compare(await pulseApps());
+  const dir = ".build/bench";
+  await mkdir(dir, { recursive: true });
+  await Bun.write(dir + "/comparison.json", JSON.stringify({ environment, warmups, samples, results }, null, 2) + "\n");
+  console.log("Pulse, production JS through packet encoding. Excludes FFI, SwiftUI and display.");
+  console.log("Per action. Checks count host nodes considered for a patch. See docs/comparison.md.");
+  console.table(results.map(r => ({ ...r, medianMs: +r.medianMs.toFixed(5), p95Ms: +r.p95Ms.toFixed(5) })));
+}

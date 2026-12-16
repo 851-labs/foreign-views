@@ -26,6 +26,8 @@
     "inspector": "bun run build.ts inspector --open",
     "inspect": "bun tools/inspect.ts",
     "bench:compare": "NODE_ENV=production bun benchmarks/compare.ts",
+    "bench:static": "NODE_ENV=production bun benchmarks/static/run.ts",
+    "check:static": "swift build --package-path native && bun benchmarks/static/refresh.ts",
     "check:solid-refresh": "swift build --package-path native && bun tools/verify-solid-refresh.ts",
     "snapshot": "swift build --package-path native && bun tools/snapshot.ts",
     "check:modules": "swift build --package-path native && bun tools/verify-modules.ts",
