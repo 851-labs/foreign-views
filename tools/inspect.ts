@@ -8,6 +8,7 @@ const help = `Glasswave inspector  •  local development windows
 
   GLASSWAVE_INSPECT=1 bun run dev
   bun run inspect <command> [--pid PID] [--json]
+  bun run inspector             Open the native viewer
 
   list                          Discover running inspectors
   watch                         Live dashboard (one sample in pipes or JSON)
@@ -84,17 +85,24 @@ function inputs(log: EventLog, count = log.recent.length) {
 }
 
 function dashboard(d: Dashboard, live: boolean) {
-  const count = live ? Math.max(1, Math.floor((process.stdout.rows - 13) / 2)) : 5;
+  const count = live ? Math.max(1, Math.floor((process.stdout.rows - 14) / 2)) : 5;
   const title = (name: string) => live ? `\x1b[1;36m${name}\x1b[0m` : name;
+  const app = d.info;
   const lines = [
-    title("GLASSWAVE") + "   " + identity(d.info),
+    title("GLASSWAVE") + `   ${app.pid}  ${app.renderer}  ·  ${app.actions ? "actions enabled" : "read only"}` +
+      (app.title ? "  ·  " + app.title : ""),
+    `${app.nodes} nodes  ·  ${app.commits} commits  ·  ${app.errors} errors  ·  ${Math.floor(app.uptimeMs / 1000)}s uptime`,
     "", title("JS event pump"), frames(d.frames),
     "", title("Bridge"), commits(d.bridge, count),
     "", title("Input"), inputs(d.events, count),
   ];
   if (!live) return lines.join("\n");
   // Keep long commit summaries from scrolling the terminal between redraws.
-  return lines.join("\n").split("\n").map(line => line.slice(0, process.stdout.columns - 1)).join("\n");
+  const width = Math.max(10, process.stdout.columns - 1);
+  return lines.join("\n").split("\n").slice(0, Math.max(1, process.stdout.rows - 2)).map(line =>
+    Bun.stringWidth(line) <= width ? line :
+      Bun.wrapAnsi(line, width - 1, { hard: true, trim: false }).split("\n")[0] + "…"
+  ).join("\n");
 }
 
 async function watch(pid: number, limit: number, json: boolean) {
@@ -105,12 +113,15 @@ async function watch(pid: number, limit: number, json: boolean) {
     return;
   }
   let paused = false, done = false;
+  const stop = () => { done = true; };
   const key = (data: Buffer) => {
     if (["q", "\x03", "\x04"].includes(data.toString())) done = true;
     if (data.toString() === " ") paused = !paused;
   };
   process.stdin.setRawMode(true);
   process.stdin.on("data", key);
+  process.once("SIGTERM", stop);
+  process.once("SIGINT", stop);
   process.stdout.write("\x1b[?1049h\x1b[?25l");
   try {
     let result = await read();
@@ -121,6 +132,8 @@ async function watch(pid: number, limit: number, json: boolean) {
       if (!paused && !done) result = await read();
     }
   } finally {
+    process.off("SIGTERM", stop);
+    process.off("SIGINT", stop);
     process.stdin.off("data", key);
     process.stdin.setRawMode(false);
     process.stdin.pause();

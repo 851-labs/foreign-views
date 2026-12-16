@@ -98,9 +98,11 @@ test("dev-only, owner-only IPC, default redaction, CLI discovery and teardown", 
     expect(details[3].props.label).toBe("[redacted]");
     const page = await request(pid, { cmd: "tree" });
     expect(page.nodes.map(x => x.id)).toEqual([f.box.id, ...f.box.sentChildren]);
+    expect((await request(pid, { cmd: "tree", search: "TextField" })).nodes[0].id).toBe(f.field.id);
     expect((await request(pid, { cmd: "tree", search: "Name" })).total).toBe(0);
     const dashboard = await cli("watch");
     expect(dashboard.info.pid).toBe(pid);
+    expect(dashboard.bridge.recent[0].changes.at(-1)).toEqual({ id: 0, op: "splice", keys: [] });
     expect(JSON.stringify({ info, page, details, dashboard })).not.toContain(secret);
     expect(await cli("tree", "--kind", "button")).toMatchObject({ total: 1 });
     await expect(request(pid, { cmd: "press", id: f.button.id })).rejects.toThrow("Read only");
@@ -113,6 +115,28 @@ test("dev-only, owner-only IPC, default redaction, CLI discovery and teardown", 
   } finally { server.close(); }
   expect(existsSync(socket)).toBeFalse();
   await expect(request(pid, { cmd: "info" })).rejects.toThrow();
+});
+
+test("large replies survive backpressure and histories retain only bounded metadata", async () => {
+  const f = fixture(), server = start(f.host, true)!;
+  try {
+    const packet = new Packet();
+    for (let i = 1; i <= 40; i++) packet.create(i, "button", {
+      label: secret, disabled: true, selected: true, width: 24, top: 4, bottom: 9,
+    }, []);
+    const data = packet.finish();
+    const stats = {
+      bytes: data.length, commands: packet.commands, properties: packet.properties, nodes: 40, encodeMs: 1, nativeMs: 2,
+    };
+    for (let i = 0; i < 260; i++) server.commit(stats, data);
+    const response = await request(pid, { cmd: "bridge", limit: 250 });
+    expect(response.recent).toHaveLength(250);
+    expect(response.recent[0].seq).toBe(11);
+    expect(response.recent.at(-1)?.changes).toHaveLength(32);
+    expect(response.commands).toBe(260 * 40);
+    expect(response.nativeMs).toBe(520);
+    expect(JSON.stringify(response)).not.toContain(secret);
+  } finally { server.close(); }
 });
 
 test("opt-in actions reach handlers AND update native controls with accepted values", async () => {

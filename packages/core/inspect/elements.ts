@@ -1,6 +1,11 @@
+import { kindsByName } from "../components";
 import { EventID, fieldID, kinds, type Kind } from "../schema";
 import type { HostTree, Input, Instance } from "../tree";
 import { RequestError, type Action, type Detail, type Page, type Row } from "./protocol";
+
+const componentNames = new Map<Kind, string>(
+  Object.entries(kindsByName).map(([name, kind]) => [kind, name.toLowerCase()]),
+);
 
 export function shortLabel(value: unknown) {
   if (typeof value !== "string") return;
@@ -87,7 +92,8 @@ export function page(tree: HostTree, labels: boolean, limit: number, offset: num
     const disabled = frame.disabled || node.sent.disabled === true;
     const invisible = frame.invisible || hidden(node);
     const matches = !query || (id !== undefined ? node.id === id :
-      node.kind.includes(query) || (labels && label(node)?.toLowerCase().includes(query)));
+      node.kind.includes(query) || componentNames.get(node.kind)?.includes(query) ||
+      (labels && label(node)?.toLowerCase().includes(query)));
     if ((!kind || node.kind === kind) && matches) {
       total++;
       if (total > offset && nodes.length < limit)
