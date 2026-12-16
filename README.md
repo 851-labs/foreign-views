@@ -98,6 +98,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |
 | `bun run bench:edits` | Measure [keyed table updates](docs/appkit.md#edit-by-key) at 100 to 100,000 rows. |
+| `bun run bench:mail` | Compare [Mail’s table](docs/mail-table.md) under AppKit and SwiftUI parents with a real Bun worker. |
 | `bun run bench:recycling` | Replay the same mock inbox in AppKit with [view reuse on and off](docs/recycling.md). |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
 | `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |

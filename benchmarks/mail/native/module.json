@@ -1,0 +1,9 @@
+{
+  "module": "MailMeasurement",
+  "sources": ["Probe.swift", "Trial.swift"],
+  "views": [{
+    "name": "benchmark.mail@1", "type": "Probe", "kind": "appkit",
+    "props": { "stage": "string", "selection": "integer", "status": "string" },
+    "events": { "onStep": "string", "onFailure": "string", "onResult": "string" }
+  }]
+}

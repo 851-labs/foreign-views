@@ -33,6 +33,7 @@ From the checkout, run each command with inspection and tracing disabled. Save t
 | `bun run bench:compare` | Pulse event dispatch through React or Solid and binary encoding, with a separate tree parity check | `.build/bench/comparison.json` |
 | `bun run bench` | React encoding, separate Swift model updates and Relay list operations | `.build/bench/results.json` |
 | `bun run bench:edits` | Keyed edits in an AppKit table, Swift application and layout through submission | `.build/bench/edits.json` |
+| `bun run bench:mail` | A [real message list](mail-table.md) with AppKit and SwiftUI parents, native key events, worker responses and scroll timing | `.build/bench/mail.json` |
 | `bun run bench:recycling` | [Native cell reuse](recycling.md) during scrolling and keyboard navigation | `.build/bench/recycling.json` |
 | `bun run bench:static` | [Paired static JSX experiment](static-jsx.md) with the same Pulse inputs | `.build/bench/static.json` |
 

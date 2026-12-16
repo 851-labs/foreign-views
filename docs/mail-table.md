@@ -34,4 +34,5 @@ A new membership, sort order or changed line creates a fresh data buffer and inc
 
 - `bun test ./apps/mail` exercises the reducer, editor, both lists, revision guards, detached refs and identical mount packets in all three adapters.
 - `bun run check:mail` opens the full demo, changes lists with a message selected, invokes both commands and exercises searches, flags and sorting. It also compiles three small windows using the same Swift module and checks their shutdown. The smoke test invokes app controls through the local Inspector.
+- `bun run bench:mail` opens six pairs of release windows. The [benchmark](../benchmarks/mail/run.ts) links this same module and a sibling [measurement view](../benchmarks/mail/native/Probe.swift). It checks partial rows, native keys, the worker round trip and accessibility actions under both hosting modes.
 - Start with the [module guide](modules.md#appkit-lifecycle) to build a different control. A single [versioned event](modules.md#tie-an-event-to-a-snapshot) can carry the key, while a [command](modules.md#native-commands) can request a reveal or focus change.
