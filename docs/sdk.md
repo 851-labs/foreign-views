@@ -1,23 +1,136 @@
 # Glasswave SDK guide
 
-The public entry is [sdk/index.ts](../sdk/index.ts). [Component types](../sdk/components.ts) are the reference for optional props. Import React hooks from `react` and host components from `glasswave`. Use a normal `.tsx` file.
+Use `open docs/index.html` from the repo root for the searchable, offline version. Run examples from this checkout after [setup](../README.md). Bun resolves all three SDK packages through local workspaces.
+
+| Package | Responsibility |
+| --- | --- |
+| [`@glasswave/core`](../packages/core) | Shared control types, native node model, binary protocol, events, Swift bridge, and diagnostics. The core runs independently of React and Solid. |
+| [`@glasswave/react`](../packages/react) | Typed React components and a custom React reconciler. Import hooks from `react`. |
+| [`@glasswave/solid`](../packages/solid) | Native Solid components, reactive property updates, JSX compiler, and development tools. Import signals and effects from `solid-js` inside compiled entries. |
+
+## Run the same counter
+
+Run `bun run dev examples/Counter.tsx` for [React](../examples/Counter.tsx), or `bun run dev --solid examples/SolidCounter.tsx` for [Solid](../examples/SolidCounter.tsx). Both render a real SwiftUI button. Each entry exports `windowOptions` and a default component.
+
+```tsx
+import { useState } from "react";
+import { Button, Text, VStack } from "@glasswave/react";
+
+export const windowOptions = { title: "Counter", width: 340, height: 240 };
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <VStack spacing={18}>
+      <Text size={48} weight="bold" digits numeric>{count}</Text>
+      <Button prominent onPress={() => setCount(n => n + 1)}>Add one</Button>
+    </VStack>
+  );
+}
+```
+
+The Solid version reads a signal with `count()`. The development runner recognizes the `solid-js` and `@glasswave/solid` JSX import pragmas, the `pulse-solid` target, or an explicit `--solid` flag. Its compiler transforms native JSX and selects Solid’s client runtime. Use uppercase host components.
+
+```tsx
+/** @jsxImportSource @glasswave/solid */
+import { createSignal } from "solid-js";
+import { Button, Text, VStack } from "@glasswave/solid";
+
+export const windowOptions = { title: "Counter · Solid", width: 340, height: 240 };
+
+export default function Counter() {
+  const [count, setCount] = createSignal(0);
+  return (
+    <VStack spacing={18}>
+      <Text size={48} weight="bold" digits numeric>{count()}</Text>
+      <Button prominent onPress={() => setCount(n => n + 1)}>Add one</Button>
+    </VStack>
+  );
+}
+```
+
+Click the button, edit its text, and save. Compatible edits preserve hook or signal state. Restart after changing the window options, the SDK, or the native package. For a larger side-by-side example, run `bun run dev pulse` and `bun run dev pulse-solid` in separate terminals. [Pulse](pulse.md) shares one score and implements the same interactions using hooks or a Solid store.
+
+### Preserve selected state during a development remount
+
+Use `useHotState("compose/body", "", 1)` in a React component or `createHotSignal("compose/body", "", 1)` in a Solid component to restore a draft across edit-time remounts. Import the helper from the corresponding Glasswave adapter. The result follows the framework’s usual state or signal API.
+
+The first argument uniquely identifies the mounted value, the second sets its initial value, and the optional positive integer version defaults to `1`. Bump the version when changing the data format. Keys shared by multiple mounted owners are skipped. Values are local to one development worker. Ordinary unmounts, restarts, and production runs start fresh. Try [the editable draft examples](session.md).
+
+## Window and lifecycle
+
+Call `launch` from `@glasswave/core` once for standalone entry points. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
+
+- [React](../apps/pulse/main.ts) takes `runApp(windowOptions, createElement(App))`.
+- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("examples/SolidCounter.tsx")` from `@glasswave/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
+- Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The current host supports one window per process. Closing it unmounts the root and ends the app.
+
+Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
 
 ## Native controls
 
+Both adapters share [the component types](../packages/core/components.ts). The following snippets use React unless marked otherwise.
+
 | Component | Purpose |
 | --- | --- |
-| `VStack`, `HStack`, `ZStack` | Vertical, horizontal and layered layout. Use `spacing`, `align` and `alignY`. |
-| `Spacer`, `Divider` | Flexible space and separators. Use `vertical` for a vertical rule. |
-| `Text`, `Symbol` | A native label or SF Symbol. Labels accept strings and numbers. Use `digits` for monospaced digits and `numeric` for number animation. |
-| `Button` | Text or icon button with `onPress`. Supply a descriptive `label` for icon-only actions. Supports plain, borderless, glass and prominent styles. |
-| `Action` | A native plain button with a custom horizontal stack of children. Supply `label` and `onPress`. |
-| `TextField` | Controlled text with `value`, `onChange` and optional `onSubmit`. |
-| `Toggle`, `Slider` | Controlled switch or slider with an accessible label. Slider values must be finite and within the range, which defaults to 0 through 1. |
-| `LinearGradient`, `MeshGradient` | A strip of colors or an animated mesh. See [Glasswave](../apps/glasswave/App.tsx) for sinusoidal control points. |
-| `ScrollView` | A native scroll area with a lazy vertical stack by default. Use `lazy={false}` to lay out every child. |
-| `List` | Fixed-height keyed rows with viewport windowing and overscan. |
+| `VStack`, `HStack`, `ZStack` | Vertical, horizontal, and layered layouts. Use `spacing` between stacked children, `align` for horizontal alignment, and `alignY` for vertical alignment. |
+| `Spacer`, `Divider` | Flexible space and separators. Set `vertical` for a vertical rule. |
+| `Text` | Strings and numbers. Use `digits` for monospaced digits and `numeric` for number transitions. For longer text, set `textAlign`, `lineLimit`, and `selectable`. Use `lineSpacing` to add leading or `lineHeight` for an exact height in points. |
+| `Symbol` | An SF Symbol with `icon`, optional `symbolSize`, and `weight`. |
+| `Image` | Supply base64 image data or a base64 image data URL in `source`. Set `fit` to `"fit"` or `"fill"`. Use local data and keep encoded input within 8 MiB. Set `accessible` to a VoiceOver label or omit it for decorative images. |
+| `Button` | Text or icon button with `onPress`. Supply a descriptive `label` for icons. Supports plain, borderless, glass, and prominent styles. |
+| `Action` | A plain native button with custom children in a horizontal stack. Supply `label` and `onPress`. |
+| `Menu` | Native menu with `label` and optional `icon`. Children may be `Button`, `Divider`, or nested `Menu` elements. Set `selected` on a button for a checkmark. |
+| `TextField` | Controlled string with `label`, `value`, `onChange`, and optional `onSubmit`. Set `multiline` for a text editor. |
+| `Toggle`, `Slider` | A controlled boolean or number with a label. Slider values must be finite and in range. The default range is 0 through 1. |
+| `LinearGradient`, `MeshGradient` | A linear strip of colors or a grid of points with one color per point. Mesh coordinates can be numbers or waves with `base`, `amplitude`, `frequency`, and optional `phase`. |
+| `ScrollView` | Native vertical scrolling over a lazy stack. Set `lazy={false}` for eager layout. Change the `scrollToEnd` token to return to the bottom. |
+| `List` | Keyed, fixed-height rows with viewport windowing and overscan. |
 
-Layout uses points. `fill` and `grow` request all available width and height. Set padding with `insetX` or `leading` and `trailing`, plus `top` and `bottom`. Colors are RGB numbers such as `0x60e0f9`. Use `glass="capsule"` or a numeric corner radius for Liquid Glass. Common modifiers include `color`, `background`, `radius`, `border`, `opacity`, `disabled`, `help` and `accessible`.
+### Direct text bindings
+
+For frequent readings, connect a stable source to a mounted `Text` in either renderer. The core subscribes to it and sends changed text, color, and opacity without rerendering the enclosing component.
+
+```tsx
+import { signal } from "@glasswave/core";
+import { Button, Text, VStack } from "@glasswave/react";
+
+const level = signal(-82);
+const display = level.map(dbm => ({
+  text: dbm + " dBm",
+  color: dbm < -95 ? 0xffbd58 : 0x7be2ce,
+}));
+
+export function Reading() {
+  return <VStack>
+    <Text bind={display} digits />
+    <Button onPress={() => level.set(-101)}>Simulate a weak signal</Button>
+  </VStack>;
+}
+```
+
+This example shares the source across instances. For a source per component, use React’s `useMemo` or create it inside the Solid component. A binding can return a string, number, or object with `text`, optional `color`, and optional `opacity`. A bound label has no children. Omit any props the binding supplies.
+
+Use `binding(getSnapshot, subscribe)` to adapt an external store with immutable snapshots. Pending updates flush during a renderer commit or on the next microtask. Wrap a synchronous group of changes in `batchBindings(() => { ... })` to flush at the end of the outermost batch. Both helpers are in [the core](../packages/core/bindings.ts). See [the bindings guide](bindings.md) for subscription lifetime and the external feed used in [Relay](../apps/relay/Catalog.tsx).
+
+### Input and shortcuts
+
+Assign `shortcut="cmd+n"`, `shortcut="cmd+shift+r"`, or `shortcut="space"` to a `Button` or `Action`. SwiftUI handles the keyboard equivalent on the control. To add a context menu, place one direct `<Menu variant="context" label="…">` inside an `Action`.
+
+Change `TextField.focusToken` to a positive number to request focus or to zero to blur. A single-line field invokes `onSubmit` on Return. A multiline editor inserts a newline on Return, so provide an explicit submit button. [Mail](../apps/mail/App.tsx) demonstrates menus and keyboard shortcuts. [Siri](../apps/siri/App.tsx) uses `useHotState` to retain local conversations and drafts through edit-time remounts. Both apps use simulated data.
+
+### Layout, materials, and motion
+
+`fill` and `grow` request available width and height. Set padding with `insetX` or `leading` and `trailing`, plus `top` and `bottom`. Colors are RGB numbers such as `0x60e0f9`. Use `glass="capsule"` or a numeric corner radius for Liquid Glass. Use `material` for a sidebar, popover, header view, or under-window background. Set `backgroundOpacity` to adjust the fill independently of the children. Set `tail` to `"leading"` or `"trailing"` on a rounded message bubble.
+
+```tsx
+<HStack width={32} height={8} radius={4}
+  background={active ? 0xadf5cf : 0x495067}
+  offsetX={active ? 36 : 0}
+  animation="snappy" duration={0.2} />
+```
+
+Keep the same view mounted and pass the animated property at both ends of a change. SwiftUI can interpolate size, color, opacity, corner radius, translation, scale, and rotation while respecting Reduce Motion. Use `offsetX` and `offsetY` in points, `rotation` in degrees, and `scaleEffect` as a factor. The `animation` values are `spring`, `snappy`, `easeIn`, `easeOut`, `easeInOut`, and `linear`. Set `duration` in seconds and `bounceAmount` between −1 and 1 for spring motion.
 
 ### Large lists
 
@@ -31,13 +144,18 @@ Layout uses points. `fill` and `grow` request all available width and height. Se
 </List>
 ```
 
-Return one native root per item. The fixed height includes any desired gap. SwiftUI reports the visible page and React renders a slice with extra rows on both sides. Rows that leave the slice unmount. Store durable state by ID in a parent or external store. With `windowed={false}` the entire React and native model tree stays mounted. SwiftUI still draws a page of rows. [Relay](../apps/relay/Catalog.tsx) uses this mode for its Burst stress test.
+Return one native root per item. The fixed height includes any gap. The React row function receives the item and its absolute index. The Solid row function receives accessors. Read `item().name` and `index()` so replacements and moves update the row with the same stable key.
 
-## Interactive web islands
+SwiftUI reports the visible range. The renderer mounts a slice with extra rows on both sides. Rows leaving the slice unmount. Store durable state by ID in a parent or store. With `windowed={false}` the whole dataset stays mounted in the renderer and native model. SwiftUI still draws only a page of rows. [Relay](../apps/relay/Catalog.tsx) uses this mode to stress-test updates.
 
-`WebView` hosts one local `WKWebView` inside SwiftUI. Static markup is the default. For trusted scripts, explicitly set `interactive`. A string `payload` arrives as the detail of a `glasswave` event. Send a string back using the page’s message handler.
+## Interactive web views
+
+`WebView` embeds one local `WKWebView` in SwiftUI. Static markup is the default. Set `interactive` for trusted inline scripts. A string `payload` arrives as the detail of a `glasswave` event. Send a string back using the page’s message handler.
 
 ```tsx
+import { useState } from "react";
+import { WebView } from "@glasswave/react";
+
 const page = `
   <button id="inc">Increment</button>
   <script>
@@ -55,7 +173,7 @@ function HybridCounter() {
 }
 ```
 
-Use stable HTML and send state in `payload`. The bridge passes it as a WebKit argument, with no interpolation into source. The current document receives the latest value when it becomes ready. The coordinator uses nonpersistent storage, limits navigation to the local document, applies a restrictive content policy, and accepts main-frame strings up to 65,536 UTF-8 bytes. Treat page messages as input and validate them in TypeScript. Give the component trusted markup only. See [the web adapter](../native/Sources/GlassNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/curve.html).
+Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit argument. The document receives the latest value once ready. The coordinator uses nonpersistent storage, limits navigation to the local document, and accepts main-frame strings up to 65,536 UTF-8 bytes. Give the component trusted markup and validate messages in TypeScript. See [the web adapter](../native/Sources/GlassNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/curve.html).
 
 ## Metal surfaces
 
@@ -72,22 +190,31 @@ fragment float4 gwFragment(GWVertex v [[stage_in]],
   onStats={(fps, time) => console.log(fps, time)} />
 ```
 
-The host supplies a full-screen triangle and compiles the fragment function with the [Metal prelude](../native/Sources/GlassNative/MetalSurface.swift). The drawable is BGRA8Unorm. Inside the shader, UV coordinates start at the top left.
+The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../native/Sources/GlassNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
 
 | Resource | Binding |
 | --- | --- |
-| `GWFrame` | Fragment buffer 0 and optional point vertex buffer 0. Includes drawable size in pixels, elapsed seconds, delta, normalized pointer, frame number, uniform count and the first 16 uniform values. |
-| `uniforms` | The complete Float32 array at fragment buffer 1. Read within `f.count`. The first 16 values are also copied into `f.params`, zero-padded. |
-| `texture` | Optional fragment texture 0 with `width`, `height` and `pixels`. Supply one unsigned byte per pixel. Sample as normalized red. |
-| `particles` | Optional point vertex buffer 1. Four Float32 values per point. Provide both `gwPointVertex` and `gwPointFragment` for an alpha-blended point pass after the background. |
+| `GWFrame` | Fragment buffer 0 and optional point vertex buffer 0. Includes drawable size in pixels, elapsed seconds, delta, normalized pointer, frame number, uniform count, and the first 16 values. |
+| `uniforms` | The complete Float32 array at fragment buffer 1. Read within `f.count`. The first 16 values also appear in `f.params`, zero-padded. |
+| `texture` | Optional fragment texture 0 with `width`, `height`, and `pixels`. Supply one unsigned byte per pixel. Sample as normalized red. |
+| `particles` | Optional point vertex buffer 1. Four Float32 values per point. Provide `gwPointVertex` and `gwPointFragment` for an alpha-blended point pass. |
 
-Treat array props as immutable and keep unchanged buffers stable. The native side replaces each resource separately and retains the previous pipeline on a shader compile error. The selected orbit, globe and 10,000 GPU points in [Relay’s shader](../apps/relay/orbit.metal) use these bindings.
+Treat arrays as immutable and keep unchanged buffers stable. The native side replaces each resource separately and retains the previous pipeline on a shader compile error.
 
-- `fps` requests a draw rate. Actual submissions depend on the display, system load and visibility. `onStats` reports draw submissions per second and elapsed simulation time.
-- `paused` switches to redraws on demand. `speed` scales elapsed time. Change the `reset` token to restart the animation clock.
-- `onDrag` receives normalized `x` and `y` plus relative `dx` and `dy`. The initial press has zero delta.
-- Increment `capture` to export one frame through a macOS save sheet. `onCapture` reports the saved filename. The initial render never opens a panel. `onError` receives shader diagnostics, or an empty string after a successful compile.
+- `fps` requests a draw rate. `onStats` reports draw submissions per second and elapsed simulation time.
+- `paused` redraws on demand while holding the clock and frame index fixed. `speed` scales elapsed time. Change `reset` to restart the clock and interaction.
+- Read `f.pointer` directly to follow a drag in the shader. The optional `onDrag` callback receives normalized `x` and `y` plus relative `dx` and `dy`. `onDragEnd` receives the final `x` and `y` once on release.
+- `orbitOffset` selects a pair of yaw and pitch slots in `f.params`. Change `interactionReset` to restore the pointer and camera without restarting playback.
+- Increment `capture` to export one frame through a macOS save sheet. `onCapture` reports the saved filename. The initial render never opens a panel. `onError` receives shader diagnostics or an empty string after a successful compile.
 
-## Custom host components
+See [native Metal interaction](metal.md) for Lumen and Relay.
 
-Compose existing controls entirely in TSX. To add a new SwiftUI primitive, define its typed tag in `sdk/components.ts`, update `sdk/schema.ts`, regenerate with `bun tools/schema.ts`, and extend the Swift renderer and event handling. Validate incoming data where needed. Run `bun run check` and restart the development runner.
+## Window snapshots
+
+Run `bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `GLASSWAVE_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
+
+## Inspect and extend
+
+Launch `bun run dev pulse --inspect` and run `bun run inspector` in another terminal for the native viewer, or `bun run inspect watch` for the CLI. See [the Inspector guide](inspector.md) for the data shown and optional test actions.
+
+Compose existing controls in TSX. To add a new SwiftUI primitive, define its shared props and kind in [components.ts](../packages/core/components.ts), update [the schema](../packages/core/schema.ts), and export the component from both renderers. Regenerate with `bun tools/schema.ts`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.

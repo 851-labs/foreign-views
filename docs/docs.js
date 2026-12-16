@@ -18,9 +18,17 @@
     return svg;
   };
   const setCurrent = (links, active, value) => {
+    if (active?.getAttribute("aria-current") === value) return;
     for (const link of links) {
       if (link === active) link.setAttribute("aria-current", value);
       else link.removeAttribute("aria-current");
+    }
+    // Keep the current topic visible in a short desktop window.
+    const nav = active?.parentElement;
+    if (nav?.clientHeight && nav.scrollHeight > nav.clientHeight) {
+      const top = active.offsetTop, bottom = top + active.offsetHeight;
+      if (top < nav.scrollTop) nav.scrollTop = top;
+      else if (bottom > nav.scrollTop + nav.clientHeight) nav.scrollTop = bottom - nav.clientHeight;
     }
   };
 
@@ -123,6 +131,25 @@
     snippet.append(pre, copy);
   }
 
+  // Keep the counter and draft examples on the same renderer.
+  // Without JavaScript the variants are ordinary, consecutive examples.
+  const choices = all(".choice button");
+  function chooseRenderer(renderer) {
+    for (const button of choices) {
+      const selected = button.dataset.renderer === renderer;
+      button.setAttribute("aria-pressed", String(selected));
+      document.getElementById(button.getAttribute("aria-controls")).hidden = !selected;
+    }
+  }
+  for (const button of choices) button.onclick = () => {
+    chooseRenderer(button.dataset.renderer);
+    const id = button.getAttribute("aria-controls");
+    // Retain the selected code example when sharing the link or reloading.
+    try { history.replaceState(null, "", "#" + id); } catch {}
+  };
+  for (const choice of all(".choice")) choice.hidden = false;
+  chooseRenderer("react");
+
   const menu = $(".menu"), shade = $(".scrim"), mobile = matchMedia("(max-width: 900px)");
   const menuOpen = () => document.body.classList.contains("nav-open");
   function setMenu(open) {
@@ -175,7 +202,10 @@
     setMenu(false);
     const target = document.getElementById(location.hash.slice(1));
     const page = target?.closest("article") || pages[0];
-    const destination = target?.matches("article h2") ? target : page;
+    const variant = target?.matches(".variants > [id]") && $('.choice [aria-controls="' + target.id + '"]');
+    if (variant) chooseRenderer(variant.dataset.renderer);
+    const destination = variant ? document.getElementById(target.parentElement.dataset.section)
+      : target?.matches("article h2") ? target : page;
     if (activePage !== page) updateNavigation(page);
     if (destination === page) window.scrollTo(0, 0);
     else destination.scrollIntoView({block: "start"});
@@ -202,7 +232,36 @@
     }
   });
 
-  const dialog = $("dialog"), open = $(".search-open"), input = $("input", dialog), list = $(".results");
+  // Reuse a single viewer for all of the native window screenshots.
+  const preview = $(".preview"), picture = $(".preview-picture"), zoom = $(".zoom", preview);
+  function actualSize(show) {
+    picture.classList.toggle("actual-size", show);
+    zoom.textContent = show ? "Fit to window" : "Actual size";
+  }
+  for (const figure of all("figure[data-app]")) {
+    const source = $("img", figure);
+    const button = el("button");
+    button.setAttribute("aria-label", "Enlarge " + figure.dataset.app + " screenshot");
+    button.setAttribute("aria-haspopup", "dialog");
+    source.replaceWith(button);
+    button.append(source);
+    button.onclick = () => {
+      const image = new Image();
+      image.alt = source.alt;
+      image.src = source.src;
+      picture.replaceChildren(image);
+      $("#preview-title").textContent = figure.dataset.app;
+      actualSize(false);
+      button.focus({preventScroll: true});
+      preview.showModal();
+    };
+  }
+  zoom.onclick = () => actualSize(!picture.classList.contains("actual-size"));
+  $(".close", preview).onclick = () => preview.close();
+  preview.onclick = event => { if (event.target === preview) preview.close(); };
+  preview.onclose = () => picture.replaceChildren();
+
+  const dialog = $("dialog:not(.preview)"), open = $(".search-open"), input = $("input", dialog), list = $(".results");
   let matches = [], cursor = 0;
   function selectResult(i) {
     if (!matches.length) return;
@@ -217,7 +276,7 @@
     function score(section) {
       if (!query) return section.category ? 0 : 1;
       const name = section.title.toLowerCase();
-      if (query === name) return 12;
+      if (query === name) return section.category ? 11 : 12;
       if (name.includes(query)) return 9;
       const exact = section.terms.filter(term => term === query).length;
       if (exact) return 8 + exact / (exact + 1);
@@ -275,6 +334,7 @@
     if (event.key === "Escape" && menuOpen()) shade.click();
     if ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === "k") {
       event.preventDefault();
+      if (preview.open) preview.close();
       if (dialog.open) dialog.close();
       else open.click();
     }

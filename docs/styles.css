@@ -141,8 +141,8 @@ th { font-size: 14px; font-weight: 570; color: var(--text); background: var(--ra
 th:first-child, td:first-child { text-align: left; }
 figure { margin: 24px 0; }
 figure img { display: block; width: 100%; height: auto; border-radius: 1.5% / 2.25%; }
-figure.small { margin-inline: auto; max-width: 420px; }
-figure.small img { border-radius: 0; }
+figure button { display: block; width: 100%; cursor: zoom-in; border-radius: 1.5% / 2.25%; }
+figure[data-app=Pulse] :is(button, img) { border-radius: 2% / 3.7%; }
 .references { font-size: 15px; word-spacing: .15em; }
 .references a { word-spacing: normal; }
 .pager { display: flex; justify-content: space-between; gap: 16px; margin-top: 52px; border-top: 1px solid var(--line); padding-top: 24px; }
@@ -176,6 +176,19 @@ figure.small img { border-radius: 0; }
 .actions a + a:hover { background: #312b46; }
 .hero + h2 { margin-top: 38px; }
 
+.choice {
+  display: inline-flex; align-items: center; gap: 3px; padding: 3px;
+  background: var(--raised); border: 1px solid var(--line); border-radius: 10px;
+}
+.choice button {
+  min-width: 80px; padding: 6px 15px; border-radius: 7px; font-size: 14px;
+  line-height: 1.5; font-weight: 550; color: var(--muted);
+}
+.choice button:hover { color: var(--text); }
+.choice button[aria-pressed=true] { color: var(--accent); background: var(--active); }
+.choice button:focus-visible { outline-offset: 0; }
+.variants .snippet:first-child { margin-top: 14px; }
+
 code, pre { font-family: var(--mono); }
 :not(pre) > code {
   color: var(--code); font-size: .87em; background: var(--raised);
@@ -205,6 +218,13 @@ pre { font-size: 14px; line-height: 1.68; margin-block: 20px; padding: 18px 20px
 
 dialog { width: min(580px, calc(100% - 28px)); margin: min(12vh, 108px) auto 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); box-shadow: 0 20px 64px #0005; }
 dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
+.preview { width: fit-content; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; }
+.preview-bar { display: flex; align-items: center; gap: 16px; padding: 8px 10px 8px 18px; }
+.preview-bar .zoom { margin-left: auto; color: var(--accent); font-size: 14px; font-weight: 530; }
+.preview-picture { max-width: calc(100vw - 26px); max-height: calc(100dvh - 78px); overflow: auto; overscroll-behavior: contain; }
+.preview-picture:focus-visible { outline-offset: -3px; }
+.preview-picture img { display: block; max-width: calc(100vw - 26px); max-height: calc(100dvh - 78px); }
+.preview-picture.actual-size img { max-width: none; max-height: none; }
 .query { display: flex; gap: 12px; align-items: center; padding: 12px 14px 12px 20px; color: var(--muted); border-bottom: 1px solid var(--line); }
 .query input { min-width: 0; flex: 1; color: var(--text); padding: 4px 0; outline: 0; }
 .query input::placeholder { color: var(--faint); }

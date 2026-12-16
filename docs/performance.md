@@ -1,48 +1,67 @@
-# What the bridge costs
+# Measure the renderers and the bridge
 
-Run `bun run bench` in the checkout. The command uses production React and an optimized Swift decoder, writes its data to `.build/bench/results.json` and opens no windows. These are local measurements from an Apple M4 Max, macOS 27.2.1, Bun 1.4.5 and Swift 6.4.4. Treat them as examples, since thermal state, other processes and versions affect timings.
+The two headless benchmarks answer different questions. Run them in the checkout with inspection and debug tracing disabled. These samples were collected on an Apple M4 Max running macOS 27.2.1, Bun 1.4.5, and Swift 6.4.4. Hardware, workload, and system activity affect timings.
+
+## React and Solid on the same UI
+
+`bun run bench:compare` runs both implementations of [Pulse](pulse.md) in production mode. The two versions mount 234 native model nodes each. The [comparison harness](../benchmarks/compare.ts) replays the same actions and checks the resulting trees. It writes `.build/bench/comparison.json`.
+
+These medians include JavaScript dispatch, framework updates, and binary encoding. They exclude compilation, root creation, event lookup, FFI, Swift model mutation, SwiftUI layout, and display. The table uses the median of the five runs in [the comparison report](comparison.md), converted to milliseconds. Each run alternated React 19.3.1 and Solid 1.9.21, with 64 warmups and 256 samples per renderer and workload.
+
+| Action | React median | Solid median | React nodes checked | Solid nodes checked | Mean bytes per renderer |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Mount | 0.1087 ms | 0.3102 ms | — | — | 14,001 |
+| Toggle pad | 0.0440 ms | 0.0213 ms | 108 | 4 | 76 |
+| Mute / unmute | 0.0381 ms | 0.0212 ms | 106 | 9 | 162 |
+| Tempo | 0.0314 ms | 0.0022 ms | 106 | 2 | 22 |
+| Move cursor | 0.0390 ms | 0.0212 ms | 122 | 16 | 143 |
+| Shift pattern | 0.0547 ms | 0.1676 ms | 190 | 160 | 1,223.375 |
+
+Checks count host nodes considered for a patch. Freshly created nodes during mount have no previous values to compare. In this run Solid checked fewer nodes for a single pad edit, and React spent less time shifting the entire pattern. Both emitted the same number of bytes for each workload. The shift figure averages over a full 16-step cycle. These results describe these implementations, with independent clocks and the same control layout. See [the comparison methodology](comparison.md) for the workload definitions.
 
 ## Changing one label
 
-Each row contains a horizontal stack, two labels and a switch. There is one enclosing vertical stack. The final switch changes its row’s four-byte text from `95.6` to `95.7` and back. The input control already has its new native value.
+`bun run bench` runs the React fixture and an optimized Swift decoder. It writes `.build/bench/results.json`. Each row contains a horizontal stack, two labels, and a switch. One enclosing vertical stack holds all rows. The last switch changes its row’s four-byte label from `95.6` to `95.7` and back. The input control already has the new native value.
 
-| Rows | Old JSON bytes | Old JSON decode | New patch bytes | React + encode, median | React + encode, p95 | Swift patch, median |
+| Rows | Old JSON bytes | Old JSON decode | Patch bytes | React + encode, median | React + encode, p95 | Swift patch, median |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |
-| 1 | 374 | 0.029 ms | 23 | 0.010 ms | 0.051 ms | 0.875 µs |
-| 100 | 31,762 | 1.78 ms | 23 | 0.017 ms | 0.033 ms | 0.917 µs |
-| 1,000 | 322,012 | 16.27 ms | 23 | 0.056 ms | 0.069 ms | 0.833 µs |
-| 5,000 | 1,632,012 | 80.34 ms | 23 | 0.185 ms | 0.211 ms | 0.792 µs |
-| 10,000 | 3,269,512 | 160.96 ms | 23 | 0.376 ms | 0.660 ms | 0.833 µs |
+| 1 | 374 | 0.030 ms | 23 | 0.011 ms | 0.048 ms | 1.292 µs |
+| 100 | 31,762 | 1.971 ms | 23 | 0.017 ms | 0.029 ms | 1.042 µs |
+| 1,000 | 322,012 | 15.950 ms | 23 | 0.059 ms | 0.074 ms | 0.917 µs |
+| 5,000 | 1,632,012 | 80.911 ms | 23 | 0.180 ms | 0.277 ms | 1.000 µs |
+| 10,000 | 3,269,512 | 161.374 ms | 23 | 0.366 ms | 0.537 ms | 1.000 µs |
 
-[The JS benchmark](../benchmarks/run.tsx) measures a synchronous React event through packet creation, with an in-memory receiver. It takes 101 samples after ten warmups. The JSON baseline includes the C string terminator in its byte count. [The native benchmark](../benchmarks/main.swift) uses the former Decodable schema from commit `33efdcc`, takes 11 whole-tree decode samples after one warmup, and applies 1,001 alternating binary patches after 100 warmups. It checks the resulting Swift model value each time. JSON timings exclude the former tree reconciliation work.
+[The JavaScript benchmark](../benchmarks/run.tsx) measures a synchronous React event through packet creation using an in-memory receiver. It takes 101 samples after ten warmups. The JSON baseline includes the C string terminator in its byte count. [The native benchmark](../benchmarks/main.swift) uses the former Decodable schema from commit `33efdcc`. It takes 11 whole-tree decode samples after one warmup and applies 1,001 alternating binary patches after 100 warmups. It checks the resulting Swift model value each time. JSON timings exclude the former tree reconciliation work.
 
-These are isolated measurements. They exclude FFI call overhead, SwiftUI layout, compositing, and display latency. The difference combines two changes, incremental delivery and binary encoding. The table cannot attribute the gain to binary encoding alone. Initial transfers still scale with content. For the 10,000-row fixture the first packet was 1,158,939 bytes and Swift applied it in 21.6 ms.
+The measurements exclude FFI call overhead, SwiftUI layout, compositing, and display latency. Incremental delivery and binary encoding both contribute to the difference. The benchmark cannot isolate the effect of either change alone. Initial transfers still scale with content. For the 10,000-row fixture the first packet was 1,158,939 bytes and Swift applied it in 23.7 ms.
 
 ## Relay
 
-The benchmark also mounts the actual [Relay component](../apps/relay/App.tsx). These are single headless samples including JS work and packet generation. The default list keeps 64 rows in the initial window. All 10,000 points still go to Metal.
+The benchmark also mounts the actual [Relay component](../apps/relay/App.tsx). These single headless samples include JavaScript work and packet generation. The default list keeps 64 rows in the initial window. At the 10K setting, Metal receives all 10,000 points regardless of the catalog’s visible range.
 
 | Operation | React and encoding | Native model nodes | Sent bytes |
 | --- | ---: | ---: | ---: |
-| Initial 1K scene, including land mask | 5.8 ms | 499 | 2,147,070 |
-| Scale to 10K | 4.1 ms | 499 | 160,136 |
-| Sort 10K by altitude, windowed | 2.6 ms | 499 | 18,626 |
-| Jump to last page | 0.36 ms | 499 | 18,692 |
-| Select the last item | 0.26 ms | 499 | 1,030 |
-| Mount all rows for Burst | 212.9 ms | 60,115 | 2,879,824 |
-| Sort by altitude with all rows mounted | 151.5 ms | 60,115 | 40,044 |
-| Return to the windowed list | 19.5 ms | 499 | 88 |
+| Initial mount, 1k | 5.880 ms | 509 | 2,147,958 |
+| Scale to 10k | 4.928 ms | 509 | 160,145 |
+| Sort by altitude, windowed | 2.225 ms | 509 | 18,626 |
+| Sort by name, windowed | 2.406 ms | 509 | 18,634 |
+| Restore catalog order | 0.549 ms | 509 | 16,271 |
+| Jump to last page | 0.398 ms | 509 | 18,692 |
+| Select last item | 0.333 ms | 509 | 1,030 |
+| Mount all rows | 216.132 ms | 60,125 | 2,879,824 |
+| Sort by altitude, full | 198.857 ms | 60,125 | 40,044 |
+| Return to windowed rows | 17.638 ms | 509 | 88 |
 
-The expensive full sort is useful for exposing React’s keyed reorder cost. The wire reuses native IDs, but JS still has to reconcile 10,000 row components. A brief hitch when entering Burst or sorting a fully mounted catalog is expected. Windowing gives the largest improvement for those operations.
+The bridge reuses native IDs, but sorting a fully mounted catalog still asks React to reconcile all 10,000 rows. A brief pause when entering Burst or sorting the full catalog is expected. Switching back to windowed rows reduces the work.
 
-### Measure the live app
+### Measure a live app
 
-1. Run `bun run relay` for the release build. Set the fleet to 10K and leave the search empty.
-2. Compare the windowed catalog with Burst. In Burst the feed schedules up to 4,096 samples per second. Only changed readings and other UI edits emit commands. The header shows the actual model node count, outbound commands per second and decimal kB/s. It includes its own status label. It excludes WebKit internals and GPU draw calls.
-3. Sort, scroll to either end and select an item. The FPS indicator counts native Metal draw submissions. One steady sample with all 60,115 nodes mounted showed 3,848 commands/s, 64.0 kB/s and 50 FPS. An observed jump across the whole catalog showed 45 FPS. These snapshots vary with system load.
-4. Run `GLASSWAVE_TRACE=1 bun run dev relay` for individual commit statistics. Logging and development React add overhead. `bridgeStats()` returns cumulative counters for in-app diagnostics.
+1. Run `bun run relay` for the standalone app. Set the fleet to 10K, leave search empty, and clear any filters.
+2. Compare the windowed catalog with Burst. During playback, the default mode samples mounted rows every 500 ms. Burst samples up to 512 readings every 125 ms. [Direct text bindings](bindings.md) send only changed label values and colors. React still handles structural edits such as sorting. The header reports the current model node count, outbound commands per second, and decimal kB/s. It includes its own status label. It excludes WebKit internals and GPU draw calls.
+3. Sort, scroll, select items, and drag the globe. The FPS indicator counts Metal draw submissions. The host processes camera drags natively. [Metal interaction](metal.md) describes how to avoid a JavaScript round trip for every pointer movement.
+4. To inspect a development session instead, use `GLASSWAVE_INSPECT=1 bun run dev relay` and run `bun run inspector` or `bun run inspect watch` in a second terminal. The [Inspector](inspector.md) measures JavaScript event collection and dispatch, including synchronous commits, separately from reported Metal FPS. `GLASSWAVE_TRACE=1 bun run dev relay` prints per-commit statistics. Development mode and logging add overhead.
 
-`bun run check` also draws four Lumen frames and two Relay frames into offscreen Metal textures. It validates command completion and PNG encoding. It prints GPU times for the render passes with readback excluded. Desktop frame rate additionally depends on the event pump, drawing the UI, WebKit and the display.
+`bridgeStats()` from `@glasswave/core` returns cumulative counters and the current mounted node count. `bun run check` also draws offscreen Metal frames and checks PNG encoding. Those GPU measurements exclude readback and the cost of displaying a desktop app.
 
 ## Data
 

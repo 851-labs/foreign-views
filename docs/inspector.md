@@ -22,8 +22,8 @@ Select a process in the top bar. Search for `slider` in the hierarchy and select
 bun run inspect list
 bun run inspect watch
 bun run inspect tree --kind slider
-bun run inspect tree --search '#18'
-bun run inspect node 18
+bun run inspect tree --search '#10'
+bun run inspect node 10
 bun run inspect bridge --limit 5
 bun run inspect frames
 bun run inspect events --json
@@ -51,20 +51,28 @@ The JS event pump includes synchronous renders and commits inside dispatch. It e
 The app must opt in to synthetic input separately. Use a demo with disposable data. Handlers can have the same side effects as a real control, including saving files. The text argument may be visible in shell history.
 
 ```sh
-GLASSWAVE_INSPECT=1 GLASSWAVE_INSPECT_LABELS=1 GLASSWAVE_INSPECT_ACTIONS=1 bun run dev glasswave
+GLASSWAVE_INSPECT_LABELS=1 GLASSWAVE_INSPECT_ACTIONS=1 bun run dev pulse --inspect
 ```
 
-In a second terminal, run `bun run inspect tree` and verify the IDs. In one Glasswave run, Increase was 12, Your name was 8, Sunset backdrop was 16 and Demo volume was 18.
+From another terminal, look up the first Coral pad, the Mint track’s mute action, and the tempo slider.
 
 ```sh
-bun run inspect press 12
-bun run inspect text 8 "Ada"
-bun run inspect submit 8
-bun run inspect toggle 16 on
-bun run inspect slider 18 0.54
-bun run inspect events --limit 5
-bun run inspect bridge --limit 5
+bun run inspect tree --search "Coral step 1"
+bun run inspect tree --search "Mute Mint"
+bun run inspect tree --kind slider
 ```
+
+In a fresh React run these were 62, 142, and 10. Substitute the IDs returned for your process. Use the exact label `Coral step 1` when search also matches steps 10 through 16.
+
+```sh
+bun run inspect press 62
+bun run inspect press 142
+bun run inspect slider 10 120
+bun run inspect events --limit 3
+bun run inspect bridge --limit 3
+```
+
+The active count should drop from 24 to 23, then to 15. The tempo should read 120 BPM. Use **Reset** to restore the initial pattern and tempo.
 
 `press` works with buttons and actions. `text` replaces a field value and `submit` invokes its Return handler. Toggles take `on` or `off`. Sliders take a finite number in the configured range. Use `--` before a negative number. The app rejects stale IDs, hidden or disabled controls, mismatched actions and edits during a pending host update.
 
