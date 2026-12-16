@@ -40,6 +40,7 @@ struct StyleTests {
         #expect(MotionTarget(legacy) == MotionTarget(Props(width: 40, fade: 0.25)))
         #expect(MotionTarget(legacy) != MotionTarget(Props(width: 50, opacity: 0.4, fade: 0.25)))
         #expect(Props().nativeAnimation == nil)
+        #expect(Props(animation: "spring", duration: 0).nativeAnimation == nil)
     }
 
     @Test func messageTailMirrorsInOffsetFrames() {
@@ -76,6 +77,15 @@ struct StyleTests {
         renderer.scale = 2
         let image = try #require(renderer.cgImage)
         #expect(image.width == 288 && image.height == 108)
+    }
+
+    @Test @MainActor func exactLineHeightWorksAboveAndBelowTheSystemDefault() {
+        for (size, height) in [(12.0, 13.0), (15.0, 18.0)] {
+            let props = Props(size: size, text: "Line one\nLine two\nLine three", lineHeight: height)
+            let text = Element(id: 1, kind: .text, props: props) { _, _, _, _, _, _ in }
+            let host = NSHostingView(rootView: NativeView(element: text))
+            #expect(abs(host.fittingSize.height - CGFloat(height * 3)) < 0.001)
+        }
     }
 
     @Test @MainActor func toolbarAndContextMenuLayout() {

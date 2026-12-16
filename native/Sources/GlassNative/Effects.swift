@@ -31,7 +31,11 @@ struct MotionTarget: Equatable {
 
 extension Props {
     var nativeAnimation: Animation? {
-        let seconds = Swift.max(0, duration ?? 0.35)
+        guard let animation else {
+            return fade.flatMap { $0 > 0 ? .easeInOut(duration: $0) : nil }
+        }
+        let seconds = duration ?? 0.35
+        guard seconds > 0 else { return nil }
         let bounce = Swift.min(1, Swift.max(-1, bounceAmount ?? 0))
         switch animation {
         case "spring": return .spring(duration: seconds, bounce: bounce)
@@ -40,7 +44,7 @@ extension Props {
         case "easeIn": return .easeIn(duration: seconds)
         case "easeOut": return .easeOut(duration: seconds)
         case "easeInOut": return .easeInOut(duration: seconds)
-        default: return fade.map { .easeInOut(duration: Swift.max(0, $0)) }
+        default: return nil
         }
     }
 }

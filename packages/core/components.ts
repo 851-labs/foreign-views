@@ -76,7 +76,7 @@ export interface ComponentProps<Child> {
     children: Label; weight?: Weight; size?: number; rounded?: boolean; mono?: boolean;
     italic?: boolean; digits?: boolean; singleLine?: boolean; numeric?: boolean;
     tracking?: number; lineLimit?: number; scale?: number; selectable?: boolean;
-    textAlign?: "leading" | "center" | "trailing"; lineSpacing?: number;
+    textAlign?: "leading" | "center" | "trailing"; lineSpacing?: number; lineHeight?: number;
   };
   Symbol: Style & { icon: string; symbolSize?: number; weight?: Weight };
   Image: Style & { source: string; fit?: "fit" | "fill" };

@@ -8,6 +8,9 @@ private final class Host: NSObject, NSWindowDelegate {
     var tree: Tree?
     var running = false
     let notice = Notice()
+    #if DEBUG
+    var firstFrame = true
+    #endif
 
     func open(_ spec: WindowSpec, sink: @escaping EventSink) {
         let app = NSApplication.shared
@@ -28,6 +31,9 @@ private final class Host: NSObject, NSWindowDelegate {
         app.mainMenu = menus
         app.finishLaunching()
 
+        #if DEBUG
+        firstFrame = true
+        #endif
         let mounted = Tree(sink: Scheduler.shared.start(sink))
         tree = mounted
         let rect = NSRect(x: 0, y: 0, width: spec.width, height: spec.height)
@@ -95,6 +101,12 @@ public func uiApply(_ bytes: sending UnsafeRawPointer, _ count: UInt32) -> Int32
             guard let tree = Host.shared.tree else { return 0 }
             do {
                 try tree.apply(UnsafeRawBufferPointer(start: bytes, count: Int(count)))
+                #if DEBUG
+                if Host.shared.firstFrame, let window = Host.shared.window {
+                    Host.shared.firstFrame = false
+                    snapshotIfRequested(window)
+                }
+                #endif
                 return 1
             } catch { print("Rejected Glasswave packet", error); return 0 }
         }

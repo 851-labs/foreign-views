@@ -30,7 +30,7 @@ export const schema = {
   textAlign: "string", lineSpacing: "scalar", backgroundOpacity: "double", scrollToEnd: "int",
   offsetX: "scalar", offsetY: "scalar", scaleEffect: "scalar", rotation: "double",
   animation: "string", duration: "double", bounceAmount: "double",
-  source: "string", fit: "string",
+  source: "string", fit: "string", lineHeight: "scalar",
 } as const;
 
 export const fields = Object.keys(schema) as (keyof typeof schema)[];

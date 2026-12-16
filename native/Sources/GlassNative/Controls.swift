@@ -99,7 +99,7 @@ struct NativeField: View {
 
 struct NativeScroll: View {
     let element: Element
-    @State private var position = ScrollPosition()
+    @State private var position = ScrollPosition(edge: .bottom)
 
     private var children: some View {
         ForEach(element.children) { child in NativeView(element: child) }
@@ -159,6 +159,46 @@ struct NativeAction: View {
     }
 }
 
+private struct CommandLabel: View {
+    let p: Props
+
+    var body: some View {
+        Group {
+            if let icon = p.icon {
+                Image(systemName: icon)
+                    .font(.system(size: p.symbolSize ?? 13, weight: .medium))
+                    .symbolEffect(.bounce, value: p.bounce)
+            } else {
+                Text(verbatim: p.label ?? "")
+            }
+        }
+        .frame(width: p.width, height: p.height)
+        .contentShape(Rectangle())
+    }
+}
+
+struct NativeButton: View {
+    let element: Element
+
+    var body: some View {
+        let p = element.props
+        let button = Button {
+            NSApp.keyWindow?.makeFirstResponder(nil)
+            element.emit(.press)
+        } label: { CommandLabel(p: p) }
+        .buttonBorderShape(.capsule)
+        .controlSize(p.large == true ? .large : .regular)
+        .accessibilityLabel(p.label ?? "")
+        .accessibilityAddTraits(p.selected == true ? .isSelected : [])
+        .help(p.help ?? p.label ?? "")
+        .keyboardShortcut(p.keyboardShortcut)
+        if p.variant == "plain" { button.buttonStyle(.plain) }
+        else if p.variant == "borderless" { button.buttonStyle(.borderless) }
+        else if p.prominent == true { button.buttonStyle(.glassProminent).tint(p.tint.map(Color.init(rgb:)) ?? .blue) }
+        else { button.buttonStyle(.glass) }
+    }
+}
+
 struct NativeMenu: View {
     let element: Element
 
@@ -166,21 +206,16 @@ struct NativeMenu: View {
         let p = element.props
         let menu = Menu {
             MenuItems(element: element)
-        } label: {
-            if let icon = p.icon {
-                Image(systemName: icon)
-                    .font(.system(size: p.symbolSize ?? 13, weight: .medium))
-                    .frame(width: p.width, height: p.height)
-            } else {
-                Text(verbatim: p.label ?? "").lineLimit(1).frame(width: p.width, height: p.height)
-            }
-        }
+        } label: { CommandLabel(p: p).lineLimit(1) }
         .menuIndicator(p.icon == nil ? .automatic : .hidden)
+        .buttonBorderShape(.capsule)
         .controlSize(p.large == true ? .large : .regular)
         .accessibilityLabel(p.label ?? "")
         if p.variant == "plain" { menu.menuStyle(.button).buttonStyle(.plain) }
         else if p.variant == "borderless" { menu.menuStyle(.borderlessButton) }
-        else { menu.menuStyle(.button).buttonStyle(.glass).buttonBorderShape(.capsule) }
+        else if p.prominent == true {
+            menu.menuStyle(.button).buttonStyle(.glassProminent).tint(p.tint.map(Color.init(rgb:)) ?? .blue)
+        } else { menu.menuStyle(.button).buttonStyle(.glass) }
     }
 }
 

@@ -118,6 +118,7 @@ private struct StyledText: View {
             .font(p.digits == true ? font.monospacedDigit() : font)
             .italic(p.italic == true)
             .tracking(p.tracking ?? 0)
+            .lineHeight(p.lineHeight.flatMap { $0 > 0 ? .exact(points: $0) : nil })
             .lineSpacing(p.lineSpacing ?? 0)
             .multilineTextAlignment(p.textAlign == "center" ? .center : p.textAlign == "trailing" ? .trailing : .leading)
             .lineLimit(p.singleLine == true ? 1 : p.lineLimit)
@@ -126,35 +127,6 @@ private struct StyledText: View {
             .animation(p.numeric == true ? .snappy(duration: 0.22) : nil, value: value)
         if p.selectable == true { text.textSelection(.enabled) }
         else { text }
-    }
-}
-
-private struct NativeButton: View {
-    let element: Element
-    var body: some View {
-        let p = element.props
-        let button = Button {
-            NSApp.keyWindow?.makeFirstResponder(nil)
-            element.emit(.press)
-        } label: {
-            if let icon = p.icon {
-                Image(systemName: icon)
-                    .font(.system(size: p.symbolSize ?? 13, weight: .medium))
-                    .symbolEffect(.bounce, value: p.bounce)
-                    .frame(width: p.width, height: p.height)
-            } else {
-                Text(p.label ?? "").frame(width: p.width, height: p.height)
-            }
-        }
-        .buttonBorderShape(.capsule)
-        .controlSize(p.large == true ? .large : .regular)
-        .accessibilityLabel(p.label ?? "")
-        .help(p.help ?? p.label ?? "")
-        .keyboardShortcut(p.keyboardShortcut)
-        if p.variant == "plain" { button.buttonStyle(.plain) }
-        else if p.variant == "borderless" { button.buttonStyle(.borderless) }
-        else if p.prominent == true { button.buttonStyle(.glassProminent).tint(p.tint.map(Color.init(rgb:)) ?? .blue) }
-        else { button.buttonStyle(.glass) }
     }
 }
 
