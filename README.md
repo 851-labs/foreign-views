@@ -2,7 +2,7 @@
 
 Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Bun runs application code on a worker. A shared host sends binary changes through `bun:ffi` to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
-[SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
+[SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Embed in SwiftUI](docs/embedded.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
 
 ## Open a native window
 
@@ -35,6 +35,16 @@ bun run dev
 ```
 
 Edit the button in `App.ts` or `App.tsx`. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
+
+## Add TypeScript to an existing SwiftUI app
+
+Add the [Swift package](Package.swift) to your app and bundle a panel with `bun run embed Panel.ts Resources/Panel.js`. The Swift app keeps its own window and menus. The [integration guide](docs/embedded.md) covers all three renderers, supported APIs and a comparison with a Bun window.
+
+```sh
+bun run swatchbook
+```
+
+![Swatchbook with a Swift gradient and two TypeScript color editors](docs/media/swatchbook-window.jpg)
 
 ## Compare React and Solid
 
@@ -79,10 +89,10 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 - [`@foreign-views/swiftui`](packages/swiftui) and [`@foreign-views/metal`](packages/metal) add typed SwiftUI and Metal views to [mixed windows](docs/hybrid.md).
 - [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
-- [ForeignViewsEmbedded](native/Sources/ForeignViewsEmbedded) mounts a local TypeScript panel inside an existing SwiftUI scene. Try [Swatchbook](apps/swatchbook/Sources/Editor.swift).
+- [ForeignViewsEmbedded](docs/embedded.md) mounts a local TypeScript panel inside an existing SwiftUI scene. Try [Swatchbook](apps/swatchbook/Sources/Editor.swift).
 - [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
-Import the scoped packages directly. Bun resolves them through local workspaces. Each process hosts one window. To ship an Apple API the SDK does not expose, [build an app-owned native module](docs/modules.md) and reuse it from TypeScript, React and Solid.
+Import the scoped packages directly. Bun resolves them through local workspaces. A Bun process hosts one window. A SwiftUI app can embed several independent panels. To ship an Apple API the SDK does not expose, [build an app-owned native module](docs/modules.md) and reuse it from TypeScript, React and Solid.
 
 ## Develop and inspect
 
@@ -112,11 +122,13 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:modules` | Compile two local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
 | `bun run check:swiftpm` | Link [local Swift libraries](docs/modules.md#reuse-a-local-swift-package), change code and resources, recover from build failure and verify the moved app. |
 | `bun run check:projects` | Generate, relocate, edit, test, sign and launch all three project templates outside the checkout. |
+| `bun run check:swift-consumer` | Build a Swift host outside the repo. Add `--github` to also fetch and test the public package at the current commit. |
 | `bun run check:embedded` | Relocate a Swift-owned app, exercise both TypeScript panels with all three renderers and type-check its exported gradient. |
 | `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |
+| `bun run bench:embedded` | Compare the [same control](docs/embedded.md#compare-the-hosts) in two release apps. Use `bench:embedded:frames` for the first visible change in each app’s own window. |
 | `bun run bench:paging` | Compare the native table’s full snapshot with on-demand reads at 100,000 and 1,000,000 rows. |
 | `bun run bench:edits` | Measure [keyed table updates](docs/appkit.md#edit-by-key) at 100 to 100,000 rows. |
 | `bun run bench:mail` | Compare [Mail’s table](docs/mail-table.md) under AppKit and SwiftUI parents with a real Bun worker. |

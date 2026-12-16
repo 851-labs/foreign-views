@@ -6,6 +6,7 @@ import { dirname, join, relative, resolve } from "node:path";
 import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
 import { bindings } from "./modules";
+import { bundlePanel } from "./embed";
 import { checkWindow } from "./window-check";
 
 const root = resolve(import.meta.dir, "..");
@@ -81,6 +82,14 @@ try {
     extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx","../../packages/core/toolchain.d.ts", "../../packages/react/external.d.ts"],
   }));
   await $`bun --no-install tsc --project ${config}`;
+  for (const entry of ["Panel.ts", "ReactPanel.tsx", "SolidPanel.tsx"]) {
+    const script = await bundlePanel(join(dir, entry));
+    assert(script.includes("__foreignPanel"), "Embedded program " + entry);
+  }
+  if (process.argv.includes("--windows")) {
+    const modules = join(root, "native/.build/debug");
+    await $`swiftc -typecheck -I ${modules} -I ${join(modules,"Modules")} ${join(dir,"PanelView.swift")}`;
+  }
   const sizes = await $`${process.execPath} ${join(dir,"Packets.ts")}`.text();
   assert.deepEqual(JSON.parse(sizes), [46,20]);
   console.log(snippets.size, "files · TypeScript and module generation passed · counter packets", sizes.trim());

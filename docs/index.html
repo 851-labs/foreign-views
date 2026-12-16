@@ -67,6 +67,7 @@
       <h2>API reference</h2>
       <a href="#windows"><svg aria-hidden="true"><use href="#i-window"/></svg>Windows</a>
       <a href="#hybrid"><svg aria-hidden="true"><use href="#i-stack"/></svg>Mix native views</a>
+      <a href="#embedded"><svg aria-hidden="true"><use href="#i-window"/></svg>Embed in SwiftUI</a>
       <a href="#native-modules"><svg aria-hidden="true"><use href="#i-code"/></svg>Native modules</a>
       <a href="#layout"><svg aria-hidden="true"><use href="#i-stack"/></svg>Layout &amp; styling</a>
       <a href="#controls"><svg aria-hidden="true"><use href="#i-controls"/></svg>Native controls</a>
@@ -187,7 +188,7 @@ export default function Counter() {
           <li>Bun. The examples were tested with Bun 1.4.5 on Apple silicon.</li>
           <li>A Metal-capable Mac for Scope, Lumen, Relay and the graphics checks.</li>
         </ul>
-        <p>The SDK supports one native window per process. Bun resolves all six <code>@foreign-views</code> packages from the local workspaces in this checkout.</p>
+        <p>Bun owns one window per process. You can also <a href="#embedded">host panels in a SwiftUI app</a>. Bun resolves all six <code>@foreign-views</code> packages from the local workspaces in this checkout.</p>
         <h2 id="setup">Set up the repo</h2>
         <p>Clone <a href="https://github.com/851-labs/foreign-views">the repository</a> in Terminal or open your existing checkout.</p>
         <pre><code>git clone https://github.com/851-labs/foreign-views.git
@@ -234,9 +235,9 @@ export default function Hello() {
         <pre><code>bun run dev Hello.tsx</code></pre>
         <p>Keep the entry inside this checkout so it can resolve the package. See <a href="#windows">Windows</a> for a direct launch without the watcher.</p>
         <h2 id="build">Build the apps</h2>
-        <p>Build all eleven <a href="#apps">apps</a> in the project root. For your own app with a <code>main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <a href="#module-build">module build</a> for an example.</p>
+        <p>Build all twelve <a href="#apps">apps</a> in the project root. For your own app with a <code>main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <a href="#module-build">module build</a> for an example.</p>
         <pre><code>bun run build:all</code></pre>
-        <p>Each bundle includes Bun, the JavaScript dependencies, the Swift dynamic library, and the <a href="https://github.com/851-labs/foreign-views/blob/main/LICENSE">Foreign Views MIT license</a>. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
+        <p>Eleven apps include Bun, the JavaScript dependencies and the Swift dynamic library. <a href="#swatchbook">Swatchbook</a> links the SDK into a Swift app and loads local scripts with JavaScriptCore. Every bundle includes the <a href="https://github.com/851-labs/foreign-views/blob/main/LICENSE">Foreign Views MIT license</a>. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
         <p>The development-only snapshot helper launches a temporary app, captures its own window, writes a PNG, and closes that process. It includes SwiftUI controls and any embedded Metal or WebKit views.</p>
         <pre><code>bun run snapshot pulse</code></pre>
@@ -466,7 +467,7 @@ export default function Draft() {
 
       <article id="apps">
         <h1>Apps</h1>
-        <p>After <a href="#setup">setup</a>, launch any app from the repository root. Use <code>bun run dev</code> followed by the app name to edit a running demo.</p>
+        <p>After <a href="#setup">setup</a>, launch any app from the repository root. For Bun windows, use <code>bun run dev</code> followed by the app name to edit a running demo. Rebuild Swatchbook after changing its scripts.</p>
 
         <h2 id="logbook">Logbook</h2>
         <p>Explore 100,000 synthetic records in a window built entirely with AppKit. Filter by level, type a query and move through the results with the arrow keys. Press <kbd>⌘ O</kbd> to open your own UTF-8 log or JSON Lines file. The app reads it locally.</p>
@@ -480,6 +481,12 @@ export default function Draft() {
         <figure data-app="Scope"><img src="media/scope-window.jpg" alt="A trefoil drawn in Metal, with an AppKit preset list and SwiftUI playback bar" width="1800" height="1213" loading="lazy"></figure>
         <pre><code>bun run scope</code></pre>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/App.ts">TypeScript view</a> · <a href="#hybrid">Hosting</a> · <a href="#module-slots">Named slots</a></p>
+
+        <h2 id="swatchbook">Swatchbook</h2>
+        <p>Design a gradient in a Swift app with two TypeScript color editors. Drag a slider, switch to React or Solid, then press <kbd>⌘ R</kbd> to reverse the colors. Swift owns the colors across renderer changes. Drag the dial or use the arrow keys to set the angle. Choose a preset with <kbd>⌘ 1</kbd> through <kbd>⌘ 6</kbd>. Press <kbd>⌘ P</kbd> for a clean preview and <kbd>⇧ ⌘ C</kbd> to copy the SwiftUI code.</p>
+        <figure data-app="Swatchbook"><img src="media/swatchbook-window.jpg" alt="A pink and orange gradient above two independently mounted native editors" width="1800" height="1311" loading="lazy"></figure>
+        <pre><code>bun run swatchbook</code></pre>
+        <p class="references"><a href="#embedded">Embed in SwiftUI</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/Sources/Editor.swift">Swift host</a> · <a href="https://github.com/851-labs/foreign-views/tree/main/apps/swatchbook/panels">All three implementations</a></p>
 
         <h2 id="tidepool">Tidepool</h2>
         <p>Drag across a day of simulated tides. Use the arrow keys to move in 15-minute steps. Change harbors with <kbd>⌘ 1</kbd> through <kbd>⌘ 3</kbd> or choose a tide in the Harbor menu. The fictional harbors use a mathematical curve and require no network or location access.</p>
@@ -624,6 +631,78 @@ export default function Mixed() {
         <p><a href="#scope">Scope</a> uses <code>new MetalView(...)</code> from <code>@foreign-views/metal</code> in an AppKit pane. A retained <code>MTKView</code> handles rotation locally. The worker updates settings and receives the end of a drag. A nearby SwiftUI panel can host real AppKit controls without sending pixels through TypeScript.</p>
         <p>Only <a href="#webview">WebView</a> creates a WebKit document. In <a href="#lumen">Lumen</a> that document is a small editor. The animated artwork is a Metal view.</p>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/hybrid.md">Hosting guide</a> · <a href="#metal-input">Pointer interaction</a> · <a href="#native-modules">Custom SwiftUI views</a></p>
+      </article>
+
+      <article id="embedded">
+        <h1>Embed in SwiftUI</h1>
+        <p>Keep your existing Swift app, scenes and menus. Use <code>ForeignView</code> to mount a native panel built with TypeScript, React or Solid. Bun bundles the code once. JavaScriptCore runs the script in your app on a private queue for that panel. AppKit and SwiftUI still own the controls.</p>
+        <h2 id="embedded-entry">Bundle a TypeScript panel</h2>
+        <p>Save this as <code>Panel.ts</code> after <a href="#setup">setup</a> or in an <a href="#new-project">independent starter</a>. Call <code>embed</code> once. A press sends a delta to Swift. When Swift provides a new count the existing button changes its title.</p>
+        <pre data-file="Panel.ts"><code>import { button, NSButton } from "@foreign-views/appkit";
+import { embed } from "@foreign-views/appkit/embedded";
+
+embed&lt;number, number&gt;((count, send) =&gt; {
+  const view = new NSButton({
+    title: "Count " + count,
+    onPress() { send(1); },
+  });
+  return {
+    view,
+    update(next) { view.set({ title: "Count " + next }); },
+  };
+}, { requires: [button] });</code></pre>
+        <pre><code>bun run embed Panel.ts Resources/Panel.js</code></pre>
+        <h2 id="swift-owner">Mount in an existing app</h2>
+        <p>Add <a href="https://github.com/851-labs/foreign-views">Foreign Views</a> in Xcode as a Swift package and choose the <strong>ForeignViewsEmbedded</strong> product. Use the same revision as your TypeScript checkout. Put <code>Panel.js</code> in the app’s Copy Bundle Resources phase. Pass its local file URL to <code>PanelView</code>.</p>
+        <pre data-file="PanelView.swift"><code>import ForeignViewsEmbedded
+import SwiftUI
+
+struct PanelView: View {
+    let script: URL
+    @State private var count = 0
+    @State private var attempt = 0
+
+    var body: some View {
+        ForeignView(ForeignProgram&lt;Int, Int&gt;(script: script), input: count) { delta in
+            count += delta
+        } failure: { error in
+            VStack {
+                Text(error.message)
+                Button("Retry") { attempt += 1 }
+            }
+        }
+        .id(attempt)
+        .frame(width: 200, height: 60)
+    }
+}</code></pre>
+        <pre><code>if let url = Bundle.main.url(forResource: "Panel", withExtension: "js") {
+    PanelView(script: url)
+}</code></pre>
+        <p>Use small JSON values for input and replies. Input changes preserve the panel. Changing its identity or script URL creates a new tree. Disappearing panels drop late messages and stop timers. Swift can display an error and retry one failed panel while the rest of the app keeps working.</p>
+        <h2 id="embedded-jsx">Use JSX for the same panel</h2>
+        <p>Save one of these files and pass it to <code>bun run embed</code> in place of <code>Panel.ts</code>. Keep the output path and Swift view unchanged. The JSX adapters use the same native tree protocol.</p>
+        <h3>ReactPanel.tsx</h3>
+        <pre data-file="ReactPanel.tsx"><code>import { Button } from "@foreign-views/react";
+import { embed } from "@foreign-views/react/embedded";
+
+embed&lt;number, number&gt;(({ input, send }) =&gt; (
+  &lt;Button label={"Count " + input} onPress={() =&gt; send(1)}/&gt;
+));</code></pre>
+        <h3>SolidPanel.tsx</h3>
+        <pre data-file="SolidPanel.tsx"><code>/** @jsxImportSource @foreign-views/solid */
+import { Button } from "@foreign-views/solid";
+import { embed } from "@foreign-views/solid/embedded";
+
+embed&lt;number, number&gt;(props =&gt; (
+  &lt;Button label={"Count " + props.input} onPress={() =&gt; props.send(1)}/&gt;
+));</code></pre>
+        <h2 id="embedded-modules">Use custom controls</h2>
+        <p>Run <code>bun run modules --swift benchmarks/embedded</code> for a complete example. The generator writes a TypeScript contract for the app and a Swift file in each module directory. Link <code>ForeignViewsModules</code> to each component target. Pass a registration closure to <code>ForeignProgram</code> and call the generated <code>ForeignViewsBindings.install(in:)</code> there.</p>
+        <p>Only load trusted local code. The script environment offers timers, microtasks and basic logging. Move file access, networking and application menus into Swift. Use a <a href="#windows">Bun window</a> if your TypeScript code needs Bun, Node, Inspector or Fast Refresh.</p>
+        <pre><code>bun run check:embedded
+bun run check:swift-consumer
+bun run bench:embedded</code></pre>
+        <p class="references"><a href="#swatchbook">Swatchbook</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/docs/embedded.md">Integration guide and measured costs</a> · <a href="https://github.com/851-labs/foreign-views/tree/main/benchmarks/embedded">Comparison project</a></p>
       </article>
 
       <article id="native-modules">
@@ -1076,6 +1155,7 @@ bun run inspect explain</code></pre>
 
       <article id="architecture">
         <h1>Architecture</h1>
+        <p>In a <a href="#embedded">Swift-owned app</a> each panel has an isolated JavaScriptCore context. The same native controls and binary validation run on the main actor. The rest of this section describes the Bun window.</p>
         <p>A Bun worker runs the TypeScript builder, React reconciler or Solid computations. The shared core translates view changes into binary commands. On the main thread AppKit hosts the window and the native frameworks render their views.</p>
         <h2 id="ffi">The FFI boundary</h2>
         <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libForeignViewsNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>

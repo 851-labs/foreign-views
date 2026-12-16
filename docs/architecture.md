@@ -2,6 +2,10 @@
 
 Foreign Views has three ways to build a window. [Plain TypeScript](../packages/core/imperative.ts) owns view objects, [React](../packages/react) reconciles JSX and [Solid](../packages/solid) compiles JSX into reactive expressions. All three share [the host tree](../packages/core/tree.ts), packet encoder and Swift runtime. AppKit owns the window. Each framework handles layout, drawing, keyboard focus and accessibility for its controls.
 
+## Who owns the window
+
+A Bun application hands the main thread to AppKit and runs TypeScript on a worker. A [SwiftUI application](embedded.md) can keep its scenes and mount one or more independent TypeScript panels instead. Each panel uses a bundled script, a private JavaScriptCore context and a native tree. Both hosts use the same TypeScript renderers and validate the same binary packets. Only the Bun host uses `bun:ffi`. See the [comparison](embedded.md#compare-the-hosts) for measured size, startup and input costs.
+
 ## Follow an AppKit update
 
 [Logbook](../apps/logbook/App.ts) creates an AppKit split view with a table and an editor. TypeScript owns handles. The Swift [projection](../native/Sources/ForeignViewsNative/AppKitHost.swift) retains native objects and connects children when their parent changes. The worker supplies the initial table bytes and can [edit rows by key](appkit.md#edit-by-key). AppKit supplies cells synchronously from its own data, reuses rows as the user scrolls and reports selection by key. [Text controls](appkit.md#native-text-edits) number committed edits so an older response cannot overwrite newer input.
@@ -47,7 +51,7 @@ For a compiled Solid entry, pass the component function to `runApp` from `@forei
 
 Long JavaScript work can delay new state and input handlers while AppKit keeps servicing the display. Applying a large packet synchronously still occupies the main thread. If you call `openWindow` directly on the main thread without `launch`, the compatibility path shares the thread with Bun and limits idle waits to 16 ms. Prefer the launcher for the worker-based event loop.
 
-Closing the window wakes the worker, unmounts the root, closes any development inspector, releases the callback, and ends the process. The current host supports one window per process.
+Closing the window wakes the worker, unmounts the root, closes any development inspector, releases the callback, and ends the process. The Bun host supports one window per process.
 
 ## The wire format
 

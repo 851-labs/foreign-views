@@ -67,3 +67,11 @@ Keep the FFI host as the default for a Bun application. Add a separate SwiftPM p
 - Bind the surface to the host's lifetime. A disappeared view drops events, clears timers and unmounts. A failure affects only that surface. Replacing a script starts a fresh context. Swift owns the failure UI and decides whether to retry.
 - Ship local bundled code only. Document which runtime facilities the embedded script has. Verify a mixed-control panel in an independent SwiftUI executable with both JSX adapters and an imperative implementation. Test simultaneous panels, a delayed callback after removal, malformed input, handler replacement and release of retained objects.
 - Compare the same UI and action through a Bun-owned window and a Swift-owned window. Separate launch from the first programmatic action, later actions and screen presentation. Record overhead, package size and limitations. These measurements guide the choice of host.
+
+### Results for the native data and host work
+
+[Logbook’s paged mode](appkit.md#what-changed-in-the-benchmark) visits a million rows with a cache of at most eight pages. [Tidepool](modules.md#records-and-arrays) leaves its chart samples on the native side while the selection moves. [Swatchbook](embedded.md) keeps two TypeScript editors inside an existing SwiftUI scene. AppKit, React and Solid each provide the same UI. A [separate consumer](../tools/verify-swift-consumer.ts) generated Swift bindings and verified the compiled control against both the local starter and the Swift package fetched from GitHub.
+
+The [host comparison](embedded.md#compare-the-hosts) measured overlapping startup ranges. The bundled Swift app required much less space. Its earliest visible response varied more during launch. A separate run with a longer startup delay narrowed the difference. Keep both entry points and choose based on app ownership and required runtime APIs.
+
+Checking the real macOS accessibility tree revealed redundant labels next to Swatchbook’s sliders. FV-36 covers native groups and how to hide purely decorative children in TypeScript while preserving the editable value and keyboard focus.

@@ -11,6 +11,8 @@ Use `open docs/index.html` from the repo root for the searchable, offline versio
 | [`@foreign-views/swiftui`](../packages/swiftui) | [Imperative SwiftUI](hybrid.md) with ordered modifiers and AppKit hosting. |
 | [`@foreign-views/metal`](../packages/metal) | [Metal rendering](metal.md) under a native container. |
 
+To use a panel in an existing Swift app, follow [Embed TypeScript in SwiftUI](embedded.md). Each renderer exposes an `/embedded` entry point. The Swift package supplies `ForeignViewsEmbedded` for the host and `ForeignViewsModules` for custom components.
+
 ## Look up a component
 
 ```sh
@@ -101,7 +103,7 @@ For a plain TypeScript app, pass a view builder to `runApp` from `@foreign-views
 
 - [React](../apps/pulse/main.ts) takes `runApp(windowOptions, createElement(App))`.
 - [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
-- Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The current host supports one window per process. Closing it unmounts the root and ends the app.
+- Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The Bun host supports one window per process. Closing it unmounts the root and ends the app.
 
 Use `host: "appkit"` or `host: "swiftui"` to select [the root hosting mode](hybrid.md). The defaults are AppKit for plain TypeScript and SwiftUI for JSX. `requires` lists the [compiled modules](modules.md) the app needs before startup.
 

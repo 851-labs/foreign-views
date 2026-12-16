@@ -4,17 +4,13 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-35"></a>**FV-35 · Put a TypeScript subtree inside a Swift-owned scene** (large) · **In progress**\
-  Keep SwiftUI in charge of the app lifecycle and embed an interactive subtree. Verify incoming state, native input, disposal and failure handling in an independent host. Compare startup and event latency with the Bun-owned window.
-
-- [ ] <a name="fv-36"></a>**FV-36 · Keep decorative content out of native accessibility labels** (small)\
+- [ ] <a name="fv-36"></a>**FV-36 · Keep decorative content out of native accessibility labels** (small) · **In progress**\
   The Swatchbook accessibility tree combines the previous slider’s value with the next label. Let app authors group children and hide redundant labels from assistive technology. Inspect the live groups and editable values with all three renderers and check focus and input.
-
-- [ ] <a name="fv-37"></a>**FV-37 · Make the Swift package usable from a separate repository** (medium) · **In progress**\
-  Let a SwiftPM consumer use the Git URL, generate extension bindings without private build paths and mount a custom control through the public embedded API. Check a clean Swift consumer against a Git dependency and a moved, local source checkout. Keep dependency installation opt-in for new projects.
 
 ## Shipped
 
+- [x] <a name="fv-37"></a>**FV-37 · Make the Swift package usable from a separate repository**. [SwiftPM](Package.swift) exposes the embedded and module products. [Generated bindings](docs/embedded.md#link-a-custom-native-control) let an independent [Swift app](tools/verify-swift-consumer.ts) use the same custom control from a Git revision or a vendored SDK. Both recorded 61 native actions and 4,892 bytes after source removal.
+- [x] <a name="fv-35"></a>**FV-35 · Put a TypeScript subtree inside a Swift-owned scene**. [Swatchbook](apps/swatchbook) embeds two independent panels. [Tests](native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) cover input, failure, retry, current handlers and disposal. [The comparison](docs/embedded.md#compare-the-hosts) measures both release hosts and distinguishes native updates from visible frames.
 - [x] <a name="fv-34"></a>**FV-34 · Generate typed records and arrays for module authors**. [Tidepool](apps/tidepool/App.ts) sends 97 samples to Swift Charts. [Generated records](docs/modules.md#records-and-arrays) work in options, events and commands. [Three real windows](tools/verify-modules.ts) returned the same nested result. [All quarter-hour changes](apps/tidepool/tests/App.test.ts) leave the series untouched.
 - [x] <a name="fv-33"></a>**FV-33 · Page large tables on demand**. [Logbook](apps/logbook/pages.ts) can jump to line 1,000,000 with a bounded, abortable data source. [Twelve-position comparison](docs/appkit.md#what-changed-in-the-benchmark) and [Swift tests](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) cover cache size, partial rows, keyboard selection and retries.
 - [x] <a name="fv-32"></a>**FV-32 · Reuse an existing local Swift package**. [Local Swift packages](docs/modules.md#reuse-a-local-swift-package) can supply libraries and resources. [A separate app](tools/verify-swiftpm.ts) picked up dependency edits, retained the previous release through a failed build and launched after removal of both source trees.
