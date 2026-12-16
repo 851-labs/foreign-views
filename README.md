@@ -9,7 +9,7 @@ Write native macOS apps in TypeScript with React or Solid. Bun runs your compone
 Use macOS 26 or later, Xcode with Swift 6.2 and the macOS 26 SDK or newer, and Bun. The graphics demos require Metal. Tested on Apple silicon with Bun 1.4.5.
 
 ```sh
-git clone https://github.com/pondorasti/foreign-views.git
+git clone https://github.com/851-labs/foreign-views.git
 cd foreign-views
 bun install --frozen-lockfile --ignore-scripts
 bun run dev pulse

@@ -48,7 +48,7 @@
         <svg aria-hidden="true"><use href="#i-search"/></svg><span>Search docs</span><kbd>⌘ K</kbd>
       </button>
       <div class="utilities">
-        <a href="https://github.com/pondorasti/foreign-views" class="github" aria-label="Foreign Views on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a href="https://github.com/851-labs/foreign-views" class="github" aria-label="Foreign Views on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
         <button class="icon-button theme" hidden aria-label="Switch to light mode"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
       </div>
     </div>
@@ -157,8 +157,8 @@ export default function Counter() {
         </ul>
         <p>The SDK supports one native window per process. Bun resolves <code>@foreign-views/core</code>, <code>@foreign-views/react</code>, and <code>@foreign-views/solid</code> as local workspaces in this private repository.</p>
         <h2 id="setup">Set up the repo</h2>
-        <p>Clone <a href="https://github.com/pondorasti/foreign-views">the repository</a> in Terminal or open your existing checkout.</p>
-        <pre><code>git clone https://github.com/pondorasti/foreign-views.git
+        <p>Clone <a href="https://github.com/851-labs/foreign-views">the repository</a> in Terminal or open your existing checkout.</p>
+        <pre><code>git clone https://github.com/851-labs/foreign-views.git
 cd foreign-views</code></pre>
         <p>From the repo root, install the pinned dependencies once.</p>
         <pre><code>bun install --frozen-lockfile --ignore-scripts</code></pre>
@@ -187,7 +187,7 @@ export default function Hello() {
         <pre><code>bun run dev examples/Hello.tsx</code></pre>
         <p>Keep the entry inside this checkout so it can resolve the package. See <a href="#windows">Windows</a> for a direct launch without the watcher.</p>
         <h2 id="build">Build the apps</h2>
-        <p>This command builds Pulse React, Pulse Solid, Mail Demo, Siri Demo, Lumen, Relay, and Foreign Views Inspector. Each produces a standalone <code>.app</code> bundle in the project root. To package another app, add its target and configure its compiler and icon in <a href="https://github.com/pondorasti/foreign-views/blob/main/build.ts">build.ts</a>.</p>
+        <p>This command builds Pulse React, Pulse Solid, Mail Demo, Siri Demo, Lumen, Relay, and Foreign Views Inspector. Each produces a standalone <code>.app</code> bundle in the project root. To package another app, add its target and configure its compiler and icon in <a href="https://github.com/851-labs/foreign-views/blob/main/build.ts">build.ts</a>.</p>
         <pre><code>bun run build:all</code></pre>
         <p>Each bundle includes Bun, the JavaScript dependencies, and the Swift dynamic library. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
@@ -204,12 +204,12 @@ export default function Hello() {
         <h1>React &amp; Solid</h1>
         <p>Choose how to manage state and update the view tree. Both renderers produce the same native SwiftUI controls and share one binary protocol.</p>
         <h2 id="shared-core">One shared core</h2>
-        <p><a href="https://github.com/pondorasti/foreign-views/tree/main/packages/core">@foreign-views/core</a> provides native node identities, property and child updates, event dispatch, the FFI bridge, and inspection. The core has no React or Solid dependency. Use one of its adapters to write an app in JSX.</p>
+        <p><a href="https://github.com/851-labs/foreign-views/tree/main/packages/core">@foreign-views/core</a> provides native node identities, property and child updates, event dispatch, the FFI bridge, and inspection. The core has no React or Solid dependency. Use one of its adapters to write an app in JSX.</p>
         <h2 id="react">React</h2>
-        <p>Import the controls from <a href="https://github.com/pondorasti/foreign-views/tree/main/packages/react">@foreign-views/react</a> and hooks from <code>react</code>. State updates schedule React renders. The reconciler identifies affected views and the core encodes their changes at commit time.</p>
+        <p>Import the controls from <a href="https://github.com/851-labs/foreign-views/tree/main/packages/react">@foreign-views/react</a> and hooks from <code>react</code>. State updates schedule React renders. The reconciler identifies affected views and the core encodes their changes at commit time.</p>
         <p>Use stable keys when mapping lists. Return cleanup functions from <code>useEffect</code> for timers and subscriptions. The <a href="#counter-react">React counter</a> reads state as <code>count</code>.</p>
         <h2 id="solid">Solid</h2>
-        <p>Import components from <a href="https://github.com/pondorasti/foreign-views/tree/main/packages/solid">@foreign-views/solid</a> and reactive primitives from <code>solid-js</code>. A component runs at setup. Reading <code>count()</code> in the <a href="#counter-solid">Solid counter</a> subscribes that expression to the signal. Changes update the properties or children that depend on it.</p>
+        <p>Import components from <a href="https://github.com/851-labs/foreign-views/tree/main/packages/solid">@foreign-views/solid</a> and reactive primitives from <code>solid-js</code>. A component runs at setup. Reading <code>count()</code> in the <a href="#counter-solid">Solid counter</a> subscribes that expression to the signal. Changes update the properties or children that depend on it.</p>
         <p>Put <code>/** @jsxImportSource @foreign-views/solid */</code> at the top of a Solid TSX entry. The <code>solid-js</code> import source also works. The dev runner selects the Solid compiler from the pragma, the <code>pulse-solid</code> target, or an explicit <code>--solid</code> flag. It compiles JSX for the native host and loads Solid’s client runtime. Use uppercase native components. Raw DOM tags are unsupported.</p>
         <p>Use <code>createEffect</code> with <code>onCleanup</code> for subscriptions. Use <code>For</code> to iterate over objects by identity, or a <a href="#row-state">windowed List</a> with stable IDs for larger collections.</p>
         <h2 id="compare">Compare Pulse</h2>
@@ -275,12 +275,12 @@ export default function Draft() {
           </div>
         </div>
         <p>The first argument is a stable key. Use a different key for each mounted value. The second argument is the initial value. Change the optional version from 1 to 2 and save to reset the draft.</p>
-        <p>Values live in the current development worker. Ordinary unmounts and app restarts discard them. Duplicate keys are skipped. Cursor position, focus, and scroll position depend on the native view. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/session.md">session lifetime and resets</a>.</p>
+        <p>Values live in the current development worker. Ordinary unmounts and app restarts discard them. Duplicate keys are skipped. Cursor position, focus, and scroll position depend on the native view. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/session.md">session lifetime and resets</a>.</p>
         <h2 id="refresh-errors">Recover from errors</h2>
         <p>A syntax error leaves the previous UI running. Fix the file and save again to retry. A render exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
         <h2 id="refresh-restart">When to restart</h2>
         <p>Restart after editing <code>windowOptions</code>, SDK internals, or Swift sources. The development command rebuilds the native library. A standalone app has no file watcher.</p>
-        <p>Read the <a href="https://github.com/pondorasti/foreign-views/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/compiler.ts">Solid compiler</a>.</p>
+        <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/compiler.ts">Solid compiler</a>.</p>
       </article>
 
       <article id="examples">
@@ -295,35 +295,35 @@ export default function Draft() {
         <p>Run its Solid counterpart in another terminal.</p>
         <pre><code>bun run pulse-solid</code></pre>
         <p>Turn off the first Coral pad. The count drops to 23. Mute the Mint track with its eye button and the count drops to 15. Press Space to play or pause. <strong>Shift</strong> rotates the pattern one step and <strong>Reset</strong> restores the opening state.</p>
-        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/pulse/App.tsx">React view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid view</a> · <a href="#compare">Compare updates</a></p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/App.tsx">React view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid view</a> · <a href="#compare">Compare updates</a></p>
 
         <h2 id="mail">Mail</h2>
         <p>Explore a sample inbox with native menus, keyboard shortcuts, and a multiline editor. Mail uses local demo messages. Sending a message updates the mock inbox without connecting to an account.</p>
         <figure data-app="Mail"><img src="media/mail-window.jpg" alt="Mailboxes, message list, and reading pane in the native Mail demo" width="1680" height="1054" loading="lazy"></figure>
         <pre><code>bun run mail</code></pre>
         <p>Press <kbd>⌘ F</kbd> to search, open a message, and reply with <kbd>⌘ R</kbd>. Move a message to the trash and undo with <kbd>⌘ Z</kbd>. Use <kbd>⌘ N</kbd> to compose a local message.</p>
-        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <a href="#menus">Native menus</a> · <a href="#inputs">Text fields</a></p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <a href="#menus">Native menus</a> · <a href="#inputs">Text fields</a></p>
 
         <h2 id="siri">Siri</h2>
         <p>Search conversation history and explore a local assistant mockup. Replies, attachments, routes, and calendar cards use built-in samples. The demo has no access to the microphone, your calendar, or location data.</p>
         <figure data-app="Siri"><img src="media/siri-window.jpg" alt="Siri’s conversation history and a sample route to a reading meetup" width="1680" height="1446" loading="lazy"></figure>
         <pre><code>bun run siri</code></pre>
         <p>Press <kbd>⌘ N</kbd> and ask about a calendar event or directions. Open a card or attach a sample photo. The microphone button inserts a sample phrase. Search with <kbd>⌘ F</kbd> or right-click a conversation to pin or delete it. In development, <a href="#draft-react">keyed state</a> preserves conversation history, unsent drafts, and your selection across edit-time remounts.</p>
-        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/siri/App.tsx">Siri view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/siri/model.ts">Sample responses</a> · <a href="#scrollview">Scrolling</a></p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/siri/App.tsx">Siri view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/siri/model.ts">Sample responses</a> · <a href="#scrollview">Scrolling</a></p>
 
         <h2 id="lumen">Lumen</h2>
         <p>In this generative art studio, a WebKit curve editor and native sliders both update a Metal shader through React state.</p>
         <figure data-app="Lumen"><img src="media/lumen-window.jpg" alt="Lumen’s Silk drift artwork next to the native sliders and web curve editor" width="1680" height="1114" loading="lazy"></figure>
         <pre><code>bun run dev lumen</code></pre>
         <p>Press Space to pause. Drag a point on the flow curve, then drag the artwork itself. The animation stays frozen while the shader responds to edits. Center the artwork with <kbd>⌘ 0</kbd>. Use <kbd>⇧ ⌘ S</kbd> to export the current frame without the controls.</p>
-        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/lumen/App.tsx">React view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/lumen/curve.html">Curve editor</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/lumen/silk.metal">Shader</a></p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/App.tsx">React view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/curve.html">Curve editor</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/silk.metal">Shader</a></p>
 
         <h2 id="relay">Relay</h2>
         <p>Explore a synthetic satellite catalog with a windowed list, a Metal globe, and a WebKit telemetry chart. The header shows the current load on the bridge.</p>
         <figure data-app="Relay"><img src="media/relay-window.jpg" alt="Relay displaying a selected orbit, a live chart, and a synthetic satellite catalog" width="1680" height="1132" loading="lazy"></figure>
         <pre><code>bun run dev relay</code></pre>
         <p>Choose <strong>10K</strong>, search for <code>Orion-1250</code>, and press Return. Star the result with <kbd>⌘ D</kbd>, clear the search, and center the globe on the satellite. Drag to rotate the globe. Use <kbd>⌘ 0</kbd> to reset the camera. Enable <strong>Burst</strong> to compare the cost of mounting every row with the default windowed list.</p>
-        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/relay/App.tsx">React view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/relay/Catalog.tsx">Catalog</a> · <a href="#relay-load">Stress test</a></p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/relay/App.tsx">React view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/relay/Catalog.tsx">Catalog</a> · <a href="#relay-load">Stress test</a></p>
 
         <h2 id="inspect-demo">Inspector</h2>
         <p>Open <a href="#inspector">the native Inspector</a> beside a development build to see its control hierarchy, view updates, and input events as you interact with it.</p>
@@ -375,7 +375,7 @@ await launch(() =&gt; runSolid("examples/SolidCounter.tsx"));</code></pre>
           <dt>report(error)</dt><dd>Display a diagnostic in the window. An empty string clears it.</dd>
           <dt>close()</dt><dd>Stop native event delivery, unmount the view, release the callback, and end the app.</dd>
         </dl>
-        <p>The host supports one window per process. See the <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/index.ts">core</a>, <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/react/index.ts">React</a>, and <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/index.ts">Solid</a> entries.</p>
+        <p>The host supports one window per process. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/index.ts">core</a>, <a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/index.ts">React</a>, and <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/index.ts">Solid</a> entries.</p>
       </article>
 
       <article id="layout">
@@ -464,7 +464,7 @@ export default function Reading() {
         <pre><code>bun run dev examples/Reading.tsx</code></pre>
         <p>Click <strong>Change reading</strong>. The label switches from mint to amber. Both React and Solid accept the same binding. Solid can also track a signal read directly in JSX.</p>
         <p>A binding supplies a string, number, or object with <code>text</code> and optional <code>color</code> and <code>opacity</code>. Omit children and any props supplied by the binding. Keep the source and mapped result stable across renders.</p>
-        <p>Use <code>binding(getSnapshot, subscribe)</code> for an external store with immutable snapshots. Updates flush with a renderer commit or on the next microtask. Group synchronous changes in <code>batchBindings</code> to flush when the outermost batch returns. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/bindings.md">the binding guide</a> or explore <a href="#relay">Relay’s radio readings</a>.</p>
+        <p>Use <code>binding(getSnapshot, subscribe)</code> for an external store with immutable snapshots. Updates flush with a renderer commit or on the next microtask. Group synchronous changes in <code>batchBindings</code> to flush when the outermost batch returns. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/bindings.md">the binding guide</a> or explore <a href="#relay">Relay’s radio readings</a>.</p>
         <h2 id="gradients">Gradients</h2>
         <p><code>LinearGradient</code> draws a strip of <code>colors</code> from leading to trailing, or top to bottom with <code>vertical</code>. <code>MeshGradient</code> accepts a rectangular grid of at least two columns and two rows. Supply one color per point in row order.</p>
         <pre data-file="Background.tsx"><code>import { MeshGradient } from "@foreign-views/react";
@@ -552,7 +552,7 @@ export function Settings() {
         <h2 id="focus">Focus &amp; multiline text</h2>
         <p>Change <code>focusToken</code> to a positive number to request focus, then set it to zero to blur. Increment it for each new request. With <code>multiline</code>, the field becomes a native text editor and Return inserts a newline. Give the editor a height and provide a separate submit button.</p>
         <h2 id="controlled-input">Handling edits</h2>
-        <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/components.ts">component types</a> for all available props.</p>
+        <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/components.ts">component types</a> for all available props.</p>
       </article>
 
       <article id="lists">
@@ -637,7 +637,7 @@ export default function Hybrid() {
         </dl>
         <h2 id="web-lifecycle">Document lifecycle</h2>
         <p>Keep <code>html</code> stable and use <code>payload</code> to send changing data. Changing the markup or <code>interactive</code> reloads the page. Each view uses a nonpersistent data store, restricts navigation to the local document, and blocks external resources. Inline styles and data images are supported.</p>
-        <p>Inspect the <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> or see <a href="#lumen">Lumen’s curve editor</a>.</p>
+        <p>Inspect the <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> or see <a href="#lumen">Lumen’s curve editor</a>.</p>
       </article>
 
       <article id="metalview">
@@ -678,7 +678,7 @@ export default function Wash() {
           <dt>texture</dt><dd>Fragment texture 0 accepts an object with <code>width</code>, <code>height</code>, and <code>pixels</code>. Supply a <code>Uint8Array</code> with one byte per pixel. Sample the normalized red channel.</dd>
           <dt>particles</dt><dd>Use a <code>Float32Array</code> with four values per point at vertex buffer 1. Define <code>fvPointVertex</code> and <code>fvPointFragment</code> for an alpha-blended point pass.</dd>
         </dl>
-        <p>Keep unchanged arrays stable. Replace them when their contents change. Look at <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/relay/orbit.metal">Relay’s shader</a> for an example with a land texture and orbiting points.</p>
+        <p>Keep unchanged arrays stable. Replace them when their contents change. Look at <a href="https://github.com/851-labs/foreign-views/blob/main/apps/relay/orbit.metal">Relay’s shader</a> for an example with a land texture and orbiting points.</p>
         <h2 id="animation">Playback &amp; events</h2>
         <dl>
           <dt>paused, speed, fps</dt><dd>Pause continuous drawing, scale elapsed time, or request a frame rate. The default request is 60 FPS. The host clamps requests between 1 and 120. Changing <code>reset</code> resets the clock.</dd>
@@ -690,7 +690,7 @@ export default function Wash() {
         <h2 id="metal-input">Native pointer input</h2>
         <p>Read <code>f.pointer</code> directly in the shader. It starts at the center, follows presses and drags, and stays within the normalized view bounds. <a href="#lumen">Lumen</a> uses this path to move the artwork. Without <code>onDrag</code> or <code>onDragEnd</code>, pointer updates stay in the native view.</p>
         <p>Use <code>orbitOffset</code> to control two consecutive yaw and pitch uniforms in radians. For example, <a href="#relay">Relay</a> uses <code>orbitOffset={5}</code> and reads <code>f.params[5]</code> and <code>f.params[6]</code>. Supply both floats and choose a starting index from 0 through 14. The native view updates its frame parameters and leaves the full uniform buffer unchanged.</p>
-        <p>Change <code>interactionReset</code> to recenter the pointer and restore the supplied camera angles. Change <code>reset</code> to restart the clock too. While paused, input and parameter changes redraw the image with zero delta and preserve the frame index. See the <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/metal.md">Metal guide</a>.</p>
+        <p>Change <code>interactionReset</code> to recenter the pointer and restore the supplied camera angles. Change <code>reset</code> to restart the clock too. While paused, input and parameter changes redraw the image with zero delta and preserve the frame index. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/metal.md">Metal guide</a>.</p>
         <h2 id="export">Export a PNG</h2>
         <p>Increment a numeric <code>capture</code> token to open a save sheet for one frame. The first render never opens the sheet. <code>onCapture(filename)</code> reports the saved filename. The PNG contains the drawable at its current pixel size, without SwiftUI overlays.</p>
       </article>
@@ -721,14 +721,14 @@ bun run inspect frames
 bun run inspect events --limit 5</code></pre>
         <h2 id="inspect-access">What’s visible</h2>
         <p>The target exposes a local Unix socket for the current user. Inspection is off by default and disabled in standalone and production builds. When enabled, it starts read-only with app strings hidden. Include <code>FOREIGN_VIEWS_INSPECT_LABELS=1</code> on the target to reveal control labels and its window title. Field contents, HTML, shader source, and web messages stay hidden.</p>
-        <p>For a local test fixture, the additional <code>FOREIGN_VIEWS_INSPECT_ACTIONS=1</code> flag allows the CLI to dispatch input to mounted controls. These actions call real app handlers. Use sample data. The viewer remains read-only. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/inspector.md">the inspector reference</a> for the commands and limits.</p>
+        <p>For a local test fixture, the additional <code>FOREIGN_VIEWS_INSPECT_ACTIONS=1</code> flag allows the CLI to dispatch input to mounted controls. These actions call real app handlers. Use sample data. The viewer remains read-only. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/inspector.md">the inspector reference</a> for the commands and limits.</p>
       </article>
 
       <article id="architecture">
         <h1>Architecture</h1>
         <p>A Bun worker runs React or Solid. The shared core translates view changes into binary commands. AppKit hosts a window on the main thread, and SwiftUI lays out and draws its controls.</p>
         <h2 id="ffi">The FFI boundary</h2>
-        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libForeignViewsNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
+        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libForeignViewsNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
         <p>The host receives window settings once as JSON. The initial view tree and later changes travel in binary packets. Embedded WebKit pages have a separate string message channel.</p>
         <h2 id="button-event">Follow a button press</h2>
         <ol>
@@ -763,7 +763,7 @@ console.log(sizes);</code></pre>
         <p>Heavy JavaScript can delay state updates while native drawing continues. A synchronous commit still requires main-thread work. Opening a window directly on the main thread without the launcher uses a compatibility loop that shares time with Bun.</p>
         <h2 id="extend">Add a native view</h2>
         <p>For a new primitive, add its shared types and kind in <code>packages/core/components.ts</code> and its fields in <code>packages/core/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
-        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/ForeignViewsNative/Packet.swift">Reader</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/ForeignViewsNative/Renderer.swift">SwiftUI renderer</a></p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Packet.swift">Reader</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Renderer.swift">SwiftUI renderer</a></p>
       </article>
 
       <article id="performance">
@@ -789,7 +789,7 @@ console.log(sizes);</code></pre>
             </tbody>
           </table>
         </div>
-        <p>In this run, Solid checked 4 host nodes on a pad toggle and React checked 108. React spent less time on a full-pattern shift. Both versions mounted 234 nodes. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/comparison.md">how the two implementations differ</a>.</p>
+        <p>In this run, Solid checked 4 host nodes on a pad toggle and React checked 108. React spent less time on a full-pattern shift. Both versions mounted 234 nodes. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/comparison.md">how the two implementations differ</a>.</p>
         <h2 id="relay-load">Try Burst mode</h2>
         <pre><code>bun run relay</code></pre>
         <p>Set the fleet to <strong>10K</strong> with the search cleared and playback running. Sort the catalog by altitude. Turn on <strong>Burst</strong> and sort again. Watch the node count in the header.</p>
@@ -809,7 +809,7 @@ console.log(sizes);</code></pre>
         <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
         <h2 id="patch-size">What travels across FFI</h2>
         <p>In a separate benchmark, changing one four-byte label in a 10,000-row tree sent 23 bytes. The former whole-tree JSON path sent 3,269,512 bytes. Both incremental delivery and binary encoding contributed to the difference. The first mount still sends the entire tree.</p>
-        <p>Read the <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a>.</p>
+        <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a>.</p>
       </article>
       <nav class="pager" aria-label="Adjacent guides" hidden></nav>
     </main>
