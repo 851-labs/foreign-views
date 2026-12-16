@@ -44,9 +44,12 @@ private func supported(_ value: Any) -> Bool {
     func write<Value: Equatable & Encodable & Sendable>(_ next: Value, into context: NativeContext) {
         guard context.isMounted, revision < maxSafe, supported(next),
               let last = value as? Value, next != last else { return }
-        revision += 1
-        value = next
-        context.emit(event, next, revision: revision)
+        // An event can exceed the transport limit after escaping. Do not
+        // advance the revision unless the worker can actually acknowledge it.
+        context.emitIfAccepted(event, next, revision: revision + 1) {
+            revision += 1
+            value = next
+        }
     }
 }
 
@@ -92,10 +95,14 @@ private func supported(_ value: Any) -> Bool {
 }
 
 public extension NativeContext {
+    internal func currentValue<Value>(_ name: String, as: Value.Type) -> Value? {
+        bindings?.cell(name)?.value as? Value
+    }
+
     /// Read the latest accepted value for a native control. A pending
     /// AppKit edit wins over a worker reply to an earlier event.
     func boundValue<Value: Equatable & Encodable & Sendable>(_ name: String, fallback: Value) -> Value {
-        bindings?.cell(name)?.value as? Value ?? fallback
+        currentValue(name, as: Value.self) ?? fallback
     }
 
     func setBoundValue<Value: Equatable & Encodable & Sendable>(_ name: String, _ next: Value) {

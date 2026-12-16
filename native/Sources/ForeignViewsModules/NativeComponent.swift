@@ -23,9 +23,14 @@ import SwiftUI
 
     public func emit(_ name: String) { emit(name, Optional<Int>.none) }
     public func emit<T: Encodable>(_ name: String, _ value: T, revision: Int = 0) {
+        emitIfAccepted(name, value, revision: revision) {}
+    }
+
+    func emitIfAccepted<T: Encodable>(_ name: String, _ value: T, revision: Int, commit: () -> Void) {
         guard isMounted, (try? checkNativeValue(value)) != nil,
               let data = try? JSONEncoder().encode(Event(name: name, value: value)),
               data.count <= 4 * 1024 * 1024 else { return }
+        commit()
         enqueue(String(decoding: data, as: UTF8.self), revision)
     }
 }
