@@ -4,6 +4,7 @@ import { createRoot as reactRoot } from "@foreign-views/react";
 import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
 import { compileSolid } from "@foreign-views/solid/compiler";
 import Pulse, { windowOptions } from "../apps/pulse/App";
+import type { PulseProps } from "../apps/pulse/model";
 
 function fail(error: unknown): never { throw error; }
 
@@ -21,16 +22,16 @@ export async function pulseApps() {
   return [
     {
       name: "React", options: windowOptions,
-      create(submit: Submit): App {
+      create(submit: Submit, props: PulseProps = {}): App {
         const root = reactRoot(submit, fail);
-        return { ...root, mount: () => root.render(createElement(Pulse)) };
+        return { ...root, mount: () => root.render(createElement<PulseProps>(Pulse, props)) };
       },
     },
     {
       name: "Solid", options: app.windowOptions,
-      create(submit: Submit): App {
+      create(submit: Submit, props: PulseProps = {}): App {
         const root = solidRoot(submit, fail);
-        return { ...root, mount: () => root.render(() => createComponent(app.default, {})) };
+        return { ...root, mount: () => root.render(() => createComponent(app.default, props)) };
       },
     },
   ];

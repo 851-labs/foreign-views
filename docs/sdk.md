@@ -298,6 +298,33 @@ test("pressing Add one updates the Solid counter", async () => {
 
 See the [shared binding test](../packages/core/tests/bindings.test.tsx) for both renderers in one test. Run `bun test ./apps/pulse/tests` to compare [Pulse in React and Solid](comparison.md).
 
+### Replay time
+
+Give a component an optional [`Clock`](../packages/core/clock.ts) and default it to `systemClock`. Both `clock.after(ms, task)` and `clock.every(ms, task)` return a cancellation function. Return that function from a React effect or pass it to Solid’s `onCleanup`. In tests, import `createTestClock` from the same renderer’s testing package as `mount` so callbacks finish their updates before the next timer runs.
+
+```tsx
+import { expect, test } from "bun:test";
+import { createTestClock, mount } from "@foreign-views/react/testing";
+import Pulse from "./apps/pulse/App";
+
+test("wrap on the next sixteenth note", () => {
+  const clock = createTestClock();
+  const app = mount(<Pulse clock={clock} />);
+  try {
+    app.send("Tempo", "slider", 120);
+    app.send("Jump to step 16", "press");
+    app.send("Play", "press");
+    clock.advanceBy(124);
+    expect(app.control("Jump to step 16").sent.selected).toBe(true);
+    clock.advanceBy(1);
+    expect(app.control("Jump to step 1").sent.selected).toBe(true);
+  } finally { app.unmount(); }
+  expect(clock.pending).toBe(0);
+});
+```
+
+The clock starts at zero and advances synchronously. Callbacks scheduled for the same time run in registration order. `advanceTo(ms)` uses absolute time. Only tasks registered with this clock advance. System timers, promises, native display links and animations still follow their own schedules. Run `bun run check:inspector` to exercise the real Pulse intervals in native windows.
+
 ## Window snapshots
 
 Run `bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
@@ -306,4 +333,4 @@ Run `bun run snapshot pulse` to open a temporary development window and save it 
 
 Launch `bun run dev pulse --inspect` and run `bun run inspector` in another terminal for the native viewer, or `bun run inspect watch` for the CLI. See [the Inspector guide](inspector.md) for the data shown and optional test actions.
 
-Compose existing controls in TSX. To add a new SwiftUI primitive, define its shared props and kind in [components.ts](../packages/core/components.ts), update [the schema](../packages/core/schema.ts), and export the component from both renderers. Regenerate with `bun tools/schema.ts`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
+Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/components.ts), update [the schema](../packages/core/schema.ts), and export the component from both renderers. Regenerate with `bun tools/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.

@@ -1,8 +1,9 @@
 import { memo, useCallback, useEffect, useState } from "react";
+import { systemClock } from "@foreign-views/core";
 import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 import {
   accent, advance, beats, countPads, editPattern, initialPattern, initialTempo, ink,
-  muted, pad, type PadProps, stepDuration, stepNumber, tracks, windowSize,
+  muted, pad, type PadProps, type PulseProps, stepDuration, stepNumber, tracks, windowSize,
 } from "./model";
 
 export const windowOptions = { title: "Pulse · React", ...windowSize };
@@ -16,7 +17,7 @@ const Pad = memo(function Pad({ row, column, on, current, playing, toggle }: Pad
   </Action>;
 });
 
-export default function Pulse() {
+export default function Pulse({ clock = systemClock }: PulseProps = {}) {
   const [rows, setRows] = useState(initialPattern);
   const [tempo, setTempo] = useState(initialTempo);
   const [playing, setPlaying] = useState(false);
@@ -24,9 +25,8 @@ export default function Pulse() {
 
   useEffect(() => {
     if (!playing) return;
-    const timer = setInterval(() => setStep(advance), stepDuration(tempo));
-    return () => clearInterval(timer);
-  }, [playing, tempo]);
+    return clock.every(stepDuration(tempo), () => setStep(advance));
+  }, [clock, playing, tempo]);
 
   const togglePad = useCallback((row: number, column: number) => {
     setRows(prev => prev.map((r, i) => i !== row ? r : {

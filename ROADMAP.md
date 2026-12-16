@@ -1,17 +1,12 @@
 # Foreign Views roadmap
 
-[Up next](#up-next) · [Planned](#planned) · [Experiments](#experiments) · [Shipped](#shipped) · [Benchmark plan](docs/benchmark-plan.md) · [Native implementation plan](docs/native-plan.md)
+[Up next](#up-next) · [Experiments](#experiments) · [Shipped](#shipped) · [Benchmark plan](docs/benchmark-plan.md) · [Native implementation plan](docs/native-plan.md)
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
 ## Up next
 
-- [ ] <a name="fv-05"></a>**FV-05 · Replay interactions with a controllable clock** (medium) · **In progress**\
-  Run the same [Pulse test](apps/pulse/tests/parity.test.ts) in React and Solid without real waits. At 120 BPM, start on step 16, stay there for 124 ms, wrap to step 1 after one more millisecond and hold steady while paused. Keep live window checks for native behavior.
-
-## Planned
-
-- [ ] <a name="fv-06"></a>**FV-06 · Extend direct bindings beyond text** (medium)\
+- [ ] <a name="fv-06"></a>**FV-06 · Extend direct bindings beyond text** (medium) · **In progress**\
   Start with `disabled`, `selected` and `opacity`. In each renderer, verify that changing a [binding](docs/bindings.md) patches only its target property, repeated values produce no packet, competing writers are rejected and unmounting releases subscriptions.
 
 ## Experiments
@@ -25,6 +20,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-05"></a>**FV-05 · Replay interactions with a controllable clock**. A [controllable test clock](docs/sdk.md#replay-time) drives [the same playback sequence](apps/pulse/tests/parity.test.ts) in React and Solid, including the 124/125 ms boundary. [Real windows](tools/verify-inspector.ts) exercise the system intervals.
 - [x] <a name="fv-04"></a>**FV-04 · Describe components and diagnose invalid props**. [Component lookup](docs/sdk.md#look-up-a-component) includes handlers, examples and wire types. [Catalog tests](packages/core/tests/describe.test.ts) mount every example in React and Solid and check development diagnostics.
 - [x] <a name="fv-03"></a>**FV-03 · Explain an update in the Inspector**. [Inspector](docs/inspector.md#explain-an-update) resolves window points to native views and opt-in TSX locations. [Live checks](tools/verify-inspector.ts) trace a pad press, a keyed reorder and a replacement in React and Solid.
 - [x] <a name="fv-18"></a>**FV-18 · Generate bindings for app-owned modules**. [The module guide](docs/modules.md) builds an app from local Swift sources and generated TypeScript. [Live checks](tools/verify-modules.ts) link multiple modules, verify React and Solid events and reject an incompatible host.

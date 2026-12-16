@@ -1,4 +1,7 @@
+import type { Clock } from "@foreign-views/core";
+
 // The score is shared. Each renderer owns its own state and clock.
+export interface PulseProps { clock?: Clock }
 export const windowSize = {
   width: 826, height: 446, minWidth: 710, minHeight: 432,
   appearance: "dark", background: 0x131417,

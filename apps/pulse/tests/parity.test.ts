@@ -1,12 +1,15 @@
 import { expect, test } from "bun:test";
-import { control, input, pulseApps, snapshot, type App } from "../../../benchmarks/compare-apps";
+import { createTestClock as reactClock } from "@foreign-views/react/testing";
+import { createTestClock as solidClock } from "@foreign-views/solid/testing";
+import { control, input, pulseApps, snapshot } from "../../../benchmarks/compare-apps";
 import { tracks } from "../model";
 
 const renderers = await pulseApps();
 
 function mountPair() {
   const sizes = renderers.map(() => [] as number[]);
-  const apps = renderers.map((r, i) => r.create(packet => sizes[i].push(packet.length)));
+  const clocks = [reactClock(), solidClock()];
+  const apps = renderers.map((r, i) => r.create(packet => sizes[i].push(packet.length), { clock: clocks[i] }));
   apps.forEach(app => app.mount());
   const [react, solid] = apps.map(app => app.tree);
   const ids = apps.map(app => [...app.tree.mounted.keys()]);
@@ -31,7 +34,11 @@ function mountPair() {
   }
   const get = (label: string) => control(react, label);
   const labels = () => [...react.mounted.values()].filter(n => n.kind === "text").map(n => n.sent.text);
-  return { apps, compare, get, labels, send, unmount };
+  function advance(ms: number, packets: number) {
+    clocks.forEach(clock => clock.advanceBy(ms));
+    compare(packets);
+  }
+  return { apps, compare, get, labels, send, unmount, clocks, advance };
 }
 
 test("Pulse matches on window settings, native layout, edits and reset", () => {
@@ -112,35 +119,39 @@ test("Pulse batches continuous edits before a press and skips unchanged values",
   } finally { unmount(); }
 });
 
-// A real interval drives each implementation. Observe its first wrap from 16
-// to 1 at commit time, independently of when the other renderer's timer fires.
-async function playThroughWrap(app: App) {
-  const { tree } = app;
-  const send = (label: string) => app.dispatch([input(tree, label)]);
-  send("Jump to step 16");
-  const tick = Promise.withResolvers<unknown>();
-  const timeout = setTimeout(() => tick.reject(Error("Playhead did not wrap")), 2000);
-  tree.onCommit = () => {
-    if (control(tree, "Jump to step 1").sent.selected) tick.resolve(snapshot(tree.root));
-  };
+test("Pulse at 120 BPM wraps exactly at 125 ms, pauses and cancels a live interval on unmount", () => {
+  const { clocks, get, send, unmount, advance } = mountPair();
+  const at = (step: number) => expect(get("Jump to step " + step).sent.selected).toBeTrue();
+  const timers = (count: number) => clocks.forEach(clock => expect(clock.pending).toBe(count));
   try {
+    send("Tempo", 120);
+    send("Jump to step 16");
     send("Play");
-    const playing = snapshot(tree.root);
-    const wrapped = await tick.promise;
+    timers(1);
+    advance(124, 0);
+    at(16);
+    advance(1, 1);
+    at(1);
     send("Pause");
-    expect(control(tree, "Play").sent.label).toBe("Play");
-    return { playing, wrapped, paused: snapshot(tree.root) };
-  } finally {
-    tree.onCommit = undefined;
-    clearTimeout(timeout);
-  }
-}
+    timers(0);
+    advance(10_000, 0);
+    at(1);
 
-test("Pulse playback advances through the live interval and pauses in both renderers", async () => {
-  const { apps, unmount } = mountPair();
-  try {
-    const [react, solid] = await Promise.all(apps.map(playThroughWrap));
-    expect(react.playing).not.toStrictEqual(react.wrapped);
-    expect(react).toStrictEqual(solid);
+    send("Play");
+    advance(625, 5);
+    at(6);
+    advance(100, 0);
+    send("Tempo", 60);
+    timers(1);
+    advance(249, 0);
+    at(6);
+    advance(1, 1);
+    at(7);
+    send("Reset");
+    timers(0);
+    at(1);
+    send("Play");
+    timers(1);
   } finally { unmount(); }
+  timers(0);
 });

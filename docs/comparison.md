@@ -12,7 +12,7 @@ Follow the [Pulse walkthrough](pulse.md) to try both windows side by side. The t
 
 Run `bun test ./apps/pulse/tests/parity.test.ts`. The [tests](../apps/pulse/tests/parity.test.ts) dispatch renderer events to all 64 pads and all 16 columns. They check the layout, accepted native properties, text, handler names, node identity within each tree and packet sizes. The renderers can assign different numerical IDs, so comparison follows parent and child order. Window titles identify the frameworks. The other window settings must match.
 
-The tests also exercise mute, tempo rounding, shift, clear and reset. One check feeds two slider values and a button press into a single event batch. Repeating the resulting values must emit zero packets. A separate check starts playback at step 16, captures each timer's first update at step 1 and pauses. The timers can fire at different instants.
+The tests also exercise mute, tempo rounding, shift, clear and reset. One check feeds two slider values and a button press into a single event batch. Repeating the resulting values must emit zero packets. The [clock replay](sdk.md#replay-time) starts both apps at step 16 at 120 BPM. At 124 ms no packets have been sent since pressing Play. At 125 ms both playheads wrap to step 1 and their packets have the same size. It also checks pause, tempo changes, reset and timer cancellation after unmount. Run `bun run check:inspector` to exercise both real windows on system time.
 
 ## Measure JS work
 

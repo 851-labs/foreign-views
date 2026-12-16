@@ -1,6 +1,7 @@
 import type { RendererRoot } from "./runtime";
 import { EventID, type Kind } from "./schema";
 import type { CommitStats, Input, Instance, Submit } from "./tree";
+export { createTestClock, type TestClock } from "./test-clock";
 
 /** Build one input for a batch passed to the renderer's dispatch method. */
 export function event(node: Instance, type: keyof typeof EventID, value: string | number | boolean = 0, second = 0): Input {

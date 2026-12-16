@@ -64,6 +64,12 @@ const renderer = Reconciler({
   bindToConsole: (method: "error" | "warn", args: unknown[]) => console[method].bind(console, ...args),
 });
 
+// The test adapter uses the same synchronous priority as a discrete input.
+export function flushTestWork(run: () => void) {
+  renderer.flushSyncFromReconciler(run);
+  renderer.flushPassiveEffects();
+}
+
 let injected = false;
 export function createRoot(submit: Submit, onError: (e: unknown) => void = console.error) {
   if (!injected) {

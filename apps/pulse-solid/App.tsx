@@ -1,10 +1,11 @@
 /** @jsxImportSource @foreign-views/solid */
 import { createEffect, createSelector, createSignal, For, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
+import { systemClock } from "@foreign-views/core";
 import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/solid";
 import {
   accent, advance, beats, countPads, editPattern, initialPattern, initialTempo, ink,
-  muted, pad, type PadProps, stepDuration, stepNumber, tracks, windowSize,
+  muted, pad, type PadProps, type PulseProps, stepDuration, stepNumber, tracks, windowSize,
 } from "../pulse/model";
 
 export const windowOptions = { title: "Pulse · Solid", ...windowSize };
@@ -18,7 +19,7 @@ function Pad(props: PadProps) {
   </Action>;
 }
 
-export default function Pulse() {
+export default function Pulse(props: PulseProps = {}) {
   const [rows, setRows] = createStore(initialPattern());
   const [tempo, setTempo] = createSignal(initialTempo);
   const [playing, setPlaying] = createSignal(false);
@@ -27,8 +28,7 @@ export default function Pulse() {
 
   createEffect(() => {
     if (!playing()) return;
-    const timer = setInterval(() => setStep(advance), stepDuration(tempo()));
-    onCleanup(() => clearInterval(timer));
+    onCleanup((props.clock ?? systemClock).every(stepDuration(tempo()), () => setStep(advance)));
   });
 
   function togglePad(row: number, column: number) {
