@@ -126,7 +126,7 @@ try {
   async function compile(raw: unknown, expectedError?: RegExp) {
     const probe = file("Probe.swift");
     await writeFile(probe, generateSwift(parseModule(raw)));
-    const swift = Bun.spawn(["swiftc", "-typecheck", "-swift-version", "6", "-warnings-as-errors",
+    const swift = Bun.spawn(["xcrun", "--sdk", "macosx", "swiftc", "-typecheck", "-swift-version", "6", "-warnings-as-errors",
       "-I", "native/.build/debug", "-I", "native/.build/debug/Modules", probe], {stdout:"ignore", stderr:"pipe"});
     const diagnostics = await new Response(swift.stderr).text();
     const exit = await swift.exited;

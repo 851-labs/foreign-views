@@ -13,6 +13,6 @@ export async function buildFixture(source: string, name: string) {
   const out = (await $`swift build ${args} --show-bin-path`.text()).trim();
   const executable = resolve(dir, name);
   const file = resolve(import.meta.dir, source);
-  await $`xcrun swiftc -O -swift-version 6 -target ${process.arch === "arm64" ? "arm64" : "x86_64"}-apple-macos26.0 -I ${out} -I ${out}/Modules -L ${out} -lForeignViewsNative -Xlinker -rpath -Xlinker ${out} ${file} -o ${executable}`;
+  await $`xcrun --sdk macosx swiftc -O -swift-version 6 -target ${process.arch === "arm64" ? "arm64" : "x86_64"}-apple-macos26.0 -I ${out} -I ${out}/Modules -L ${out} -lForeignViewsNative -Xlinker -rpath -Xlinker ${out} ${file} -o ${executable}`;
   return executable;
 }

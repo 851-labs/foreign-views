@@ -17,7 +17,7 @@ export async function verifyEmbedded(exe: string, scratch: string) {
     assert.match(source, /^LinearGradient\([\s\S]+endPoint: UnitPoint[^\n]+\n\)$/);
     const test = join(scratch, "SwatchbookExport.swift");
     await Bun.write(test, "import SwiftUI\nlet example: LinearGradient = " + source + "\n");
-    await $`swiftc -typecheck ${test}`;
+    await $`xcrun --sdk macosx swiftc -typecheck ${test}`;
   } finally { clearTimeout(deadline); }
 }
 

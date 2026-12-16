@@ -97,7 +97,7 @@ try {
   }
   if (process.argv.includes("--windows")) {
     const modules = join(root, "native/.build/debug");
-    await $`swiftc -typecheck -I ${modules} -I ${join(modules,"Modules")} ${join(dir,"PanelView.swift")}`;
+    await $`xcrun --sdk macosx swiftc -typecheck -I ${modules} -I ${join(modules,"Modules")} ${join(dir,"PanelView.swift")}`;
   }
   const sizes = await $`${process.execPath} ${join(dir,"Packets.ts")}`.text();
   assert.deepEqual(JSON.parse(sizes), [46,20]);

@@ -111,3 +111,10 @@ All three paths compile with the app. No runtime selector strings, network servi
 [AppKit discovery](modules.md#discover-appkit-controls) found the same 469 class and property combinations on two installed SDKs. A separate app combined four exports, accepted 68 edits and corrected the displayed value after its source directory was removed.
 
 The [modified reading tracker](sdk.md#try-generated-swiftui-controls) uses a styled Stepper, Gauge and Toggle. A switch initially exposed separate text and an unnamed button. Grouping its accessibility children and reading the title again yielded one named control in all three renderers. [Six live checks](../tools/verify-initializers.ts) verify the switch, gauge, button state, native actions and bindings. The Swift compiler rejects unknown modifiers, unavailable styles and incompatible arguments. These checks cover selected controls. They do not certify every SwiftUI view or every assistive technology.
+
+### Use a native type on a scalar field
+
+The SDK scan found SwiftUI DatePicker and ColorPicker, but both need bindings to framework values. AppKit exposes equivalent properties on NSDatePicker and NSColorWell. Writing a fresh view class to convert one field loses much of the benefit of generating the rest of the control.
+
+- **FV-47**. Let the app supply a small Swift conversion for a declared scalar. Validate input during preflight, run native conversion on the main actor and preserve the existing two-way edit sequence. A custom type should work without changing the registry or packet format.
+- **FV-48**. Exercise the mechanism on both sides with Unix milliseconds for instants and 8-bit sRGB with alpha for colors. Keep the wire representation explicit. Check actual native controls, rejected inputs, type mismatches, compiler exports and adapter parity.
