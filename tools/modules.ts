@@ -1,15 +1,16 @@
 import { $ } from "bun";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, rename, writeFile } from "node:fs/promises";
-import { isAbsolute, join, resolve } from "node:path";
+import { lstat, mkdir, readFile, readdir, realpath, rename, writeFile } from "node:fs/promises";
+import { basename, isAbsolute, join, resolve } from "node:path";
 import {
-  generateSwift, generateTypeScript, header, parseModule, type NativeModule,
+  generateSwift, generateTypeScript, header, parseModule, type NativeModule, type LocalProduct,
 } from "@foreign-views/core/generator";
 
 const root = resolve(import.meta.dir, "..");
 const appManifest = "foreign-views.json";
 const generated = "foreign-views.generated.ts";
-type Source = { dir: string; definition: NativeModule };
+type Link = LocalProduct & { target: string };
+type Source = { dir: string; definition: NativeModule; links: Link[] };
 
 export async function loadModules(app: string): Promise<Source[]> {
   const manifest = Bun.file(join(app, appManifest));
@@ -27,7 +28,17 @@ export async function loadModules(app: string): Promise<Source[]> {
     for (const file of definition.sources) {
       if (!(await lstat(join(dir, file))).isFile()) throw Error("Expected a regular Swift file in " + dir);
     }
-    sources.push({ dir, definition });
+    const links: Link[] = [];
+    for (const { path, product } of definition.packages ?? []) {
+      const local = resolve(dir, path);
+      if (!(await Bun.file(join(local, "Package.swift")).exists()))
+        throw Error("Missing Package.swift for " + product + " in " + local);
+      const full = await realpath(local);
+      if (!(await lstat(join(full, "Package.swift"))).isFile())
+        throw Error("Expected a regular Package.swift in " + full);
+      links.push({ target: definition.module, product, path: full });
+    }
+    sources.push({ dir, definition, links });
   }
   return sources;
 }
@@ -48,16 +59,35 @@ export async function bindings(app: string, check: boolean) {
   return sources;
 }
 
-export function packageSource(names: string[]) {
+export function packageSource(names: string[], links: readonly Link[] = []) {
   const dependencies = JSON.stringify(["ForeignViewsModules", ...names]);
+  // Link by an explicit SwiftPM alias. A manifest's package display name,
+  // product name, target name and checkout directory can all be different.
+  const paths = [...new Set(links.map(link => link.path))].sort();
+  const identities = new Set<string>();
+  const packages = paths.map((path, index) => {
+    const identity = basename(path).toLowerCase();
+    if (identities.has(identity)) throw Error("Ambiguous Swift package directories named " + identity);
+    identities.add(identity);
+    if (/[\\\x00-\x1f\x7f]/.test(path)) throw Error("Unsupported character in package path");
+    return '        .package(name: "FVLocal' + index + '", path: ' + JSON.stringify(path) + '),';
+  });
+  function target(name: string) {
+    const products = links.filter(link => link.target === name).map(({ path, product }) =>
+      '.product(name: ' + JSON.stringify(product) + ', package: "FVLocal' + paths.indexOf(path) + '")').sort();
+    if (new Set(products).size !== products.length) throw Error("Duplicate local product for " + name);
+    return '        .target(name: "' + name + '", dependencies: [' +
+      ['"ForeignViewsModules"', ...products].join(", ") + ']),';
+  }
   return [
     "// swift-tools-version: 6.2",
     "import PackageDescription",
     'let package = Package(name: "LinkedHost", platforms: [.macOS(.v26)],',
     '    products: [.library(name: "ForeignViewsNative", type: .dynamic, targets: ["ForeignViewsNative"])],',
+    ...(packages.length ? ["    dependencies: [", ...packages, "    ],"] : []),
     "    targets: [",
     '        .target(name: "ForeignViewsModules"),',
-    ...names.map(n => '        .target(name: "' + n + '", dependencies: ["ForeignViewsModules"]),'),
+    ...names.map(target),
     '        .target(name: "ForeignViewsNative", dependencies: ' + dependencies + "),",
     "    ])", "",
   ].join("\n");
@@ -77,7 +107,7 @@ export async function buildModules(app: string, configuration: "debug" | "releas
   if (!sources.length) return;
   const names = sources.map(s => s.definition.module);
   const files = new Map<string, string>();
-  files.set("Package.swift", packageSource(names));
+  files.set("Package.swift", packageSource(names, sources.flatMap(s => s.links)));
   for (const target of ["ForeignViewsNative", "ForeignViewsModules"]) {
     const path = resolve(root, "native/Sources", target);
     for (const file of (await readdir(path)).sort()) {

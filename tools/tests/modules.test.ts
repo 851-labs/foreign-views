@@ -1,0 +1,67 @@
+import { expect, test } from "bun:test";
+import { mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { loadModules, packageSource } from "../modules";
+import { stageBundle } from "../bundle";
+
+test("a canonical package path has one dependency, scoped to requesting Swift targets", () => {
+  const packagePath = '/A/B "C"/Palette';
+  const link = { target: "Controls", path: packagePath, product: "Colors" };
+  const links = [link, {...link, product:"Labels"}, {...link, target:"Tools"}];
+  const names = ["Controls", "Tools", "Other"];
+  const manifest = packageSource(names, links);
+  expect(manifest).toBe(packageSource(names, [...links].reverse()));
+  expect(manifest.match(/\.package\(/g)).toHaveLength(1);
+  expect(manifest.match(/\.product\(name: "Colors"/g)).toHaveLength(2);
+  expect(manifest).toContain(JSON.stringify(packagePath));
+  expect(manifest).toContain('name: "Other", dependencies: ["ForeignViewsModules"]');
+  expect(() => packageSource(names, [link, link])).toThrow("Duplicate");
+  expect(() => packageSource(names, [link, {...link, path: "/different/palette"}])).toThrow("Ambiguous");
+});
+
+test("canonicalize sibling checkouts and report a missing manifest before invoking SwiftPM", async () => {
+  const base = await mkdtemp(join(tmpdir(), "fv-links-"));
+  try {
+    const dir = join(base, "module");
+    await mkdir(dir);
+    await Bun.write(join(base, "foreign-views.json"), '{"modules":["module"]}');
+    await Bun.write(join(dir, "Color.swift"), "// fixture");
+    await Bun.write(join(dir, "module.json"), JSON.stringify({
+      module: "Controls", sources: ["Color.swift"], packages: [{ path: "../Alias", product: "Palette" }],
+      views: [{ name: "test.color@1", type: "Swatch", kind: "swiftui", props: {}, events: {} }],
+    }));
+    await expect(loadModules(base)).rejects.toThrow("Missing Package.swift");
+    const source = join(base, "actual package");
+    await mkdir(source);
+    await symlink(source, join(base, "Alias"));
+    await Bun.write(join(source, "Package.swift"), "// fixture");
+    const [module] = await loadModules(base);
+    expect(module.links[0].path.endsWith("/actual package")).toBe(true);
+    expect(module.links[0].target).toBe("Controls");
+  } finally { await rm(base, { recursive: true }); }
+});
+
+test("publish only completed bundles and leave unrelated items intact", async () => {
+  const dir = await mkdtemp(join(tmpdir(), "fv-package-"));
+  const id = "local.foreign-views.project.Stage";
+  const app = join(dir, "Stage.app");
+  const produce = async (path: string) => {
+    await mkdir(join(path,"Contents"), {recursive:true});
+    await Bun.write(join(path, "Contents/Info.plist"), "<key>CFBundleIdentifier</key><string>" + id + "</string>");
+  };
+  try {
+    await stageBundle(app, id, produce);
+    await Bun.write(join(app, "original"), "keep");
+    await expect(stageBundle(app, id, async folder => {
+      await produce(folder);
+      throw Error("Signing failed");
+    })).rejects.toThrow("Signing failed");
+    await expect(stageBundle(app, id, async () => {})).rejects.toThrow();
+    await expect(stageBundle(app, "different", produce)).rejects.toThrow("Refusing");
+    expect(await Bun.file(join(app, "original")).text()).toBe("keep");
+    await stageBundle(app, id, produce);
+    expect(await readdir(dir)).toEqual(["Stage.app"]);
+    expect(await readdir(app)).toEqual(["Contents"]);
+  } finally { await rm(dir, {recursive:true}); }
+});

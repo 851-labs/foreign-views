@@ -252,10 +252,29 @@ meter.command("increment", 7);
 
 The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swift), [declaration](../packages/core/tests/fixtures/native/module.json) and [three working examples](../tools/verify-modules.ts) cover the whole round trip. All three return the sequence 3, 6, 0, 7.
 
+## Reuse a local Swift package
+
+Add `packages` alongside `sources` and `views` in a module's `module.json`. Each path is relative to that **module** directory. In this example, `Color Kit` and `LibraryApp` share a parent directory. The module lives in `LibraryApp/native`.
+
+```json
+"packages": [
+  { "path": "../../Color Kit", "product": "InkLabels" },
+  { "path": "../../Color Kit", "product": "TitleFormat" }
+]
+```
+
+Choose library products from the package's `Package.swift`. The module's Swift files import the targets those products expose, for example `import Swatches` and `import Formatting`. The checkout directory, package name, product name and Swift import can all be different. Two products can share a checkout. Use distinct checkout directory names for distinct packages.
+
+Restart development after editing the Swift package or its resources. SwiftPM rebuilds the dependency in place. Re-run `bun run modules` if you change the interface of a view. A package-only edit leaves the TypeScript bindings unchanged.
+
+Only link trusted packages. SwiftPM evaluates their manifests and resolves their own dependencies. The Foreign Views manifest accepts local paths. It has no field for a remote URL or branch. Keep your dependencies and their licenses with your project when sharing its sources.
+
+**Try the complete path.** Run `bun run check:swiftpm` from the SDK checkout. [The fixture](../tools/verify-swiftpm.ts) builds a standalone project with an automatic library, a dynamic library and a text resource read through `Bundle.module`. It changes both code and data, intentionally fails a build, launches the previous version and then verifies a clean release after both source directories have been removed. The [bundle builder](../tools/bundle.ts) stages SwiftPM's companion dynamic libraries in `Contents/Frameworks` and resource bundles in `Contents/Resources`.
+
 ## Compatibility and build boundary
 
 The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, binding pairs, commands, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
-[The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the named sources enter the build. Treat the selected sources as trusted native code. They run with the app's permissions. The first version supports source targets with Apple frameworks and the ForeignViewsModules contracts. External binary imports, arbitrary SwiftPM manifests, resources, entitlements and runtime plug-in loading are outside this path. Check Apple API availability in the Swift implementation.
+[The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the listed module sources and their explicit dependencies enter the build. They run with the app's permissions. The builder handles local SwiftPM products and companion resource bundles. It does not configure external binary frameworks, entitlements or runtime plug-in loading. Check Apple API availability in the Swift implementation.
 
 Run `bun run check:modules` to compile two local targets, receive a SwiftUI event, make three edits through a stepper and toggle, correct the last edit and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.

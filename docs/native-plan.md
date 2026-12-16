@@ -46,3 +46,15 @@ Testing the Mail module exposed four practical gaps for a developer building the
 - **FV-32** lets an existing Swift library participate without copying its implementation into the app. Keep dependencies explicit and exercise a real build outside the repository.
 
 All four should be usable independently. The existing demos, preflight checks and development loop must continue to work.
+
+All four paths now have working implementations. See [starter projects](sdk.md#start-an-independent-project), [menus](appkit.md#application-menus), [synchronous SwiftUI bindings](modules.md#two-way-swiftui-bindings) and [local libraries](modules.md#reuse-a-local-swift-package).
+
+## Native data and existing Swift apps
+
+The next checks address three remaining limits of the design.
+
+- **FV-33**. The initial Logbook packet carries about 7 MB for 100,000 rows. Add a paged alternative for a much larger or remote data source. Keep AppKit synchronous by serving a small local window of rows and cheap uncached placeholders. Test both kinds of table on the same records. A skip to the end should load nearby pages only.
+- **FV-34**. A typed module can take several scalars, but a route, selection or chart sample is naturally a record. Use deterministic, bounded record and array declarations with Swift and TypeScript validation. Confirm a complex type can reach a third-party control, return to TypeScript and be used from both JSX renderers. Preserve the existing fast path for scalar props.
+- **FV-35**. Some applications already have a SwiftUI entry point. Give those projects a way to host a TypeScript subtree while SwiftUI keeps control of scenes and menus. Start with a separately testable integration and the existing tree protocol. Keep the one-window Bun entry point available. Compare an actual mounted subtree and an interaction with their Bun-owned equivalents. If their trade-offs differ, document when to pick each one.
+
+The existing plan's delivery boundaries still hold. These changes use bundled local code. A Swift-owned scene is an additional integration path, independent of the normal Bun window.

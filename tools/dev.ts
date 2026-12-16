@@ -10,7 +10,12 @@ if (!(await file.exists())) throw Error("Missing entry " + entry);
 if (Bun.isMainThread) {
   const { buildModules } = await import("./modules");
   const library = await buildModules(dirname(entry), "debug");
-  if (library) process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY = library;
+  if (library) {
+    process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY = library;
+    // During development Bun owns the process. Resolve SwiftPM resources
+    // beside the host library until the app has its own Resources directory.
+    process.env.PACKAGE_RESOURCE_BUNDLE_PATH = dirname(library);
+  }
 }
 await launch(async () => {
   startHotSession();

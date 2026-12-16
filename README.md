@@ -106,7 +106,8 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:appkit-refresh` | Edit TypeScript and Metal in real windows, reject a bad build and verify handler replacement and cleanup. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
-| `bun run check:modules` | Compile two local Swift modules and test named content, commands and callbacks from TypeScript, React and Solid. |
+| `bun run check:modules` | Compile two local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
+| `bun run check:swiftpm` | Link [local Swift libraries](docs/modules.md#reuse-a-local-swift-package), change code and resources, recover from build failure and verify the moved app. |
 | `bun run check:projects` | Generate, relocate, edit, test, sign and launch all three project templates outside the checkout. |
 | `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |

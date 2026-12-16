@@ -105,3 +105,17 @@ test("SwiftUI bindings must match required scalar props one to one", () => {
     {props: {...base.props, editSequences:"number"}}])
     expect(() => parse({zoom:"onZoom"}, extra)).toThrow();
 });
+
+test("local libraries are explicit build inputs independent of the view interface", () => {
+  const parse = (packages: unknown) => parseModule({ ...input, packages });
+  const product = { path: "../../Color Kit", product: "Scheme" };
+  const mod = parse([product]);
+  expect(mod.packages).toEqual([product]);
+  expect(generateTypeScript([mod])).toBe(generateTypeScript([parseModule(input)]));
+  expect(generateSwift(mod)).toEqual(generateSwift(parseModule(input)));
+  for (const bad of [null, [], "path", [product,product], [false], [null], [{ ...product, version: "2" }],
+    [{ path: "../Lib" }], [{ ...product, product: "A\"); import Swift" }], [{ ...product, product: "ForeignViewsNative" }]])
+    expect(() => parse(bad)).toThrow();
+  for (const path of ["", " ", "/Library/test", "~/.local", "https://example.org/Foo", "file:///tmp", "a\nb", "a\\(b)"])
+    expect(() => parse([{...product, path}])).toThrow();
+});

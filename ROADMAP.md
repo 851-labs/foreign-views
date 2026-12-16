@@ -4,11 +4,16 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-32"></a>**FV-32 · Reuse an existing local Swift package** (medium) · **In progress**\
-  Let a module depend on an explicitly selected local SwiftPM product. Test a package outside the app, a changed dependency, a failed build and a standalone bundle moved away from the source.
+- [ ] <a name="fv-33"></a>**FV-33 · Page large tables on demand** (large) · **In progress**\
+  Add a data source to AppKit that requests ranges and cancels outdated reads. Bound the cache, preserve stable selection and test jump scrolling, empty data, recovery and removal. Record startup bytes and high-water usage at one million rows.
+- [ ] <a name="fv-34"></a>**FV-34 · Generate typed records and arrays for module authors** (large)\
+  Let a native extension take domain data and emit a structured result without hand-rolling JSON. Check matching decoders, invalid payloads and interface changes. Keep bulk binary data separate.
+- [ ] <a name="fv-35"></a>**FV-35 · Put a TypeScript subtree inside a Swift-owned scene** (large)\
+  Keep SwiftUI in charge of the app lifecycle and embed an interactive subtree. Verify incoming state, native input, disposal and failure handling in an independent host. Compare startup and event latency with the Bun-owned window.
 
 ## Shipped
 
+- [x] <a name="fv-32"></a>**FV-32 · Reuse an existing local Swift package**. [Local Swift packages](docs/modules.md#reuse-a-local-swift-package) can supply libraries and resources. [A separate app](tools/verify-swiftpm.ts) picked up dependency edits, retained the previous release through a failed build and launched after removal of both source trees.
 - [x] <a name="fv-31"></a>**FV-31 · Give SwiftUI modules a typed two-way binding**. [Generated SwiftUI bindings](docs/modules.md#two-way-swiftui-bindings) let [Scope](apps/scope/native/PlaybackRate.swift) use a native slider. [Three live adapters](tools/verify-modules.ts) edit and correct two fields independently. [Swift tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) cover rollback, delayed acknowledgements and removal.
 - [x] <a name="fv-30"></a>**FV-30 · Own native application menus from TypeScript**. [Native menus](docs/appkit.md#application-menus) support submenus, keyboard shortcuts and changing checked and enabled states. [Three live adapters](tools/verify-modules.ts) activate the same AppKit shortcut. [Logbook](apps/logbook/App.ts) includes File and View menus.
 - [x] <a name="fv-29"></a>**FV-29 · Start a project outside this checkout**. [Portable starters](docs/sdk.md#start-an-independent-project) come with their own SDK source. [Real window checks](tools/verify-projects.ts) move, edit and build each project, then verify and launch its bundle after removing the original.

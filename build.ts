@@ -2,6 +2,7 @@ import { $ } from "bun";
 import { mkdir } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { targets } from "./tools/targets";
+import { stageBundle, stageHost } from "./tools/bundle";
 import { buildModules } from "./tools/modules";
 
 const args = process.argv.slice(2);
@@ -23,41 +24,41 @@ if (project) {
   throw Error("Choose " + Object.keys(targets).join(", ") + ", --all or --project <app-directory>");
 }
 await $`bun tools/schema.ts --check`;
-await $`swift build --package-path native -c release`;
+let stockHostBuilt = false;
 await $`swift tools/Icons.swift ${project ? ["waveform"] : selected}`;
 
 for (const key of selected) {
   const name = project ? key : targets[key as keyof typeof targets];
   const dir = project ?? "apps/" + key;
   const entry = dir + "/main.ts";
-  const host = await buildModules(dir, "release") ?? "native/.build/release/libForeignViewsNative.dylib";
+  const host = await buildModules(dir, "release");
+  if (!host && !stockHostBuilt) {
+    await $`swift build --package-path native -c release`;
+    stockHostBuilt = true;
+  }
+  const id = (project ? "local.foreign-views.project." : "local.foreign-views.") + key;
   const app = dist && project ? resolve(project, "dist", name + ".app")
     : (project ? ".build/apps/" : "") + name + ".app";
-  const contents = app + "/Contents";
-  const exe = contents + "/MacOS/" + name;
-  const lib = contents + "/Frameworks/libForeignViewsNative.dylib";
-  for (const part of ["MacOS","Frameworks","Resources"]) await mkdir(contents + "/" + part, { recursive: true });
-  await Bun.write(contents + "/Resources/LICENSE", Bun.file("LICENSE"));
-  const icon = project ? "waveform" : key;
-  await $`iconutil -c icns .build/${icon}.iconset -o ${contents}/Resources/AppIcon.icns`;
-  // Replace the executable and library by renaming. An open window may still
-  // have the previous ones memory mapped.
-  if (project ? args.includes("--solid") : key === "pulse-solid") {
-    const { buildSolid } = await import("@foreign-views/solid/compiler");
-    await buildSolid(entry, exe + ".new");
-  } else {
-    await $`bun build --compile --production ${entry} --outfile ${exe}.new`;
-  }
-  await $`mv ${exe}.new ${exe}`;
-  const plist = (await Bun.file("Info.plist").text())
-    .replaceAll("Foreign Views", name).replace("local.foreign-views.demo",
-      (project ? "local.foreign-views.project." : "local.foreign-views.") + key);
-  await Bun.write(contents + "/Info.plist", plist);
-  await $`cp ${host} ${lib}.new`;
-  await $`mv ${lib}.new ${lib}`;
-  await $`codesign -fs - ${lib}`.quiet();
-  await $`codesign -fs - --no-strict ${app}`.quiet();
-  await $`codesign --verify --deep ${app}`;
+  await stageBundle(app, id, async staged => {
+    const contents = staged + "/Contents";
+    const exe = contents + "/MacOS/" + name;
+    for (const part of ["MacOS","Frameworks","Resources"]) await mkdir(contents + "/" + part, { recursive: true });
+    await Bun.write(contents + "/Resources/LICENSE", Bun.file("LICENSE"));
+    const icon = project ? "waveform" : key;
+    await $`iconutil -c icns .build/${icon}.iconset -o ${contents}/Resources/AppIcon.icns`;
+    if (project ? args.includes("--solid") : key === "pulse-solid") {
+      const { buildSolid } = await import("@foreign-views/solid/compiler");
+      await buildSolid(entry, exe);
+    } else {
+      await $`bun build --compile --production ${entry} --outfile ${exe}`;
+    }
+    const plist = (await Bun.file("Info.plist").text())
+      .replaceAll("Foreign Views", name).replace("local.foreign-views.demo", id);
+    await Bun.write(contents + "/Info.plist", plist);
+    await stageHost(host ?? "native/.build/release/libForeignViewsNative.dylib", contents, !!host);
+    await $`codesign -fs - --no-strict ${staged}`.quiet();
+    await $`codesign --verify --deep ${staged}`;
+  });
   console.log("Built " + app);
   if (args.includes("--open")) await $`open -n ${app}`;
 }

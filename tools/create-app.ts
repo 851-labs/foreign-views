@@ -73,7 +73,7 @@ async function collect(adapter: Adapter, name: string) {
   for (const p of packages) await sources("packages/" + p, /^(?:package\.json|.+\.tsx?)$/);
   await sources("native/Sources", /\.swift$/);
   files.set(vendor + "/native/Package.swift", packageSource([]));
-  for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/dev.ts", "tools/Icons.swift",
+  for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/dev.ts", "tools/Icons.swift",
                       "tools/schema.ts", "tools/modules.ts", "tools/targets.ts"]) await include(path);
   if (adapter === "react") await include("tools/refresh.ts");
   return files;

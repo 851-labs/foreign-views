@@ -6,7 +6,8 @@ export interface Extension extends NativeDefinition {
   type: string;
   contract: string;
 }
-export interface NativeModule { module: string; sources: string[]; views: Extension[] }
+export interface LocalProduct { path: string; product: string }
+export interface NativeModule { module: string; sources: string[]; views: Extension[]; packages?: LocalProduct[] }
 
 const types = { string: "String", number: "Double", integer: "Int", boolean: "Bool", void: "Void" };
 const swift = (t: PropType | EventType) => types[t.replace("?", "") as keyof typeof types] + (t.endsWith("?") ? "?" : "");
@@ -36,15 +37,35 @@ function dictionary<T extends string>(raw: unknown) {
 }
 
 /** Reject code-like identifiers before generating either Swift or TypeScript.
- * Only the explicitly listed Swift source files are compiled. */
+ * Module sources and any local library products are explicit build inputs. */
 export function parseModule(raw: unknown): NativeModule {
   const m = object(raw, "native module");
-  keys(m, ["module","sources","views"]);
+  keys(m, ["module","sources","views","packages"]);
   const module = identifier(m.module);
   if (!Array.isArray(m.sources) || !m.sources.length || m.sources.some(s => typeof s !== "string" ||
     !/^[a-zA-Z][a-zA-Z0-9_+-]{0,119}\.swift$/.test(s) || /^(package|main|bindings)\.swift$/i.test(s)) ||
     new Set(m.sources.map(s => s.toLowerCase())).size !== m.sources.length)
     throw Error("List distinct Swift source filenames inside " + module);
+  let packages: LocalProduct[] | undefined;
+  if (m.packages !== undefined) {
+    if (!Array.isArray(m.packages) || !m.packages.length || m.packages.length > 128)
+      throw Error("List 1–128 local Swift package products");
+    const seen = new Set<string>();
+    packages = m.packages.map(raw => {
+      const item = object(raw, "local product");
+      keys(item, ["path","product"]);
+      const { path, product } = item;
+      if (typeof path !== "string" || !path.trim() || path.length > 4096 || /^[\/~]|[\\:\x00-\x1f\x7f]/.test(path))
+        throw Error("Expected a relative path to a trusted local Swift package");
+      if (typeof product !== "string" || !/^[a-zA-Z_][a-zA-Z0-9._+-]{0,127}$/.test(product) ||
+          product === "ForeignViewsNative" || product === "ForeignViewsModules")
+        throw Error("Invalid Swift library product");
+      const key = path + "\0" + product;
+      if (seen.has(key)) throw Error("Duplicate local product " + product);
+      seen.add(key);
+      return { path, product };
+    });
+  }
   if (!Array.isArray(m.views) || !m.views.length) throw Error("Expected views in " + module);
   const views = m.views.map((item): Extension => {
     const v = object(item, "view");
@@ -69,7 +90,7 @@ export function parseModule(raw: unknown): NativeModule {
     const contract = createHash("sha256").update(JSON.stringify([v.kind, spec])).digest("hex").slice(0,32);
     return { type, kind: v.kind, ...spec, contract };
   });
-  return { module, sources: m.sources, views };
+  return { module, sources: m.sources, views, ...(packages && { packages }) };
 }
 
 export function checkNames(modules: NativeModule[]) {
