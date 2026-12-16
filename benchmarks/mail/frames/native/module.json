@@ -1,0 +1,9 @@
+{
+  "module": "WindowMeasurement",
+  "sources": ["Observer.swift", "WindowFrames.swift"],
+  "views": [{
+    "name": "benchmark.frames@1", "type": "FrameObserver", "kind": "appkit",
+    "props": { "index": "integer" },
+    "events": { "onFill": "void", "onFailure": "string", "onResult": "string" }
+  }]
+}

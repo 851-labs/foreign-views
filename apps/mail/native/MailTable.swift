@@ -13,6 +13,13 @@ struct MailMark: Decodable, Equatable {
 }
 
 @MainActor final class MailListView: NSTableView {
+    // Autoresizing an already populated document can add a full viewport
+    // to its height. Let AppKit measure the rows again when the clip resizes.
+    override func resize(withOldSuperviewSize oldSize: NSSize) {
+        super.resize(withOldSuperviewSize: oldSize)
+        if superview?.bounds.height != oldSize.height { tile() }
+    }
+
     var menuAtRow: ((Int) -> NSMenu?)?
     private var pendingFocus = false
 

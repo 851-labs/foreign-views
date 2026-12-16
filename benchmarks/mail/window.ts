@@ -81,14 +81,14 @@ launch(() => {
 
   const table = new MailTableView(tableProps(snapshot, state.selected, select, edit));
   const probe = new ProbeView({
-    stage: "boot", selection: records[0].id, status: "Ready", layout: { height: 24, fill: true },
+    stage: "boot", selection: records[0].id, status: "Ready", layout: { height: 64, fill: true },
     onStep: advance, onFailure: fail, onResult: complete,
   });
-  const children = [table, probe];
+  const children = [probe, table];
   const root = host === "appkit" ? column(children, { spacing: 0 }) : new VStack(children, { spacing: 0, grow: true, fill: true });
   const start = performance.now();
   const window = new NSWindow({
-    title: "Foreign Views · Mail · " + host, width: 400, height: 495, appearance: "dark",
+    title: "Foreign Views · Mail · " + host, width: 400, height: 535, appearance: "dark",
     background: 0x232328, host, requires: requiredViews,
   });
   window.contentView = root;

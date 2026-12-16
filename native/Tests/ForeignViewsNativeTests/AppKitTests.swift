@@ -245,3 +245,38 @@ private func edits(_ rows: [[String]], against base: Double = 1) -> Data {
     #expect((0..<table.numberOfRows).compactMap(control.key) == ["alpha","beta","gamma"])
     #expect(table.selectedRow == 2)
 }
+
+@MainActor @Test func populatedTableEndsAtLastRowAfterAttachmentAndResize() throws {
+    _ = NSApplication.shared
+    let model = Element(id: 1, kind: .native) { _,_,_,_,_,_ in }
+    let context = NativeContext(model)
+    let control = TableControl(context: context)
+    let stack = StackControl(context: context)
+    let root = WindowContent(frame: NSRect(x: 0, y: 0, width: 400, height: 535))
+    let window = NSWindow(contentRect: root.frame, styleMask: [.titled, .fullSizeContentView, .resizable],
+                          backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = root
+    defer { control.dismantle(); stack.dismantle(); window.close() }
+    let table = control.table
+    table.style = .plain
+    let header = NSTextField(labelWithString: "Ready")
+    header.heightAnchor.constraint(equalToConstant: 64).isActive = true
+    stack.update(try JSONDecoder().decode(StackControl.Options.self, from: Data(#"{"vertical":true}"#.utf8)))
+    let data = packed((0..<145).map { ["key\($0)", "Info", "Message \($0)"] })
+    let options = TableControl.Options(columnSpec: spec, revision: 1, selection: "key0", rowHeight: 80, header: false)
+    control.update(try TableControl.prepare(options, data: data, previous: nil))
+    stack.setChildren([header, control.view])
+    root.install(stack.view)
+    for height in [535, 850, 220, 535] {
+        window.setContentSize(NSSize(width: 400, height: height))
+        root.layoutSubtreeIfNeeded()
+        let last = table.rect(ofRow: 144)
+        #expect(abs(table.bounds.maxY - last.maxY) <= 1)
+        let clip = control.scroll.contentView
+        clip.scroll(to: NSPoint(x: 0, y: table.bounds.height - clip.bounds.height))
+        control.scroll.reflectScrolledClipView(clip)
+        root.layoutSubtreeIfNeeded()
+        #expect(table.visibleRect.intersects(last))
+    }
+}

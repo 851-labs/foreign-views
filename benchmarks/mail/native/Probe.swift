@@ -101,11 +101,20 @@ import QuartzCore
         self.table = table
         trial.width = table.visibleRect.width
         trial.height = table.visibleRect.height
+        try check(trial.width == 400 && trial.height == 471 && abs(table.visibleRect.minY) < 1,
+                  "Unexpected initial viewport \(table.visibleRect)")
+        try checkExtent(table)
         try check(table.view(atColumn: 0, row: 0, makeIfNecessary: false) != nil, "Empty initial window")
         events.onStep("armed")
         let reference = ProcessInfo.processInfo.environment["FOREIGN_VIEWS_MAIL_REFERENCE"] ?? ""
         lines = try JSONDecoder().decode([MailLine].self, from: Data(reference.utf8))
         try check(lines.count == table.numberOfRows, "Fixture size")
+    }
+
+    private func checkExtent(_ table: NSTableView) throws {
+        let last = table.rect(ofRow: table.numberOfRows - 1)
+        try check(abs(last.maxY - table.bounds.maxY) <= 1,
+                  "Extra rows \(last), viewport \(table.visibleRect), bounds \(table.bounds), content insets \(String(describing: table.enclosingScrollView?.contentInsets)), clip \(String(describing: table.enclosingScrollView?.contentView.bounds))")
     }
 
     private func startIdle() throws {
@@ -163,12 +172,16 @@ import QuartzCore
     /// Validate the exact requested position even in the timed pass.
     private func scroll(to index: Int) throws {
         guard let table, let scroll = table.enclosingScrollView else { throw InvalidTrial("Missing clip view") }
+        if index == 120 { try checkExtent(table) }
         let distance = table.bounds.height - table.visibleRect.height
         try check(distance > 8000, "Insufficient scroll range")
         let y = (distance * CGFloat(index) / 120).rounded()
         scroll.contentView.scroll(to: NSPoint(x: 0, y: y))
         scroll.reflectScrolledClipView(scroll.contentView)
         try display()
+        if index == 120 {
+            try check(table.visibleRect.intersects(table.rect(ofRow: table.numberOfRows - 1)), "Missing final message")
+        }
         try check(abs(table.visibleRect.minY - y) <= 1, "Clip failed to reach \(y)")
     }
 
@@ -195,7 +208,7 @@ import QuartzCore
         guard let table else { throw InvalidTrial("Missing table") }
         try check(table.numberOfRows == records.count && window?.firstResponder === table, "Count or focus changed")
         let visible = table.visibleRect, range = table.rows(in: visible)
-        try check(range.length > 0 && visible.width > 0, "No visible rows")
+        try check(range.length > 0 && visible.width > 0, "No visible rows, stage \(stage ?? "?"), selected \(selected), rect \(visible), bounds \(table.bounds), range \(range)")
         for i in range.location..<NSMaxRange(range) {
             let rect = table.rect(ofRow: i)
             guard rect.intersects(visible) else { continue }

@@ -42,7 +42,9 @@ const reference = JSON.stringify(rows.map(m => ({
 })));
 const rounds = Number(process.argv.find(arg => arg.startsWith("--rounds="))?.split("=")[1] ?? "6");
 assert(Number.isInteger(rounds) && rounds > 0 && rounds <= 100, "Use --rounds=1 through 100");
-const library = await buildModules(import.meta.dir, "release");
+const frames = process.argv.includes("--frames");
+const project = frames ? resolve(import.meta.dir, "frames") : import.meta.dir;
+const library = await buildModules(project, "release");
 assert(library);
 const environment = {
   cpu: cpus()[0].model, arch: process.arch, bun: Bun.version, macOS: command("sw_vers", "-productVersion"),
@@ -50,8 +52,9 @@ const environment = {
   referenceHash: createHash("sha256").update(reference).digest("hex"),
 };
 
-function run<T extends { host: Host }>(file: string, host: Host): T {
-  const child = Bun.spawnSync([process.execPath, resolve(import.meta.dir, file), host], {
+function run<T extends { host: Host }>(host: Host): T {
+  const file = resolve(project, "window.ts");
+  const child = Bun.spawnSync([process.execPath, file, host], {
     env: { ...process.env, NODE_ENV: "production", FOREIGN_VIEWS_MAIL_REFERENCE: reference,
       FOREIGN_VIEWS_DEVELOPMENT_LIBRARY: library, FOREIGN_VIEWS_INSPECT: "0", FOREIGN_VIEWS_TRACE: "",
       FOREIGN_VIEWS_SNAPSHOT: "" },
@@ -110,20 +113,63 @@ function summarize(trials: Trial[], host: Host) {
 }
 
 const hosts: Host[] = ["appkit", "swiftui"];
-const trials: Trial[] = [];
-for (let round = 0; round < rounds; round++) {
-  for (const host of round % 2 === 0 ? hosts : hosts.toReversed()) {
-    const t = run<Trial>("window.ts", host);
-    validate(t);
-    if (trials.length) assert.deepEqual([t.width, t.height], [trials[0].width, trials[0].height], "Mismatched viewports");
-    trials.push(t);
-    console.log("Pair", round + 1, host, t.width, "×", t.height, "·", t.visibleChecks, "visible cells · no scroll commits");
+function pairs<T extends { host: Host }>(check: (t: T) => string) {
+  const trials: T[] = [];
+  for (let index = 0; index < rounds; index++) {
+    for (const host of index % 2 === 0 ? hosts : hosts.toReversed()) {
+      const t = run<T>(host);
+      console.log("Pair", index + 1, host, "·", check(t));
+      trials.push(t);
+    }
   }
+  return trials;
 }
-const summary = hosts.map(host => summarize(trials,host));
-console.log("Times through display submission, in milliseconds. Median of per-process statistics.");
-console.table(summary.map(t => ({ host: t.host, ready: t.readyMs, idlePct: t.idleCpuPct, MiB: t.startMiB,
-  stepP95: t.steps.p95, jumpP95: t.jumps.p95, highlightP95: t.highlightMs.p95, responseP95: t.responseMs.p95 })));
-const output = resolve(import.meta.dir, "../../.build/bench/mail.json");
-await Bun.write(output, JSON.stringify({ environment, rounds, summary, trials }, null, 2) + "\n");
+
+type Observations = {
+  host: Host; firstContentMs: number; keyMs: number[]; maximumHz: number;
+  scrollTargets: number[]; changedFrames: number[];
+};
+const gaps = (times: number[]) => times.slice(1).map((value, i) => value - times[i]);
+
+function observeFrames() {
+  const trials = pairs<Observations>(t => {
+    assert(t.firstContentMs > 0 && t.keyMs.length === 60 && t.keyMs.every(ms => ms > 0));
+    assert(t.scrollTargets.length === 120 && t.changedFrames.length >= 2);
+    assert(gaps(t.changedFrames).every(g => g > 0) && gaps(t.scrollTargets).every(g => g > 0));
+    return "60 confirmed selections · " + t.changedFrames.length + " distinct scroll frames";
+  });
+  const summary = hosts.map(host => {
+    const runs = trials.filter(t => t.host === host);
+    const mid = (value: (t: Observations) => number) => round(median(runs.map(value)));
+    return {
+      host, displayHz: mid(t => 1000 / median(gaps(t.scrollTargets))), firstContentMs: mid(t => t.firstContentMs),
+      firstKeyMs: mid(t => t.keyMs[0]), keyMedianMs: mid(t => median(t.keyMs.slice(1))),
+      keyP95Ms: mid(t => quantile(t.keyMs.slice(1), .95)), distinctFrames: mid(t => t.changedFrames.length),
+      scrollGapP95Ms: mid(t => quantile(gaps(t.changedFrames), .95)),
+      maxGapMs: round(Math.max(...runs.flatMap(t => gaps(t.changedFrames)))),
+      longGaps: runs.reduce((sum,t) => sum + gaps(t.changedFrames).filter(g => g > 1.5 * median(gaps(t.scrollTargets))).length, 0),
+      totalGaps: runs.reduce((sum,t) => sum + t.changedFrames.length - 1, 0),
+    };
+  });
+  console.log("Window-server frame observations, in milliseconds. Each pass observes only its own window.");
+  console.table(summary);
+  return { summary, trials };
+}
+
+function measureSubmissions() {
+  const trials = pairs<Trial>(t => {
+    validate(t);
+    return t.width + " × " + t.height + " · " + t.visibleChecks + " visible cells · no scroll commits";
+  });
+  for (const t of trials) assert.deepEqual([t.width, t.height], [trials[0].width, trials[0].height], "Mismatched viewports");
+  const summary = hosts.map(host => summarize(trials, host));
+  console.log("Times through display submission, in milliseconds. Median of per-process statistics.");
+  console.table(summary.map(t => ({ host: t.host, ready: t.readyMs, idlePct: t.idleCpuPct, MiB: t.startMiB,
+    stepP95: t.steps.p95, jumpP95: t.jumps.p95, highlightP95: t.highlightMs.p95, responseP95: t.responseMs.p95 })));
+  return { summary, trials };
+}
+
+const result = frames ? observeFrames() : measureSubmissions();
+const output = resolve(import.meta.dir, "../../.build/bench", frames ? "mail-frames.json" : "mail.json");
+await Bun.write(output, JSON.stringify({ environment, rounds, ...result }, null, 2) + "\n");
 console.log(output);
