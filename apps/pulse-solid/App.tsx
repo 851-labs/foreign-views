@@ -1,8 +1,8 @@
 /** @jsxImportSource @foreign-views/solid */
-import { createEffect, createSelector, createSignal, For, onCleanup } from "solid-js";
+import { createEffect, createSelector, For, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
 import { systemClock } from "@foreign-views/core";
-import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/solid";
+import { Action, createHotSignal, createHotState, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/solid";
 import {
   accent, advance, beats, countPads, editPattern, initialPattern, initialTempo, ink,
   muted, pad, type PadProps, type PulseProps, stepDuration, stepNumber, tracks, windowSize,
@@ -20,10 +20,11 @@ function Pad(props: PadProps) {
 }
 
 export default function Pulse(props: PulseProps = {}) {
-  const [rows, setRows] = createStore(initialPattern());
-  const [tempo, setTempo] = createSignal(initialTempo);
-  const [playing, setPlaying] = createSignal(false);
-  const [step, setStep] = createSignal(0);
+  const [rows, setRows] = createHotState("pulse/pattern", initialPattern(), value => createStore(value),
+    ([store]) => store.map(row => ({ muted: row.muted, pads: [...row.pads] })));
+  const [tempo, setTempo] = createHotSignal("pulse/tempo", initialTempo);
+  const [playing, setPlaying] = createHotSignal("pulse/playing", false);
+  const [step, setStep] = createHotSignal("pulse/step", 0);
   const current = createSelector(step);
 
   createEffect(() => {

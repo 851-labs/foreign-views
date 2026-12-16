@@ -6,6 +6,41 @@ import { createSolidReload } from "../tools/refresh";
 
 const dev = test.skipIf(process.env.NODE_ENV === "production");
 
+dev("a Solid store transfers a plain snapshot to a fresh owner only at matching versions", () =>
+  withSessionEntry(async entry => {
+    const errors: unknown[] = [];
+    const root = solidRoot(() => {}, error => errors.push(error));
+    const reload = createSolidReload(entry, app => root.render(() => createComponent(app.default, {})));
+    async function edit(name: string, version: number) {
+      await Bun.write(entry, `
+        import { Button, createHotState } from "@foreign-views/solid";
+        import { createStore } from "solid-js/store";
+        export const windowOptions = { title: "Steps", width: 320, height: 220 };
+        export default function ${name}() {
+          const [state, set] = createHotState("score", { pads: [false] }, initial => createStore(initial),
+            ([data]) => ({ pads: [...data.pads] }), ${version});
+          return <Button onPress={() => set("pads", 0, value => !value)}>{state.pads[0] ? "On" : "Off"}</Button>;
+        }`);
+      await reload();
+    }
+    const button = () => root.tree.root.children[0];
+    const toggle = () => root.dispatch([{ id: button().id, event: EventID.press, text: "", number: 0 }]);
+    try {
+      await edit("Player", 1);
+      const initial = button();
+      toggle();
+      await edit("NewPlayer", 1);
+      expect(button()).not.toBe(initial);
+      expect(button().sent.label).toBe("On");
+      toggle();
+      expect(button().sent.label).toBe("Off");
+      toggle();
+      await edit("ThirdPlayer", 2);
+      expect(button().sent.label).toBe("Off");
+      expect(errors).toEqual([]);
+    } finally { root.unmount(); }
+  }));
+
 dev("Solid restores a signal across owner replacement and forgets disposed owners", () => withSessionEntry(async entry => {
   const errors: unknown[] = [];
   const root = solidRoot(() => {}, e => errors.push(e));

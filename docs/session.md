@@ -33,6 +33,24 @@ export const windowOptions = { title: "Draft", width: 420, height: 220 };
 
 Save as `SolidDraft.tsx`, run `bun run dev SolidDraft.tsx`, and type a sentence. Rename the function and save. The new owner restores the draft under the same key and version.
 
+### Recreate a Solid store
+
+Use `createHotState` when the live state is a store or another object tied to a Solid owner. Pass the initial data, a factory that builds the live state, and a capture function that returns a plain data snapshot. The optional fifth argument is the schema version.
+
+```ts
+import { createHotState } from "@foreign-views/solid";
+import { createStore } from "solid-js/store";
+
+const [score, set] = createHotState(
+  "score", { pads: [false, false] },
+  data => createStore(data),
+  ([state]) => ({ pads: [...state.pads] }),
+  1,
+);
+```
+
+Use this inside a component. Capture happens just before a development refresh. The factory receives the snapshot when a replacement component with the same key mounts. Copy nested arrays and keep the old owner's proxies, callbacks and timers out of the snapshot. [Pulse](../apps/pulse-solid/App.tsx) keeps its score, tempo, play state and cursor through such a replacement. Native handles can still change.
+
 ## Lifetime and resets
 
 - Use a stable, unique key per mounted value. For repeated editors include the record ID, for example `compose/${message.id}/body`. A key with multiple live readers is skipped during capture.
