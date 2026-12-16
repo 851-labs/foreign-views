@@ -1,9 +1,9 @@
 import {
-  Instance, kindsByName, type ComponentProps, type Props, type NativeDefinition, type NativeProps, type Kind,
+  Instance, kindsByName, nativeSlot, orderedSlots, type ComponentProps, type Props, type NativeDefinition, type NativeProps, type Kind,
 } from "@foreign-views/core";
 import type { Ref } from "solid-js";
 import type { JSX } from "../jsx-runtime";
-import { $PROXY, children, createRenderEffect, useContext } from "../client";
+import { $PROXY, children, createMemo, createRenderEffect, useContext } from "../client";
 import { bindChildren, Native } from "./renderer";
 
 type Views = ComponentProps<JSX.Element>;
@@ -29,7 +29,7 @@ function makeComponent<T>(name: string, kind: Kind, definition?: NativeDefinitio
       // bounds and value validate as one update. Keep event closures in JS.
       const input: Props = {};
       for (const key of Object.keys(source)) {
-        if (key !== "children" && key !== "ref") input[key] = source[key];
+        if (key !== "children" && key !== "ref" && !(definition?.slots && key === "slots")) input[key] = source[key];
       }
       if (label) input.children = label();
       if (definition) input.definition = definition;
@@ -42,7 +42,14 @@ function makeComponent<T>(name: string, kind: Kind, definition?: NativeDefinitio
     });
     if (!node) return null; // Solid routed an initial prop error to a boundary.
     // A dynamic JSX spread can acquire a children prop after mount.
-    if (!label && ("children" in source || $PROXY in source)) bindChildren(host, node, readChildren);
+    if (definition?.slots) {
+      const values = createMemo(() => orderedSlots<JSX.Element>(definition, source.slots, source.children));
+      definition.slots.forEach((name, index) => {
+        const group = new Instance(host.tree, "native", { definition: nativeSlot, name });
+        node.add(group, undefined, true);
+        bindChildren(host, group, () => values()[index][1]);
+      });
+    } else if (!label && ("children" in source || $PROXY in source)) bindChildren(host, node, readChildren);
     if (typeof props.ref === "function") props.ref(node);
     // Solid's JSX.Element type includes DOM nodes. At this boundary the
     // concrete host value is a native instance instead.

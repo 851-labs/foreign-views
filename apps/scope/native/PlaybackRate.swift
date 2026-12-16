@@ -1,4 +1,3 @@
-import ForeignViewsModules
 import SwiftUI
 
 /// This is an ordinary SwiftUI view. The popover, focus, and presentation
@@ -6,14 +5,14 @@ import SwiftUI
 struct PlaybackRate: View {
     let options: PlaybackRateOptions
     let events: PlaybackRateEvents
-    let children: NativeChildren
+    let slots: PlaybackRateSlots
     @State private var showing = false
 
     var body: some View {
         Button { showing.toggle() } label: {
             HStack(spacing: 5) {
                 Image(systemName: "speedometer")
-                children
+                slots.label
             }
         }
         .buttonStyle(.glass)
@@ -21,7 +20,7 @@ struct PlaybackRate: View {
         .help("Playback speed")
         .popover(isPresented: $showing) {
             VStack(alignment: .leading, spacing: 12) {
-                Text("Playback speed").font(.headline)
+                slots.heading
                 HStack(spacing: 6) {
                     ForEach([0.25, 0.5, 1, 1.5, 2] as [Double], id: \.self) { rate in
                         Button {

@@ -20,6 +20,14 @@ extension NativeContext {
     let state: Any
     let implementation: Implementation
     let acceptsChildren: Bool
+    var slotNames: [String] = []
+
+    func validateSlots(_ children: [Element]) throws {
+        guard !slotNames.isEmpty else { return }
+        guard children.count == slotNames.count, zip(slotNames, children).allSatisfy({ name, child in
+            (child.recipe?.state as? SlotGroup.Options)?.name == name
+        }) else { throw WireError.invalid("missing, repeated or misordered native slots") }
+    }
 }
 
 struct NativeCapability: Encodable {
@@ -64,13 +72,15 @@ struct NativeCapability: Encodable {
     }
 
     func registerSwiftUI<C: NativeSwiftComponent>(_ name: String, _ type: C.Type, contract: String? = nil) throws {
+        guard C.slotNames.isEmpty || (C.acceptsChildren && C.slotNames.count <= 64 &&
+              Set(C.slotNames).count == C.slotNames.count) else { throw WireError.invalid("invalid slot names") }
         try add(name, "swiftui", C.acceptsChildren, contract) { config, data, _ in
             guard data == nil else { throw NativeModuleError.unexpectedData }
             let options = try JSONDecoder().decode(C.Options.self, from: config)
             let implementation = NativeRecipe.Implementation.swiftUI { context, children in
                 AnyView(C.body(options, context: context, children: children))
             }
-            return NativeRecipe(state: options, implementation: implementation, acceptsChildren: C.acceptsChildren)
+            return NativeRecipe(state: options, implementation: implementation, acceptsChildren: C.acceptsChildren, slotNames: C.slotNames)
         }
     }
 
@@ -90,6 +100,10 @@ struct NativeCapability: Encodable {
         if let stamp = metadata[name]?.contract, try JSONDecoder().decode(Stamp.self, from: bytes).contract != stamp {
             throw WireError.invalid("incompatible component interface " + name)
         }
-        return try make(bytes, p.nativeData, previous?.state)
+        let recipe = try make(bytes, p.nativeData, previous?.state)
+        if let old = previous?.state as? SlotGroup.Options, (recipe.state as? SlotGroup.Options)?.name != old.name {
+            throw WireError.invalid("a mounted slot cannot change its name")
+        }
+        return recipe
     }
 }

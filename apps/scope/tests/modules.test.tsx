@@ -7,16 +7,18 @@ import { GridInk, PlaybackRate } from "../foreign-views.generated";
 import { mount } from "@foreign-views/appkit/testing";
 import App from "../App";
 
-test("generated SwiftUI wrappers accept native children and callbacks in both JSX renderers", () => {
+test("generated SwiftUI wrappers place named content and callbacks in both JSX renderers", () => {
   const Rate = reactView(PlaybackRate), SolidRate = solidView(PlaybackRate);
   const speeds: number[] = [];
   const onRate = (value: number) => { speeds.push(value); };
-  const a = react(<Rate speed={1} onRate={onRate}><Text>1×</Text></Rate>);
-  const b = solid(() => SolidRate({ speed: 1, onRate, get children() { return SolidText({ children: "1×" }); } }));
+  const a = react(<Rate speed={1} onRate={onRate} slots={{ heading: <Text>Speed</Text>, label: <Text>1×</Text> }} />);
+  const b = solid(() => SolidRate({ speed: 1, onRate, get slots() {
+    return { heading: SolidText({ children: "Speed" }), label: SolidText({ children: "1×" }) };
+  } }));
   try {
     for (const host of [a,b]) {
-      const node = host.nodes("native")[0];
-      expect(node.children[0].props.text).toBe("1×");
+      const node = host.nodes("native").find(n => n.props.nativeType === PlaybackRate.name)!;
+      expect(node.children.map(n => n.children[0].props.text)).toEqual(["1×", "Speed"]);
       host.send(node, "native", '{"name":"onRate","value":1.5}');
       expect(host.errors).toEqual([]);
     }

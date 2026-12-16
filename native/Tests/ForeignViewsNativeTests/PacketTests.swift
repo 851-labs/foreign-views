@@ -1,6 +1,7 @@
 import ForeignViewsModules
 import AppKit
 import Foundation
+import SwiftUI
 import Testing
 @testable import ForeignViewsNative
 
@@ -192,4 +193,68 @@ private func field(_ key: FieldID, _ value: String) -> [UInt8] {
     #expect(probe.stops == 1)
     tree.dispose()
     #expect(probe.stops == 1)
+}
+
+// A slot is a layout-free group, so changing its number of descendants cannot
+// steal content from the next argument to a generated SwiftUI component.
+private enum SlotPanel: NativeSwiftComponent {
+    struct Options: Decodable { }
+    static let acceptsChildren = true
+    static let slotNames = ["heading", "detail"]
+    static func body(_ options: Options, context: NativeContext, children: NativeChildren) -> some SwiftUI.View {
+        SwiftUI.GroupBox { children.content(at: 1) } label: { children.content(at: 0) }
+    }
+}
+
+@Test @MainActor func namedSlotsRejectMalformedCreatesPatchesAndSplicesAtomically() throws {
+    let registry = NativeRegistry()
+    try BuiltinModules.install(in: registry)
+    try registry.registerSwiftUI("test.panel@1", SlotPanel.self)
+    let tree = Tree(registry: registry) { _,_,_,_,_,_ in }
+    defer { tree.dispose() }
+    func name(_ s: String) -> [UInt8] { field(.nativeConfig, "{\"name\":\"\(s)\"}") }
+    func group(_ id: UInt32, _ title: String, _ children: [UInt32] = []) -> [UInt8] {
+        create(id, .native, [field(.nativeType, "foreign.slot@1"), name(title)], children)
+    }
+    func panel(_ children: [UInt32]) -> [UInt8] {
+        create(1, .native, [field(.nativeType, "test.panel@1"), field(.nativeConfig, "{}")], children)
+    }
+    let attach = splice(0,0,0,[1])
+    let title = group(2, "heading")
+    let detail = group(3, "detail")
+    for invalid in [
+        packet(title, panel([2]), attach),
+        packet(title, group(3, "heading"), panel([2,3]), attach),
+        packet(title, group(3, "oops"), panel([2,3]), attach),
+        packet(title, detail, panel([3,2]), attach),
+        packet(title, create(3,.text), panel([2,3]), attach),
+    ] {
+        #expect(throws: WireError.self) { try apply(invalid, to: tree) }
+        #expect(tree.elements.count == 1)
+    }
+    try apply(packet(title, detail, panel([2,3]), attach), to: tree)
+    let element = try #require(tree.elements[1])
+    let host = try #require(element.project().view as? SwiftUI.NSHostingView<NativeView>)
+    let heading = try #require(tree.elements[2])
+    #expect(host.fittingSize.width > 0)
+    let label = create(4,.text,[text("Counter")])
+    for invalid in [
+        packet(label, splice(2,0,0,[4]), splice(1,0,2,[3,2])),
+        packet(patch(2,[name("detail")])),
+        packet(group(5, "bad"), splice(1,1,1,[5])),
+        packet(splice(1,0,1,[])),
+    ] {
+        #expect(throws: WireError.self) { try apply(invalid, to: tree) }
+        #expect(heading.children.isEmpty)
+        #expect(element.children.map(\.id) == [2,3])
+        #expect(tree.elements.count == 4)
+        #expect(element.project().view === host)
+    }
+    try apply(packet(label, create(5,.text,[text("Unit")]), splice(2,0,0,[4,5])), to: tree)
+    #expect(heading.children.count == 2)
+    #expect(element.children.last?.id == 3)
+    #expect(host.fittingSize.width > 0)
+    try apply(packet(splice(2,0,2,[])), to: tree)
+    #expect(heading.children.isEmpty)
+    #expect(tree.elements[3]?.live == true)
 }

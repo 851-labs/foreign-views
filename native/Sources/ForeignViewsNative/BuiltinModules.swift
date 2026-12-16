@@ -1,7 +1,17 @@
 import AppKit
+import ForeignViewsModules
+import SwiftUI
+
+/// Keep fragments and conditional content inside their own named group.
+enum SlotGroup: NativeSwiftComponent {
+    struct Options: Decodable { let name: String }
+    static let acceptsChildren = true
+    static func body(_ options: Options, context: NativeContext, children: NativeChildren) -> some View { children }
+}
 
 @MainActor enum BuiltinModules {
     static func install(in registry: NativeRegistry) throws {
+        try registry.registerSwiftUI("foreign.slot@1", SlotGroup.self)
         try registry.register("appkit.stack@1", StackControl.self)
         try registry.register("appkit.split@1", SplitControl.self)
         try registry.register("appkit.spacer@1", SpacerControl.self)

@@ -2,7 +2,7 @@
   "module": "BridgeProbe",
   "sources": ["ProbeBadge.swift"],
   "views": [{
-    "name": "test.probe-badge@1", "kind": "swiftui", "type": "ProbeBadge", "children": true,
+    "name": "test.probe-badge@2", "kind": "swiftui", "type": "ProbeBadge", "slots": ["heading", "detail"],
     "props": { "seed": "integer", "prefix": "string?" },
     "events": { "onReady": "integer" }
   }]

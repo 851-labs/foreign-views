@@ -4,13 +4,12 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-23"></a>**FV-23 · Give native modules named content slots** (large) · **In progress**\
-  Generate typed slots for a SwiftUI component with separately placed content. Exercise the same extension from TypeScript, React and Solid and reject missing, duplicate and unknown slots.
-- [ ] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery** (medium)\
+- [ ] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery** (medium) · **In progress**\
   Update offline docs, check navigation, links and code examples, and verify all app signatures and launches in isolation.
 
 ## Shipped
 
+- [x] <a name="fv-23"></a>**FV-23 · Give native modules named content slots**. [Named SwiftUI slots](docs/modules.md#named-swiftui-slots) power Scope’s popover. [All three adapters](tools/verify-modules.ts) update a single slot in 21 bytes. [Wire tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) reject missing, duplicate or reordered groups before changing any views.
 - [x] <a name="fv-22"></a>**FV-22 · Preserve native edits while the worker catches up**. [Native text edits](docs/appkit.md#native-text-edits) carry a revision through [all three adapters](packages/appkit/tests/text.test.tsx). [AppKit tests](native/Tests/ForeignViewsNativeTests/TextSessionTests.swift) simulate delayed writes, selection across emoji and Japanese marked text.
 - [x] <a name="fv-21"></a>**FV-21 · Reload plain TypeScript in the same AppKit window**. [AppKit hot reload](docs/session.md#plain-typescript-and-appkit) keeps the window alive. [Live tests](tools/verify-appkit-refresh.ts) cover code, assets, errors, cleanup and Scope’s Metal shader. [Logbook](apps/logbook/tests/App.test.ts) retains a mock log and discards late file reads.
 - [x] <a name="fv-20"></a>**FV-20 · Edit AppKit rows by stable key**. [Keyed updates](docs/appkit.md#edit-by-key) have [identical packets](packages/appkit/tests/adapters.test.tsx) in all three adapters. The [native benchmark](benchmarks/edits.swift) checked selection, rollback and an untouched cell. Edits stayed at or below 291 bytes at 100,000 rows.

@@ -127,6 +127,7 @@ final class Tree {
                 if kind == .native {
                     let recipe = try registry.prepare(props, previous: nil)
                     guard recipe.acceptsChildren || children.isEmpty else { throw WireError.invalid("native leaf") }
+                    try recipe.validateSlots(children)
                     element.recipe = recipe
                 }
                 created[id] = element
@@ -163,6 +164,12 @@ final class Tree {
                     if available.remove(child) != nil, let el = created[child] { additions.append(el) }
                     else if moved.remove(child) != nil, let el = elements[child] { additions.append(el) }
                     else { throw WireError.invalid("invalid child reference") }
+                }
+                if let recipe = parent.recipe, !recipe.slotNames.isEmpty {
+                    guard newCount == recipe.slotNames.count else { throw WireError.invalid("native slot count") }
+                    var proposed = parent.children
+                    proposed.replaceSubrange(range, with: additions)
+                    try recipe.validateSlots(proposed)
                 }
                 for child in moved { if let el = elements[child] { removed.append(el) } }
                 edits.append((parent, range, additions))

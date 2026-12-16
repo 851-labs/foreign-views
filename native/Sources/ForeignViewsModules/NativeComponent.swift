@@ -69,6 +69,11 @@ public enum NativeModuleError: Error { case unexpectedData }
     }
     public let items: [Item]
     package init(items: [Item]) { self.items = items }
+    /// Generated factories address each slot in the order declared by the module.
+    public func content(at index: Int) -> AnyView {
+        guard items.indices.contains(index) else { return AnyView(EmptyView()) }
+        return items[index].content
+    }
     public var body: some View {
         ForEach(items) { $0.content }
     }
@@ -78,7 +83,12 @@ public enum NativeModuleError: Error { case unexpectedData }
     associatedtype Options: Decodable & Sendable
     associatedtype Body: View
     static var acceptsChildren: Bool { get }
+    static var slotNames: [String] { get }
     @ViewBuilder static func body(_ options: Options, context: NativeContext, children: NativeChildren) -> Body
+}
+
+public extension NativeSwiftComponent {
+    static var slotNames: [String] { [] }
 }
 
 /// Generated Swift modules see this small interface. The registry itself,

@@ -75,7 +75,7 @@ export default function App() {
       surface.set({ speed });
       multiplier.setText(speed + "×");
     },
-  }, [multiplier]);
+  }, { label: multiplier, heading: new Text("Playback speed", { weight: "semibold", size: 13 }) });
   const controls = new HStack([
     name, ratio, new Spacer(), rate, play,
     new Button({ label: "Center", variant: "glass", large: true, icon: "scope", shortcut: "cmd+0", onPress() {

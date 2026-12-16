@@ -3,6 +3,7 @@ import { table, segments } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/inspect/changes";
 import App from "../App";
+import { PlaybackRate } from "../foreign-views.generated";
 
 test("AppKit, SwiftUI and Metal update together without remounting or resending assets", () => {
   const app = mount(App());
@@ -23,6 +24,11 @@ test("AppKit, SwiftUI and Metal update together without remounting or resending 
     expect(app.labels()).toContain("83%");
     app.send("Pause", "press");
     expect(surface.props.paused).toBe(true);
+    const rate = app.nodes("native").find(n => n.props.nativeType === PlaybackRate.name)!;
+    expect(rate.children.map(n => n.children[0].props.text)).toEqual(["1×", "Playback speed"]);
+    app.send(rate, "native", JSON.stringify({ name: "onRate", value: 1.5 }));
+    expect(rate.children.map(n => n.children[0].props.text)).toEqual(["1.5×", "Playback speed"]);
+    expect(surface.props.speed).toBe(1.5);
     const before = app.commits.length;
     for (let i=0; i<120; i++) app.send(surface,"drag",i/120,0.25);
     expect(app.commits).toHaveLength(before);

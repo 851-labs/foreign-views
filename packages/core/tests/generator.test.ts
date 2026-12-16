@@ -36,3 +36,24 @@ test("the generator rejects unsafe source paths, conflicting names and unsupport
   const collision = parseModule({ ...input, views: [view,{ ...view, type:"MapPanelView", name: "other@1" }] });
   expect(() => generateSwift(collision)).toThrow("Duplicate");
 });
+
+test("named SwiftUI slots generate ordered interfaces with a distinct contract", () => {
+  const { children, ...base } = view;
+  const parse = (slots: unknown, patch: object = {}) => parseModule({ ...input, views: [{ ...base, slots, ...patch }] });
+  const entry = parse(["heading", "actions"]);
+  expect(entry.views[0].children).toBe(true);
+  expect(entry.views[0].contract).not.toBe(parseModule(input).views[0].contract);
+  expect(entry.views[0].contract).not.toBe(parse(["actions", "heading"]).views[0].contract);
+  expect(entry.views[0].contract).not.toBe(parse(["heading", "footer"]).views[0].contract);
+  expect(generateTypeScript([entry])).toContain("MapPanelSlots = NativeSlots<typeof MapPanel, View>");
+  expect(generateTypeScript([entry])).toContain("MapPanelView extends SlottedView<typeof MapPanel>");
+  const swift = generateSwift(entry);
+  expect(swift).toContain("MapPanelSlots(children)");
+  expect(swift).toContain("self.`actions` = children.content(at: 1)");
+  expect(swift).toContain('static let slotNames = ["heading","actions"]');
+  for (const bad of [[], ["same","same"], ["A"], ["a b"], ["self"], ["children"], ["a\n"], null, 1, true,
+    [false], ["nested.slot"], ["a); import AppKit"], Array.from({ length: 65 }, (_, i) => "slot" + i)])
+    expect(() => parse(bad)).toThrow();
+  for (const patch of [{ kind: "appkit" }, { children: false }, { children: true }, { name: "foreign.slot@1" }])
+    expect(() => parse(["heading"], patch)).toThrow();
+});

@@ -19,27 +19,36 @@ try {
   await bindings(dir, false);
   assert(await buildModules(dir, "debug"));
   const options = 'export const windowOptions = { title: "Module probe", width: 340, height: 200, requires: requiredViews };';
-  const entry = file("App.tsx");
-  for (const renderer of ["react","solid"]) {
+  for (const renderer of ["appkit","react","solid"]) {
+    const entry = file(renderer === "appkit" ? "App.ts" : "App.tsx");
     const isReact = renderer === "react";
-    await writeFile(entry, [
+    await writeFile(entry, (renderer === "appkit" ? [
+      'import { Text } from "@foreign-views/swiftui";',
+      'import { ProbeBadgeView, requiredViews } from "./foreign-views.generated";',
+      options, 'export default function Demo() {',
+      '  const detail = new Text(0);',
+      '  return new ProbeBadgeView({ seed: 42, onReady: n => detail.setText(n) }, { detail, heading: new Text("Label") });',
+      '}',
+    ] : [
       isReact ? 'import { useState } from "react";' : 'import { createSignal } from "solid-js";',
       'import { nativeComponent, Text } from "@foreign-views/' + renderer + '";',
       'import { ProbeBadge, requiredViews } from "./foreign-views.generated";',
       options, 'const Badge = nativeComponent(ProbeBadge);',
       'export default function Demo() {',
       '  const [value, setValue] = ' + (isReact ? "useState" : "createSignal") + '(0);',
-      '  return <Badge seed={42} onReady={setValue}><Text>{' + (isReact ? "value" : "value()") + '}</Text></Badge>;',
+      '  return <Badge seed={42} onReady={setValue} slots={{',
+      '    detail: <Text>{' + (isReact ? "value" : "value()") + '}</Text>, heading: <Text>Label</Text>,',
+      '  }} />;',
       '}',
-    ].join("\n"));
-    const cmd = [process.execPath, "tools/dev.ts", ...(isReact ? [] : ["--solid"]), entry];
+    ]).join("\n"));
+    const cmd = [process.execPath, "tools/dev.ts", ...(renderer === "solid" ? ["--solid"] : []), entry];
     await checkWindow(cmd, {}, async ({ commits, until }) => {
-      assert.equal(commits[0].nodes, 2);
+      assert.equal(commits[0].nodes, 5);
       await until(() => commits.length > 1, "SwiftUI onAppear event");
-      assert.equal(commits[1].nodes, 2);
+      assert.equal(commits[1].nodes, 5);
       assert.equal(commits[1].commands, 1);
       assert(commits[1].bytes < 50);
-      console.log(renderer, "· two linked modules · SwiftUI onAppear updated its child ·", commits[1].bytes, "bytes");
+      console.log(renderer, "· two linked modules · SwiftUI onAppear updated its detail slot ·", commits[1].bytes, "bytes");
     });
   }
   // The stock host does not include this module. Preflight should fail before
@@ -53,7 +62,7 @@ try {
     timeout: 6000, env: { ...process.env, FOREIGN_VIEWS_DEVELOPMENT_LIBRARY: undefined },
   });
   assert.notEqual(missing.exitCode, 0);
-  assert.match(missing.stderr.toString(), /Missing or incompatible native component test.probe-badge@1/);
+  assert.match(missing.stderr.toString(), /Missing or incompatible native component test.probe-badge@2/);
   console.log("Stock host refused the extension before opening the window.");
 } finally {
   await rm(dir, { recursive: true, force: true });

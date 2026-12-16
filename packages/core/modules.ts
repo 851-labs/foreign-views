@@ -10,6 +10,8 @@ export interface NativeDefinition {
   props: Readonly<Record<string, PropType>>;
   events: Readonly<Record<string, EventType>>;
   children?: boolean;
+  /** Named groups in declaration order. A group can contain any number of views. */
+  slots?: readonly string[];
   binary?: boolean;
   /** A revisioned native text delegate emits onChange with its own edit number. */
   textInput?: boolean;
@@ -50,12 +52,16 @@ type Handlers<D extends NativeDefinition> = { [K in keyof D["events"]]?: D exten
   : (value: Value<D["events"][K]>) => void };
 export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHeight" | "maxWidth" |
   "maxHeight" | "grow" | "fill" | "opacity" | "disabled" | "accessible" | "help" | "bindProps">;
+export type NativeSlots<D extends NativeDefinition, Child> =
+  D extends { slots: readonly (infer S extends string)[] } ? { [K in S]: Child } : never;
 export type NativeProps<D extends NativeDefinition, Child = never> =
   Options<D["props"]> & Handlers<D> & { layout?: NativeLayout } &
   (D extends { binary: true } ? { data?: Uint8Array } : {}) &
-  (D extends { children: true } ? { children?: Child } : {});
+  (D extends { slots: readonly string[] }
+    ? [Child] extends [never] ? {} : { slots: NativeSlots<D, Child>; children?: never }
+    : D extends { children: true } ? { children?: Child } : {});
 
-const reserved = new Set(["children", "key", "ref", "definition", "data", "layout", "bind", "sourceLocation",
+const reserved = new Set(["children", "slots", "key", "ref", "definition", "data", "layout", "bind", "sourceLocation",
   "prototype", "constructor", "__proto__", "editSequence"]);
 const sizes = new Set(["width","height","minWidth","minHeight","maxWidth","maxHeight"]);
 
@@ -65,6 +71,12 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
     throw TypeError("Invalid native component declaration");
   if (!/^[a-zA-Z][\w.-]{0,119}@[1-9][0-9]{0,5}$/.test(spec.name)) {
     throw TypeError("Use a versioned native component ID, for example app.table@1");
+  }
+  if (spec.slots !== undefined) {
+    if (!spec.children || !Array.isArray(spec.slots) || !spec.slots.length || spec.slots.length > 64 ||
+        spec.slots.some(key => typeof key !== "string" || !/^[a-z][a-zA-Z0-9_]{0,63}$/.test(key) ||
+          reserved.has(key) || key === "self") || spec.slots.length !== new Set(spec.slots).size)
+      throw TypeError("Expected distinct slot names on a container");
   }
   if (spec.textInput && (spec.events.onChange !== "string" || "revision" in spec.props))
     throw TypeError("Revisioned text inputs require a string onChange and manage their own revision");
@@ -76,7 +88,33 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
     if (!/^on[A-Z]\w*$/.test(key) || !/^(string|boolean|integer|number|void)$/.test(value))
       throw TypeError("Invalid native event " + key);
   }
-  return Object.freeze({ ...spec, props: Object.freeze({ ...spec.props }), events: Object.freeze({ ...spec.events }) });
+  return Object.freeze({ ...spec, ...(spec.slots && { slots: Object.freeze([...spec.slots]) }),
+    props: Object.freeze({ ...spec.props }), events: Object.freeze({ ...spec.events }) });
+}
+
+/** An identity boundary for a SwiftUI content group. It adds no layout or hosting view. */
+export const nativeSlot = defineNativeView({
+  name: "foreign.slot@1", props: { name: "string" }, events: {}, children: true,
+});
+
+/** Validate names before mounting any children. Object key order is irrelevant. */
+export function orderedSlots<T>(definition: NativeDefinition, slots: unknown, children?: unknown): [string, T][] {
+  const names = definition.slots;
+  if (children !== undefined) throw TypeError(definition.name + " takes slots instead of children");
+  if (!names || !slots || typeof slots !== "object" || Array.isArray(slots))
+    throw TypeError("Expected named slots for " + definition.name);
+  for (const name of Object.keys(slots))
+    if (!names.includes(name)) throw TypeError("Unknown slot " + name + " for " + definition.name);
+  const seen = new Set<unknown>();
+  return names.map(name => {
+    const value = Object.hasOwn(slots, name) ? (slots as Record<string, T>)[name] : undefined;
+    if (value == null || typeof value === "boolean") throw TypeError("Missing slot " + name + " for " + definition.name);
+    if (typeof value === "object" || typeof value === "function") {
+      if (seen.has(value)) throw TypeError("A view cannot fill two slots in " + definition.name);
+      seen.add(value);
+    }
+    return [name, value];
+  });
 }
 
 function matches(type: string, value: unknown) {

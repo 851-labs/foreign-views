@@ -1,4 +1,4 @@
-import type { NativeDefinition, NativeProps } from "./modules";
+import { nativeSlot, orderedSlots, type NativeDefinition, type NativeProps, type NativeSlots } from "./modules";
 import type { RendererRoot } from "./runtime";
 import type { Kind, Props } from "./schema";
 import { HostTree, Instance, batchBindings, type Submit } from "./tree";
@@ -35,7 +35,20 @@ export class View<P extends object = object> {
     return this;
   }
 
+  protected static slotViews(definition: NativeDefinition, slots: unknown) {
+    const pairs = orderedSlots<View>(definition, slots);
+    for (const [,view] of pairs) {
+      if (!(view instanceof View) || view.parent || view.node) throw Error("Each slot needs an unattached view");
+    }
+    return pairs.map(([name, view]) => new ModuleView(nativeSlot, { name }, [view]));
+  }
+
   setChildren(children: readonly View[]) {
+    const slots = this.definition?.slots;
+    if (slots && (slots.length !== children.length ||
+        slots.some((name, index) => children[index].definition !== nativeSlot ||
+          (children[index].props as { name?: string }).name !== name)))
+      throw Error("Use setSlot to update named content");
     if (this.definition && !this.definition.children && children.length)
       throw Error(this.definition.name + " cannot have children");
     const keep = new Set(children);
@@ -144,6 +157,19 @@ export class View<P extends object = object> {
 export class ModuleView<D extends NativeDefinition> extends View<NativeProps<D>> {
   constructor(definition: D, props: NativeProps<D>, children: readonly View[] = []) {
     super("native", props, children, definition);
+  }
+}
+
+export class SlottedView<D extends NativeDefinition & { slots: readonly string[] }> extends ModuleView<D> {
+  constructor(private readonly spec: D, props: NativeProps<D>, slots: NativeSlots<D, View>) {
+    super(spec, props, View.slotViews(spec, slots));
+  }
+
+  setSlot(name: D["slots"][number], child: View) {
+    const index = this.spec.slots.indexOf(name);
+    if (index < 0) throw Error("Unknown slot " + name + " for " + this.spec.name);
+    this.children[index].setChildren([child]);
+    return this;
   }
 }
 

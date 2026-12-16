@@ -123,6 +123,47 @@ export function Inbox({ clear }: { clear: () => void }) {
 }
 ```
 
+## Named SwiftUI slots
+
+Use slots when Swift needs to place content in different parts of its body. [Scope](../apps/scope/App.ts) supplies a speed indicator for a button and a heading for its popover. The [manifest](../apps/scope/native/module.json) uses `"slots": ["label", "heading"]` in place of `children`.
+
+The generator creates `PlaybackRateSlots` on both sides. Each Swift field contains an `AnyView` in the surrounding SwiftUI environment. The [Swift implementation](../apps/scope/native/PlaybackRate.swift) reads `slots.label` in the button and `slots.heading` in the popover.
+
+```ts
+import { Text } from "@foreign-views/swiftui";
+import { PlaybackRateView } from "./foreign-views.generated";
+
+const label = new Text("1×");
+const rate = new PlaybackRateView({
+  speed: 1,
+  onRate(speed) {
+    rate.set({ speed });
+    label.setText(speed + "×");
+  },
+}, { heading: new Text("Playback speed"), label });
+
+rate.setSlot("heading", new Text("Choose speed"));
+```
+
+The same definition accepts JSX from either renderer. Switch the import to `@foreign-views/solid` to use Solid.
+
+```tsx
+import { nativeComponent, Text } from "@foreign-views/react";
+import { PlaybackRate } from "./foreign-views.generated";
+
+const Rate = nativeComponent(PlaybackRate);
+export function Speed(props: { value: number; change: (next: number) => void }) {
+  return <Rate speed={props.value} onRate={props.change} slots={{
+    heading: <Text>Playback speed</Text>,
+    label: <Text>{props.value}×</Text>,
+  }} />;
+}
+```
+
+Declare 1–64 unique names beginning with a lowercase letter. Supply every key once. Names are checked before rendering, and object key order does not matter. A native group keeps each slot separate even when a fragment holds several children or a conditional hides them all. For empty content in JSX pass an empty fragment. In plain TypeScript wrap several views in a stack. The group itself adds no layout container or hosting view. Changing declared names or order changes the compiled contract.
+
+Run `bun run check:modules` to build [the probe](../packages/core/tests/fixtures/native), exercise each renderer and check rejection by a host missing the extension.
+
 ## AppKit lifecycle
 
 For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViewsModules/NativeComponent.swift). Set `typealias Options = YourTypeOptions`, initialize `YourTypeEvents(context: context)` and expose the retained NSView. The host owns each instance from mount through teardown.
@@ -134,7 +175,7 @@ For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViews
 
 ## Compatibility and build boundary
 
-The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, child support and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
+The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
 [The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the named sources enter the build. Treat the selected sources as trusted native code. They run with the app's permissions. The first version supports source targets with Apple frameworks and the ForeignViewsModules contracts. External binary imports, arbitrary SwiftPM manifests, resources, entitlements and runtime plug-in loading are outside this path. Check Apple API availability in the Swift implementation.
 
