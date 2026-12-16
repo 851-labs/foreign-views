@@ -1,6 +1,6 @@
 import type { NativeDefinition } from "./modules";
 import { scalar } from "./records";
-import { identifier, keys, minimumVersion, object } from "./manifest";
+import { adapted, identifier, keys, minimumVersion, object, type Adapters } from "./manifest";
 
 export type InitializerArgument = { label: string } &
   ({ value: string } | { binding: string } | { action: string } | { slot: string });
@@ -103,11 +103,11 @@ function swiftLiteral(value: Literal) {
     c => "\\u{" + c.charCodeAt(0).toString(16) + "}") + '"';
 }
 
-function call(name: string, args: ModifierArgument[]) {
+function call(name: string, args: ModifierArgument[], adapters?: Adapters) {
   const expressions = args.map(arg => {
     const prefix = arg.label === "_" ? "" : arg.label + ": ";
-    if ("value" in arg) return prefix + "options.`" + arg.value + "`";
-    if ("binding" in arg) return prefix + "bindings.`" + arg.binding + "`";
+    if ("value" in arg) return prefix + adapted(adapters,arg.value,"options.`" + arg.value + "`");
+    if ("binding" in arg) return prefix + adapted(adapters,arg.binding,"bindings.`" + arg.binding + "`",true);
     if ("action" in arg) return prefix + "{ events." + arg.action + "() }";
     if ("slot" in arg) return prefix + "{ slots.`" + arg.slot + "` }";
     if ("member" in arg) return prefix + "." + arg.member;
@@ -116,14 +116,14 @@ function call(name: string, args: ModifierArgument[]) {
   return name + "(" + expressions.join(", ") + ")";
 }
 
-export function initializerBody(type: string, init: SwiftInitializer) {
+export function initializerBody(type: string, init: SwiftInitializer, adapters?: Adapters) {
   const chain = init.modifiers ?? [];
   const args = [...init.arguments, ...chain.flatMap(m => m.arguments)];
   return [
     ...(args.some(a => "binding" in a) ? ["        let bindings = " + type + "Bindings(context, options)"] : []),
     ...(args.some(a => "action" in a) ? ["        let events = " + type + "Events(context: context)"] : []),
     ...(args.some(a => "slot" in a) ? ["        let slots = " + type + "Slots(children)"] : []),
-    "        SwiftUI." + call(init.type, init.arguments),
-    ...chain.map(m => "            ." + call(m.name, m.arguments)),
+    "        SwiftUI." + call(init.type, init.arguments, adapters),
+    ...chain.map(m => "            ." + call(m.name, m.arguments, adapters)),
   ];
 }

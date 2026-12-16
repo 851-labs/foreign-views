@@ -1,4 +1,4 @@
-import { minimumVersion } from "./manifest";
+import { adapted, adapterFor, minimumVersion, type Adapters } from "./manifest";
 import type { NativeDefinition } from "./modules";
 import { scalar } from "./records";
 
@@ -85,7 +85,8 @@ export function controlGuards(control: AppKitControl) {
   return guards.map(g => "        guard " + g + " else { throw NativeModuleError.invalidValue }");
 }
 
-export function controlBody(type: string, control: AppKitControl, bindings: NativeDefinition["bindings"], updates: string[]) {
+export function controlBody(type: string, control: AppKitControl, bindings: NativeDefinition["bindings"], updates: string[],
+                            adapters?: Adapters) {
   const bound = control.properties.find(p => Object.hasOwn(bindings ?? {}, p.value));
   const active = !!(control.action || bound);
   const lines = ["", ...(control.minimumMacOS ? ["@available(macOS " + control.minimumMacOS + ", *)"] : []),
@@ -107,7 +108,7 @@ export function controlBody(type: string, control: AppKitControl, bindings: Nati
     const destination = member(p.property);
     const source = bound === p ?
       'context.boundValue("' + p.value + '", fallback: ' + field(p.value) + ')' : field(p.value);
-    const value = p.property === "state" ? source + " ? NSControl.StateValue.on : .off" : source;
+    const value = p.property === "state" ? source + " ? NSControl.StateValue.on : .off" : adapted(adapters,p.value,source);
     lines.push("        let v" + index + " = " + value,
       "        if " + destination + " != v" + index + " { " + destination + " = v" + index + " }");
   }
@@ -117,7 +118,13 @@ export function controlBody(type: string, control: AppKitControl, bindings: Nati
       "        guard !applying, sender === control else { return }");
     if (bound) {
       const read = member(bound.property) + (bound.property === "state" ? " == .on" : "");
-      lines.push('        context.setBoundValue("' + bound.value + '", ' + read + ')');
+      const adapter = adapterFor(adapters,bound.value);
+      if (adapter) lines.push(
+        '        if let next = NativeValues.edit(' + adapter + '.self, ' + read + ', in: context, field: "' + bound.value + '"),',
+        '           next != ' + read + ' {',
+        '            applying = true', '            defer { applying = false }',
+        '            ' + read + ' = next', '        }');
+      else lines.push('        context.setBoundValue("' + bound.value + '", ' + read + ')');
     } else lines.push('        context.emit("' + control.action + '")');
     lines.push("    }", "    func dismantle() {", "        control.target = nil", "        control.action = nil", "    }");
   }

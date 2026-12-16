@@ -406,6 +406,33 @@ Each pair has its own edit number. If an older acknowledgement arrives during a 
 
 Declare up to 64 pairs per SwiftUI view. Each must match a required scalar prop with a distinct event of the same type. The generated binding emits that event automatically. Ordinary events remain available through `events`. The snapshot `revision` convention below is separate and cannot be combined with these bindings on the same component. [ProbeAdjust](../packages/core/tests/fixtures/native/ProbeAdjust.swift) shows independent integer and Boolean bindings in one view.
 
+## Convert a field to a native type
+
+The same value can have different representations in TypeScript and Swift. For example, keep volume as a percentage from 0 through 100 in the app and use a normalized `Double` on each native slider.
+
+Put [Percent.swift](../packages/core/tests/fixtures/adapters/Percent.swift) in the module’s `sources`. It implements [NativeValueAdapter](../native/Sources/ForeignViewsModules/NativeValues.swift).
+
+```swift
+import ForeignViewsModules
+
+enum Percent: NativeValueAdapter {
+    static func accepts(_ value: Int) -> Bool { (0...100).contains(value) }
+    static func decode(_ value: Int) -> Double { Double(value) / 100 }
+    static func encode(_ value: Double) -> Int? {
+        guard (0...1).contains(value) else { return nil }
+        return Int((value * 100).rounded())
+    }
+}
+```
+
+Add `"adapters": { "gain": "Percent" }` alongside `props` in the view declaration. The [complete manifest](../packages/core/tests/fixtures/adapters/module.json) uses that type with an AppKit slider, a SwiftUI slider and a SwiftUI opacity modifier. The app still sets `gain: 67` and receives integers in `onChange`.
+
+The Swift compiler checks both sides of the conversion. `accepts` is a pure check that runs before any view changes. Its default accepts every valid scalar. `decode` runs on the main actor and must handle every accepted value. `encode` runs on a native edit. Returning `nil` rejects the edit. Invalid or unencodable events never advance the field’s revision. An AppKit control reads the accepted value back immediately, including any rounding.
+
+Use an adapter on a required scalar of a generated initializer or control. An adapter name is a Swift type defined in the same module or exported by ForeignViewsModules. Only the scalar crosses the bridge. AppKit’s on/off state, min and max, step increment and tick count keep their built-in validation. Use a Swift implementation to customize those or to coordinate several fields.
+
+Run `bun run check:initializers` to compile the example and a deliberately mismatched variant. [Native tests](../native/Tests/ForeignViewsNativeTests/NativeValueTests.swift) cover rounding, invalid edits, late acknowledgements, escaped event size and view removal.
+
 ## AppKit lifecycle
 
 [Mail’s message list](mail-table.md) uses this API for a real data source, including native selection, keyboard input and recycled cells.

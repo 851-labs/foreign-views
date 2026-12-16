@@ -1,0 +1,34 @@
+{
+  "module": "Levels",
+  "sources": ["Percent.swift"],
+  "views": [
+    {
+      "name": "levels.fader@1", "type": "Fader", "kind": "appkit",
+      "props": { "gain": "integer", "maxValue": "number" },
+      "events": { "onChange": "integer" },
+      "bindings": { "gain": "onChange" },
+      "adapters": { "gain": "Percent" },
+      "control": {
+        "type": "NSSlider",
+        "properties": ["maxValue", { "property": "doubleValue", "value": "gain" }]
+      }
+    },
+    {
+      "name": "levels.mix@1", "type": "Mix", "kind": "swiftui",
+      "props": { "gain": "integer" },
+      "events": { "onChange": "integer" },
+      "bindings": { "gain": "onChange" },
+      "adapters": { "gain": "Percent" },
+      "initializer": { "type": "Slider", "arguments": [{ "label": "value", "binding": "gain" }] }
+    },
+    {
+      "name": "levels.legend@1", "type": "Legend", "kind": "swiftui",
+      "props": { "title": "string", "level": "integer" },
+      "adapters": { "level": "Percent" },
+      "initializer": {
+        "type": "Text", "arguments": [{ "label": "_", "value": "title" }],
+        "modifiers": [{ "name": "opacity", "arguments": [{ "label": "_", "value": "level" }] }]
+      }
+    }
+  ]
+}

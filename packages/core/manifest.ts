@@ -1,5 +1,5 @@
 const reserved = new Set(["ForeignViewsModules", "ForeignViewsNative", "SwiftUI", "AppKit", "Swift", "Foundation",
-  "NativeContext","NativeBindingUpdate","Binding","NativeRegistrar","NativeChildren","NativeComponent","NativeControllerComponent","NativeSwiftComponent","ForeignViewsBindings",
+  "NativeContext","NativeBindingUpdate","NativeValues","NativeValueAdapter","Binding","NativeRegistrar","NativeChildren","NativeComponent","NativeControllerComponent","NativeSwiftComponent","ForeignViewsBindings",
   "NativeService","NativeServiceOperation","NativeServiceFailure","NativeRecord","NativeFieldValue","NativeBudget","Codable","Sendable","Equatable","Encodable","Decodable",
   "String","Int","Double","Bool","Optional","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
 
@@ -21,4 +21,14 @@ export function minimumVersion(value: unknown) {
   if (typeof value !== "string" || !/^(?:2[6-9]|[3-9][0-9])\.(?:0|[1-9][0-9]?)$/.test(value))
     throw Error("Expected a minimumMacOS string such as 26.1");
   return value;
+}
+
+export type Adapters = Readonly<Record<string,string>>;
+export function adapterFor(adapters: Adapters | undefined, key: string) {
+  return adapters && Object.hasOwn(adapters,key) ? adapters[key] : undefined;
+}
+
+export function adapted(adapters: Adapters | undefined, field: string, expression: string, binding = false) {
+  const name = adapterFor(adapters, field);
+  return name ? "NativeValues." + (binding ? "binding" : "value") + "(" + name + ".self, " + expression + ")" : expression;
 }

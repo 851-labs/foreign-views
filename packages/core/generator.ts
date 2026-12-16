@@ -1,10 +1,10 @@
 import { defineNativeView, type EventType, type NativeDefinition, type PropType } from "./modules";
 import { serviceShape, type NativeServiceDefinition } from "./services";
-import type { Records } from "./records";
+import { scalar, type Records } from "./records";
 import { createHash } from "node:crypto";
 import { controlBody, controlGuards, parseControl, type AppKitControl } from "./control-generator";
 import { initializerBody, parseInitializer, type SwiftInitializer } from "./swiftui-generator";
-import { identifier, keys, object } from "./manifest";
+import { identifier, keys, object, type Adapters } from "./manifest";
 export type { SwiftInitializer, InitializerArgument, SwiftModifier, ModifierArgument } from "./swiftui-generator";
 export { controlMember } from "./control-generator";
 export type { AppKitControl } from "./control-generator";
@@ -12,6 +12,7 @@ export type { AppKitControl } from "./control-generator";
 export interface Extension extends NativeDefinition {
   initializer?: SwiftInitializer;
   control?: AppKitControl;
+  adapters?: Adapters;
   kind: "appkit" | "controller" | "swiftui";
   type: string;
   contract: string;
@@ -54,6 +55,21 @@ function nativeName(raw: unknown) {
   if (typeof raw !== "string" || raw.startsWith("appkit.") || raw.startsWith("foreign."))
     throw Error("Choose an app-specific versioned name");
   return raw;
+}
+
+function parseAdapters(input: unknown, spec: NativeDefinition, control?: AppKitControl): Adapters {
+  const adapters = dictionary<string>(input);
+  if (!Object.keys(adapters).length || Object.keys(adapters).length > 64)
+    throw Error("Use 1–64 native value adapters");
+  for (const [key, name] of Object.entries(adapters)) {
+    identifier(name);
+    if (!Object.hasOwn(spec.props,key) || !scalar(spec.props[key]))
+      throw Error("An adapter requires a declared, non-optional scalar prop for " + key);
+    const property = control?.properties.find(p => p.value === key)?.property;
+    if (property && ["state","minValue","maxValue","increment","numberOfTickMarks"].includes(property))
+      throw Error("AppKit already validates " + property + " in the native property type");
+  }
+  return adapters;
 }
 
 function parseService(raw: unknown): Service {
@@ -108,7 +124,7 @@ export function parseModule(raw: unknown): NativeModule {
   if (!Array.isArray(entries) || (!entries.length && !services)) throw Error("Expected views or services in " + module);
   const views = entries.map((item): Extension => {
     const v = object(item, "view");
-    keys(v, ["type","kind","name","props","events","children","binary","slots","commands","bindings","records","initializer","control"]);
+    keys(v, ["type","kind","name","props","events","children","binary","slots","commands","bindings","records","initializer","control","adapters"]);
     const type = identifier(v.type);
     if (v.kind !== "appkit" && v.kind !== "controller" && v.kind !== "swiftui")
       throw Error("Expected appkit, controller or swiftui for " + type);
@@ -134,8 +150,12 @@ export function parseModule(raw: unknown): NativeModule {
       ...(v.bindings !== undefined && { bindings: dictionary<string>(v.bindings) }),
       ...(v.commands !== undefined && { commands: dictionary<EventType>(v.commands) }) });
     if (v.initializer !== undefined && v.kind !== "swiftui") throw Error("Only SwiftUI views support initializers");
-    const view = v.initializer !== undefined ? { ...spec, initializer: parseInitializer(v.initializer, spec) }
-      : v.control !== undefined ? { ...spec, control: parseControl(v.control,spec) } : spec;
+    const initializer = v.initializer === undefined ? undefined : parseInitializer(v.initializer,spec);
+    const control = v.control === undefined ? undefined : parseControl(v.control,spec);
+    if (v.adapters !== undefined && !initializer && !control)
+      throw Error("Declare adapters on generated SwiftUI initializers or AppKit controls");
+    const adapters = v.adapters === undefined ? undefined : parseAdapters(v.adapters,spec,control);
+    const view = { ...spec, ...(initializer && {initializer}), ...(control && {control}), ...(adapters && {adapters}) };
     const contract = interfaceStamp(v.kind, view);
     return { type, kind: v.kind, ...view, contract };
   });
@@ -177,7 +197,7 @@ export function generateTypeScript(modules: NativeModule[]) {
     ...(views.length ? ["type NativeProps", "type View"] : []),
   ];
   const lines = [header, 'import { ' + symbols.join(", ") + ' } from "@foreign-views/core";'];
-  for (const { type, kind, initializer, control, ...spec } of views) {
+  for (const { type, kind, initializer, control, adapters, ...spec } of views) {
     lines.push("", "export const " + type + " = defineNativeView(" + JSON.stringify(spec, null, 2) + ");",
       ...Object.keys(spec.records ?? {}).map(name => "export type " + type + name +
         " = NativeRecord<typeof " + type + ", " + JSON.stringify(name) + ">;"),
@@ -232,14 +252,18 @@ export function generateSwift(m: NativeModule) {
     }
     lines.push("        default: throw NativeModuleError.invalidCommand", "        }", "    }", "}");
   }
-  for (const { type, kind, children, slots, props, events, commands, bindings, records, initializer, control } of m.views) {
+  for (const { type, kind, children, slots, props, events, commands, bindings, records, initializer, control, adapters } of m.views) {
     const swift = (t: PropType | EventType) => swiftType(t, type);
     writeRecords(type, records);
-    const validate = !!control || Object.values(props).some(value => /^[A-Z]|\[\]|^integer/.test(value));
+    const validate = !!control || !!adapters || Object.values(props).some(value => /^[A-Z]|\[\]|^integer/.test(value));
     lines.push("", "struct " + type + "Options: Decodable, Sendable" + (validate ? ", NativeFieldValue" : "") + " {");
     for (const [key, value] of Object.entries(props)) lines.push("    let `" + key + "`: " + swift(value));
     if (bindings) lines.push("    let editSequences: [String: Int]?");
-    if (validate) validator(props, false, control ? controlGuards(control) : []);
+    if (validate) validator(props, false, [
+      ...(control ? controlGuards(control) : []),
+      ...Object.entries(adapters ?? {}).map(([key,name]) =>
+        "        try NativeValues.validate(" + name + ".self, self.`" + key + "`)"),
+    ]);
     lines.push("}", "", "@MainActor struct " + type + "Events {", "    let context: NativeContext");
     for (const [key,value] of Object.entries(events)) {
       // Only the generated Binding can produce a revisioned edit.
@@ -289,7 +313,7 @@ export function generateSwift(m: NativeModule) {
           "            NativeBindingUpdate(" + JSON.stringify(key) + ", options.`" + key + "`, event: " +
           JSON.stringify(event) + ", revision: options.editSequences?[" + JSON.stringify(key) + "]),"),
         "        ]", "    }"] : [];
-    if (control) lines.push(...controlBody(type,control,bindings,updates));
+    if (control) lines.push(...controlBody(type,control,bindings,updates,adapters));
     const os = initializer?.minimumMacOS;
     if (kind === "swiftui") lines.push("", ...(os ? ["@available(macOS " + os + ", *)"] : []),
       "@MainActor private enum " + type + "Factory: NativeSwiftComponent {",
@@ -297,7 +321,7 @@ export function generateSwift(m: NativeModule) {
       ...(slots ? ["    static let slotNames = " + JSON.stringify(slots)] : []),
       ...updates,
       "    static func body(_ options: " + type + "Options, context: NativeContext, children: NativeChildren) -> some View {",
-      ...(initializer ? initializerBody(type, initializer) : [
+      ...(initializer ? initializerBody(type, initializer, adapters) : [
         "        " + type + "(options: options, events: " + type + "Events(context: context)" +
           (bindings ? ", bindings: " + type + "Bindings(context, options)" : "") +
           (slots ? ", slots: " + type + "Slots(children)" : children ? ", children: children" : "") + ")",

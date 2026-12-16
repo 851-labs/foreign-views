@@ -7,6 +7,7 @@ import { bindings, buildModules } from "./modules";
 import { checkWindow } from "./window-check";
 import { reading } from "./reading";
 import readingModule from "./reading-module.json";
+import adapters from "../packages/core/tests/fixtures/adapters/module.json";
 
 const common = `
 import { nativeCapabilities, supportsNativeView } from "@foreign-views/core";
@@ -123,11 +124,11 @@ try {
   await bindings(dir, false);
   await buildModules(dir, "debug");
 
-  async function compile(raw: unknown, expectedError?: RegExp) {
+  async function compile(raw: unknown, expectedError?: RegExp, sources: string[] = []) {
     const probe = file("Probe.swift");
     await writeFile(probe, generateSwift(parseModule(raw)));
     const swift = Bun.spawn(["xcrun", "--sdk", "macosx", "swiftc", "-typecheck", "-swift-version", "6", "-warnings-as-errors",
-      "-I", "native/.build/debug", "-I", "native/.build/debug/Modules", probe], {stdout:"ignore", stderr:"pipe"});
+      "-I", "native/.build/debug", "-I", "native/.build/debug/Modules", probe, ...sources], {stdout:"ignore", stderr:"pipe"});
     const diagnostics = await new Response(swift.stderr).text();
     const exit = await swift.exited;
     if (expectedError) {
@@ -135,6 +136,12 @@ try {
       assert.match(diagnostics, expectedError);
     } else assert.equal(exit, 0, diagnostics);
   }
+  const types = [file(fixtures + "adapters/Percent.swift")];
+  await compile(adapters, undefined, types);
+  const mismatch = structuredClone(adapters);
+  mismatch.views[0].props.gain = "number";
+  mismatch.views[0].events!.onChange = "number";
+  await compile(mismatch,/cannot convert value of type.*Double/,types);
   const raw = await Bun.file(file(controls + "/module.json")).json();
   const init = raw.views[0].initializer;
   init.arguments[0].label = "incorrectArgument";
