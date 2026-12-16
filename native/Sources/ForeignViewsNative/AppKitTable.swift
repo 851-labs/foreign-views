@@ -136,7 +136,11 @@ final class TableRecords {
         let filtering = old?.query != options.query || old?.filterColumn != options.filterColumn
             || old?.filterValue != options.filterValue
         let reload = filtering || next.records !== state?.records || columnsChanged || old?.reuse != options.reuse
-        let selected = key(table.selectedRow)
+        let oldRow = table.selectedRow
+        let selected = key(oldRow)
+        // Keep a visible selection in view when the model moves its row. A
+        // user who scrolled away should keep their current reading position.
+        let followed = reload && selected != nil && table.visibleRect.intersects(table.rect(ofRow: oldRow))
         let requested = old?.selection != options.selection || old?.revealToken != options.revealToken
         state = next
         if columnsChanged {
@@ -172,7 +176,7 @@ final class TableRecords {
             let wanted = requested ? options.selection : (selected ?? options.selection)
             if let row = position(wanted) {
                 if table.selectedRow != row { table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) }
-                if requested || filtering { table.scrollRowToVisible(row) }
+                if requested || filtering || (followed && row != oldRow) { table.scrollRowToVisible(row) }
             } else if options.selectFirst == true && numberOfRows(in: table) > 0 {
                 table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
                 table.scrollRowToVisible(0)

@@ -100,6 +100,49 @@ private let encoded = packed(sample)
     #expect(control.key(0) == nil)
 }
 
+@MainActor @Test func tableReordersKeepVisibleSelectionAndRespectManualScrolling() throws {
+    _ = NSApplication.shared
+    let model = Element(id: 1, kind: .native) { _,_,_,_,_,_ in }
+    let control = TableControl(context: NativeContext(model))
+    let table = control.table
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 344, height: 186),
+                          styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = control.view
+    defer { control.dismantle(); window.close() }
+    let data = (0..<100).map { ["key\($0)", "Info", "Record \($0)"] }
+    var state: TableControl.State?
+    func apply(_ records: [[String]]) throws {
+        let options = TableControl.Options(columnSpec: spec, revision: (state?.options.revision ?? 0) + 1, selection: "key1")
+        let next = try TableControl.prepare(options, data: packed(records), previous: state)
+        control.update(next)
+        state = next
+        control.view.layoutSubtreeIfNeeded()
+    }
+    try apply(data)
+    #expect(window.makeFirstResponder(table))
+    // AppKit can return lightweight row proxies. Keep them opaque, like
+    // an accessibility client, instead of downcasting each to a row view.
+    let accessible: NSView = table
+    let rows = try #require(accessible.accessibilityRows())
+    #expect(rows.count == 100)
+    accessible.setAccessibilitySelectedRows([rows[2]])
+    #expect(control.key(table.selectedRow) == "key2")
+    try apply(data.reversed())
+    #expect(table.selectedRow == 97)
+    #expect(table.visibleRect.intersects(table.rect(ofRow: 97)))
+    #expect(control.key(table.selectedRow) == "key2")
+    #expect(accessible.accessibilitySelectedRows()?.count == 1)
+    table.scrollRowToVisible(51)
+    control.view.layoutSubtreeIfNeeded()
+    #expect(!table.visibleRect.intersects(table.rect(ofRow: 97)))
+    try apply(data)
+    #expect(table.selectedRow == 2)
+    #expect(table.visibleRect.intersects(table.rect(ofRow: 51)))
+    #expect(!table.visibleRect.intersects(table.rect(ofRow: 2)))
+    #expect(window.firstResponder === table)
+}
+
 @MainActor @Test func nativeContainerFillsBoundsAndReordersChildrenInPlace() throws {
     _ = NSApplication.shared
     let model = target()

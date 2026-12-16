@@ -51,6 +51,8 @@ Use unique, stable string keys. A snapshot has a row count, a column count and a
 
 The native data source owns the decoded snapshot and a lowercase search index. It supplies cells synchronously, reuses views and handles keyboard navigation. Search scans that index locally. Exact filters use `filterColumn` and `filterValue`. `onSelect` returns the current key or an empty string for no selection. `selectFirst` picks the first match if the previous key is missing. A deliberate `reveal` scrolls even when the key is unchanged. `replaceRows` swaps the entire dataset and advances the revision, so events from an earlier dataset are ignored.
 
+AppKit reuses rows by default. Pass `reuse: false` for comparison. The [recycling experiment](recycling.md) checks visible cells, keyboard input, accessibility values and stale events in both modes. Reordering follows the selected key when it was visible and respects a user who has already scrolled away.
+
 The memory cost of the snapshot, decoded strings and index scales with the data. The mounted view tree does not. [Tests](../apps/logbook/tests/App.test.ts) load 100,000 records and check that filtering and selection leave the binary dataset alone.
 
 ## Try Logbook with a file

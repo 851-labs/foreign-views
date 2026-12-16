@@ -1,18 +1,23 @@
 # Foreign Views roadmap
 
-[Experiments](#experiments) · [Shipped](#shipped) · [Benchmark plan](docs/benchmark-plan.md) · [Native implementation plan](docs/native-plan.md)
+[Native APIs](#native-apis) · [Shipped](#shipped) · [Benchmark plan](docs/benchmark-plan.md) · [Native implementation plan](docs/native-plan.md)
 
-Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
+## Native APIs
 
-## Experiments
-
-**P2** · Measure the benefit before adoption.
-
-- [ ] <a name="fv-08"></a>**FV-08 · Evaluate native row recycling** (large) · **In progress**\
-  Compare scrolling with and without native view reuse for different messages under the same workload. Check focus, selection, VoiceOver and Switch Control. An old callback must never act on the new message. Keep the existing path if the benefit is negligible or accessibility regresses.
+- [ ] <a name="fv-20"></a>**FV-20 · Edit AppKit rows by stable key** (large) · **In progress**\
+  Change one record in a 100,000-row table without transmitting the snapshot. Cover batching, stale revisions, search, validation before mutation, remounts, focus and view identity. Measure the actual packet and native work.
+- [ ] <a name="fv-21"></a>**FV-21 · Reload plain TypeScript in the same AppKit window** (large)\
+  Watch the imported graph. Change a live handler and an asset, recover from a failing edit, check opt-in state and cleanup, and keep the window alive throughout.
+- [ ] <a name="fv-22"></a>**FV-22 · Preserve native edits while the worker catches up** (medium)\
+  Simulate delayed search and editor responses. Protect the current text, selection and marked text. Check that an intentional programmatic replacement still works.
+- [ ] <a name="fv-23"></a>**FV-23 · Give native modules named content slots** (large)\
+  Generate typed slots for a SwiftUI component with separately placed content. Exercise the same extension from TypeScript, React and Solid and reject missing, duplicate and unknown slots.
+- [ ] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery** (medium)\
+  Update offline docs, check navigation, links and code examples, and verify all app signatures and launches in isolation.
 
 ## Shipped
 
+- [x] <a name="fv-08"></a>**FV-08 · Evaluate native row recycling**. [Ten native runs](docs/recycling.md) measured keyboard input, layout and cell reuse. The table follows a visible selection through a reorder. Mail keeps its current list pending hands-on VoiceOver and Switch Control checks.
 - [x] <a name="fv-07"></a>**FV-07 · Try compiling static JSX subtrees**. [Pulse results](docs/static-jsx.md) cover both renderers, 94 inputs, four live edits and 21 paired rounds. Keep the compiler isolated. The small savings did not reduce wire traffic.
 - [x] <a name="fv-19"></a>**FV-19 · Link native benchmark fixtures to the complete host**. [Swift benchmarks](benchmarks/native.ts) build an isolated, optimized copy of the complete host. The [bridge check](benchmarks/run.tsx) confirms a 23-byte patch for 1 through 10,000 rows.
 - [x] <a name="fv-06"></a>**FV-06 · Extend direct bindings beyond text**. [Control bindings](docs/bindings.md#bind-a-control) update disabled, selected and opacity directly. [Tests](packages/core/tests/property-bindings.test.tsx) verify per-property packets, ownership, errors and cleanup. [AppKit](packages/appkit/tests/views.test.ts) supports layout bindings.
