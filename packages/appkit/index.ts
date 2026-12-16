@@ -5,6 +5,7 @@ export { nativeCapabilities, supportsNativeView, type NativeCapability } from "@
 export type { NativeProps, NativeLayout, NativeDefinition, NativeSlots, NativeCommand, NativeHandle, TextEdit, WindowOptions } from "@foreign-views/core";
 export * from "./controls";
 export * from "./table";
+export * from "./paged";
 export { createHotState, onHotDispose } from "./session";
 
 /** Create the window on the worker inside launch(). One window per process. */

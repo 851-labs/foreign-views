@@ -1,14 +1,6 @@
 import ForeignViewsModules
 import AppKit
 
-struct TableColumn: Decodable, Equatable {
-    let title: String
-    let width: CGFloat
-    let minWidth: CGFloat?
-    let mono, secondary, bold: Bool?
-    let colors: [String: Int]?
-}
-
 @MainActor final class TableControl: NSObject, NativeComponent, NSTableViewDataSource, NSTableViewDelegate {
     struct Options: Decodable {
         let columnSpec: String
@@ -30,13 +22,7 @@ struct TableColumn: Decodable, Equatable {
               (12...1024).contains(options.rowHeight ?? 28) else { throw WireError.invalid("invalid table configuration") }
         let columns: [TableColumn]
         if let previous, previous.options.columnSpec == options.columnSpec { columns = previous.columns }
-        else {
-            columns = try JSONDecoder().decode([TableColumn].self, from: Data(options.columnSpec.utf8))
-            guard (1...64).contains(columns.count), columns.allSatisfy({ column in
-                let minimum = column.minWidth ?? 24
-                return minimum >= 1 && column.width >= minimum && column.width <= 100_000
-            }) else { throw WireError.invalid("invalid columns") }
-        }
+        else { columns = try TableColumn.decode(options.columnSpec) }
         if let col = options.filterColumn, !columns.indices.contains(col) { throw WireError.invalid("filter column") }
         let records: TableRecords
         if let previous, previous.records.bytes == data, columns.count == previous.columns.count,
@@ -169,16 +155,7 @@ struct TableColumn: Decodable, Equatable {
         let followed = reload && selected != nil && table.visibleRect.intersects(table.rect(ofRow: oldRow))
         let requested = old?.selection != options.selection || old?.revealToken != options.revealToken
         state = next
-        if columnsChanged {
-            for column in table.tableColumns { table.removeTableColumn(column) }
-            for (n, spec) in next.columns.enumerated() {
-                let column = NSTableColumn(identifier: NSUserInterfaceItemIdentifier("c" + String(n)))
-                column.title = spec.title
-                column.minWidth = spec.minWidth ?? 24
-                column.width = spec.width
-                table.addTableColumn(column)
-            }
-        }
+        if columnsChanged { TableColumn.install(next.columns, in: table) }
         if old?.rowHeight != options.rowHeight || old == nil { table.rowHeight = options.rowHeight ?? 28 }
         if options.header == false { table.headerView = nil }
         else if table.headerView == nil { table.headerView = NSTableHeaderView() }
@@ -234,33 +211,9 @@ struct TableColumn: Decodable, Equatable {
         guard let id = column?.identifier, let col = Int(id.rawValue.dropFirst()),
               let state, state.columns.indices.contains(col), let record = index(row) else { return nil }
         cellRequests += 1
-        let cell: NSTableCellView
-        if state.options.reuse != false, let old = tableView.makeView(withIdentifier: id, owner: nil) as? NSTableCellView {
-            cell = old
-        } else {
-            cell = NSTableCellView()
-            if state.options.reuse != false { cell.identifier = id }
-            let field = NSTextField(labelWithString: "")
-            field.translatesAutoresizingMaskIntoConstraints = false
-            field.lineBreakMode = .byTruncatingTail
-            field.maximumNumberOfLines = 1
-            cell.textField = field
-            cell.addSubview(field)
-            NSLayoutConstraint.activate([
-                field.leadingAnchor.constraint(equalTo: cell.leadingAnchor, constant: 6),
-                field.trailingAnchor.constraint(lessThanOrEqualTo: cell.trailingAnchor, constant: -4),
-                field.centerYAnchor.constraint(equalTo: cell.centerYAnchor),
-            ])
-            cellsMade += 1
-        }
-        let field = cell.textField!
-        let spec = state.columns[col]
-        let value = state.records.cells[record * state.columns.count + col]
-        let weight: NSFont.Weight = spec.bold == true ? .semibold : .regular
-        field.font = spec.mono == true ? .monospacedSystemFont(ofSize: 12, weight: weight) : .systemFont(ofSize: 13, weight: weight)
-        field.stringValue = value
-        field.textColor = spec.colors?[value].map(NSColor.init(fvRGB:)) ?? (spec.secondary == true ? .secondaryLabelColor : .labelColor)
-        return cell
+        return state.columns[col].cell(in: tableView, id: id,
+            value: state.records.cells[record * state.columns.count + col],
+            reuse: state.options.reuse != false) { cellsMade += 1 }
     }
 
     func tableViewSelectionDidChange(_ note: Notification) {

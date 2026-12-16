@@ -97,26 +97,31 @@ export class View<P extends object = object> {
 
   /** A binary-backed view may need to materialize a full snapshot on reattachment. */
   protected prepareMount() {}
+  /** Release external work when the native handle is no longer in use. */
+  protected didDetach() {}
   /** The last payload the native host accepted. Undefined until the first commit. */
   protected get submittedData() { return this.node?.sent.nativeData as Uint8Array | undefined; }
 
   private attach(tree: HostTree) {
     if (this.node) throw Error("View already mounted");
-    this.prepareMount();
-    const node = new Instance(tree, this.kind, this.arguments(this.input));
-    this.node = node;
     try {
+      this.prepareMount();
+      const node = new Instance(tree, this.kind, this.arguments(this.input));
+      this.node = node;
       for (const child of this.items) node.add(child.attach(tree), undefined, true);
+      return node;
     } catch (error) {
-      this.release();
+      if (this.node) this.release();
+      else this.didDetach();
       throw error;
     }
-    return node;
   }
 
   private release() {
+    if (!this.node) return;
     this.node = undefined;
     for (const child of this.items) child.release();
+    this.didDetach();
   }
 
   static createRoot(submit: Submit, report: (error: unknown) => void = console.error): RendererRoot<View> {

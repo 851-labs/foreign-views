@@ -37,7 +37,7 @@ final class TableRecords {
     private(set) var baseRevision: Int?
     private(set) var edited = IndexSet()
 
-    init(_ bytes: Data, columns: Int, previous: TableRecords? = nil, revision: Int? = nil) throws {
+    init(_ bytes: Data, columns: Int, previous: TableRecords? = nil, revision: Int? = nil, searchable: Bool = true) throws {
         self.bytes = bytes
         columnCount = columns
         try bytes.withUnsafeBytes { data in
@@ -72,7 +72,7 @@ final class TableRecords {
                 let id = try reader.string()
                 values.removeAll(keepingCapacity: true)
                 for _ in 0..<columns { values.append(try reader.string()) }
-                let text = values.joined(separator: " ").lowercased()
+                let text = searchable ? values.joined(separator: " ").lowercased() : ""
                 if patch {
                     guard let index = lookup[id], touched.insert(index).inserted else {
                         throw WireError.invalid("unknown or repeated table edit")
@@ -89,7 +89,7 @@ final class TableRecords {
                     }
                     keys.append(id)
                     for value in values { cells.append(value) }
-                    search.append(text)
+                    if searchable { search.append(text) }
                 }
             }
             if patch { edited = IndexSet(touched.sorted()) }

@@ -280,3 +280,140 @@ private func edits(_ rows: [[String]], against base: Double = 1) -> Data {
         #expect(table.visibleRect.intersects(last))
     }
 }
+
+@MainActor @Test func pagedTableJumpsCancelStaleResponsesAndBoundTheCache() throws {
+    _ = NSApplication.shared
+    var requests: [Int] = [], keys: [String] = []
+    let context = NativeContext(mounted: { true }) { text, revision in
+        guard let event = try? JSONSerialization.jsonObject(with: Data(text.utf8)) as? [String: Any] else {
+            Issue.record("Malformed page event")
+            return
+        }
+        if let offset = event["value"] as? Int { requests.append(offset) }
+        else if let key = event["value"] as? String { keys.append(key) }
+        #expect(revision == 1)
+    }
+    let control = PagedTableControl(context: context)
+    let table = control.table
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 360, height: 370),
+                          styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    window.contentView = control.view
+    defer { control.dismantle(); window.close() }
+    let total = 1_000_000
+    var options = PagedTableControl.Options(columnSpec: spec, total: total, pageSize: 256, revision: 1)
+    var data: Data?, state: PagedTableControl.State?
+    func apply() throws {
+        state = try PagedTableControl.prepare(options, data: data, previous: state)
+        control.update(state!)
+        control.view.layoutSubtreeIfNeeded()
+        control.refresh()
+    }
+    func respond(_ offset: Int, failed: Bool = false) throws {
+        options.pageStart = offset
+        options.pageToken = (options.pageToken ?? 0) + 1
+        options.failed = failed
+        data = failed ? nil : packed((offset..<min(total, offset + 256)).map { ["id-\($0)", "Log", "Row \($0)"] })
+        try apply()
+    }
+    func drain() throws {
+        var loops = 0
+        while let next = control.requested, loops < 6 {
+            try respond(next)
+            loops += 1
+        }
+        #expect(loops <= 4)
+        #expect(control.requested == nil)
+        #expect(control.pages.count <= 4)
+        #expect(control.pages.values.allSatisfy { $0.search.count == 0 })
+    }
+    func label(_ row: Int, _ col: Int = 0) -> String? {
+        (table.view(atColumn: col, row: row, makeIfNecessary: true) as? NSTableCellView)?.textField?.stringValue
+    }
+    try apply()
+    #expect(table.numberOfRows == total)
+    #expect(requests == [0])
+    #expect(label(0) == "Loading…")
+    try respond(0)
+    #expect(label(0, 1) == "Row 0")
+    #expect(requests == [0,256])
+    table.scrollRowToVisible(total - 1)
+    control.refresh()
+    let final = (total - 1) / 256 * 256
+    #expect(control.requested == final)
+    try respond(256)
+    #expect(control.pages[256] == nil)
+    #expect(table.visibleRect.intersects(table.rect(ofRow: total - 1)))
+    table.selectRowIndexes(IndexSet(integer: total - 1), byExtendingSelection: false)
+    #expect(keys.isEmpty)
+    try drain()
+    #expect(label(total - 1, 1) == "Row 999999")
+    #expect(keys == ["id-999999"])
+    #expect(table.selectedRow == total - 1)
+    #expect(window.makeFirstResponder(table))
+    let arrow = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [.function,.numericPad],
+        timestamp: 0, windowNumber: window.windowNumber, context: nil, characters: "\u{F700}",
+        charactersIgnoringModifiers: "\u{F700}", isARepeat: false, keyCode: 126))
+    table.keyDown(with: arrow)
+    #expect(keys.last == "id-999998")
+    let previousCount = requests.count
+    for i in 1...175 {
+        table.scrollRowToVisible(total - i)
+        control.refresh()
+    }
+    #expect(requests.count <= previousCount + 1)
+    for index in [453_212, 9, 40_000, 909_098, 16, 600_000] {
+        options.targetRow = index
+        try apply()
+        try drain()
+        #expect(control.key(table.selectedRow) == "id-\(index)")
+        #expect(keys.last == "id-\(index)")
+        #expect(table.visibleRect.intersects(table.rect(ofRow: index)))
+        #expect(label(index, 1) == "Row \(index)")
+    }
+    options.targetRow = 5
+    try apply()
+    try respond(0, failed: true)
+    try drain()
+    #expect(control.failed.contains(0))
+    #expect(label(5) == "Unavailable")
+    options.retryToken = 1
+    try apply()
+    #expect(control.requested == 0)
+    try drain()
+    #expect(label(5, 1) == "Row 5")
+    #expect(keys.last == "id-5")
+    options = PagedTableControl.Options(columnSpec: spec, total: 0, pageSize: 128, revision: 2)
+    data = nil
+    try apply()
+    #expect(table.numberOfRows == 0)
+    #expect(table.selectedRow == -1)
+    #expect(control.requested == nil)
+    #expect(control.pages.isEmpty)
+    control.dismantle()
+    #expect(table.dataSource == nil)
+}
+
+@MainActor @Test func pagedTableChecksExtentOffsetsAndRevisionBounds() throws {
+    var options = PagedTableControl.Options(columnSpec: spec, total: 257, pageSize: 128, revision: 1)
+    let initial = try PagedTableControl.prepare(options, data: nil, previous: nil)
+    let row = packed([["id", "Debug", "Test"]])
+    func rejected(_ o: PagedTableControl.Options, _ data: Data?, previous: PagedTableControl.State? = nil) {
+        #expect(throws: (any Error).self) { _ = try PagedTableControl.prepare(o, data: data, previous: previous) }
+    }
+    rejected(options, row)
+    options.pageToken = 1
+    options.pageStart = 0
+    rejected(options, row)
+    options.pageStart = 255
+    rejected(options, row)
+    options.pageStart = 256
+    let next = try PagedTableControl.prepare(options, data: row, previous: initial)
+    #expect(next.page?.keys == ["id"])
+    rejected(options, packed([["other", "Error", "Changed"]]), previous: next)
+    options.failed = true
+    rejected(options, row)
+    rejected(.init(columnSpec: spec, total: 258, pageSize: 128, revision: 1), nil, previous: next)
+    rejected(.init(columnSpec: spec, total: 1_000_001, pageSize: 128, revision: 1), nil)
+    rejected(.init(columnSpec: spec, total: 257, pageSize: 0, revision: 1), nil)
+}
