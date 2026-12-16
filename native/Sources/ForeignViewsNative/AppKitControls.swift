@@ -10,7 +10,7 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         let text: String
         let size: CGFloat?
         let weight: String?
-        let secondary, mono, truncate: Bool?
+        let secondary, mono, truncate, selectable: Bool?
         let color, lines: Int?
     }
     private let label = NSTextField(labelWithString: "")
@@ -30,7 +30,8 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         label.maximumNumberOfLines = max(0, options.lines ?? 1)
         label.lineBreakMode = options.truncate == true || label.maximumNumberOfLines == 1 ? .byTruncatingTail : .byWordWrapping
         label.textColor = options.color.map(NSColor.init(fvRGB:)) ?? (options.secondary == true ? .secondaryLabelColor : .labelColor)
-        label.stringValue = options.text
+        if label.isSelectable != (options.selectable == true) { label.isSelectable = options.selectable == true }
+        if label.stringValue != options.text { label.stringValue = options.text }
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 }

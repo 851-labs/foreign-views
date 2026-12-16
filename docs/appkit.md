@@ -31,7 +31,7 @@ runApp({ title: "Counter", width: 320, height: 180 }, () => {
 - A TypeScript view owns its children. Call `setChildren([...])` to reorder a stack. Moving a child inside that stack keeps its handle. Detaching a subtree invalidates its handles, including queued callbacks. Attaching it again creates new native instances.
 - Use `view.set({ ... })` for a partial update. Changes to handlers stay on the worker. Synchronous writes in an input batch share a commit. Use `batch(() => { ... })` to explicitly group other writes. The native side checks the entire packet before updating live objects.
 - `row` and `column` use NSStackView. The long axis follows the arranged subviews’ intrinsic sizes, spacing, and hugging priorities. The cross axis defaults to center in rows and fill in columns. Sizes are in points. Set `layout: { grow: true }` on the flexible view, or add an `NSSpacer`. An `NSSplitView` lets the user drag the divider. Its `position` is the initial distance to the first divider.
-- [Controls](../packages/appkit/controls.ts) include labels, symbols, buttons, a segmented control, search, a plain text editor, and a file picker. `OpenFileButton` opens a sheet only on user action. Bun code can read files with the permissions of the current process.
+- [Controls](../packages/appkit/controls.ts) include labels, symbols, buttons, a segmented control, search, a plain text editor, and a file picker. `NSTextField` is a read-only label. Set `selectable: true` to let people select and copy its contents. `OpenFileButton` opens a sheet only on user action. Bun code can read files with the permissions of the current process.
 
 ## Application menus
 

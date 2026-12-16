@@ -1,6 +1,7 @@
 import AppKit
 import Combine
 import Foundation
+import SwiftUI
 import Testing
 @testable import ForeignViewsNative
 @testable import ForeignViewsEmbedded
@@ -155,4 +156,41 @@ func rendererSurvivesSwiftInputAndRetainsTheNativeButton(_ file: String) async t
     #expect(a.problem == nil)
     a.update(String(repeating: "x", count: 4 * 1024 * 1024))
     #expect(a.problem?.message.contains("4 MiB") == true)
+}
+
+@MainActor @Test func embeddedSwiftUIUsesTheCurrentHandlerWithoutRemounting() async throws {
+    _ = NSApplication.shared
+    let url = try script("""
+        let count = 0;
+        globalThis.__foreignPanel = {
+          update() { if (!count++) __foreignHost.timer(1, 12, true) },
+          fire() { __foreignHost.send(String(++count)); },
+          dispose() { __foreignHost.clear(1); }
+        };
+    """)
+    defer { try? FileManager.default.removeItem(at: url) }
+    let program = ForeignProgram<Int, Int>(script: url)
+    var received: [(String, Int)] = []
+    func panel(_ version: String) -> some View {
+        ForeignView(program, input: 42) { value in received.append((version, value)) }
+    }
+    let host = NSHostingView(rootView: panel("one"))
+    let window = NSWindow(contentRect: NSRect(x: 0,y: 0,width: 90,height: 48),
+                          styleMask: .borderless, backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    defer { window.close() }
+    window.contentView = host
+    host.layoutSubtreeIfNeeded()
+    try await until { received.count >= 2 }
+    host.rootView = panel("two")
+    host.layoutSubtreeIfNeeded()
+    try await until { received.last?.0 == "two" }
+    let counts = received.map { $0.1 }
+    #expect(received.first?.0 == "one")
+    #expect(counts == Array(2..<(2 + counts.count)))
+    window.contentView = nil
+    try await Task.sleep(for: .milliseconds(80))
+    let final = received.count
+    try await Task.sleep(for: .milliseconds(80))
+    #expect(received.count == final)
 }

@@ -7,6 +7,8 @@
     "logbook": "bun run build.ts logbook --open",
     "scope": "bun run build.ts scope --open",
     "tidepool": "bun run build.ts tidepool --open",
+    "swatchbook": "bun run build.ts swatchbook --open",
+    "check:embedded": "bun run build.ts swatchbook && bun tools/verify-embedded.ts",
     "lumen": "bun run build.ts lumen --open",
     "relay": "bun run build.ts relay --open",
     "waveform": "bun run build.ts waveform --open",

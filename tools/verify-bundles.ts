@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
 import { targets } from "./targets";
+import { verifyEmbedded } from "./verify-embedded";
 import { checkWindow } from "./window-check";
 
 const source = resolve(process.argv[2] ?? ".");
@@ -20,6 +21,12 @@ try {
     await $`codesign --verify --strict --deep ${app}`;
     assert.equal(await Bun.file(resolve(app, "Contents/Resources/LICENSE")).text(), license, name + " license");
     const exe = resolve(app, "Contents/MacOS", name);
+    if (id === "swatchbook") {
+      await verifyEmbedded(exe, scratch);
+      console.log(name, "· strict signature · two Swift-hosted panels per renderer");
+      await rm(app, { recursive: true });
+      continue;
+    }
     const env = { FOREIGN_VIEWS_INSPECT: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
     await checkWindow([exe], { cwd: scratch, env }, async ({ pid, commits, until }) => {
       // Give the standalone runtime time to load its fonts, shaders and web content.

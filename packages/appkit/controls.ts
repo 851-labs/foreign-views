@@ -29,7 +29,7 @@ export class NSSplitView extends ModuleView<typeof split> {
 export const label = defineNativeView({
   name: "appkit.label@1", props: {
     text: "string", size: "number?", weight: "string?", secondary: "boolean?", color: "integer?",
-    mono: "boolean?", truncate: "boolean?", lines: "integer?",
+    mono: "boolean?", truncate: "boolean?", selectable: "boolean?", lines: "integer?",
   }, events: {},
 });
 export class NSTextField extends ModuleView<typeof label> {

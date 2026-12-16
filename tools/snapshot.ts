@@ -8,7 +8,11 @@ if (!file.endsWith(".png")) throw Error("Choose a .png output");
 const output = resolve(file);
 await mkdir(dirname(output), { recursive: true });
 const pending = output + "." + crypto.randomUUID() + ".png";
-const child = Bun.spawn([process.execPath, "tools/dev.ts", entry], {
+const swift = entry === "swatchbook";
+if (swift) await Bun.$`bun build.ts swatchbook --preview`;
+const command = swift ? [resolve(".build/preview/Swatchbook.app/Contents/MacOS/Swatchbook")]
+  : [process.execPath, "tools/dev.ts", entry];
+const child = Bun.spawn(command, {
   env: { ...process.env, FOREIGN_VIEWS_INSPECT: "0", FOREIGN_VIEWS_SNAPSHOT: pending },
   stdout: "inherit", stderr: "inherit",
 });

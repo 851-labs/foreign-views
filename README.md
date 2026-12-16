@@ -51,6 +51,7 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 | App | Build and open | Things to try |
 | --- | --- | --- |
 | [Scope](docs/hybrid.md) | `bun run scope` | Rotate a Metal knot, choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
+| [Swatchbook](apps/swatchbook) | `bun run swatchbook` | Keep the same Swift gradient while switching two embedded color editors between TypeScript, React and Solid. Press ⇧⌘C to copy the SwiftUI code. |
 | [Tidepool](docs/modules.md#records-and-arrays) | `bun run tidepool` | Drag across a Swift Chart, switch fictional harbors with ⌘1–3 and jump to a tide with ⌥⌘1–4. |
 | [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 entries, open a log with ⌘O or browse [one million rows](docs/appkit.md#paging-on-demand) with ⇧⌘M. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
@@ -78,6 +79,7 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 - [`@foreign-views/swiftui`](packages/swiftui) and [`@foreign-views/metal`](packages/metal) add typed SwiftUI and Metal views to [mixed windows](docs/hybrid.md).
 - [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
+- [ForeignViewsEmbedded](native/Sources/ForeignViewsEmbedded) mounts a local TypeScript panel inside an existing SwiftUI scene. Try [Swatchbook](apps/swatchbook/Sources/Editor.swift).
 - [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
 Import the scoped packages directly. Bun resolves them through local workspaces. Each process hosts one window. To ship an Apple API the SDK does not expose, [build an app-owned native module](docs/modules.md) and reuse it from TypeScript, React and Solid.
@@ -110,6 +112,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:modules` | Compile two local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
 | `bun run check:swiftpm` | Link [local Swift libraries](docs/modules.md#reuse-a-local-swift-package), change code and resources, recover from build failure and verify the moved app. |
 | `bun run check:projects` | Generate, relocate, edit, test, sign and launch all three project templates outside the checkout. |
+| `bun run check:embedded` | Relocate a Swift-owned app, exercise both TypeScript panels with all three renderers and type-check its exported gradient. |
 | `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
@@ -121,10 +124,10 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run bench:recycling` | Replay the same mock inbox in AppKit with [view reuse on and off](docs/recycling.md). |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
 | `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
-| `bun run build:all` | Build all eleven standalone apps in the checkout. |
+| `bun run build:all` | Build all twelve standalone apps in the checkout. |
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |
 
-Standalone apps include Bun, dependencies, the Swift library and the Foreign Views license. They use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
+Eleven apps include Bun, their dependencies and the Swift library. Swatchbook uses a Swift executable and local scripts with JavaScriptCore. All twelve include the Foreign Views license and use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
 
 ## License
 

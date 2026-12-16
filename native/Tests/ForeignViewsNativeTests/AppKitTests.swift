@@ -420,3 +420,18 @@ private func edits(_ rows: [[String]], against base: Double = 1) -> Data {
     rejected(.init(columnSpec: spec, total: 1_000_001, pageSize: 128, revision: 1), nil)
     rejected(.init(columnSpec: spec, total: 257, pageSize: 0, revision: 1), nil)
 }
+
+@MainActor @Test func labelsCanOptIntoCopyingWithoutEnablingEditing() throws {
+    let model = target()
+    let label = LabelControl(context: NativeContext(model))
+    let view = try #require(label.view as? NSTextField)
+    func apply(_ json: String) throws {
+        label.update(try JSONDecoder().decode(LabelControl.Options.self, from: Data(json.utf8)))
+    }
+    try apply(##"{"text":"#114499","selectable":true}"##)
+    #expect(view.isSelectable && !view.isEditable)
+    #expect(view.stringValue == "#114499")
+    try apply(##"{"text":"#00B58C"}"##)
+    #expect(!view.isSelectable && !view.isEditable)
+    #expect(view.stringValue == "#00B58C")
+}

@@ -15,7 +15,7 @@ func coversWindow(_ bitmap: NSBitmapImageRep) -> Bool {
 /// A development snapshot is scoped to this host's own window, including
 /// SwiftUI glass, Metal and WebKit. No desktop or other app is captured.
 @MainActor
-func snapshotIfRequested(_ window: NSWindow) {
+package func snapshotIfRequested(_ window: NSWindow) {
     let env = ProcessInfo.processInfo.environment
     guard let file = env["FOREIGN_VIEWS_SNAPSHOT"], file.hasSuffix(".png") else { return }
     let delay = max(0.05, min(Double(env["FOREIGN_VIEWS_SNAPSHOT_DELAY"] ?? "") ?? 1.25, 60))

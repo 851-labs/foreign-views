@@ -3,7 +3,7 @@
 import AppKit
 
 enum Mark: String {
-    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform, logbook, scope, tidepool
+    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform, logbook, scope, tidepool, swatchbook
 }
 
 func color(_ rgb: Int, _ alpha: CGFloat = 1) -> CGColor {
@@ -229,6 +229,27 @@ func draw(_ g: CGContext, _ mark: Mark) {
     case .siri: siri(g)
     case .pulse, .pulseSolid: pulse(g,solid:mark == .pulseSolid)
     case .inspector: inspector(g)
+    case .swatchbook:
+        wash(g,[0x32284e,0x161328],from:a,to:b)
+        let bands = [[0x5038f5,0x14dcf2], [0x8c40ed,0xff8eaf], [0xc81680,0xffae37]]
+        for (i, band) in bands.enumerated() {
+            g.saveGState()
+            g.translateBy(x: 368,y: 319)
+            g.rotate(by: [0.99,0.25,-0.5][i])
+            let card = rounded(-113,-110,226,604,60)
+            shadow(g,card,color(0x0b0721,0.6),drop:12,blur:40)
+            shade(g,card,band,from:CGPoint(x:0,y:16),to:CGPoint(x:0,y:493))
+            stroke(g,card,width:7,tint:color(0xffffff,0.4))
+            if i == 2 {
+                for y in [104,238,372] {
+                    let tile = rounded(-86,CGFloat(y)-22,172,117,22)
+                    fill(g,tile,color(0xffffff,0.19))
+                }
+                fill(g,circle(0,0,36),color(0xffffff))
+                fill(g,circle(0,0,21),color(0x302343))
+            }
+            g.restoreGState()
+        }
     case .tidepool:
         wash(g, [0x9cdaeb, 0xffd99b, 0xfe8c69], from: CGPoint(x:512,y:955), to: CGPoint(x:512,y:460))
         let sun = CGPoint(x:606, y:621)
