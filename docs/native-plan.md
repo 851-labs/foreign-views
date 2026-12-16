@@ -120,3 +120,10 @@ The SDK scan found SwiftUI DatePicker and ColorPicker, but both need bindings to
 - **FV-48**. Exercise the mechanism on both sides with Unix milliseconds for instants and 8-bit sRGB with alpha for colors. Keep the wire representation explicit. Check actual native controls, rejected inputs, type mismatches, compiler exports and adapter parity.
 
 The [adapter contract](modules.md#convert-a-field-to-a-native-type) and [picker bindings](modules.md#bind-dates-and-colors) now cover both cases. The scan grew to 151 SwiftUI calls across 64 structs and 479 AppKit class and property pairs on both SDKs. All 453 SwiftUI examples passed a headless comparison. In [three live windows](../tools/verify-pickers.ts), an AppKit edit updated the SwiftUI controls and a SwiftUI edit reached AppKit with the same date and color.
+
+### Measure the cost of choosing a renderer
+
+The [benchmark plan](benchmark-plan.md) asks what a TypeScript app adds to a native window. Keep benchmark code out of the shipping host. Share the same observation code, display scale, app dimensions and source fixtures. Run packaged, optimized processes in rotating order, with the inspector and tracing off. Check results before interpreting timings.
+
+- **FV-50** compares a small SwiftUI window and an AppKit window with the equivalent TypeScript implementations. Measure window activation, verified text and memory separately. Restrict any capture to the test process’s window. Explicitly identify setup overhead and bounds on visibility.
+- **FV-51** repeats Pulse’s two edit workloads and timed playback against a handwritten SwiftUI implementation. Check the visible pattern and current step. Separate native actions, changes to the application model and sampled pixels. Record the first action and the steady distribution, including incomplete observations.

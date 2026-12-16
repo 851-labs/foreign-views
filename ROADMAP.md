@@ -4,6 +4,12 @@
 
 ## Native APIs
 
+- [ ] <a name="fv-50"></a>**FV-50 · Measure startup and memory against native windows** (medium) · **In progress**\
+  Build matching release windows in SwiftUI, AppKit, plain TypeScript, React and Solid. Alternate at least ten fresh launches after warmup. Check centered text in the app’s own window and measure settled process memory separately.
+
+- [ ] <a name="fv-51"></a>**FV-51 · Compare Pulse against a handwritten SwiftUI implementation** (large)\
+  Match the score, controls, layout, timing and interactions. Verify single edits, shifts and playback with window samples, record the first event separately and check idle CPU after pausing. Publish commands, raw data format and limitations.
+
 The first [implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
 ## Shipped
