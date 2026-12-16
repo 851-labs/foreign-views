@@ -15,7 +15,10 @@ if (Bun.isMainThread) {
 await launch(async () => {
   startHotSession();
   if (name === "inspector") delete process.env.FOREIGN_VIEWS_INSPECT;
-  else if (args.includes("--inspect")) process.env.FOREIGN_VIEWS_INSPECT = "1";
+  else if (args.includes("--inspect") || args.includes("--inspect-sources")) {
+    process.env.FOREIGN_VIEWS_INSPECT = "1";
+    if (args.includes("--inspect-sources")) process.env.FOREIGN_VIEWS_INSPECT_SOURCES = "1";
+  }
   if (entry.endsWith(".ts")) {
     const { NSWindow } = await import("@foreign-views/appkit");
     const mod = await import(entry);

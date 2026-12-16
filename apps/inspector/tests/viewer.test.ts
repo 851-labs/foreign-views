@@ -94,8 +94,8 @@ test("hierarchy, changes and events share a selection and preserve redaction", a
     ui.send("Collapse commit 1", "press");
     expect(ui.labels()).not.toContain("create");
     ui.send("Expand commit 1", "press");
-    ui.send("Type, #ID or label", "text", "search");
-    ui.send("Type, #ID or label", "submit");
+    ui.send("Type, #ID, @x,y or label", "text", "search");
+    ui.send("Type, #ID, @x,y or label", "submit");
     await until(() => ui.labels().includes("1 found") && ui.labels().includes("[redacted]"));
     ui.send("Clear filter", "press");
     await until(() => ui.labels().includes("1–3 of 3"));

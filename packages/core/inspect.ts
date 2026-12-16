@@ -11,7 +11,8 @@ export function startInspector(host: InspectorHost) {
   if (process.env.NODE_ENV === "production" || process.env.FOREIGN_VIEWS_INSPECT !== "1" ||
       import.meta.dir.startsWith("/$bunfs/")) return;
   const { query, ...hooks } = monitor(host,
-    process.env.FOREIGN_VIEWS_INSPECT_ACTIONS === "1", process.env.FOREIGN_VIEWS_INSPECT_LABELS === "1");
+    process.env.FOREIGN_VIEWS_INSPECT_ACTIONS === "1", process.env.FOREIGN_VIEWS_INSPECT_LABELS === "1",
+    process.env.FOREIGN_VIEWS_INSPECT_SOURCES === "1");
   try {
     const unix = endpoint(process.pid, true);
     const server = Bun.listen<Peer>({

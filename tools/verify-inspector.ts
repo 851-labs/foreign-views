@@ -1,13 +1,15 @@
 // Exercise both live JS workers, the local inspector and real Swift windows.
 // The opt-in commands enter normal dispatch without simulating macOS input.
 import { strict as assert } from "node:assert";
+import { mkdtemp, rm, writeFile } from "node:fs/promises";
+import { resolve } from "node:path";
 import { request } from "@foreign-views/core/inspect/client";
 import { checkWindow } from "./window-check";
 
 for (const [entry, renderer] of [["pulse", "react"], ["pulse-solid", "solid"]]) {
   let target = 0;
   const env = { FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
-  await checkWindow([process.execPath, "tools/dev.ts", entry, "--inspect"], { env }, async ({ pid, commits, until }) => {
+  await checkWindow([process.execPath, "tools/dev.ts", entry, "--inspect-sources"], { env }, async ({ pid, commits, until }) => {
     target = pid;
     async function control(name: string) {
       const { nodes } = await request(pid, { cmd: "tree", search: name });
@@ -24,8 +26,38 @@ for (const [entry, renderer] of [["pulse", "react"], ["pulse-solid", "solid"]]) 
     assert.equal(initial.commits, 1);
     const pad = await control("Coral step 1");
     const tempo = await control("Tempo");
+    const probe = async () => request(pid, { cmd: "node", id: pad });
+    let padInfo = await probe();
+    for (let i = 0; !padInfo.bounds && i < 80; i++) {
+      await Bun.sleep(25);
+      padInfo = await probe();
+    }
+    const { source, bounds } = padInfo;
+    assert(source && bounds, "Expected a source and bounds " + JSON.stringify(padInfo));
+    assert.equal(source.file, "apps/" + entry + "/App.tsx");
+    const line = (await Bun.file(source.file).text()).split("\n")[source.line - 1];
+    assert(line.slice(source.column - 1).startsWith("<Action"), "Origin should point at the JSX tag");
+    assert(bounds.width > 10 && bounds.height > 10);
+    const hit = await request(pid, { cmd: "hit", x: bounds.x + bounds.width/2, y: bounds.y + bounds.height/2 });
+    assert.equal(hit.id, pad, "Pick the same pad by its window coordinates");
+    assert.deepEqual(hit.source, source);
+    const point = [bounds.x + 10, bounds.y + 10].map(String);
+    const cli = Bun.spawn([process.execPath, "tools/inspect.ts", "hit", ...point, "--pid", String(pid), "--json"]);
+    assert.equal(JSON.parse(await new Response(cli.stdout).text()).id, pad);
+    assert.equal(await cli.exited, 0);
+    const page = await request(pid, { cmd: "tree", search: "@" + point.join(",") });
+    assert.equal(page.nodes[0].id, pad);
+    await assert.rejects(request(pid, { cmd: "hit", x: -1, y: -5 }), /No measured view/);
+    console.log(renderer, source, bounds);
     assert.equal((await props(pad)).selected, true);
     await press(pad);
+    const trace = await request(pid, { cmd: "explain" });
+    assert.equal(trace.events[0].id, pad);
+    assert.equal(trace.commits.length, 1);
+    assert(trace.commits[0].changes.some(c => c.id === pad && c.keys.includes("selected")));
+    assert.equal(trace.bytes, trace.commits[0].bytes);
+    assert.equal(trace.commits[0].lifetime?.mounts, 0);
+    assert.equal(trace.truncated, false);
     assert.equal((await props(pad)).selected, false);
     await request(pid, { cmd: "slider", id: tempo, value: 144 });
     assert.equal((await props(tempo)).value, 144);
@@ -52,3 +84,45 @@ for (const [entry, renderer] of [["pulse", "react"], ["pulse-solid", "solid"]]) 
   });
   await assert.rejects(request(target, { cmd: "info" }), /No private inspector|No running Foreign Views/);
 }
+
+// Reordering two keyed views must differ from replacing a key at the same position.
+const dir = await mkdtemp(resolve(".build/inspector-"));
+try {
+  const file = resolve(dir, "App.tsx");
+  for (const renderer of ["react", "solid"]) {
+    const react = renderer === "react";
+    await writeFile(file, [
+      react ? 'import { useState } from "react";' : 'import { createSignal, For } from "solid-js";',
+      'import { Button, Text, VStack } from "@foreign-views/' + renderer + '";',
+      'export const windowOptions = { title: "Identity", width: 300, height: 200 };',
+      'export default function Test() {',
+      '  const [keys, set] = ' + (react ? "useState" : "createSignal") + '(["a","b"]);',
+      '  return <VStack><Button label="Sort" onPress={() => set(["b","a"])} />',
+      '    <Button label="Replace" onPress={() => set(["c","a"])} />',
+      react ? '    {keys.map(key => <Text key={key}>{key}</Text>)}' :
+        '    <For each={keys()}>{key => <Text>{key}</Text>}</For>',
+      '  </VStack>;',
+      '}',
+    ].join("\n"));
+    const env = { FOREIGN_VIEWS_INSPECT_ACTIONS: "1", FOREIGN_VIEWS_INSPECT_SOURCES: "0" };
+    await checkWindow([process.execPath, "tools/dev.ts", file, "--inspect", ...(react ? [] : ["--solid"])], { env },
+      async ({ pid }) => {
+        const { nodes } = await request(pid, { cmd: "tree", kind: "button" });
+        const detail = await request(pid, { cmd: "node", id: nodes[0].id });
+        assert(!detail.source && !detail.label);
+        const ids = async () => (await request(pid, { cmd: "tree", kind: "text" })).nodes.map(n => n.id);
+        const [a,b] = await ids();
+        await request(pid, { cmd: "press", id: nodes[0].id });
+        const first = await request(pid, { cmd: "explain" });
+        assert.deepEqual(await ids(), [b,a]);
+        assert.deepEqual(first.commits[0].lifetime, { mounts: 0, unmounts: 0, replaced: [] });
+        await request(pid, { cmd: "press", id: nodes[1].id });
+        const [c, same] = await ids();
+        assert.equal(same, a);
+        assert.notEqual(c, b);
+        const trace = await request(pid, { cmd: "explain" });
+        assert.deepEqual(trace.commits[0].lifetime, { mounts: 1, unmounts: 1, replaced: [{ old: b, next: c, parent: nodes[0].parent }] });
+        console.log(renderer, "· sort retained both rows · replacement", b, "→", c, "·", trace.bytes, "bytes");
+      });
+  }
+} finally { await rm(dir, { recursive: true, force: true }); }

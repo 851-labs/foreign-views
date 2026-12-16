@@ -60,6 +60,9 @@ export function Events({ log, selected, pick }: Selection & { log: EventLog }) {
         <Text size={12} weight="medium" color={paper} singleLine>{event.event}</Text>
         <Text size={11} mono color={blue}>#{event.id}</Text>
         <Spacer />
+        {event.batch != null && <Text size={10} color={gold} mono singleLine>
+          {(event.firstCommit ? "→ #" + event.firstCommit + "   " : "") + bytes(event.bytes ?? 0)}
+        </Text>}
         <Text size={11} mono color={mint} singleLine>{duration(event.batchMs)}</Text>
       </Action>}
     </List> : <Message text="Interact with the app to see input events." />}
@@ -110,10 +113,15 @@ export function Changes({ commits, selected, pick }: Selection & { commits: Comm
             label={(folded.has(c.seq) ? "Expand" : "Collapse") + " commit " + c.seq}
             disabled={!c.changes.length} onPress={() => fold(c.seq)}
             help={"Encode " + duration(c.encodeMs) + " • Native " + duration(c.nativeMs) +
+              (c.lifetime ? " • " + c.lifetime.mounts + " mounted, " + c.lifetime.unmounts + " unmounted " +
+                c.lifetime.replaced.map(p => "#" + p.old + " → #" + p.next).join(", ") : "") +
               (c.commands > c.changes.length ? " • Showing the first " + c.changes.length + " commands" : "")}>
             <Symbol icon={folded.has(c.seq) ? "chevron.right" : "chevron.down"} width={10} symbolSize={9} color={dim} />
             <Text size={11} mono color={paper}>#{c.seq}</Text>
             <Text size={10} mono color={dim}>{time(c.atMs)}</Text>
+            {!!c.lifetime?.replaced.length && <Text size={10} mono color={mint}>
+              {"↻ " + c.lifetime.replaced.length}
+            </Text>}
             <Spacer />
             <Text size={11} color={soft} digits singleLine>{count(c.commands, "op")}</Text>
             <Text size={11} mono color={gold} singleLine>{bytes(c.bytes)}</Text>

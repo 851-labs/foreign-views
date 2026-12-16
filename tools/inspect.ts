@@ -13,7 +13,9 @@ const help = `Foreign Views inspector  •  local development windows
   list                          Discover running inspectors
   watch                         Live dashboard (one sample in pipes or JSON)
   tree [--kind K] [--search S]  Mounted elements in display order
-  node ID                       Properties and supported actions
+  node ID                       Bounds, source, properties and actions
+  hit X Y                       Inspect at a point from the top left
+  explain [BATCH]               Connect an input batch to its commits
   bridge                        Commit timings and changes by element ID
   frames                        JS event pump timings and reported Metal FPS
   events                        Input history and dispatch timings
@@ -28,6 +30,7 @@ With FOREIGN_VIEWS_INSPECT_ACTIONS=1 on the app
 --limit N sets the page size or history length (1–250).
 --offset N skips matching tree rows. Use -- before negative values.
 Set FOREIGN_VIEWS_INSPECT_LABELS=1 on the app to show control labels.
+Launch with --inspect-sources to include TSX filenames and positions.
 `;
 
 const ms = (n: number) => n.toFixed(2) + " ms";
@@ -49,20 +52,30 @@ function element(node: Row) {
 function detail(node: Detail) {
   return [
     element(node),
+    ...(node.source ? [node.source.file + ":" + node.source.line + ":" + node.source.column] : []),
+    ...(node.bounds ? [`Bounds (${node.bounds.x}, ${node.bounds.y}) · ${node.bounds.width} × ${node.bounds.height} pt`] : []),
     `Parent ${node.parent === null ? "—" : "#" + node.parent}  ·  ${node.children} children`,
     ...Object.entries(node.props).map(([k,v]) => "  " + k.padEnd(14) + v),
   ].join("\n");
 }
 
-function commits(b: Bridge, count = b.recent.length) {
-  const rows = last(b.recent, count).map(c => {
+function history(recent: Bridge["recent"], count = recent.length) {
+  return last(recent, count).map(c => {
     const changes = c.changes.map(x => `${x.op} #${x.id}` + (x.keys.length ? "." + x.keys.join(",") : ""));
     if (c.commands > changes.length) changes.push(`+${c.commands - changes.length} more`);
-    return `${clock(c.atMs)}  #${c.seq}  ${c.bytes} B  ${ms(c.encodeMs + c.nativeMs)}  ${changes.join("  ")}`;
+    const life = c.lifetime;
+    if (life && (life.mounts || life.unmounts)) {
+      changes.push(`${life.mounts} mounted · ${life.unmounts} unmounted`);
+      for (const pair of life.replaced) changes.push(`#${pair.old} → #${pair.next} under #${pair.parent}`);
+    }
+    const origin = c.batch ? "  input " + c.batch : "";
+    return `${clock(c.atMs)}  #${c.seq}${origin}  ${c.bytes} B  ${ms(c.encodeMs + c.nativeMs)}  ${changes.join("  ")}`;
   });
+}
+function commits(b: Bridge, count = b.recent.length) {
   return [
     `${b.bytes} B  ·  ${b.commands} commands  ·  ${b.properties} props  ·  ${ms(b.encodeMs)} encode  ·  ${ms(b.nativeMs)} native`,
-    ...rows,
+    ...history(b.recent, count),
   ].join("\n");
 }
 
@@ -80,7 +93,7 @@ function inputs(log: EventLog, count = log.recent.length) {
   return [
     `${log.count} events  ·  ${ms(log.dispatchMs)} total dispatch`,
     ...last(log.recent, count).map(e =>
-      `${clock(e.atMs)}  #${e.id} ${e.event}  ·  ${e.source}  ·  ${ms(e.batchMs)} batch`),
+      `${clock(e.atMs)}  #${e.id} ${e.event}  ·  ${e.source}  ·  ${ms(e.batchMs)} batch ${e.batch ?? "—"}  ·  ${e.bytes ?? 0} B`),
   ].join("\n");
 }
 
@@ -161,9 +174,12 @@ async function main() {
   const show = (data: unknown, format: () => string) => console.log(json ? JSON.stringify(data) : format());
   const needsID = ["node", "press", "submit", "text", "slider", "toggle"].includes(cmd);
   const needsValue = ["text", "slider", "toggle"].includes(cmd);
-  if (!needsID && !["list", "watch", "tree", "bridge", "frames", "events"].includes(cmd))
+  if (!needsID && !["list", "watch", "tree", "bridge", "frames", "events", "hit", "explain"].includes(cmd))
     throw Error("Unknown command. Run bun run inspect --help");
-  if (positionals.length !== 1 + +needsID + +needsValue) throw Error("Expected " + cmd +
+  if (cmd === "hit" && (positionals.length !== 3 || [idArg, value].some(s => !s.trim() || !Number.isFinite(+s))))
+    throw Error("Expected hit X Y");
+  if (cmd === "explain" && positionals.length > 2) throw Error("Expected explain [BATCH]");
+  if (cmd !== "hit" && cmd !== "explain" && positionals.length !== 1 + +needsID + +needsValue) throw Error("Expected " + cmd +
     (needsID ? " ID" : "") + (needsValue ? " VALUE" : ""));
   if (cmd !== "tree" && (values.search !== undefined || values.kind !== undefined || values.offset !== undefined))
     throw Error("--search, --kind and --offset only apply to tree");
@@ -192,6 +208,19 @@ async function main() {
     case "node": {
       const row = await request(pid, { cmd, id });
       return show(row, () => detail(row));
+    }
+    case "hit": {
+      const row = await request(pid, { cmd, x: +idArg, y: +value });
+      return show(row, () => detail(row));
+    }
+    case "explain": {
+      const result = await request(pid, { cmd, batch: idArg === undefined ? undefined : integer(idArg, "batch", 1) });
+      return show(result, () => [
+        `Batch ${result.batch} · ${result.bytes} B · ${result.commits.length} synchronous commits`,
+        ...result.events.map(e => `  ${e.source} ${e.event} on #${e.id}`),
+        ...history(result.commits),
+        ...(result.truncated ? ["Some events or commits left the history window."] : []),
+      ].join("\n"));
     }
     case "bridge": {
       const result = await request(pid, { cmd, limit });

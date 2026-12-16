@@ -51,7 +51,14 @@ export function findNode(tree: HostTree, id: unknown) {
   return node;
 }
 
-export function detail(node: Instance, labels: boolean): Detail {
+function location(raw: unknown): Detail["source"] {
+  if (typeof raw !== "string" || raw.length > 225) return;
+  const match = /^([a-zA-Z0-9_.\/ -]+\.[jt]sx):([1-9][0-9]{0,7}):([1-9][0-9]{0,6})$/.exec(raw);
+  if (!match || match[1].split("/").some(p => !p || p === ".." || p === ".")) return;
+  return { file: match[1], line: Number(match[2]), column: Number(match[3]) };
+}
+
+export function detail(node: Instance, labels: boolean, sources = false): Detail {
   let depth = 0, disabled = node.sent.disabled === true, invisible = hidden(node);
   for (let parent = node.parent; parent; parent = parent.parent) {
     if (parent.parent) depth++;
@@ -69,7 +76,7 @@ export function detail(node: Instance, labels: boolean): Detail {
     else if (Array.isArray(value) || ArrayBuffer.isView(value)) props[key] = "[buffer]";
     else if (value != null) props[key] = "[redacted]";
   }
-  return { ...result, props };
+  return { ...result, props, source: sources ? location(node.input.sourceLocation) : undefined };
 }
 
 export function page(tree: HostTree, labels: boolean, limit: number, offset: number, kind?: string, search?: string): Page {

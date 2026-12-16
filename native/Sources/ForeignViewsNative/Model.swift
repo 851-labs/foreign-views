@@ -12,6 +12,9 @@ struct WindowSpec: Decodable {
     let background: Int?
     let trafficLights: String?
     var host: String? = nil
+    #if DEBUG
+    var inspect: Bool? = nil
+    #endif
 }
 
 enum GlassShape: Equatable { case capsule, rect(CGFloat) }
@@ -25,6 +28,10 @@ final class Element: Identifiable {
     @ObservationIgnored var live = true
     @ObservationIgnored var recipe: NativeRecipe?
     @ObservationIgnored var projection: Projection?
+    #if DEBUG
+    @ObservationIgnored var inspecting = false
+    @ObservationIgnored var measuredFrame: CGRect?
+    #endif
     let sink: EventSink
 
     init(id: UInt32, kind: Kind, props: Props = Props(), children: [Element] = [], sink: @escaping EventSink) {

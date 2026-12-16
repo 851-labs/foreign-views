@@ -167,6 +167,14 @@ test("opt-in actions reach handlers AND update native controls with accepted val
     ]);
     const log = await request(pid, { cmd: "events" });
     expect(log.count).toBe(5);
+    const trace = await cli("explain", "2");
+    expect(trace.events[0].event).toBe("text");
+    expect(trace.commits[0].changes).toEqual([{ id: f.field.id, op: "patch", keys: ["text"] }]);
+    expect(trace.bytes).toBe(f.packets[1].length);
+    expect(JSON.stringify(trace)).not.toContain("Joël");
+    expect(await cli("explain", "3")).toMatchObject({ bytes: 0, commits: [] });
+    await expect(request(pid, { cmd: "explain", batch: -2 })).rejects.toThrow("batch");
+    await expect(request(pid, { cmd: "hit", x: 0, y: 0 })).rejects.toThrow("No measured view");
     expect(log.recent.every(e => e.source === "inspector")).toBeTrue();
     expect(JSON.stringify(log)).not.toContain("Joël");
     await expect(request(pid, { cmd: "slider", id: f.slider.id, value: 3 })).rejects.toThrow("range");
@@ -226,4 +234,45 @@ test("line framing preserves split emoji, bounds memory and rejects extra comman
   expect(() => new Line(3).read(data)).toThrow("too large");
   expect(() => new Line(24).read(Buffer.from("{}\n{}\n"))).toThrow("one JSON");
   expect(() => new Line(24).read(Buffer.from("?\n"))).toThrow("Invalid JSON");
+});
+
+test("point queries and source locations are independent of labels and never expose absolute paths", () => {
+  const f = fixture();
+  const bounds = { x: 10, y: 20, width: 40, height: 25 };
+  const id = f.button.id;
+  f.host.geometry = target => target === id || (typeof target === "object" && target.x === 12 && target.y === 21)
+    ? { id, bounds } : undefined;
+  f.button.update({ ...f.button.input, sourceLocation: "apps/demo/App.tsx:11:15" });
+  f.tree.flush();
+  const local = monitor(f.host, false, false), optIn = monitor(f.host, false, false, true);
+  const q = { cmd: "hit", x: 12, y: 21 } as const;
+  expect(local.query(q)).toMatchObject({ id, bounds, label: undefined, source: undefined });
+  expect(optIn.query(q)).toEqual(optIn.query({ cmd: "node", id }));
+  expect(optIn.query(q)).toMatchObject({ source: { file: "apps/demo/App.tsx", line: 11, column: 15 } });
+  expect(optIn.query({ cmd: "tree", search: "@12, 21" })).toMatchObject({ total: 1, nodes: [{ id }] });
+  expect(() => optIn.query({ ...q, x: null })).toThrow("point");
+  expect(() => optIn.query({ ...q, y: Infinity })).toThrow("point");
+  for (const bad of ["/Users/test/App.tsx:1:1", "../test.tsx:1:1", "x/../y.tsx:1:2", "x.tsx:0:2", "a\nb.tsx:1:3"]) {
+    f.button.update({ ...f.button.input, sourceLocation: bad });
+    f.tree.flush();
+    expect(optIn.query(q)).toMatchObject({ source: undefined });
+  }
+  expect(f.packets).toHaveLength(1);
+});
+
+test("the inspector distinguishes evicted commits, partial event batches and later unrelated edits", () => {
+  const f = fixture(), service = monitor(f.host, true, false);
+  f.tree.onCommit = service.commit;
+  f.tree.flush();
+  service.query({ cmd: "toggle", id: f.toggle.id, value: true });
+  const bytes = f.packets[1].length;
+  for (let i = 0; i < 250; i++) {
+    f.box.update({ spacing: i });
+    f.tree.flush();
+  }
+  expect(service.query({ cmd: "explain" })).toMatchObject({ batch: 1, truncated: true, commits: [], bytes });
+  const event = { id: f.button.id, event: EventID.press, number: 0, text: secret };
+  service.dispatch(Array(251).fill(event));
+  expect(service.query({ cmd: "explain" })).toMatchObject({ batch: 2, truncated: true, commits: [], bytes: 0 });
+  expect(() => service.query({ cmd: "explain", batch: 1 })).toThrow("unavailable");
 });

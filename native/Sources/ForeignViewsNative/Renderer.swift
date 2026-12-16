@@ -47,8 +47,17 @@ struct NativeView: View {
     }
     var body: some View {
         if p.hidden != true {
-            content.modifier(Style(props: p, kind: element.kind))
+            let styled = content.modifier(Style(props: p, kind: element.kind))
                 .layoutPriority(element.kind == .spacer ? -1 : 0)
+            #if DEBUG
+            if element.inspecting {
+                styled.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
+                    element.measuredFrame = rect
+                }.onDisappear { element.measuredFrame = nil }
+            } else { styled }
+            #else
+            styled
+            #endif
         }
     }
 

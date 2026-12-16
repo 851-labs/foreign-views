@@ -60,11 +60,11 @@ Import the scoped packages directly. Bun resolves them through local workspaces.
 
 ## Develop and inspect
 
-Run `bun run dev pulse --inspect` and open `bun run inspector` in another terminal. Select the slider in the hierarchy, then drag the tempo in Pulse. The inspector shows which properties changed and how many bytes crossed the bridge. You can also run `bun run inspect watch`.
+Run `bun run dev pulse --inspect-sources` and open `bun run inspector` in another terminal. Select the slider in the hierarchy, then drag the tempo in Pulse. The inspector shows which properties changed and how many bytes crossed the bridge. Try `bun run inspect hit 150 170` to locate a pad, then click it in Pulse and run `bun run inspect explain` to see the resulting changes.
 
 ![The native inspector shows a MetalView in Lumen, event timings and the last changed properties](docs/media/inspector-window.jpg)
 
-Inspection is local, opt-in and read-only by default. Labels and actions require [separate flags](docs/inspector.md). Standalone apps disable the inspection endpoint.
+Inspection is local, opt-in and read-only by default. Use `--inspect` to omit source locations. Labels and actions require [separate flags](docs/inspector.md). Standalone apps disable the inspection endpoint.
 
 Compatible React and Solid edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
 

@@ -38,7 +38,9 @@ export function openRuntime<View>(
   renderer: string,
 ) {
   const { openNative } = require("./native") as typeof import("./native");
-  const native = openNative(options);
+  const inspect = process.env.NODE_ENV !== "production" && process.env.FOREIGN_VIEWS_INSPECT === "1" &&
+    !import.meta.dir.startsWith("/$bunfs/");
+  const native = openNative(options, inspect);
   let inspector: ReturnType<typeof startInspector>;
   let stopped = false;
   const report = (error: unknown) => {
@@ -50,30 +52,32 @@ export function openRuntime<View>(
     native.report(message);
   };
   const root = createRoot(native.submit, report);
-  if (process.env.NODE_ENV !== "production" && process.env.FOREIGN_VIEWS_INSPECT === "1" &&
-      !import.meta.dir.startsWith("/$bunfs/")) {
+  if (inspect) {
     const service = require("./inspect") as typeof import("./inspect");
-    inspector = service.startInspector({ tree: root.tree, dispatch: root.dispatch, renderer, title: options.title });
+    inspector = service.startInspector({ tree: root.tree, dispatch: root.dispatch, renderer, title: options.title,
+      geometry: native.geometry });
   }
-  root.tree.onCommit = (s, packet) => {
+  root.tree.onCommit = (s, packet, lifetime) => {
     metrics.commits++;
     metrics.nodes = s.nodes;
     metrics.commands += s.commands;
     metrics.bytes += s.bytes;
     metrics.encodeMs += s.encodeMs;
     metrics.nativeMs += s.nativeMs;
-    inspector?.commit(s, packet);
+    inspector?.commit(s, packet, lifetime);
     if (process.env.FOREIGN_VIEWS_TRACE) console.log("commit", JSON.stringify(s));
   };
   const stop = startScheduler(native, () => {
     const start = inspector ? performance.now() : 0;
     const events = native.events();
     try {
-      if (events) root.dispatch(events);
+      if (events) {
+        if (inspector) inspector.dispatch(events);
+        else root.dispatch(events);
+      }
     } finally {
       if (inspector) {
         const elapsed = performance.now() - start;
-        if (events) inspector.events(events, elapsed);
         inspector.frame(elapsed);
       }
     }

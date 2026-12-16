@@ -33,7 +33,7 @@ function Session({ source, refresh, dashboard }: { source: Client; refresh: Refr
   // On connection, show an actual control or drawing surface when one is
   // visible near the top. A search or page change always starts at row one.
   const rows = page?.value?.nodes;
-  const initial = search || offset ? undefined : rows?.slice(0, 10).find(row =>
+  const initial = search || offset ? undefined : rows?.slice(0, 15).find(row =>
     !row.hidden && !row.disabled && (row.actions.length || row.kind === "metal" || row.kind === "web"));
   const selected = picked ?? initial?.id ?? rows?.[0]?.id;
   const detail = useReading(String(selected), async () =>

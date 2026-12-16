@@ -121,6 +121,9 @@ final class Tree {
                     children.append(el)
                 }
                 let element = Element(id: id, kind: kind, props: props, children: children, sink: root.sink)
+                #if DEBUG
+                element.inspecting = root.inspecting
+                #endif
                 if kind == .native {
                     let recipe = try registry.prepare(props, previous: nil)
                     guard recipe.acceptsChildren || children.isEmpty else { throw WireError.invalid("native leaf") }

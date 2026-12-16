@@ -5,7 +5,8 @@ import refreshPlugin from "react-refresh/babel";
 import { transformSync } from "@babel/core";
 import { dirname, relative, resolve } from "node:path";
 import { createRequire } from "node:module";
-import { watchSources } from "@foreign-views/core/watch";
+import { readSource, watchSources } from "@foreign-views/core/watch";
+import { sourcePlugins } from "@foreign-views/core/source-plugin";
 import type { ComponentType } from "react";
 import { withHotReload, type WindowOptions } from "@foreign-views/core";
 
@@ -24,16 +25,14 @@ export async function compile(entry: string, files = new Set<string>()) {
       setup(builder) {
         builder.onLoad({ filter: /\.(metal|html|txt|json)$/ }, async ({path}) => {
           if (path.includes("/node_modules/")) return;
-          files.add(path);
-          return { loader: path.endsWith(".json") ? "json" : "text", contents: await Bun.file(path).text() };
+          return { loader: path.endsWith(".json") ? "json" : "text", contents: await readSource(files, path) };
         });
         builder.onLoad({ filter: /\.[jt]sx?$/ }, async ({ path }) => {
           if (path.includes("/node_modules/")) return;
-          files.add(path);
-          const transformed = transformSync(await Bun.file(path).text(), {
+          const transformed = transformSync(await readSource(files, path), {
             filename: path, babelrc: false, configFile: false,
             parserOpts: { plugins: ["typescript", "jsx"] },
-            plugins: [[refreshPlugin, { skipEnvCheck: true }]],
+            plugins: [...sourcePlugins(path), [refreshPlugin, { skipEnvCheck: true }]],
           });
           if (!transformed?.code) throw Error("Failed to transform " + path);
           const prefix = JSON.stringify(relative(base, path) + "#");

@@ -3,12 +3,14 @@ import type { HostTree, CommitStats, Input } from "../tree";
 import { changes } from "./changes";
 import { detail, findNode, inputFor, page, shortLabel } from "./elements";
 import { RequestError, type Bridge, type EventLog, type Info, type Query, type Response, type Sample } from "./protocol";
+import type { Bounds, Lifetime, Explanation } from "./protocol";
 
 export interface InspectorHost {
   renderer: string;
   title?: string;
   tree: HostTree;
   dispatch: (events: Input[]) => void;
+  geometry?: (target: number | { x: number; y: number }) => { id: number; bounds: Bounds } | undefined;
 }
 
 const eventName = new Map<number, string>(Object.entries(EventID).map(([name, id]) => [id, name]));
@@ -18,8 +20,9 @@ function append<T>(items: T[], item: T) {
   items.push(item);
 }
 
-export function monitor(host: InspectorHost, actions: boolean, labels: boolean) {
+export function monitor(host: InspectorHost, actions: boolean, labels: boolean, sources = false) {
   const { tree } = host;
+  tree.traceLifetime = true;
   const start = performance.now();
   const now = () => performance.now() - start;
   const bridge: Bridge = { bytes: 0, commands: 0, properties: 0, encodeMs: 0, nativeMs: 0, recent: [] };
@@ -28,13 +31,14 @@ export function monitor(host: InspectorHost, actions: boolean, labels: boolean) 
   let pumps = 0, commits = 0, errors = 0;
   let metal: { atMs: number; id: number; fps: number } | undefined;
 
-  function commit(stats: CommitStats, packet: Uint8Array) {
+  let batchNumber = 0, activeBatch: number | undefined;
+  function commit(stats: CommitStats, packet: Uint8Array, lifetime?: Lifetime) {
     bridge.bytes += stats.bytes;
     bridge.commands += stats.commands;
     bridge.properties += stats.properties;
     bridge.encodeMs += stats.encodeMs;
     bridge.nativeMs += stats.nativeMs;
-    append(bridge.recent, { ...stats, seq: ++commits, atMs: now(), changes: changes(packet) });
+    append(bridge.recent, { ...stats, seq: ++commits, atMs: now(), changes: changes(packet), batch: activeBatch, lifetime });
   }
 
   function frame(elapsedMs: number) {
@@ -42,7 +46,7 @@ export function monitor(host: InspectorHost, actions: boolean, labels: boolean) 
     append(durations, elapsedMs);
   }
 
-  function events(batch: Input[], batchMs: number) {
+  function events(batch: Input[], batchMs: number, before = commits, bytes = 0, sequence = ++batchNumber) {
     const atMs = now();
     log.count += batch.length;
     log.dispatchMs += batchMs;
@@ -50,16 +54,42 @@ export function monitor(host: InspectorHost, actions: boolean, labels: boolean) 
       append(log.recent, {
         id: input.id, event: eventName.get(input.event) ?? "unknown",
         atMs, batchMs, source: input.synthetic ? "inspector" : "native",
+        batch: sequence, batchSize: batch.length, bytes, firstCommit: commits > before ? before + 1 : undefined,
+        lastCommit: commits > before ? commits : undefined,
       });
       if (input.event === EventID.stats && tree.mounted.get(input.id)?.kind === "metal")
         metal = { atMs, id: input.id, fps: input.number };
     }
   }
 
+  // Attribute synchronous commits to the batch that produced them. Work
+  // scheduled by a timer or promise later gets no speculative attribution.
+  function dispatch(batch: Input[]) {
+    const before = commits, base = bridge.bytes, t = performance.now(), previous = activeBatch;
+    const sequence = ++batchNumber;
+    activeBatch = sequence;
+    try { host.dispatch(batch); }
+    finally {
+      activeBatch = previous;
+      events(batch, performance.now() - t, before, bridge.bytes - base, sequence);
+    }
+  }
+
+  function explain(batch = log.recent.at(-1)?.batch): Explanation {
+    if (batch === undefined || !Number.isSafeInteger(batch) || batch <= 0) throw new RequestError("Expected a recent input batch");
+    const events = log.recent.filter(e => e.batch === batch);
+    if (!events.length) throw new RequestError("Input batch is unavailable");
+    const matching = bridge.recent.filter(c => c.batch === batch);
+    const first = events[0];
+    return { batch, events, commits: matching, bytes: first.bytes ?? 0,
+      truncated: first.batchSize !== events.length || first.firstCommit !== matching[0]?.seq ||
+        first.lastCommit !== matching.at(-1)?.seq };
+  }
+
   function info(): Info {
     return {
       pid: process.pid, renderer: host.renderer, uptimeMs: now(), nodes: tree.mounted.size - 1,
-      title: labels ? shortLabel(host.title) : undefined, commits, actions, labels, errors,
+      title: labels ? shortLabel(host.title) : undefined, commits, actions, labels, sources, errors,
     };
   }
 
@@ -82,8 +112,27 @@ export function monitor(host: InspectorHost, actions: boolean, labels: boolean) 
     const recentEvents = () => ({ ...log, recent: log.recent.slice(-limit) });
     switch (q.cmd) {
       case "info": return info();
-      case "tree": return page(tree, labels, limit, q.offset ?? 0, q.kind, q.search);
-      case "node": return detail(findNode(tree, q.id), labels);
+      case "tree": {
+        const point = typeof q.search === "string" && q.search.length <= 100 &&
+          /^@(\d+(?:\.\d+)?)\s*,\s*(\d+(?:\.\d+)?)$/.exec(q.search.trim());
+        if (point) {
+          const hit = host.geometry?.({ x: Number(point[1]), y: Number(point[2]) });
+          if (!hit || hit.id === 0) return { nodes: [], total: 0 };
+          return page(tree, labels, limit, q.offset ?? 0, q.kind, "#" + hit.id);
+        }
+        return page(tree, labels, limit, q.offset ?? 0, q.kind, q.search);
+      }
+      case "node": {
+        const node = findNode(tree, q.id);
+        return { ...detail(node, labels, sources), bounds: host.geometry?.(node.id)?.bounds };
+      }
+      case "hit": {
+        if (!Number.isFinite(q.x) || !Number.isFinite(q.y)) throw new RequestError("Expected a point in the window");
+        const found = host.geometry?.({ x: q.x, y: q.y });
+        if (!found) throw new RequestError("No measured view at this point");
+        return { ...detail(findNode(tree, found.id), labels, sources), bounds: found.bounds };
+      }
+      case "explain": return explain(q.batch);
       case "bridge": return recentCommits();
       case "frames": return frames(limit);
       case "events": return recentEvents();
@@ -92,15 +141,13 @@ export function monitor(host: InspectorHost, actions: boolean, labels: boolean) 
         if (!actions) throw new RequestError("Read only. Launch the app with FOREIGN_VIEWS_INSPECT_ACTIONS=1");
         if (tree.changed.size || tree.structural.size) throw new RequestError("Pending host edits");
         const batch = [inputFor(findNode(tree, q.id), q.cmd, q.value)];
-        const t = performance.now();
-        try { host.dispatch(batch); }
+        try { dispatch(batch); }
         catch { errors++; throw new RequestError("Action handler failed"); }
-        finally { events(batch, performance.now() - t); }
         return { ok: true };
       }
       default: throw new RequestError("Unknown inspector command");
     }
   }
 
-  return { commit, frame, events, error() { errors++; }, query };
+  return { commit, frame, events, dispatch, error() { errors++; }, query };
 }

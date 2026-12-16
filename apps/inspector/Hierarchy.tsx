@@ -61,7 +61,8 @@ export function Hierarchy({ page, failed, labels, offset, search, selected, pick
       <HStack fill height={30} spacing={7} insetX={10} radius={8} background={raised}>
         <Button label="Find a view" icon="magnifyingglass" symbolSize={12} color={dim}
           variant="plain" shortcut="cmd+f" onPress={() => setFocus(n => n+1)} />
-        <TextField label={labels ? "Type, #ID or label" : "Type or #ID"} value={input} focusToken={focus}
+        <TextField label={labels ? "Type, #ID, @x,y or label" : "Type, #ID or @x,y"} value={input} focusToken={focus}
+          help="Use @x,y to inspect a point from the top left, for example @150,170"
           onChange={s => setInput(s.slice(0, 100))} onSubmit={() => {
             if (input !== search) filter(input, 0);
             else if (data[0]) pick(data[0].node.id);
@@ -128,6 +129,13 @@ export function Properties({ detail, failed, selected, pick }: Selection & { det
             <Text size={11} color={blue} singleLine>Parent #{detail.parent}</Text>
           </Action>}
         </HStack>
+        {!!detail.source && <Text size={11} mono color={blue} selectable bottom={8}>
+          {detail.source.file + ":" + detail.source.line + ":" + detail.source.column}
+        </Text>}
+        {!!detail.bounds && <Text size={11} mono color={soft} selectable bottom={8}>
+          {"(" + detail.bounds.x.toFixed(1) + ", " + detail.bounds.y.toFixed(1) + ")   " +
+            detail.bounds.width.toFixed(1) + " × " + detail.bounds.height.toFixed(1) + " pt"}
+        </Text>}
         {(detail.hidden || detail.disabled) && <Text size={12} color={gold} bottom={8}>
           {[detail.hidden && "Hidden", detail.disabled && "Disabled"].filter(Boolean).join("   ·   ")}
         </Text>}

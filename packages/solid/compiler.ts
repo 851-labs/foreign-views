@@ -5,6 +5,8 @@ import { createRequire } from "node:module";
 import { dirname, extname, resolve } from "node:path";
 import type { Component } from "solid-js";
 import type { WindowOptions } from "@foreign-views/core";
+import { sourcePlugins } from "@foreign-views/core/source-plugin";
+import { readSource } from "@foreign-views/core/watch";
 
 export type SolidApp = { default: Component; windowOptions: WindowOptions };
 
@@ -29,8 +31,8 @@ function hotModule(filename: string) {
   };
 }
 
-function transform(path: string, source: string, refresh: boolean) {
-  const plugins: unknown[] = [];
+function transform(path: string, source: string, refresh: boolean, standalone: boolean) {
+  const plugins: unknown[] = standalone ? [] : sourcePlugins(path);
   if (path.endsWith(".tsx")) {
     plugins.push([require.resolve("@babel/plugin-transform-typescript"), { isTSX: true, onlyRemoveTypeImports: true }]);
   }
@@ -91,14 +93,14 @@ export function solidPlugin({ files, refresh = false, standalone = false, depend
       });
       builder.onLoad({ filter: /\.(metal|html|txt|json)$/ }, async ({ path }) => {
         if (path.includes("/node_modules/")) return;
-        files?.add(path);
-        return { loader: extname(path) === ".json" ? "json" : "text", contents: await Bun.file(path).text() };
+        return { loader: extname(path) === ".json" ? "json" : "text", contents: await readSource(files, path) };
       });
       builder.onLoad({ filter: /\.[jt]sx?$/ }, async ({ path }) => {
         if (path.includes("/node_modules/")) return;
-        files?.add(path);
-        if (!path.endsWith("x")) return;
-        return { loader: "js", contents: transform(path, await Bun.file(path).text(), refresh) };
+        if (!path.endsWith("x") && !files) return;
+        const source = await readSource(files, path);
+        if (!path.endsWith("x")) return { loader: path.endsWith(".ts") ? "ts" : "js", contents: source };
+        return { loader: "js", contents: transform(path, source, refresh, standalone) };
       });
     },
   };

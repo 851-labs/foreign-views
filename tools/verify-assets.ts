@@ -9,6 +9,13 @@ export async function verifyAssets(
 ) {
   const dir = dirname(entry);
   const data = dir + "/data.json";
+  // The component logs during render, before the native commit returns.
+  // Wait for that reload to finish before attributing any new reload to
+  // the next file write. A busy window can take longer than a fixed delay.
+  function finished(name: string) {
+    const output = stdout(), offset = output.indexOf("data: " + name);
+    return offset >= 0 && output.indexOf("refresh]", offset) > offset;
+  }
   await Bun.write(data, '{"name":"Alpha"}');
   await Bun.write(entry, `
     import { Text } from "@foreign-views/${renderer}";
@@ -19,16 +26,16 @@ export async function verifyAssets(
       return <Text>{data.name}</Text>;
     }
   `);
-  await until(() => stdout().includes("data: Alpha"), "JSON fixture");
+  await until(() => finished("Alpha"), "JSON fixture");
   await Bun.write(data + ".new", '{"name":"Beta"}');
   await rename(data + ".new", data);
-  await until(() => stdout().includes("data: Beta"), "atomically replaced JSON");
-  await Bun.sleep(150);
+  await until(() => finished("Beta"), "atomically replaced JSON");
   const before = stdout().match(/refresh\]/g)?.length;
+  await Bun.write(data, '{"name":"Beta"}');
   await Bun.write(dir + "/unrelated.tsx", "export default 123;");
   await Bun.sleep(400);
-  assert.equal(stdout().match(/refresh\]/g)?.length, before, "An unrelated edit caused a refresh");
+  assert.equal(stdout().match(/refresh\]/g)?.length, before, "A redundant or unrelated save caused a refresh");
   await Bun.write(data, '{"name":"Gamma"}');
-  await until(() => stdout().includes("data: Gamma"), "JSON edit after unrelated change");
+  await until(() => finished("Gamma"), "JSON edit after unrelated change");
   console.log(renderer, "· refreshed imported JSON after atomic and ordinary saves, ignored an unrelated sibling");
 }

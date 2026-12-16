@@ -15,6 +15,7 @@ export function openLibrary() {
   const lib = dlopen(path, {
     ui_version: { args: [], returns: "u32" },
     ui_modules: { args: ["ptr", "u32"], returns: "i32" },
+    ui_geometry: { args: ["i32","u32","f64","f64","ptr"], returns: "i32" },
     ui_open: { args: ["ptr", "function"], returns: "i32" },
     ui_apply: { args: ["ptr", "u32"], returns: "i32" },
     ui_wait: { args: ["u32"], returns: "i32" },
@@ -37,7 +38,7 @@ export function capabilities(ui = openLibrary().symbols): NativeCapability[] {
   return JSON.parse(bytes.toString("utf8"));
 }
 
-export function openNative({ requires, ...options }: WindowOptions) {
+export function openNative({ requires, ...options }: WindowOptions, inspect: boolean) {
   const ui = openLibrary().symbols;
   if (requires?.length) requireNativeViews(requires, capabilities(ui));
   const queue: Input[] = [];
@@ -48,11 +49,21 @@ export function openNative({ requires, ...options }: WindowOptions) {
     const text = ptr && n ? utf8.decode(toArrayBuffer(ptr, 0, n)) : "";
     queue.push({ id, event, number, second, text });
   }, { args: ["u32", "u32", "f64", "f64", "ptr", "u32"], returns: "void" });
-  if (!ui.ui_open(Buffer.from(JSON.stringify(options) + "\0"), callback.ptr)) {
+  if (!ui.ui_open(Buffer.from(JSON.stringify({ ...options, inspect }) + "\0"), callback.ptr)) {
     callback.close();
     throw Error("Failed to open native window");
   }
   return {
+    geometry(target: number | { x: number; y: number }) {
+      if (!inspect) return;
+      const result = new Float64Array(5);
+      const ok = typeof target === "number"
+        ? ui.ui_geometry(0, target, 0, 0, result)
+        : ui.ui_geometry(1, 0, target.x, target.y, result);
+      if (!ok) return;
+      const [id, x, y, width, height] = result;
+      return { id, bounds: { x, y, width, height } };
+    },
     submit(packet: Uint8Array) {
       if (!ui.ui_apply(packet, packet.byteLength)) throw Error("Swift rejected a view update. Check the wire schema.");
     },

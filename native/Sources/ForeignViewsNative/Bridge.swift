@@ -36,6 +36,9 @@ private final class Host: NSObject, NSWindowDelegate {
         firstFrame = true
         #endif
         let mounted = Tree(registry: registry, sink: Scheduler.shared.start(sink))
+        #if DEBUG
+        mounted.root.inspecting = spec.inspect == true
+        #endif
         tree = mounted
         let rect = NSRect(x: 0, y: 0, width: spec.width, height: spec.height)
         let panel = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -133,6 +136,30 @@ public func uiApply(_ bytes: sending UnsafeRawPointer, _ count: UInt32) -> Int32
             } catch { print("Rejected Foreign Views packet", error); return 0 }
         }
     }
+}
+
+// One fixed-size reply [id, x, y, width, height] from a debug host. This API
+// only describes this process's own content view. No system hit testing.
+@_cdecl("ui_geometry")
+public func uiGeometry(_ byPoint: Int32, _ id: UInt32, _ x: Double, _ y: Double,
+                       _ output: sending UnsafeMutablePointer<Double>?) -> Int32 {
+    #if DEBUG
+    guard let output, x.isFinite, y.isFinite else { return 0 }
+    return onMain {
+        guard let tree = Host.shared.tree, tree.root.inspecting,
+              let view = Host.shared.window?.contentView,
+              let match = tree.geometry(in: view, id: id, point: byPoint == 1 ? CGPoint(x: x, y: y) : nil)
+        else { return 0 }
+        output[0] = Double(match.0)
+        output[1] = match.1.minX
+        output[2] = match.1.minY
+        output[3] = match.1.width
+        output[4] = match.1.height
+        return 1
+    }
+    #else
+    return 0
+    #endif
 }
 
 @_cdecl("ui_report")

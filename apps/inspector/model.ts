@@ -39,7 +39,8 @@ export function useReading<T>(key: string, load: () => Promise<T>, refresh: Refr
 
 export function nameOf(info: Info) {
   const renderer = info.renderer.charAt(0).toUpperCase() + info.renderer.slice(1);
-  return [info.title, renderer, "PID " + info.pid].filter(Boolean).join("   ·   ");
+  const subtitle = info.title?.endsWith("· " + renderer) ? undefined : renderer;
+  return [info.title, subtitle, "PID " + info.pid].filter(Boolean).join("   ·   ");
 }
 
 const names: Record<string, string> = {

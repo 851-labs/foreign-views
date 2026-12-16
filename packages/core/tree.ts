@@ -3,6 +3,7 @@ import { encodeModule, dispatchModule } from "./modules";
 import { Packet } from "./wire";
 import type { Wave } from "./components";
 import type { Binding, BoundText } from "./bindings";
+import type { Lifetime } from "./inspect/protocol";
 
 export interface Input {
   id: number; event: number; number: number; second?: number; text: string;
@@ -26,6 +27,7 @@ function nativeProps(kind: Kind, props: Props) {
   if (kind === "native") return encodeModule(props);
   const result: Props = {};
   for (const name in props) {
+    if (name === "sourceLocation") continue;
     if (name === "ref" || name === "children" || name === "points" || name === "texture" || name.startsWith("on")) continue;
     if (name === "bind" && kind === "text") continue;
     if (!fieldID.has(name)) throw TypeError("Unknown native prop " + name);
@@ -260,7 +262,9 @@ export class HostTree {
   private committing = false;
   private deferred = new Set<Instance>();
   /** The accepted packet is borrowed until the next flush. */
-  onCommit?: (stats: CommitStats, packet: Uint8Array) => void;
+  onCommit?: (stats: CommitStats, packet: Uint8Array, lifetime?: Lifetime) => void;
+  traceLifetime = false;
+  private removed = 0;
 
   constructor(readonly submit: Submit, private report: (error: unknown) => void) {}
 
@@ -306,7 +310,7 @@ export class HostTree {
     pending.push(node);
   }
   private forget(node: Instance) {
-    this.mounted.delete(node.id);
+    if (this.mounted.delete(node.id) && this.traceLifetime) this.removed++;
     if (node.kind === "text" && this.subscriptions.size) this.unsubscribe(node);
     for (const child of node.children) this.forget(child);
   }
@@ -367,6 +371,21 @@ export class HostTree {
       this.report(error);
       return;
     }
+    let lifetime: Lifetime | undefined;
+    if (this.traceLifetime && data) {
+      const replaced: Lifetime["replaced"] = [];
+      // An old and a newly created handle occupy the same slot. A keyed
+      // reorder, where both handles remain live, is not a replacement.
+      if (this.removed && created.length) for (const [parent, ids] of edits) {
+        for (let i = 0; i < Math.min(ids.length, parent.sentChildren.length) && replaced.length < 32; i++) {
+          const old = parent.sentChildren[i], next = ids[i];
+          if (old !== next && !this.mounted.has(old) && !this.mounted.has(next))
+            replaced.push({ old, next, parent: parent.id });
+        }
+      }
+      lifetime = { mounts: created.length, unmounts: this.removed, replaced };
+      this.removed = 0;
+    }
     for (const node of created) {
       this.mounted.set(node.id, node);
       node.sent = node.props;
@@ -379,6 +398,6 @@ export class HostTree {
     if (data) this.onCommit?.({
       bytes: data.length, properties: packet.properties, commands: packet.commands,
       nodes: this.mounted.size - 1, encodeMs: encoded - t, nativeMs,
-    }, data);
+    }, data, lifetime);
   }
 }
