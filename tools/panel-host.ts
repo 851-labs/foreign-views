@@ -37,7 +37,7 @@ export async function buildPanelHost(dir: string, inputs: readonly string[], pre
     if (file.endsWith(".swift")) sources.set(file, await Bun.file(join(path, file)).text());
   }
   const omissions = allNative ? [] : panelOmissions(graphs);
-  if (omissions.length) console.log("Omitting unused native features", omissions.map(f => f.slice(8)).join(", "));
+  if (omissions.length) console.log(basename(dir), "· omitted", omissions.length, "unused native features");
   const product = await buildWindowHost(dir, sources, false, omissions);
   return { product, scripts };
 }

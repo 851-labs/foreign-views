@@ -1,0 +1,130 @@
+{
+  "toolchain": {
+    "arch": "arm64",
+    "bun": "1.4.5",
+    "swift": "6.4.4",
+    "macOSSDK": "27.3"
+  },
+  "apps": {
+    "bun/Folio": {
+      "total": 91308266,
+      "native": 1428208,
+      "program": 88691120
+    },
+    "bun/Foreign Views Inspector": {
+      "total": 91522357,
+      "native": 1309152,
+      "program": 88838864
+    },
+    "bun/Logbook": {
+      "total": 91260007,
+      "native": 1368752,
+      "program": 88691120
+    },
+    "bun/Lumen": {
+      "total": 91628733,
+      "native": 1266048,
+      "program": 88838864
+    },
+    "bun/Mail Demo": {
+      "total": 91805256,
+      "native": 1640384,
+      "program": 88838864
+    },
+    "bun/Pulse React": {
+      "total": 91231070,
+      "native": 1028800,
+      "program": 88822448
+    },
+    "bun/Pulse Solid": {
+      "total": 91072751,
+      "native": 1028800,
+      "program": 88707536
+    },
+    "bun/Relay": {
+      "total": 91577559,
+      "native": 1405648,
+      "program": 88888112
+    },
+    "bun/Scope": {
+      "total": 91934877,
+      "native": 1556272,
+      "program": 88691120
+    },
+    "bun/Siri Demo": {
+      "total": 92375230,
+      "native": 1284320,
+      "program": 88904528
+    },
+    "bun/Tidepool": {
+      "total": 90831671,
+      "native": 1479088,
+      "program": 88674704
+    },
+    "bun/TinyWindow": {
+      "total": 91145696,
+      "native": 959504,
+      "program": 88806032
+    },
+    "bun/Waveform": {
+      "total": 91325970,
+      "native": 1123376,
+      "program": 88822448
+    },
+    "jsc/Folio": {
+      "total": 2811073,
+      "native": 1569248,
+      "program": 52905
+    },
+    "jsc/Lumen": {
+      "total": 3132930,
+      "native": 1409424,
+      "program": 199703
+    },
+    "jsc/Mail Demo": {
+      "total": 3331103,
+      "native": 1798112,
+      "program": 207001
+    },
+    "jsc/Pulse React": {
+      "total": 2776496,
+      "native": 1207408,
+      "program": 189284
+    },
+    "jsc/Pulse Solid": {
+      "total": 2620911,
+      "native": 1207408,
+      "program": 77106
+    },
+    "jsc/Scope": {
+      "total": 3473832,
+      "native": 1730912,
+      "program": 55453
+    },
+    "jsc/Siri Demo": {
+      "total": 3908230,
+      "native": 1445680,
+      "program": 276186
+    },
+    "jsc/Swatchbook": {
+      "total": 3245875,
+      "native": 1620320,
+      "program": 296298
+    },
+    "jsc/Tidepool": {
+      "total": 2363571,
+      "native": 1640544,
+      "program": 45166
+    },
+    "jsc/TinyWindow": {
+      "total": 2702292,
+      "native": 1138384,
+      "program": 183766
+    },
+    "jsc/Waveform": {
+      "total": 2851521,
+      "native": 1285392,
+      "program": 186001
+    }
+  }
+}

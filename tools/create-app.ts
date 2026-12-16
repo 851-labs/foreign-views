@@ -79,7 +79,7 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   // their fixture-only dependencies stay in the SDK repository.
   const manifestSource = await readFile(join(sdk, "native/Package.swift"), "utf8");
   files.set(vendor + "/native/Package.swift", manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
-  for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/dev.ts", "tools/Icons.swift",
+  for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/release.ts", "tools/dev.ts", "tools/Icons.swift",
                       "tools/sdk/catalog.ts", "tools/sdk/catalog.js", "tools/sdk/catalog.html",
                       "tools/appkit/selection.ts", "tools/appkit/catalog.html", "tools/appkit/catalog.js", "tools/appkit/catalog.css",
                       "tools/appkit.ts", "tools/appkit/compiler.ts", "tools/appkit/properties.ts",

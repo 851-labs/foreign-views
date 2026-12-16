@@ -131,21 +131,21 @@ function installSource(names: string[]) {
 /** Each linked app gets its own SwiftPM build, separate from the stock host.
  * Every extension is a separate target with access only to the public contracts. */
 export async function buildModules(app: string, configuration: "debug" | "release",
-    omissions: readonly NativeOmission[] = []) {
+    omissions: readonly NativeOmission[] = [], cache?: string) {
   const sources = await bindings(app, true);
-  if (sources.length || omissions.length) return buildHost(sources, configuration, false, omissions);
+  if (sources.length || omissions.length || cache) return buildHost(sources, configuration, false, omissions, undefined, false, cache);
 }
 
 /** The Swift executable links the same generated module registry as the
  * Bun library. Apps with the same module sources and features share a cached host. */
 export async function buildWindowHost(app: string, main?: URL | ReadonlyMap<string, string>, accessibilityTesting = false,
-    omissions: readonly NativeOmission[] = []) {
+    omissions: readonly NativeOmission[] = [], cache?: string) {
   if (accessibilityTesting && !main) throw Error("Test builds require a separate observer executable");
-  return buildHost(await bindings(app, true), "release", true, omissions, main, accessibilityTesting);
+  return buildHost(await bindings(app, true), "release", true, omissions, main, accessibilityTesting, cache);
 }
 
 async function buildHost(sources: Source[], configuration: "debug" | "release", jsc: boolean,
-    omissions: readonly NativeOmission[], main?: URL | ReadonlyMap<string, string>, accessibilityTesting = false) {
+    omissions: readonly NativeOmission[], main?: URL | ReadonlyMap<string, string>, accessibilityTesting = false, cache = resolve(root, ".build/modules")) {
   const names = sources.map(s => s.definition.module);
   const files = new Map<string, string>();
   files.set("Package.swift", packageSource(names, sources.flatMap(s => s.links), jsc, omissions));
@@ -177,7 +177,7 @@ async function buildHost(sources: Source[], configuration: "debug" | "release", 
   }
   const flags = accessibilityTesting ? ["-Xswiftc","-DFOREIGN_VIEWS_ACCESSIBILITY_TESTING"] : [];
   const hash = createHash("sha256").update(flags.join(" ")).update(JSON.stringify([...files])).digest("hex").slice(0,24);
-  const stage = resolve(root, ".build/modules", hash);
+  const stage = resolve(cache, hash);
   for (const [file, text] of files) {
     const output = join(stage, file);
     if (await Bun.file(output).exists() && await readFile(output, "utf8") === text) continue;

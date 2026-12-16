@@ -8,11 +8,13 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 ## In progress
 
-- [ ] <a name="fv-73"></a>**FV-73 · Select native features across the SDK**. Verify minimal and mixed React, Solid and TypeScript apps in both runtimes, including custom Swift modules, and check the native symbols and frameworks in signed releases.
-- [ ] <a name="fv-74"></a>**FV-74 · Catch bundle size regressions automatically**. Measure signed app, native and script sizes against reviewed limits. Verify a deliberate increase fails the check and document baseline updates.
+- [ ] <a name="fv-76"></a>**FV-76 · Plan complete SDK documentation**. Audit public TypeScript and Swift surfaces, map gaps in site search and guides, and define a staged rollout with coverage checks.
 - [ ] <a name="fv-75"></a>**FV-75 · Compare desktop release builds**. Add signed Swift references for the label and Mail, and build Pulse with SwiftUI, Foreign Views, Electron and Tauri on the same Mac. Check behavior offscreen and publish the measurement boundaries and reproducible samples.
 
 ## Shipped
+
+- [x] <a name="fv-74"></a>**FV-74 · Catch bundle size regressions automatically**. The [gate](tools/bundle-size.ts) measures 24 signed apps with separate total, native and program budgets. [Tests](tools/tests/bundle-size.test.ts) reject one-byte excesses and partial baselines. [Reproduce the checks](docs/standalone.md#catch-regressions).
+- [x] <a name="fv-73"></a>**FV-73 · Select native features across the SDK**. The [feature map](tools/native-features.ts) covers 34 groups, including [lazy imports](tools/tests/native-lazy.test.ts) and [multi-panel builds](tools/tests/panel-host.test.ts). Signed apps passed [binary checks](tools/verify-bundles.ts) and offscreen launch tests.
 
 - [x] <a name="fv-72"></a>**FV-72 · Omit unused native window controls from releases**. The [builder](build.ts) selects window navigation and the AppKit summary list independently for Bun and JavaScriptCore. [Graph tests](tools/tests/native-features.test.ts), [Mach-O checks](tools/verify-bundles.ts) and [signed app measurements](docs/standalone.md#what-ships-in-the-app) cover automatic selection and the full-host override.
 

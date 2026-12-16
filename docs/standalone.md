@@ -48,28 +48,30 @@ The [Pulse comparison](window-benchmarks.md#sustained-interaction-on-both-runtim
 
 ## What ships in the app
 
-Adding a TypeScript API and adding machine code to every app are separate decisions. Type declarations disappear during bundling. Shared schema entries, registration code and icons still have a cost. The release builder now reads Bun’s **retained inputs** after tree shaking and compiles two groups of Swift code independently.
+The [release builder](../build.ts) checks which imports survive Bun’s production bundling step. It can leave out **34 groups** of native code before Swift compiles the host.
 
-- Import [window navigation](navigation.md) from React, Solid or AppKit to get native split panes, toolbar and sidebar controllers. They share one implementation.
-- Use [the AppKit summary list](mail-table.md) to get its table, reusable cells and row actions. Mail keeps both groups because it can switch lists while running.
+- Nineteen view implementations cover SwiftUI layouts and controls, images, lists, Metal and WebKit. Both JSX renderers keep text support for implicit text children.
+- Fourteen AppKit controls include tables, the [summary list](mail-table.md), search and editing.
+- [Window navigation](navigation.md) shares one controller for split panes, sidebars and toolbars. Mail keeps it and both list implementations because you can switch lists while the app runs.
 
-The [builder](../build.ts) checks the bundle once, before SwiftPM runs. A barrel re-export that contributes zero bytes does not turn on a feature. The generated [Swift package](../tools/modules.ts) applies omissions only to the SDK’s native target. The manifest forms part of the build cache key. Development and Swift-owned panels keep the complete host, so adding an import during hot reload never requires a new binary.
+The [feature map](../tools/native-features.ts) uses each module’s contribution across every output. A re-export that contributes zero bytes can disappear. [Swatchbook](../tools/panel-host.ts) combines the requirements of all three panel scripts. The compiler flags affect just the SDK’s native target and form part of the SwiftPM cache key. The shared tree, schema, root stack, registry, event delivery and app-declared modules stay available.
 
-Use normal component imports. If a low-level renderer constructs raw view tags or module names at runtime, pass `--all-native` to keep every built-in implementation. An unrecognized bundle graph also keeps the full host. The switch does not add third-party modules or change the JavaScript runtime. Other built-in controls are still compiled together.
+Development, previews and direct SwiftPM builds keep the full host. Release builds fall back to it for unrecognized graphs. If you construct raw view tags or module names dynamically, pass `--all-native`. That includes all built-in implementations. Third-party modules still require explicit registration.
 
 ### Measured size
 
-Each column below is the sum of file lengths in an ad hoc signed arm64 `.app`, including the icon, resources and executable. These are uncompressed file sizes on one Mac with Bun 1.4.5. The two label builds used identical source and assets. Mail has a different icon.
+The figures sum regular file lengths inside ad hoc signed arm64 apps, including icons, resources and executables. These are uncompressed sizes on one Mac with Bun 1.4.5 and Swift 6.4.4. All label builds used the same assets. Mail uses its own icon.
 
 | App | Bun | System JavaScriptCore | Pure Swift |
 | --- | ---: | ---: | ---: |
-| One label, automatic selection | 87.882 MiB | 3.531 MiB | 1.372 MiB |
-| Same label, `--all-native` | 88.199 MiB | 3.833 MiB | 1.372 MiB |
-| Mail, both groups in use | 88.179 MiB | 3.805 MiB | 1.494 MiB |
+| One label, [previous selection](https://github.com/851-labs/foreign-views/commit/af5f798) | 87.882 MiB | 3.531 MiB | 1.372 MiB |
+| One label, SDK-wide selection | 86.923 MiB | 2.577 MiB | 1.372 MiB |
+| Same label, `--all-native` | 88.199 MiB | 3.832 MiB | 1.372 MiB |
+| Mail with SDK-wide selection | 87.552 MiB | 3.177 MiB | 1.494 MiB |
 
-The [Swift reference](../benchmarks/bundle-size/Reference.swift) uses AppKit and SwiftUI with the same icon and license as its counterpart. The native label is the same build in both rows. The [native Mail reference](../benchmarks/bundle-size/Mail.swift) has three panes, search, message actions and a composer. It has a smaller dataset and one list implementation, so the Mail difference includes application code as well as runtime overhead.
+The [Swift reference](../benchmarks/bundle-size/Reference.swift) uses AppKit and SwiftUI with the same icon and license as its counterpart. The three label rows share a single native reference. The [native Mail reference](../benchmarks/bundle-size/Mail.swift) has three panes, search, message actions and a composer. It has a smaller dataset and one list implementation, so the Mail difference includes application code as well as runtime overhead.
 
-Automatic selection saved **332,864 bytes** with Bun and **316,048 bytes** with JavaScriptCore for the label. Relative to [the SDK before these controls](https://github.com/851-labs/foreign-views/commit/719be01), the label grew by 2,400 and 3,026 bytes respectively. Mail grew by 195,712 and 212,406 bytes. The old Mail already shipped a custom Swift table. These figures measure disk size only. Measure memory and latency separately.
+Compared with `--all-native`, automatic selection saved **1,337,168 bytes** with Bun and **1,315,488 bytes** with JavaScriptCore for the label. Compared with the previous selection, Mail shrank by 656,832 and 658,988 bytes respectively. These figures measure disk size only.
 
 To compare your own app, run the following in a generated React project, replacing `MyCounter` with the project name. Repeat with `--jsc` and `dist/jsc/MyCounter.app` for the system runtime.
 
@@ -80,7 +82,15 @@ bun run build --all-native
 find dist/MyCounter.app -type f -exec stat -f %z {} + | awk '{bytes += $1} END {print bytes}'
 ```
 
-[Graph tests](../tools/tests/native-features.test.ts) cover all three adapters. The [packaging checks](../tools/verify-bundles.ts) inspect Swift symbols in both Pulse apps and Mail, then launch the apps offscreen.
+Run `bun run bench:size` in the SDK checkout to regenerate the current rows. The [runner](../benchmarks/bundle-size/run.ts) builds both label variants in separate directories, checks framework links and verifies the same initial tree with both settings. It writes the totals to `.build/bench/sizes.json`. The historical row used the previous SDK.
+
+### Catch regressions
+
+`bun run check` includes `bun run check:size` for both label builds. `bun run check:size:all` rebuilds and compares 24 signed apps. [CI](../.github/workflows/bundle-size.yml) runs this comparison for changes to code and build inputs. The [packaging checks](../tools/verify-bundles.ts) also verify native symbols, framework links and startup offscreen. [Graph tests](../tools/tests/native-features.test.ts) cover React, Solid and imperative TypeScript.
+
+The [baseline](../benchmarks/bundle-size/baseline.json) records logical bytes for regular files. Symlinks contribute zero. Each app has independent allowances of 96 KiB for the entire app, 64 KiB for native code and 16 KiB for JavaScriptCore scripts or 96 KiB for the Bun executable including its runtime. Frameworks count toward native bytes. The JavaScriptCore executable counts there too. Swatchbook’s three scripts share one allowance. A smaller icon cannot offset an oversized executable.
+
+For an intentional increase, first inspect the byte delta, toolchain and new imports. Build the full matrix with `bun run build:all && bun run build:all --jsc && bun run build:tiny` on arm64. Only `bun tools/check-size.ts --update` replaces the baseline. It requires all 24 signatures. Review the diff, explain any increases and rerun `bun tools/check-size.ts`. Ordinary comparisons never update limits.
 
 ## From the entry point to the window
 

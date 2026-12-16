@@ -7,6 +7,7 @@ import { resolve } from "node:path";
 import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
 import { targets, windowTargets } from "./targets";
+import { enforceSize } from "./bundle-size";
 import { verifyEmbedded } from "./verify-embedded";
 import { checkWindow } from "./window-check";
 import { visibleTests } from "./verification";
@@ -24,6 +25,7 @@ try {
     await $`ditto --norsrc --noextattr ${resolve(source, name + ".app")} ${app}`;
     await $`codesign --verify --strict --deep ${app}`;
     assert.equal(await Bun.file(resolve(app, "Contents/Resources/LICENSE")).text(), license, name + " license");
+    enforceSize((jsc || id === "swatchbook" ? "jsc/" : "bun/") + name, app);
     const exe = resolve(app, "Contents/MacOS", name);
     const host = jsc || id === "swatchbook" ? exe : resolve(app, "Contents/Frameworks/libForeignViewsNative.dylib");
     const symbols = (await $`xcrun nm -ap ${host}`.quiet()).text();
