@@ -23,6 +23,7 @@ export function openLibrary() {
     ui_request_close: { args: [], returns: "i32" },
     ui_step: { args: [], returns: "i32" },
     ui_report: { args: ["ptr"], returns: "void" },
+    ui_direct_quit: { args: ["function"], returns: "void" },
     ui_close: { args: [], returns: "void" },
   });
   const ui = lib.symbols;
@@ -42,6 +43,7 @@ export function openNative({ requires, ...options }: WindowOptions, inspect: boo
   const ui = openLibrary().symbols;
   if (requires?.length) requireNativeViews(requires, capabilities(ui));
   const queue: Input[] = [];
+  let directQuit: JSCallback | undefined;
   const utf8 = new TextDecoder();
   // Do not reenter Swift while it's applying a binding. Copy the borrowed
   // UTF-8 now and run handlers after the AppKit event batch returns.
@@ -71,6 +73,11 @@ export function openNative({ requires, ...options }: WindowOptions, inspect: boo
         throw Error("Swift rejected a view update. Check the wire schema.");
       }
     },
+    beforeDirectQuit(unmount: () => void) {
+      if (!Bun.isMainThread) return;
+      directQuit = new JSCallback(unmount, { args: [], returns: "void" });
+      ui.ui_direct_quit(directQuit.ptr);
+    },
     wait(ms: number) { return !!ui.ui_wait(ms); },
     wakeFD() { return ui.ui_wake_fd(); },
     step() { return !!ui.ui_step(); },
@@ -78,6 +85,7 @@ export function openNative({ requires, ...options }: WindowOptions, inspect: boo
     report(message: string) { ui.ui_report(Buffer.from(message.slice(0, 2600) + "\0")); },
     close() {
       ui.ui_close();
+      directQuit?.close();
       callback.close();
       // Swift class metadata stays registered until the process exits.
     },

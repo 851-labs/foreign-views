@@ -1,5 +1,6 @@
 import Foundation
 import JavaScriptCore
+import func ForeignViewsNative.onMain
 
 /// Serial ownership is intentional. JSContext, JSValue, and the timer table
 /// never leave this queue. The main actor never waits on the worker.
@@ -51,7 +52,7 @@ final class ScriptWorker: @unchecked Sendable {
 
     func close(after: (@MainActor @Sendable () -> Void)? = nil) {
         queue.async { [self] in
-            defer { if let after { DispatchQueue.main.async(execute: after) } }
+            defer { if let after { deliver(after) } }
             guard !stopped else { return }
             // Swift-owned panels have already lost their surface. A standalone
             // app keeps the native tree alive until the final unmount commits.
@@ -72,11 +73,19 @@ final class ScriptWorker: @unchecked Sendable {
         autoreleasepool { _ = panel?.invokeMethod(method, withArguments: arguments) }
     }
 
+    // Keep window callbacks in the same order as submit(), even if a
+    // main-queue closure has started AppKit's modal termination loop.
+    // Swift-owned panels still deliver their messages asynchronously.
+    private func deliver(_ action: @escaping @MainActor @Sendable () -> Void) {
+        if window != nil { onMain(action) }
+        else { DispatchQueue.main.async(execute: action) }
+    }
+
     private func fail(_ message: String) {
         guard !failed, !stopped else { return }
         failed = true
         let description = String(message.prefix(4096))
-        DispatchQueue.main.async { [failure] in failure(description) }
+        deliver { [failure] in failure(description) }
     }
 
     private func schedule(_ id: Int32, milliseconds: Double, repeats: Bool) -> Bool {
@@ -111,6 +120,7 @@ final class ScriptWorker: @unchecked Sendable {
         else { return "Invalid embedded buffer range" }
         let value = Data(bytes: bytes.advanced(by: offset), count: length)
         // HostTree retains its last committed state until Swift accepts this batch.
+        if window != nil { return onMain { [accept] in accept(value) } }
         return DispatchQueue.main.sync { [accept] in accept(value) }
     }
 
@@ -139,7 +149,7 @@ final class ScriptWorker: @unchecked Sendable {
         let send: @convention(block) (String) -> Void = { [weak self] json in
             guard let self, !self.stopped, !self.failed else { return }
             guard json.utf8.count <= 4 * 1024 * 1024 else { return self.fail("Panel message exceeds 4 MiB") }
-            DispatchQueue.main.async { [output = self.output] in output(json) }
+            self.deliver { [output = self.output] in output(json) }
         }
         let fail: @convention(block) (String) -> Void = { [weak self] in self?.fail($0) }
         let timer: @convention(block) (Int32, Double, Bool) -> Bool = { [weak self] in
@@ -155,12 +165,12 @@ final class ScriptWorker: @unchecked Sendable {
             let open: @convention(block) (String) -> String = { [weak self] json in
                 guard let self, !self.stopped, !self.failed, !self.opened,
                       json.utf8.count <= 4 * 1024 * 1024 else { return "Expected a single window under 4 MiB" }
-                let problem = DispatchQueue.main.sync { window.open(json) }
+                let problem = onMain { window.open(json) }
                 self.opened = problem.isEmpty
                 return problem
             }
             let close: @convention(block) () -> Void = {
-                DispatchQueue.main.async(execute: window.close)
+                onMain(window.close)
             }
             set("open", open)
             set("close", close)

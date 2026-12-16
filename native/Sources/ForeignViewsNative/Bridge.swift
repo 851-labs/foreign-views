@@ -1,11 +1,14 @@
 import AppKit
 
 @MainActor
-private final class Host: NSObject, NSWindowDelegate {
+private final class Host: NSObject, NSWindowDelegate, NSApplicationDelegate {
     static let shared = Host()
     var window: NSWindow?
     var tree: Tree?
     var running = false
+    private var worker = false
+    private var awaitingQuit = false
+    var beforeDirectQuit: (@convention(c) () -> Void)?
     let notice = Notice()
     lazy var registry = Result { try NativeRegistry.installed() }
     #if DEBUG
@@ -13,7 +16,10 @@ private final class Host: NSObject, NSWindowDelegate {
     #endif
 
     func open(_ spec: WindowSpec, registry: NativeRegistry, sink: @escaping EventSink, worker: Bool) {
-        NSApplication.shared.setActivationPolicy(.regular)
+        self.worker = worker
+        let app = NSApplication.shared
+        app.setActivationPolicy(.regular)
+        if app.delegate == nil { app.delegate = self }
         let mounted = Tree(registry: registry, sink: Scheduler.shared.start(worker: worker, sink))
         #if DEBUG
         firstFrame = true
@@ -25,6 +31,53 @@ private final class Host: NSObject, NSWindowDelegate {
         window = panel
         running = true
         WindowPresentation.show(panel)
+    }
+
+    func applicationShouldTerminate(_ sender: NSApplication) -> NSApplication.TerminateReply {
+        guard window != nil else { return .terminateNow }
+        running = false
+        if !worker {
+            // AppKit cannot yield to the Bun main loop once termination
+            // starts. This registered callback belongs to this very thread.
+            beforeDirectQuit?()
+            close()
+            return .terminateNow
+        }
+        if !awaitingQuit {
+            awaitingQuit = true
+            Scheduler.shared.wake()
+            // A worker stuck in user code cannot acknowledge termination.
+            let timeout = Timer(fire: Date(timeIntervalSinceNow: 2), interval: 0, repeats: false) { [weak self] _ in
+                MainActor.assumeIsolated {
+                    guard let self, self.awaitingQuit else { return }
+                    FileHandle.standardError.write(Data("Foreign Views · worker did not finish before Quit\n".utf8))
+                    self.close()
+                }
+            }
+            RunLoop.main.add(timeout, forMode: .modalPanel)
+        }
+        return .terminateLater
+    }
+
+    private func replyToQuit() {
+        guard awaitingQuit else { return }
+        awaitingQuit = false
+        NSApplication.shared.reply(toApplicationShouldTerminate: true)
+    }
+
+    func close() {
+        beforeDirectQuit = nil
+        Scheduler.shared.stop()
+        window?.close()
+        window?.contentViewController = nil
+        window?.contentView = nil
+        window = nil
+        tree?.dispose()
+        tree = nil
+        let app = NSApplication.shared
+        app.mainMenu = nil
+        if app.delegate === self { app.delegate = nil }
+        replyToQuit()
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -145,19 +198,12 @@ public func uiStep() -> Int32 {
     return batch.deliver()
 }
 
+@MainActor @_cdecl("ui_direct_quit")
+public func uiDirectQuit(_ unmount: @escaping @convention(c) () -> Void) {
+    Host.shared.beforeDirectQuit = unmount
+}
+
 @_cdecl("ui_close")
 public func uiClose() {
-    onMain {
-        autoreleasepool {
-            let host = Host.shared
-            Scheduler.shared.stop()
-            host.window?.close()
-            host.window?.contentViewController = nil
-            host.window?.contentView = nil
-            host.window = nil
-            host.tree?.dispose()
-            host.tree = nil
-            NSApplication.shared.mainMenu = nil
-        }
-    }
+    onMain { autoreleasepool { Host.shared.close() } }
 }

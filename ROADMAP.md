@@ -4,9 +4,6 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-58"></a>**FV-58 · Honor a system Quit request before releasing a Bun window** (medium) · **In progress**\
-  The native termination action bypassed the final unmount in both Bun execution modes. Cover Quit separately from closing a window and sending a signal. Verify normal termination after a resize and three edits, including release of the last root and the application delegate.
-
 - [ ] <a name="fv-57"></a>**FV-57 · Verify the vendored SDK from a source archive** (small) · **In progress**\
   Run the local Swift consumer without Git metadata. Keep the remote check pinned to the current repository, including when the extracted files sit inside another checkout. Run the same checks on the source archive and verify signed bundles after extraction.
 
@@ -20,6 +17,7 @@ The first [implementation plan](docs/native-plan.md) is complete. Start with [Ap
 
 ## Shipped
 
+- [x] <a name="fv-58"></a>**FV-58 · Honor a system Quit request before releasing a Bun window**. [Quit handling](docs/architecture.md#what-happens-on-quit) now unmounts responsive windows on a system Quit, including one requested inside a main-queue callback. [Twelve lifecycle checks](tools/verify-loop.ts) passed across Bun and JavaScriptCore. A blocked Bun worker gets two seconds before native teardown.
 - [x] <a name="fv-52"></a>**FV-52 · Find and reduce sustained SwiftUI rendering work**. [Pulse on the AppKit run loop](docs/window-benchmarks.md#let-appkit-schedule-the-display) used 72% less main-thread CPU per typical pad edit in React and Solid. All 432 cursor steps were visible and six pairs of window captures matched below the title bar. [Window tests](tools/verify-loop.ts) cover launch, resize, editing and teardown.
 - [x] <a name="fv-55"></a>**FV-55 · Browse AppKit setters and assemble a control offline**. The [offline AppKit editor](docs/modules.md#discover-appkit-controls) compiled 1,458 TypeScript and JSX samples. [WebKit checks](tools/verify-appkit-samples.ts) matched all 479 single-property declarations at both widths. Four controls ran in a relocated app after its project was removed.
 - [x] <a name="fv-54"></a>**FV-54 · Keep repeating timers on tempo**. [Pulse timing](docs/window-benchmarks.md#keeping-time) confirmed every cursor step in all nine windows. The 32nd step landed within 10 ms of its target in every captured React and Solid trial. [Deadline tests](packages/core/tests/clock.test.ts) cover missed beats, cancellation and fractional periods.

@@ -89,13 +89,22 @@ export function openRuntime<View>(
     }
   }, close, report);
 
-  function close() {
+  function unmount() {
     if (stopped) return;
     stopped = true;
     stop();
     services.close();
     inspector?.close();
-    try { root.unmount(); }
+    root.unmount();
+  }
+  // A direct quit runs inside an FFI callback. Return to Swift so AppKit
+  // can finish termination without freeing the executing callback.
+  native.beforeDirectQuit(() => {
+    try { unmount(); } catch (error) { report(error); }
+  });
+  function close() {
+    if (stopped) return;
+    try { unmount(); }
     finally { native.close(); }
     process.exit(0);
   }

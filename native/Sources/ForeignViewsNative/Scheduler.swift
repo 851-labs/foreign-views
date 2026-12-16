@@ -1,11 +1,27 @@
 import AppKit
 import Darwin
 
-// Calls from a Bun worker borrow JS buffers until this synchronous operation
-// returns. Never call JavaScript from inside the main-queue block.
-func onMain<T: Sendable>(_ body: @MainActor () -> T) -> T {
+private let mainModes = [RunLoop.Mode.common.rawValue, RunLoop.Mode.modalPanel.rawValue]
+
+// A normal main-queue sync cannot drain when AppKit enters its modal
+// termination loop from a main-queue handler. Run on the same thread in
+// either mode. The caller owns its buffers until waitUntilDone returns.
+private final class MainCall<T: Sendable>: NSObject {
+    private let body: @MainActor () -> T
+    private var value: T?
+    init(_ body: @escaping @MainActor () -> T) { self.body = body }
+    @MainActor @objc private func run() { value = body() }
+
+    func invoke() -> T {
+        performSelector(onMainThread: #selector(run), with: nil, waitUntilDone: true,
+                        modes: mainModes)
+        return value!
+    }
+}
+
+package func onMain<T: Sendable>(_ body: @escaping @MainActor () -> T) -> T {
     if Thread.isMainThread { return MainActor.assumeIsolated(body) }
-    return DispatchQueue.main.sync(execute: body)
+    return MainCall(body).invoke()
 }
 
 struct PendingInput: Sendable {
@@ -111,7 +127,7 @@ struct EventBatch: Sendable {
         guard !finished else { return 0 }
         let seconds = TimeInterval(min(milliseconds, 500)) / 1000
         if !launched {
-            // Before ui_open, service the worker's first DispatchQueue.main.sync.
+            // Run the worker's first selector even before ui_open.
             CFRunLoopRunInMode(.defaultMode, seconds, true)
         } else if hasWorker && seconds > 0 {
             runAppKit(for: seconds)

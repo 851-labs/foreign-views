@@ -53,7 +53,15 @@ Input reaches the worker independently of that timer. A private Unix socket pair
 
 Long JavaScript work can delay new state and input handlers while AppKit keeps servicing the display. Applying a large packet synchronously still occupies the main thread. If you call `openWindow` directly on the main thread without `launch`, the compatibility path shares the thread with Bun and limits idle waits to 16 ms. Prefer the launcher for the worker-based event loop.
 
-Closing the window wakes the worker, unmounts the root, closes any development inspector, releases the callback, and ends the process. The Bun host supports one window per process.
+Closing the window wakes the worker, unmounts the root, closes any development inspector, releases the callback and ends the process. The Bun host supports one window per process.
+
+### What happens on Quit
+
+A [system Quit request](https://developer.apple.com/documentation/appkit/nsapplication/terminate(_:)) can arrive while AppKit is handling a main-queue callback. The host asks AppKit to wait for the renderer. AppKit then uses its modal run loop until the host replies. Queueing final work behind the original callback would block both sides.
+
+The [scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) sends synchronous window operations to the main thread in both common and modal modes. The Bun worker and the standalone JavaScriptCore queue can finish the last commit during Quit. The [main-thread Bun path](../packages/core/runtime.ts) runs its own unmount callback synchronously and returns to Swift for final cleanup. That callback is registered only by the thread that runs it. Swift-owned panels leave application termination to the enclosing Swift app.
+
+The [lifetime check](../tools/verify-loop.ts) exercises closing a window, quitting from a run loop event and quitting inside a queued callback. Each responsive window must complete three edits, preserve focus through a resize and commit an empty root before exiting. A Bun worker stuck in user code gets two seconds before the host releases the native hierarchy and allows termination. JavaScript cleanup cannot be guaranteed if the worker is stuck.
 
 ## The wire format
 
