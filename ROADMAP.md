@@ -4,14 +4,12 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-42"></a>**FV-42 · Find SwiftUI calls in the installed SDK** (large) · **In progress**\
-  Read public symbol graphs locally, identify view initializers, produce a declaration where the signature maps cleanly and show when a wrapper is necessary. Have Swift type-check every suggested declaration before reporting coverage. Exercise the command on two toolchain shapes and unsupported input.
-
-- [ ] <a name="fv-43"></a>**FV-43 · Build a portable project with generated SwiftUI controls** (medium)\
+- [ ] <a name="fv-43"></a>**FV-43 · Build a portable project with generated SwiftUI controls** (medium) · **In progress**\
   Make the same interactive screen in plain TypeScript, React and Solid outside this checkout. Verify generated controls, state, hot reload and launch after source removal. Keep the default counter small.
 
 ## Shipped
 
+- [x] <a name="fv-42"></a>**FV-42 · Find SwiftUI calls in the installed SDK**. [Browse SwiftUI calls](docs/modules.md#discover-swiftui-controls) with `bun run swiftui --html > SwiftUI.html`. SDKs 27.2 and 27.3 each passed 145 calls across 62 view structs. The [verification](tools/verify-swiftui.ts) compared headless trees, binding edits and packet sizes for 435 examples, then [WebKit](tools/VerifyCatalog.swift) checked every declaration at two widths.
 - [x] <a name="fv-41"></a>**FV-41 · Generate a SwiftUI initializer without a handwritten adapter**. Use a [manifest](docs/modules.md#generate-a-swiftui-initializer) to bind SwiftUI initializers with ordered arguments. [Six declarations](packages/core/tests/fixtures/initializers/module.json) compiled with no handwritten adapter. [Three live apps](tools/verify-initializers.ts) verified Toggle, Button, the visible DisclosureGroup label and an OS fallback. Swift rejected an invalid argument label.
 - [x] <a name="fv-40"></a>**FV-40 · Use controllers and services in one document app**. [Folio](docs/folio.md) pairs a PDFKit controller with a cancellable index service. [Model tests](apps/folio/tests/App.test.ts) bound the preview cache on 512 pages. The [live check](tools/verify-folio.ts) verified three search results, native highlights, page keys and bookmarks. The relocated app rendered six thumbnails in a 54,114-byte update.
 - [x] <a name="fv-39"></a>**FV-39 · Call a Swift service directly from TypeScript**. [Generated services](docs/modules.md#call-a-swift-service) expose typed Swift methods without adding views. [Three live windows](tools/verify-modules.ts) and [two independent panels](native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) verified async results, typed failures, timeouts and cancellation. [Swift tests](native/Tests/ForeignViewsNativeTests/ServiceTests.swift) enforce packet and lifetime limits.

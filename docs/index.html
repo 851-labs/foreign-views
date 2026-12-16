@@ -778,7 +778,9 @@ bun run dev BadgeLab</code></pre>
         <p>Commit the generated <code>foreign-views.generated.ts</code> alongside your sources. Regenerate after manifest changes. Restart after a Swift edit. Run <code>bun run modules --check</code> to find stale bindings.</p>
         <h2 id="module-initializers">Use a SwiftUI initializer</h2>
         <p>Run <code>bun run swiftui</code> for the list of calls your installed SDK can compile. Compare the signatures with <code>bun run swiftui Toggle</code>. Add <code>--emit</code> to get a complete declaration. The tool checks Swift compilation. Your app supplies the right values and the surrounding views.</p>
-        <pre><code>bun run swiftui Stepper Gauge --emit</code></pre>
+        <pre><code>bun run swiftui Stepper Gauge --emit
+bun run swiftui --html &gt; SwiftUI.html</code></pre>
+        <p>Open <code>SwiftUI.html</code> for a searchable offline catalog. Pick a call to see its declaration and matching code in plain TypeScript, React or Solid.</p>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#discover-swiftui-controls">Discover SwiftUI controls</a></p>
         <p>To expose an existing SwiftUI control, declare the initializer. In a new <code>apps/Preferences</code> directory, use <code>{"modules":["./native"]}</code> for <code>foreign-views.json</code>. Put the declaration below in <code>native/module.json</code>. The module needs no handwritten Swift.</p>
         <pre data-file="Preferences/native/module.json"><code>{

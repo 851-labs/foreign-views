@@ -13,11 +13,14 @@ bun run swiftui
 bun run swiftui Toggle
 bun run swiftui Stepper Gauge --emit
 bun run swiftui --json > controls.json
+bun run swiftui --html > SwiftUI.html
 ```
 
 The first command lists controls. The second gives each checked call an ID and shows the TypeScript fields it needs. Choose a particular overload shape with `bun run swiftui Toggle --form <id> --emit`. Without an ID, the command selects the shortest checked form of each control, then checks the entire generated module again. Failing commands leave stdout empty.
 
 Copy the emitted JSON into a **new** `native/module.json` and add `{"modules":["./native"]}` to `foreign-views.json`. In an existing module, merge the desired entries under `views`. Start with one call per control. When using several forms of the same control, give each a distinct `type` and versioned `name`. Run `bun run modules` in your generated project, or `bun run modules Preferences` for the app below, and restart the host. The generated file exports a definition such as `SystemGauge` for JSX and a class such as `SystemGaugeView` for plain TypeScript.
+
+The HTML file is a standalone, searchable catalog. Switch among TypeScript, React, Solid and the module JSON. Search by field or control name and select the initializer you want. The examples use placeholder values. You supply any application resources and the surrounding SwiftUI context. The [verification command](../tools/verify-swiftui.ts) compiles every example, compares its headless mount and binding updates, then checks the exported declarations in [WebKit](../tools/VerifyCatalog.swift) at narrow and wide widths.
 
 ### What the count means
 

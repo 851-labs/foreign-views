@@ -1,5 +1,5 @@
 import { createElement } from "react";
-import { EventID, type HostTree, type Input, type Instance, type Submit } from "@foreign-views/core";
+import { EventID, type HostTree, type Input, type Submit } from "@foreign-views/core";
 import { createRoot as reactRoot } from "@foreign-views/react";
 import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
 import { compileSolid } from "@foreign-views/solid/compiler";
@@ -48,13 +48,4 @@ export function input(tree: HostTree, label: string, tempo?: number): Input {
   return { id: node.id, event: tempo === undefined ? EventID.press : EventID.slider, number: tempo ?? 0, text: "" };
 }
 
-// Creation order (and therefore numerical IDs) is renderer-specific. Walk the
-// tree in layout order and keep every accepted native property and event name.
-export function snapshot(node: Instance): unknown {
-  return {
-    kind: node.kind,
-    props: { ...node.sent },
-    events: Object.keys(node.input).filter(k => k.startsWith("on") && typeof node.input[k] === "function").sort(),
-    children: node.children.map(snapshot),
-  };
-}
+export { snapshot } from "@foreign-views/core/testing";

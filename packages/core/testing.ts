@@ -47,3 +47,14 @@ export function mountTestView<View>(
   }
   return { ...root, nodes, labels, control, send, commits, packets, errors };
 }
+
+// Creation order (and therefore numerical IDs) is renderer-specific. Walk the
+// tree in layout order and keep every accepted native property and event name.
+export function snapshot(node: Instance): unknown {
+  return {
+    kind: node.kind,
+    props: { ...node.sent },
+    events: Object.keys(node.input).filter(k => k.startsWith("on") && typeof node.input[k] === "function").sort(),
+    children: node.children.map(snapshot),
+  };
+}
