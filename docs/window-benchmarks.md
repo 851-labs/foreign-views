@@ -58,6 +58,29 @@ The other 84 processes ran without capture. The TypeScript implementations added
 
 The first launch of each newly built app was substantially slower. Its text sample landed at 365–367 ms for the references and 903–927 ms for Bun. Those are single warmup observations. The second launches were close to the ranges above. This experiment did not control the OS caches or isolate the cause.
 
+### The same source on Bun and JavaScriptCore
+
+A [second run at `751a617`](https://github.com/851-labs/foreign-views/tree/751a617082c77adf8d3c9b09a4ee617285fc9ab9/benchmarks/launch) added four JavaScriptCore (JSC) builds. All 440 processes passed. The hardware and toolchain were the same as above. We ran 20 measured launches for each row in each mode. Timing cells give median / p95 in milliseconds. Footprint and idle CPU are medians with capture off. Compare rows within this run, since the host and image checks changed after the first experiment.
+
+| Window | Key, ms | First ink, ms | Verified text, ms | Footprint, MiB | Idle CPU | Bundle, MiB |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| AppKit | 154 / 161 | 228 / 244 | 228 / 244 | 22.1 | 0.02% | 1.52 |
+| TSAppKit | 179 / 183 | 252 / 258 | 252 / 258 | 31.7 | 0.51% | 88.14 |
+| JSCAppKit | 162 / 169 | 242 / 254 | 443 / 455 | 25.8 | 0.02% | 3.81 |
+| SwiftUI | 150 / 159 | 231 / 244 | 231 / 244 | 23.2 | 0.02% | 1.52 |
+| TSSwiftUI | 188 / 193 | 264 / 267 | 264 / 267 | 33.1 | 0.43% | 88.14 |
+| JSCSwiftUI | 173 / 178 | 252 / 259 | 450 / 462 | 27.5 | 0.02% | 3.81 |
+| React | 192 / 199 | 267 / 269 | 267 / 269 | 34.4 | 0.48% | 88.26 |
+| JSCReact | 175 / 181 | 255 / 266 | 452 / 467 | 28.9 | 0.02% | 3.94 |
+| Solid | 191 / 201 | 263 / 268 | 263 / 268 | 33.9 | 0.51% | 88.17 |
+| JSCSolid | 174 / 178 | 252 / 256 | 450 / 458 | 27.9 | 0.02% | 3.83 |
+
+- **Size and memory.** The JavaScriptCore apps used 3.81–3.94 MiB on disk, saving about 84 MiB each for these fixtures. Median footprint was 5.5–6.0 MiB lower than the corresponding Bun builds. The handwritten Swift apps still had the smallest footprint. An idle observation lasts only one second.
+- **Appearance.** All 220 capture launches, including warmups, already showed a plausible label on the first returned sample. For Swift and Bun the first sample also matched the stable reference. In the 80 measured JavaScriptCore launches the glyph position or shape changed between samples. The delay from plausible ink to a final match was 195–209 ms. Do not count this interval as time spent looking at a blank window.
+- **Validation.** The sampler checked 2,419 images. All final sequences matched the reference glyph mask. The [regression test](../tools/tests/window-benchmarks.test.ts) covers both a repeated intermediate frame and an early match followed by motion. These results include window presentation behavior and observer startup. They cannot isolate the cost of executing JavaScript.
+
+Try [the smaller build](standalone.md) when the app uses local UI and compiled services. Keep Bun for applications that depend on Bun or Node facilities. The label only measures startup. [Pulse](#pulse) exercises the same runtimes during editing and playback.
+
 ## Pulse
 
 `bun run bench:pulse` measures updates, CPU use and packet sizes. `bun run bench:pulse:frames` repeats the workload with per-window ScreenCaptureKit samples. Each takes around eight minutes on this Mac. Add `--smoke` to either command for a short correctness pass. The [runner](../benchmarks/pulse/run.ts) keeps the two modes in separate `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` files, with a `-smoke` suffix for short runs.

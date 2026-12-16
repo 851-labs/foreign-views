@@ -42,6 +42,8 @@ Both build paths use Bun at build time. Neither requires a separate Bun installa
 
 The small runtime provides `console`, `performance.now`, `TextEncoder`, `crypto.randomUUID`, timers and a minimal `AbortController` for SDK requests. There is no general Web Crypto implementation. Do not assume `fetch`, a DOM, Node built-ins, `Buffer`, Bun globals, worker threads or process environment variables exist. The [bundler](../tools/embed.ts) rejects static built-in imports and flags common uses of missing globals. It cannot prove an arbitrary dependency will run. Test the actual release, including deferred callbacks.
 
+In a [440-launch comparison](window-benchmarks.md#the-same-source-on-bun-and-javascriptcore), four JavaScriptCore label apps occupied 3.81–3.94 MiB each, compared with 88.14–88.26 MiB for the same source under Bun. The median memory saving was about 5.5–6 MiB per app. These were small test windows with a measurement library. Your application code, icons, native modules and resources also contribute to the final size.
+
 ## From the entry point to the window
 
 1. Bun compiles local sources into one script of at most 16 MiB. The [window runtime](../packages/core/embedded/window.ts) replaces the Bun launcher during bundling. The API used by the entry and components stays the same.
