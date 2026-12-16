@@ -61,11 +61,13 @@ Use normal component imports. If a low-level renderer constructs raw view tags o
 
 Each column below is the sum of file lengths in an ad hoc signed arm64 `.app`, including the icon, resources and executable. These are uncompressed file sizes on one Mac with Bun 1.4.5. The two label builds used identical source and assets. Mail has a different icon.
 
-| App | Bun | System JavaScriptCore |
-| --- | ---: | ---: |
-| One React label, automatic selection | 87.882 MiB | 3.531 MiB |
-| Same label, `--all-native` | 88.199 MiB | 3.833 MiB |
-| Mail, both groups in use | 88.179 MiB | 3.805 MiB |
+| App | Bun | System JavaScriptCore | Pure Swift |
+| --- | ---: | ---: | ---: |
+| One label, automatic selection | 87.882 MiB | 3.531 MiB | 1.372 MiB |
+| Same label, `--all-native` | 88.199 MiB | 3.833 MiB | 1.372 MiB |
+| Mail, both groups in use | 88.179 MiB | 3.805 MiB | 1.494 MiB |
+
+The [Swift reference](../benchmarks/bundle-size/Reference.swift) uses AppKit and SwiftUI with the same icon and license as its counterpart. The native label is the same build in both rows. The [native Mail reference](../benchmarks/bundle-size/Mail.swift) has three panes, search, message actions and a composer. It has a smaller dataset and one list implementation, so the Mail difference includes application code as well as runtime overhead.
 
 Automatic selection saved **332,864 bytes** with Bun and **316,048 bytes** with JavaScriptCore for the label. Relative to [the SDK before these controls](https://github.com/851-labs/foreign-views/commit/719be01), the label grew by 2,400 and 3,026 bytes respectively. Mail grew by 195,712 and 212,406 bytes. The old Mail already shipped a custom Swift table. These figures measure disk size only. Measure memory and latency separately.
 

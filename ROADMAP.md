@@ -6,6 +6,12 @@
 
 The [native implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
+## In progress
+
+- [ ] <a name="fv-73"></a>**FV-73 · Select native features across the SDK**. Verify minimal and mixed React, Solid and TypeScript apps in both runtimes, including custom Swift modules, and check the native symbols and frameworks in signed releases.
+- [ ] <a name="fv-74"></a>**FV-74 · Catch bundle size regressions automatically**. Measure signed app, native and script sizes against reviewed limits. Verify a deliberate increase fails the check and document baseline updates.
+- [ ] <a name="fv-75"></a>**FV-75 · Compare desktop release builds**. Add signed Swift references for the label and Mail, and build Pulse with SwiftUI, Foreign Views, Electron and Tauri on the same Mac. Check behavior offscreen and publish the measurement boundaries and reproducible samples.
+
 ## Shipped
 
 - [x] <a name="fv-72"></a>**FV-72 · Omit unused native window controls from releases**. The [builder](build.ts) selects window navigation and the AppKit summary list independently for Bun and JavaScriptCore. [Graph tests](tools/tests/native-features.test.ts), [Mach-O checks](tools/verify-bundles.ts) and [signed app measurements](docs/standalone.md#what-ships-in-the-app) cover automatic selection and the full-host override.
