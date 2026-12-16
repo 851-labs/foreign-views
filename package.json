@@ -25,6 +25,7 @@
     "siri": "bun run build.ts siri --open",
     "inspector": "bun run build.ts inspector --open",
     "inspect": "bun tools/inspect.ts",
+    "bench:edits": "NODE_ENV=production bun benchmarks/edits.ts",
     "bench:recycling": "NODE_ENV=production bun benchmarks/recycling.tsx",
     "bench:compare": "NODE_ENV=production bun benchmarks/compare.ts",
     "bench:static": "NODE_ENV=production bun benchmarks/static/run.ts",

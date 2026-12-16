@@ -47,13 +47,46 @@ table.set({ query: "pass" });
 table.reveal("42");
 ```
 
-Use unique, stable string keys. A snapshot has a row count, a column count and a key followed by each row’s cell strings. Counts and UTF-8 byte lengths are little-endian unsigned 32-bit values. The snapshot limit is 60 MiB, 1,000,000 rows and 64 columns. The whole bridge packet must fit in 64 MiB.
+Use unique, stable string keys in Unicode NFC form. A snapshot has a row count, a column count and a key followed by each row’s cell strings. Counts and UTF-8 byte lengths are little-endian unsigned 32-bit values. The snapshot limit is 60 MiB, 1,000,000 rows and 64 columns. The whole bridge packet must fit in 64 MiB.
 
 The native data source owns the decoded snapshot and a lowercase search index. It supplies cells synchronously, reuses views and handles keyboard navigation. Search scans that index locally. Exact filters use `filterColumn` and `filterValue`. `onSelect` returns the current key or an empty string for no selection. `selectFirst` picks the first match if the previous key is missing. A deliberate `reveal` scrolls even when the key is unchanged. `replaceRows` swaps the entire dataset and advances the revision, so events from an earlier dataset are ignored.
 
 AppKit reuses rows by default. Pass `reuse: false` for comparison. The [recycling experiment](recycling.md) checks visible cells, keyboard input, accessibility values and stale events in both modes. Reordering follows the selected key when it was visible and respects a user who has already scrolled away.
 
 The memory cost of the snapshot, decoded strings and index scales with the data. The mounted view tree does not. [Tests](../apps/logbook/tests/App.test.ts) load 100,000 records and check that filtering and selection leave the binary dataset alone.
+
+## Edit by key
+
+```ts
+import { batch, NSTableView } from "@foreign-views/appkit";
+
+const inbox = new NSTableView({
+  columns: [{ title: "Sender", width: 180 }, { title: "Status", width: 100 }],
+  rows: [{ id: "m1", cells: ["Nina", "Unread"] }],
+});
+function markRead() {
+  batch(() => {
+    inbox.updateRows([{ id: "m1", cells: ["Nina", "Read"] }]);
+    inbox.reveal("m1");
+  });
+}
+```
+
+Each edit replaces all cells of an existing row. Send a group as one array. An invalid key, a duplicate within the array or a wrong column count rejects the entire group. Unchanged rows produce no packet. Use `replaceRows` to insert, remove or reorder records.
+
+The [TypeScript table](../packages/appkit/table.ts) combines pending edits by key against the last revision accepted by Swift. It keeps an index of offsets into the original bytes and the latest edit for each modified record. Reattachment or replacing and editing in one batch creates a full snapshot. For low-level React or Solid code managing its own revisions, mount with `packRows` and pair `packRowEdits(rows, columnCount, acceptedRevision)` with a higher `revision`. Wait for acceptance before advancing the base. A fresh mount always requires a full snapshot. See the [three-way test](../packages/appkit/tests/adapters.test.tsx).
+
+The `appkit.table@2` binary format sets the high bit on the row count for edits. After the column count comes the base revision in little-endian binary64, then ordinary keyed rows. A stale base fails before mutation. The [Swift data source](../native/Sources/ForeignViewsNative/AppKitRecords.swift) shares lookup tables and copies changed pages of 256 strings. It recomputes search text only for changed rows. A change in filter membership rebuilds the visible index. Otherwise the table reloads just the changed rows.
+
+Run `bun run bench:edits`. The [worker](../benchmarks/edits.ts) encodes a change to the sixth Logbook row and the [native fixture](../benchmarks/edits.swift) replays those bytes into AppKit. It checks rollback after a malformed packet, text, selection, focus and the adjacent cell’s identity. These are separate measurements. Worker time includes copying the packet into the test sink. Native application includes validation and table invalidation. Layout ends at display submission. Queueing, FFI and compositor latency are excluded.
+
+| Logbook rows | Mount bytes | Largest edit | Worker median / p95 (µs) | Native apply (µs) | Layout (µs) |
+| ---: | ---: | ---: | ---: | ---: | ---: |
+| 100 | 7,054 | 291 | 6 / 26 | 78 / 154 | 134 / 218 |
+| 10,000 | 696,555 | 291 | 4 / 7 | 82 / 171 | 140 / 240 |
+| 100,000 | 7,062,863 | 291 | 3 / 6 | 90 / 163 | 138 / 224 |
+
+One Apple M4 Max, macOS 27.2.1, Bun 1.4.5, 16 warmups and 128 samples per size. See `.build/bench/edits.json` after running. A stable packet size does not imply constant memory usage.
 
 ## Try Logbook with a file
 

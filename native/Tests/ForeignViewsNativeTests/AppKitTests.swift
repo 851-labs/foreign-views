@@ -169,3 +169,79 @@ private let encoded = packed(sample)
     root.install(nil)
     #expect(root.subviews.isEmpty)
 }
+
+private func edits(_ rows: [[String]], against base: Double = 1) -> Data {
+    var value = packed(rows)
+    value[3] |= 128
+    withUnsafeBytes(of: base.bitPattern.littleEndian) { value.insert(contentsOf: $0, at: 8) }
+    return value
+}
+
+@MainActor @Test func tableEditsAreTransactionalAndCanWaitForAnOffscreenProjection() throws {
+    let first = try TableControl.prepare(.init(columnSpec: spec, revision: 1), data: encoded, previous: nil)
+    let options = TableControl.Options(columnSpec: spec, revision: 2)
+    let change = ["beta","Fault","東京"]
+    let patch = edits([change])
+    for invalid in [edits([]), edits([change,change]), edits([change,["absent","a","b"]]),
+                    edits([change], against: 2), edits([change], against: .nan), patch + [0], Data(patch.dropLast())] {
+        #expect(throws: WireError.self) { try TableControl.prepare(options, data: invalid, previous: first) }
+    }
+    #expect(throws: WireError.self) { try TableControl.prepare(options, data: patch, previous: nil) }
+    let second = try TableControl.prepare(options, data: patch, previous: first)
+    #expect(first.records.cells[3] == "Łódź 👋")
+    #expect(second.records.cells[3] == "東京")
+    #expect(second.records.size == packed([sample[0],change,sample[2]]).count)
+    #expect(second.records.edited == IndexSet(integer: 1))
+    let retry = try TableControl.prepare(options, data: patch, previous: second)
+    #expect(retry.records === second.records)
+    let later = TableControl.Options(columnSpec: spec, revision: 3)
+    #expect(throws: WireError.self) { try TableControl.prepare(later, data: patch, previous: second) }
+    let third = try TableControl.prepare(later, data: edits([["gamma","Note","Night"]], against: 2), previous: second)
+    #expect(third.records.cells[3] == "東京")
+    #expect(third.records.cells[5] == "Night")
+    #expect(second.records.cells[5] == "Morning")
+    _ = NSApplication.shared
+    let model = Element(id: 1, kind: .native) { _,_,_,_,_,_ in }
+    let control = TableControl(context: NativeContext(model))
+    defer { control.dismantle() }
+    control.update(third)
+    #expect(control.table.numberOfRows == 3)
+    let view = control.table.view(atColumn: 1, row: 1, makeIfNecessary: true) as? NSTableCellView
+    #expect(view?.textField?.stringValue == "東京")
+}
+
+@MainActor @Test func tableEditsUpdateSearchAndPreserveUnchangedViews() throws {
+    _ = NSApplication.shared
+    let model = Element(id: 1, kind: .native) { _,_,_,_,_,_ in }
+    let control = TableControl(context: NativeContext(model)), window = NSWindow(
+        contentRect: NSRect(x: 0, y: 0, width: 400, height: 240), styleMask: [.titled], backing: .buffered, defer: false)
+    let table = control.table
+    window.isReleasedWhenClosed = false
+    window.contentView = control.view
+    defer { control.dismantle(); window.close() }
+    var state = try TableControl.prepare(.init(columnSpec: spec, revision: 1, selection: "gamma", query: "note"),
+                                         data: encoded, previous: nil)
+    control.update(state)
+    control.view.layoutSubtreeIfNeeded()
+    #expect(table.numberOfRows == 2)
+    #expect(window.makeFirstResponder(table))
+    let stable = try #require(table.view(atColumn: 1, row: 1, makeIfNecessary: true))
+    func apply(_ rows: [[String]]) throws {
+        let base = state.options.revision
+        state = try TableControl.prepare(.init(columnSpec: spec, revision: base + 1, selection: "gamma", query: "note"),
+                                         data: edits(rows, against: Double(base)), previous: state)
+        control.update(state)
+        control.view.layoutSubtreeIfNeeded()
+        #expect(window.firstResponder === table)
+        #expect(control.key(table.selectedRow) == "gamma")
+    }
+    try apply([["alpha","Note","Updated"]])
+    let cell = table.view(atColumn: 1, row: 0, makeIfNecessary: true) as? NSTableCellView
+    #expect(cell?.textField?.stringValue == "Updated")
+    #expect(table.view(atColumn: 1, row: 1, makeIfNecessary: true) === stable)
+    try apply([["alpha","Fault","Gone"],["beta","Note","Arrived"]])
+    #expect((0..<table.numberOfRows).compactMap(control.key) == ["beta","gamma"])
+    try apply([["alpha","Note","Welcome back"]])
+    #expect((0..<table.numberOfRows).compactMap(control.key) == ["alpha","beta","gamma"])
+    #expect(table.selectedRow == 2)
+}

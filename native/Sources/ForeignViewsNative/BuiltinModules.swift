@@ -13,6 +13,6 @@ import AppKit
         try registry.register("appkit.open@1", OpenControl.self)
         try registry.register("appkit.search@1", SearchControl.self)
         try registry.register("appkit.editor@1", EditorControl.self)
-        try registry.register("appkit.table@1", TableControl.self)
+        try registry.register("appkit.table@2", TableControl.self)
     }
 }

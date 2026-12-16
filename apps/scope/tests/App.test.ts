@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { table, segments } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/inspect/changes";
 import App from "../App";
@@ -8,7 +9,8 @@ test("AppKit, SwiftUI and Metal update together without remounting or resending 
   try {
     const surface = app.nodes("metal")[0];
     const original = app.nodes().map(node => node.id);
-    const native = (name: string) => app.nodes("native").find(node => node.props.nativeType === "appkit." + name + "@1")!;
+    const views = { table, segments };
+    const native = (name: keyof typeof views) => app.nodes("native").find(node => node.props.nativeType === views[name].name)!;
     const params = () => surface.props.uniforms as number[];
     app.send(native("table"), "native", JSON.stringify({ name: "onSelect", value: "Halo" }), 1);
     expect(params().slice(0,2)).toEqual([5,9]);

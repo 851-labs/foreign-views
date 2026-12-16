@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { table, search, segments, editor } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/inspect/changes";
 import App from "../App";
@@ -39,8 +40,9 @@ test("reject malformed files and enforce both record and byte limits", () => {
 test("100,000 entries use a bounded view tree. Search, filtering and selection skip table data", () => {
   const app = mount(App());
   try {
-    const control = (name: string) => app.nodes().find(n => n.props.nativeType === "appkit." + name + "@1")!;
-    const send = (id: string, name: string, value: unknown) => app.send(control(id), "native", JSON.stringify({ name, value }));
+    const views = { table, search, segments, editor };
+    const control = (name: keyof typeof views) => app.nodes().find(n => n.props.nativeType === views[name].name)!;
+    const send = (id: keyof typeof views, name: string, value: unknown) => app.send(control(id), "native", JSON.stringify({ name, value }));
     expect(app.nodes().length).toBeLessThan(60);
     expect(app.nodes().slice(1).every(n => n.kind === "native")).toBe(true);
     const data = control("table").props.nativeData as Uint8Array;

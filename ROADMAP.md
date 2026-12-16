@@ -4,9 +4,7 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-20"></a>**FV-20 · Edit AppKit rows by stable key** (large) · **In progress**\
-  Change one record in a 100,000-row table without transmitting the snapshot. Cover batching, stale revisions, search, validation before mutation, remounts, focus and view identity. Measure the actual packet and native work.
-- [ ] <a name="fv-21"></a>**FV-21 · Reload plain TypeScript in the same AppKit window** (large)\
+- [ ] <a name="fv-21"></a>**FV-21 · Reload plain TypeScript in the same AppKit window** (large) · **In progress**\
   Watch the imported graph. Change a live handler and an asset, recover from a failing edit, check opt-in state and cleanup, and keep the window alive throughout.
 - [ ] <a name="fv-22"></a>**FV-22 · Preserve native edits while the worker catches up** (medium)\
   Simulate delayed search and editor responses. Protect the current text, selection and marked text. Check that an intentional programmatic replacement still works.
@@ -17,6 +15,7 @@
 
 ## Shipped
 
+- [x] <a name="fv-20"></a>**FV-20 · Edit AppKit rows by stable key**. [Keyed updates](docs/appkit.md#edit-by-key) have [identical packets](packages/appkit/tests/adapters.test.tsx) in all three adapters. The [native benchmark](benchmarks/edits.swift) checked selection, rollback and an untouched cell. Edits stayed at or below 291 bytes at 100,000 rows.
 - [x] <a name="fv-08"></a>**FV-08 · Evaluate native row recycling**. [Ten native runs](docs/recycling.md) measured keyboard input, layout and cell reuse. The table follows a visible selection through a reorder. Mail keeps its current list pending hands-on VoiceOver and Switch Control checks.
 - [x] <a name="fv-07"></a>**FV-07 · Try compiling static JSX subtrees**. [Pulse results](docs/static-jsx.md) cover both renderers, 94 inputs, four live edits and 21 paired rounds. Keep the compiler isolated. The small savings did not reduce wire traffic.
 - [x] <a name="fv-19"></a>**FV-19 · Link native benchmark fixtures to the complete host**. [Swift benchmarks](benchmarks/native.ts) build an isolated, optimized copy of the complete host. The [bridge check](benchmarks/run.tsx) confirms a 23-byte patch for 1 through 10,000 rows.

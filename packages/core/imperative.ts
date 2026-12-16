@@ -75,8 +75,14 @@ export class View<P extends object = object> {
     return this;
   }
 
+  /** A binary-backed view may need to materialize a full snapshot on reattachment. */
+  protected prepareMount() {}
+  /** The last payload the native host accepted. Undefined until the first commit. */
+  protected get submittedData() { return this.node?.sent.nativeData as Uint8Array | undefined; }
+
   private attach(tree: HostTree) {
     if (this.node) throw Error("View already mounted");
+    this.prepareMount();
     const node = new Instance(tree, this.kind, this.arguments(this.input));
     this.node = node;
     try {

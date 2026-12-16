@@ -9,40 +9,6 @@ struct TableColumn: Decodable, Equatable {
     let colors: [String: Int]?
 }
 
-/// Immutable group of rows. Reused when only presentation or selection changes.
-final class TableRecords {
-    let bytes: Data
-    let columnCount: Int
-    private(set) var keys: [String] = []
-    private(set) var cells: [String] = []
-    private(set) var lookup: [String: Int] = [:]
-    private(set) var search: [String] = []
-
-    init(_ bytes: Data, columns: Int) throws {
-        self.bytes = bytes
-        columnCount = columns
-        try bytes.withUnsafeBytes { data in
-            var reader = Reader(data: data)
-            let count = Int(try reader.u32())
-            guard try reader.u32() == columns, count <= 1_000_000,
-                  count <= reader.remaining / (4 * (columns + 1)) else { throw WireError.invalid("table extent") }
-            keys.reserveCapacity(count)
-            lookup.reserveCapacity(count)
-            cells.reserveCapacity(count * columns)
-            search.reserveCapacity(count)
-            for row in 0..<count {
-                let id = try reader.string()
-                guard !id.isEmpty, lookup.updateValue(row, forKey: id) == nil else { throw WireError.invalid("missing or duplicate record ID") }
-                keys.append(id)
-                let start = cells.count
-                for _ in 0..<columns { cells.append(try reader.string()) }
-                search.append(cells[start...].joined(separator: " ").lowercased())
-            }
-            guard reader.remaining == 0 else { throw WireError.invalid("trailing row data") }
-        }
-    }
-}
-
 @MainActor final class TableControl: NSObject, NativeComponent, NSTableViewDataSource, NSTableViewDelegate {
     struct Options: Decodable {
         let columnSpec: String
@@ -73,11 +39,13 @@ final class TableRecords {
         }
         if let col = options.filterColumn, !columns.indices.contains(col) { throw WireError.invalid("filter column") }
         let records: TableRecords
-        if let previous, previous.records.bytes == data, columns.count == previous.columns.count {
+        if let previous, previous.records.bytes == data, columns.count == previous.columns.count,
+           previous.records.baseRevision == nil || options.revision == previous.options.revision {
             records = previous.records
         } else {
             if let previous, options.revision <= previous.options.revision { throw WireError.invalid("stale table data") }
-            records = try TableRecords(data, columns: columns.count)
+            records = try TableRecords(data, columns: columns.count,
+                                       previous: previous?.records, revision: previous?.options.revision)
         }
         return State(options: options, columns: columns, records: records)
     }
@@ -122,10 +90,66 @@ final class TableRecords {
         return state?.records.keys[record]
     }
 
+    private func row(for record: Int) -> Int? {
+        guard let filtered else { return record }
+        var start = 0, end = filtered.count
+        while start < end {
+            let mid = (start + end) / 2
+            if filtered[mid] < record { start = mid + 1 }
+            else { end = mid }
+        }
+        return start < filtered.count && filtered[start] == record ? start : nil
+    }
+
     private func position(_ key: String?) -> Int? {
         guard let key, let index = state?.records.lookup[key] else { return nil }
-        if let filtered { return filtered.firstIndex(of: index) }
-        return index
+        return row(for: index)
+    }
+
+    // nil means that the visible index changed. An empty set means every
+    // changed record is outside the current filter.
+    private func updateIndex(_ next: State, edits: Bool) -> IndexSet? {
+        let records = next.records, options = next.options
+        let phrase = options.query?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
+        let scope = options.filterValue
+        if phrase.isEmpty && scope == nil {
+            filtered = nil
+            return edits ? records.edited : nil
+        }
+        func matches(_ index: Int) -> Bool {
+            if let scope, records.cells[index * records.columnCount + (options.filterColumn ?? 0)] != scope { return false }
+            return phrase.isEmpty || records.search[index].contains(phrase)
+        }
+        guard edits, let old = filtered else {
+            filtered = records.keys.indices.filter(matches)
+            return nil
+        }
+        var refresh = IndexSet(), insert = IndexSet(), remove = IndexSet()
+        for index in records.edited {
+            if let position = row(for: index) {
+                if matches(index) { refresh.insert(position) }
+                else { remove.insert(index) }
+            } else if matches(index) { insert.insert(index) }
+        }
+        if insert.isEmpty && remove.isEmpty { return refresh }
+        // Keep source order without re-searching the untouched strings.
+        var fresh: [Int] = []
+        fresh.reserveCapacity(old.count + insert.count - remove.count)
+        var items = insert.makeIterator()
+        var added = items.next()
+        for index in old {
+            while let item = added, item < index {
+                fresh.append(item)
+                added = items.next()
+            }
+            if !remove.contains(index) { fresh.append(index) }
+        }
+        while let item = added {
+            fresh.append(item)
+            added = items.next()
+        }
+        filtered = fresh
+        return nil
     }
 
     func update(_ next: State) {
@@ -135,7 +159,9 @@ final class TableRecords {
         let columnsChanged = next.columns != state?.columns
         let filtering = old?.query != options.query || old?.filterColumn != options.filterColumn
             || old?.filterValue != options.filterValue
-        let reload = filtering || next.records !== state?.records || columnsChanged || old?.reuse != options.reuse
+        let rebuild = filtering || columnsChanged || old?.reuse != options.reuse
+        let editing = !rebuild && next.records !== state?.records && old != nil && next.records.baseRevision == old?.revision
+        var reload = rebuild || next.records !== state?.records
         let oldRow = table.selectedRow
         let selected = key(oldRow)
         // Keep a visible selection in view when the model moves its row. A
@@ -159,18 +185,15 @@ final class TableRecords {
         table.usesAlternatingRowBackgroundColors = options.alternating ?? true
 
         if reload {
-            let phrase = options.query?.trimmingCharacters(in: .whitespacesAndNewlines).lowercased() ?? ""
-            let scope = options.filterValue
-            if phrase.isEmpty && scope == nil { filtered = nil }
-            else {
-                let records = next.records
-                filtered = records.keys.indices.filter { index in
-                    if let scope, records.cells[index * records.columnCount + (options.filterColumn ?? 0)] != scope { return false }
-                    return phrase.isEmpty || records.search[index].contains(phrase)
+            if let rows = updateIndex(next, edits: editing) {
+                reload = false
+                if !rows.isEmpty {
+                    table.reloadData(forRowIndexes: rows, columnIndexes: IndexSet(integersIn: next.columns.indices))
                 }
+            } else {
+                table.reloadData()
+                context.emit("onCount", numberOfRows(in: table), revision: options.revision)
             }
-            table.reloadData()
-            context.emit("onCount", numberOfRows(in: table), revision: options.revision)
         }
         if requested || reload {
             let wanted = requested ? options.selection : (selected ?? options.selection)
