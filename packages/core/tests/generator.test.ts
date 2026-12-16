@@ -75,3 +75,11 @@ test("commands generate an exhaustive Swift enum and participate in the interfac
     { constructor: "void" }, { data: "integer" }, { type: ["boolean"] }])
     expect(() => parse(bad)).toThrow();
 });
+
+test("an integer revision exposes the native event queue's version check", () => {
+  const versioned = parseModule({ ...input, views: [{ ...view, props: { revision: "integer" } }] });
+  const swift = generateSwift(versioned);
+  expect(swift).toContain('onPlace(_ value: String, revision: Int = 0) { context.emit("onPlace", value, revision: revision) }');
+  expect(swift).toContain('onClear(revision: Int = 0) { context.emit("onClear", Optional<Int>.none, revision: revision) }');
+  expect(generateSwift(parseModule(input))).not.toContain("revision:");
+});

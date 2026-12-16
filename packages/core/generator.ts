@@ -12,7 +12,7 @@ const types = { string: "String", number: "Double", integer: "Int", boolean: "Bo
 const swift = (t: PropType | EventType) => types[t.replace("?", "") as keyof typeof types] + (t.endsWith("?") ? "?" : "");
 const reserved = new Set(["ForeignViewsModules", "ForeignViewsNative", "SwiftUI", "AppKit", "Swift", "Foundation",
   "NativeContext","NativeRegistrar","NativeChildren","NativeComponent","NativeSwiftComponent","ForeignViewsBindings",
-  "String","Int","Double","Bool","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
+  "String","Int","Double","Bool","Optional","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
 
 function object(raw: unknown, name: string): Record<string, unknown> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("Expected an object for " + name);
@@ -112,8 +112,13 @@ export function generateSwift(m: NativeModule) {
     lines.push("}", "", "@MainActor struct " + type + "Events {", "    let context: NativeContext");
     for (const [key,value] of Object.entries(events)) {
       const input = value === "void" ? "" : "_ value: " + swift(value);
-      lines.push("    func " + key + "(" + input + ") { context.emit(" + JSON.stringify(key) +
-        (value === "void" ? "" : ", value") + ") }");
+      // A module that declares an integer revision can tag events with the
+      // snapshot it read. The worker drops events from an obsolete snapshot.
+      const versioned = props.revision === "integer";
+      const revision = versioned ? (input ? ", " : "") + "revision: Int = 0" : "";
+      const argument = value === "void" ? versioned ? ", Optional<Int>.none" : "" : ", value";
+      lines.push("    func " + key + "(" + input + revision + ") { context.emit(" + JSON.stringify(key) +
+        argument + (versioned ? ", revision: revision" : "") + ") }");
     }
     lines.push("}");
     if (commands) {

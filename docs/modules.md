@@ -173,6 +173,10 @@ For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViews
 3. Native code answers synchronous layout, drawing and data-source requests. Events queue work for Bun. A context becomes inactive on removal. A removed control cannot dispatch to its replacement.
 4. `dismantle()` should disconnect delegates, cancel tasks and stop any timers. Native object addresses never enter the TypeScript tree.
 
+## Tie an event to a snapshot
+
+When a native data source can outlive a search, send stable item IDs back to TypeScript. Add a required `revision` property of type `integer`. The generated Swift event methods then accept a `revision:` argument. Start at 1 and advance the revision when the set or order of items changes. Call `events.onSelect(id, revision: options.revision)` with the revision of the source the user interacted with. The worker ignores the event if a newer snapshot has replaced it. Omitting the argument uses 0 and skips the comparison.
+
 ## Native commands
 
 Use a property for persistent state like a meter’s limit. Use a command for one request to the mounted control. For example, two increments by 3 should both run. In an AppKit component's manifest, declare `"commands": { "increment": "integer", "reset": "void" }`. The generator creates an enum, including its decoder. Implement the cases in the same class as `update`.
