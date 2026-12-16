@@ -10,7 +10,7 @@
 - [ ] <a name="fv-36"></a>**FV-36 · Keep decorative content out of native accessibility labels** (small)\
   The Swatchbook accessibility tree combines the previous slider’s value with the next label. Let app authors group children and hide redundant labels from assistive technology. Inspect the live groups and editable values with all three renderers and check focus and input.
 
-- [ ] <a name="fv-37"></a>**FV-37 · Make the Swift package usable from a separate repository** (medium)\
+- [ ] <a name="fv-37"></a>**FV-37 · Make the Swift package usable from a separate repository** (medium) · **In progress**\
   Let a SwiftPM consumer use the Git URL, generate extension bindings without private build paths and mount a custom control through the public embedded API. Check a clean Swift consumer against a Git dependency and a moved, local source checkout. Keep dependency installation opt-in for new projects.
 
 ## Shipped

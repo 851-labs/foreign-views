@@ -1,6 +1,6 @@
 import { $ } from "bun";
 import { createHash } from "node:crypto";
-import { lstat, mkdir, readFile, readdir, realpath, rename, writeFile } from "node:fs/promises";
+import { lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join, resolve } from "node:path";
 import {
   generateSwift, generateTypeScript, header, parseModule, type NativeModule, type LocalProduct,
@@ -43,18 +43,30 @@ export async function loadModules(app: string): Promise<Source[]> {
   return sources;
 }
 
-export async function bindings(app: string, check: boolean) {
+export async function bindings(app: string, check: boolean, swift = false) {
   const sources = await loadModules(app);
   if (!sources.length) return sources;
-  const output = join(app, generated);
-  const text = generateTypeScript(sources.map(s => s.definition));
-  const old = await Bun.file(output).exists() ? await readFile(output, "utf8") : undefined;
-  if (text !== old) {
-    if (check) throw Error("Stale generated bindings at " + output + ". Run bun run modules " + app);
+  const files = new Map([[join(app, generated), generateTypeScript(sources.map(s => s.definition))]]);
+  if (swift) for (const {dir, definition} of sources) {
+    // The module grammar requires one identifier followed by .swift,
+    // so this generated name cannot be declared as a handwritten source.
+    files.set(join(dir, "ForeignViews.generated.swift"), generateSwift(definition));
+  }
+  // Validate every destination before replacing either side of the contract.
+  const pending = new Map<string,string>();
+  for (const [output, text] of files) {
+    const old = await Bun.file(output).exists() ? await readFile(output, "utf8") : undefined;
+    if (text === old) continue;
+    if (check) throw Error("Stale generated bindings at " + output + ". Run bun run modules " + (swift ? "--swift " : "") + app);
     if (old !== undefined && !old.startsWith(header)) throw Error("Refusing to overwrite handwritten file " + output);
+    pending.set(output, text);
+  }
+  for (const [output, text] of pending) {
     const temporary = output + "." + crypto.randomUUID();
-    await writeFile(temporary, text);
-    await rename(temporary, output);
+    try {
+      await writeFile(temporary, text, {flag:"wx"});
+      await rename(temporary, output);
+    } finally { await rm(temporary, {force:true}); }
   }
   return sources;
 }
@@ -137,12 +149,16 @@ export async function buildModules(app: string, configuration: "debug" | "releas
 
 if (import.meta.main) {
   const args = process.argv.slice(2);
+  if (args.some(arg => arg.startsWith("-") && arg !== "--swift" && arg !== "--check"))
+    throw Error("Usage: bun run modules [--check] [--swift] <directory>");
   const inputs = args.filter(arg => !arg.startsWith("-"));
+  const swift = args.includes("--swift");
+  if (swift && !inputs.length) throw Error("Choose an app directory for --swift");
   const apps = resolve(root, "apps");
   const list = inputs.length ? inputs : (await readdir(apps, { withFileTypes: true })).filter(d => d.isDirectory()).map(d => d.name);
   for (const name of list) {
     const app = resolve(name.includes("/") ? name : join(apps, name));
-    const sources = await bindings(app, args.includes("--check"));
+    const sources = await bindings(app, args.includes("--check"), swift);
     if (!sources.length && inputs.length) throw Error("No " + appManifest + " in " + app);
     if (sources.length) console.log(name, "·", sources.map(s => s.definition.module).join(", "));
   }

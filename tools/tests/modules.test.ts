@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { loadModules, packageSource } from "../modules";
+import { bindings, loadModules, packageSource } from "../modules";
 import { stageBundle } from "../bundle";
 
 test("a canonical package path has one dependency, scoped to requesting Swift targets", () => {
@@ -64,4 +64,37 @@ test("publish only completed bundles and leave unrelated items intact", async ()
     expect(await readdir(dir)).toEqual(["Stage.app"]);
     expect(await readdir(app)).toEqual(["Contents"]);
   } finally { await rm(dir, {recursive:true}); }
+});
+
+test("a Swift-owned project can regenerate both languages and protect handwritten code", async () => {
+  const base = await mkdtemp(join(tmpdir(), "fv-embed-"));
+  const dir = join(base, "native"), generated = join(dir, "ForeignViews.generated.swift");
+  try {
+    await mkdir(dir);
+    await Bun.write(join(base, "foreign-views.json"), '{"modules":["native"]}');
+    await Bun.write(join(dir, "Color.swift"), "// fixture");
+    const spec = {
+      module: "Controls", sources: ["Color.swift"],
+      views: [{name:"test.color@1", type:"Swatch", kind:"swiftui", props:{}, events:{}}],
+    };
+    const manifest = join(dir, "module.json"), ts = join(base, "foreign-views.generated.ts");
+    await Bun.write(manifest, JSON.stringify(spec));
+    await bindings(base, false);
+    expect(await Bun.file(generated).exists()).toBe(false);
+    await expect(bindings(base, true, true)).rejects.toThrow("bun run modules --swift");
+    await bindings(base, false, true);
+    await bindings(base, true, true);
+    const previous = await Bun.file(ts).text();
+    expect(previous).toContain("test.color@1");
+    expect(await Bun.file(generated).text()).toContain("enum ForeignViewsBindings");
+    spec.views[0].name = "test.color@2";
+    await Bun.write(generated, "do not overwrite");
+    await Bun.write(manifest, JSON.stringify(spec));
+    await expect(bindings(base, false, true)).rejects.toThrow("handwritten");
+    expect(await Bun.file(ts).text()).toBe(previous);
+    expect(await Bun.file(generated).text()).toBe("do not overwrite");
+    spec.sources.push("ForeignViews.generated.swift");
+    await Bun.write(manifest, JSON.stringify(spec));
+    await expect(bindings(base, false, true)).rejects.toThrow("Swift source filenames");
+  } finally { await rm(base, { recursive:true, force:true }); }
 });
