@@ -64,6 +64,8 @@ Click the first Coral pad. The count falls from 24 to 23. Start playback with Sp
 
 Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](docs/comparison.md), a single pad toggle checked 108 host nodes in React and 4 in Solid. Both sent a 76-byte patch. React took less time to shift the entire pattern. These measurements cover JavaScript through binary encoding and exclude native layout and display.
 
+The [live window comparison](docs/window-benchmarks.md#sustained-interaction-on-both-runtimes) includes a handwritten SwiftUI version. In five rounds on an M4 Max, a typical pad showed motion after about 16 ms in SwiftUI and 33–34 ms in the TypeScript versions. The captures showed all 1,200 expected playback steps.
+
 ## Try the apps
 
 | App | Build and open | Things to try |

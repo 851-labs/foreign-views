@@ -184,3 +184,40 @@ A typical toggle started moving after 33–34 ms, down from 52 ms in the clock-o
 The captured cursor showed every expected step. The higher idle readings come from three one-second observations per implementation. Use a longer idle test for a power comparison.
 
 In a separate visual check, we captured initial and final frames from both revisions with identical sRGB settings. All six before-and-after pairs matched below the top 32 points, across 8,207,136 RGB pixels. A first comparison mixed Display P3 and sRGB and was discarded. [Rendering tests](../native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare directional and fractional insets with the original layout. [Window tests](../tools/verify-loop.ts) check launch notifications, focus through a resize and three edits, teardown, termination signals and worker exit status.
+
+### Sustained interaction on both runtimes
+
+The [five-window comparison](https://github.com/851-labs/foreign-views/tree/33aa6642d5665fe4004f0ded07987b686b6830ed/benchmarks/pulse) ran five rounds per pass with a different starting window each round. The CPU and captured passes each used 25 processes, 5,050 measured edits and 75 setup actions. The sampler returned 133,779 complete images, with no incomplete or rejected frames.
+
+JSC denotes JavaScriptCore. Times in milliseconds are the first median / later median / later p95. Each row covers five first actions and 500 later actions per pass.
+
+| Action | Implementation | Write | Main CPU | Motion | Matched |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Toggle | Swift · SwiftUI | 0.07 / 0.07 / 0.14 | 26.9 / 36.7 / 41.9 | 32.0 / 15.7 / 20.7 | 77.6 / 61.9 / 68.2 |
+| Toggle | Bun · React | 2.02 / 0.92 / 1.65 | 42.5 / 55.0 / 58.2 | 35.4 / 33.2 / 39.9 | 99.3 / 63.4 / 69.3 |
+| Toggle | JSC · React | 1.80 / 1.44 / 2.89 | 43.0 / 53.8 / 57.8 | 42.7 / 33.8 / 40.2 | 102.7 / 63.6 / 69.2 |
+| Toggle | Bun · Solid | 1.37 / 0.79 / 1.41 | 43.8 / 53.7 / 57.6 | 38.5 / 32.8 / 39.6 | 92.5 / 63.1 / 68.8 |
+| Toggle | JSC · Solid | 1.03 / 0.82 / 2.08 | 42.7 / 55.4 / 58.5 | 39.0 / 33.6 / 39.4 | 96.7 / 62.9 / 69.7 |
+| Shift | Swift · SwiftUI | 0.07 / 0.05 / 0.07 | 62.3 / 64.3 / 69.0 | 32.1 / 29.2 / 34.8 | 81.8 / 79.3 / 86.0 |
+| Shift | Bun · React | 1.77 / 0.88 / 2.12 | 78.3 / 74.6 / 78.4 | 47.3 / 48.7 / 56.1 | 101.9 / 101.6 / 108.3 |
+| Shift | JSC · React | 4.12 / 2.01 / 3.13 | 76.1 / 73.8 / 77.8 | 47.6 / 49.6 / 57.4 | 106.3 / 102.8 / 109.8 |
+| Shift | Bun · Solid | 2.57 / 1.15 / 2.37 | 69.3 / 74.1 / 78.0 | 50.3 / 49.1 / 56.5 | 103.5 / 102.2 / 109.1 |
+| Shift | JSC · Solid | 4.64 / 2.98 / 4.57 | 76.6 / 74.8 / 78.2 | 56.5 / 51.3 / 58.3 | 104.0 / 103.5 / 109.9 |
+
+Switching a TypeScript app from Bun to JavaScriptCore changed the later median for a pad’s first motion by 0.6 ms in React and 0.9 ms in Solid. A shift changed it by 0.9 ms and 2.1 ms. Across five paired rounds, the largest difference between the two runtimes’ medians for motion or matched color was 4.4 ms. All of these differences are smaller than a single 8.3 ms capture interval at 120 Hz. This experiment cannot distinguish the runtimes on visible response.
+
+The difference from the handwritten reference was larger. A typical pad showed motion in 15.7 ms with SwiftUI and 32.8–33.8 ms with TypeScript. The pads reached the target in 61.9 ms and 62.9–63.6 ms, respectively. On a full pattern shift the reference reached the target about 22–24 ms sooner. These timings include native layout and animation. They do not isolate runtime overhead.
+
+| Implementation | Steps written, CPU / capture | Steps seen | Step interval p95, ms | Sample interval p95, ms | Playing CPU | Idle CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| Swift · SwiftUI | 240 / 240 | 240 | 125.4 | 130.8 | 40.8% | 0.02% |
+| Bun · React | 240 / 240 | 240 | 127.0 | 133.8 | 51.8% | 0.10% |
+| JSC · React | 240 / 240 | 240 | 127.0 | 132.8 | 52.5% | 0.02% |
+| Bun · Solid | 240 / 240 | 240 | 127.3 | 133.4 | 51.6% | 0.13% |
+| JSC · Solid | 240 / 240 | 240 | 126.6 | 132.8 | 52.8% | 0.02% |
+
+Each pass wrote all 1,200 expected steps. The sampled pass showed every one. Playing used 51.6–52.8% of a core in TypeScript and 40.8% in SwiftUI. The one-second idle observations are too short to estimate battery impact.
+
+The four TypeScript builds produced matching counts of bytes, properties, commands and nodes across the deterministic edits, including the setup actions. The median sizes were 76 bytes per pad toggle and 1,229 bytes per shift. The recorded shift write took longer under JavaScriptCore in all five paired rounds for both renderers. [The instrumentation differs](#compare-pulse-on-two-runtimes), so the write comparison alone cannot tell us how much of the difference came from the runtime.
+
+For this UI, pick a runtime based on [required APIs](standalone.md#choose-a-runtime) and [bundle size](#the-same-source-on-bun-and-javascriptcore). Faster first motion and lower playback CPU remain useful targets for both configurations.

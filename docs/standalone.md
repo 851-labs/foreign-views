@@ -44,6 +44,8 @@ The small runtime provides `console`, `performance.now`, `TextEncoder`, `crypto.
 
 In a [440-launch comparison](window-benchmarks.md#the-same-source-on-bun-and-javascriptcore), four JavaScriptCore label apps occupied 3.81–3.94 MiB each, compared with 88.14–88.26 MiB for the same source under Bun. The median memory saving was about 5.5–6 MiB per app. These were small test windows with a measurement library. Your application code, icons, native modules and resources also contribute to the final size.
 
+The [Pulse comparison](window-benchmarks.md#sustained-interaction-on-both-runtimes) drove the same grid in React and Solid. The median time to first motion differed by less than one 120 Hz capture interval between the runtimes. Both displayed every sampled playback step. A handwritten SwiftUI version showed earlier motion and used less CPU.
+
 ## From the entry point to the window
 
 1. Bun compiles local sources into one script of at most 16 MiB. The [window runtime](../packages/core/embedded/window.ts) replaces the Bun launcher during bundling. The API used by the entry and components stays the same.
@@ -63,6 +65,7 @@ FOREIGN_VIEWS_TRACE=1 ".build/jsc/Pulse React.app/Contents/MacOS/Pulse React"
 bun run check:jsc
 bun run check:controls
 bun run bench:launch --jsc --smoke
+bun run bench:pulse:frames --jsc --smoke
 ```
 
 `check:jsc` builds and launches nine compatible demos. Logbook and Inspector import Node APIs. Relay needs Bun to decompress data. Swatchbook already owns its own Swift application. `check:controls` verifies real slider, switch and button events. `check:projects`, `check:swiftui-projects` and `check:swiftpm` cover independent projects and local libraries after removing their temporary source directories.
