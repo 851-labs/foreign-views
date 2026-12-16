@@ -1,16 +1,8 @@
 import { $ } from "bun";
 import { mkdir } from "node:fs/promises";
+import { targets } from "./tools/targets";
 
 process.chdir(import.meta.dir);
-const targets = {
-  pulse: "Pulse React",
-  "pulse-solid": "Pulse Solid",
-  lumen: "Lumen",
-  relay: "Relay",
-  inspector: "Glasswave Inspector",
-  mail: "Mail Demo",
-  siri: "Siri Demo",
-};
 const args = process.argv.slice(2);
 const names = args.filter(arg => !arg.startsWith("-"));
 const selected = args.includes("--all") ? Object.keys(targets) : names.length ? names : ["pulse"];

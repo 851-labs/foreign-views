@@ -1,0 +1,40 @@
+// Stage exactly the files a ZIP recipient gets. Cloud-synced checkouts may
+// attach com.apple.FinderInfo to .app folders as soon as they are created.
+import { strict as assert } from "node:assert";
+import { mkdtemp, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { resolve } from "node:path";
+import { $ } from "bun";
+import { request } from "@glasswave/core/inspect/client";
+import { targets } from "./targets";
+import { checkWindow } from "./window-check";
+
+const source = resolve(process.argv[2] ?? ".");
+const scratch = await mkdtemp(resolve(tmpdir(), "glasswave-test-"));
+const sizes: number[][] = [];
+try {
+  for (const [id, name] of Object.entries(targets)) {
+    const app = resolve(scratch, name + ".app");
+    await $`ditto --norsrc --noextattr ${resolve(source, name + ".app")} ${app}`;
+    await $`codesign --verify --strict --deep ${app}`;
+    const exe = resolve(app, "Contents/MacOS", name);
+    const env = { GLASSWAVE_INSPECT: "1", GLASSWAVE_INSPECT_ACTIONS: "1" };
+    await checkWindow([exe], { cwd: scratch, env }, async ({ pid, commits, until }) => {
+      // Give the standalone runtime time to load its fonts, shaders and web content.
+      if (id === "lumen" || id === "relay") {
+        await until(() => commits.some((row, i) => i > 0 && row.nodes > 0), "live update");
+      }
+      await Bun.sleep(550);
+      await assert.rejects(request(pid, { cmd: "info" }), /No private inspector|No running Glasswave/);
+      const { nodes, bytes } = commits[0];
+      if (id === "pulse" || id === "pulse-solid") sizes.push([nodes, bytes]);
+      console.log(name, "· strict signature ·", nodes, "nodes ·", bytes, "bytes · inspector off");
+    });
+    await rm(app, { recursive: true });
+  }
+  assert.equal(sizes.length, 2);
+  assert.deepEqual(sizes[0], sizes[1]);
+  console.log("All standalone apps launched, unmounted and exited cleanly.");
+} finally {
+  await rm(scratch, { force: true, recursive: true });
+}
