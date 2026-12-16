@@ -1,6 +1,6 @@
 import { useState } from "react";
 import {
-  Action, Button, Divider, HStack, Image, Menu, ScrollView, Spacer, Symbol, Text, TextField, VStack,
+  Action, Button, Divider, HStack, Image, Menu, ScrollView, Spacer, Symbol, Text, TextField, useHotState, VStack,
 } from "@glasswave/react";
 import { thumbnails } from "./illustrations";
 import { filterHistory, filters, type Filter, type Thread } from "./model";
@@ -52,7 +52,7 @@ function groupHistory(threads: Thread[]) {
 }
 
 export function History({ threads, selected, filter, search, setFilter, setSearch, select, pin, remove }: HistoryProps) {
-  const [grid, setGrid] = useState(false);
+  const [grid, setGrid] = useHotState("siri.grid", false);
   const [deleting, setDeleting] = useState<string>();
   const sections = groupHistory(filterHistory(threads, filter, search ?? ""));
 
@@ -68,7 +68,7 @@ export function History({ threads, selected, filter, search, setFilter, setSearc
     </VStack>;
     return <Action key={thread.id} {...bounds} label={"Open " + thread.title} selected={active}
       onPress={() => select(thread)} insetX={grid ? 12 : 8} spacing={8}
-      background={active ? blue : grid ? 0x383842 : undefined}>
+      animation="snappy" duration={0.18} background={active ? blue : grid ? 0x383842 : undefined}>
       <Preview thread={thread} grid={grid} selected={active} />
       <Menu label={"Actions for " + thread.title} variant="context">
         <Button label={thread.pinned ? "Unpin" : "Pin"} icon={thread.pinned ? "pin.slash" : "pin"}
@@ -84,7 +84,7 @@ export function History({ threads, selected, filter, search, setFilter, setSearc
       <Spacer />
       {filter !== filters[0] && <Action label="Clear filter" onPress={() => setFilter(filters[0])}
         height={26} insetX={10} glass="capsule" spacing={5}>
-        <Text size={12}>{filter}</Text><Symbol icon="xmark" symbolSize={9} />
+        <Text size={12} color={0xdedede}>{filter}</Text><Symbol icon="xmark" symbolSize={9} />
       </Action>}
       <Menu label="Display Mode" help="Display Mode" icon="line.3.horizontal.decrease"
         width={36} height={36} color={0xdfdfe0} symbolSize={16} variant="plain" glass="capsule">

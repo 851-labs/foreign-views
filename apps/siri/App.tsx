@@ -1,5 +1,5 @@
-import { useRef, useState } from "react";
-import { Action, Button, HStack, Menu, Spacer, Symbol, Text, TextField, VStack, ZStack } from "@glasswave/react";
+import { useState } from "react";
+import { Action, Button, HStack, Menu, Spacer, Symbol, Text, TextField, useHotState, VStack, ZStack } from "@glasswave/react";
 import { History } from "./History";
 import { AttachmentPreview, Transcript } from "./Transcript";
 import {
@@ -17,14 +17,15 @@ const smallCircle = { ...circle, width: 32, height: 32, symbolSize: 15 };
 const dictation = "What’s the weather in San Francisco tomorrow?";
 
 export default function Siri() {
-  const nextId = useRef(0);
-  const [threads, setThreads] = useState(initialThreads);
-  const [selected, setSelected] = useState("park");
+  // Keep the conversation and its unsent prompt through a development remount.
+  // Focus, menus and microphone previews are transient UI.
+  const [threads, setThreads] = useHotState("siri.threads", initialThreads);
+  const [selected, setSelected] = useHotState("siri.selected", "park");
   const [search, setSearch] = useState<string | null>(null);
   const [filter, setFilter] = useState<Filter>(filters[0]);
   const [focus, setFocus] = useState(0);
   const [dictating, setDictating] = useState(false);
-  const current = threads.find(t => t.id === selected)!;
+  const current = threads.find(t => t.id === selected) ?? threads[0];
   const canSend = !!(current.draft?.trim() || current.attachment);
 
   function update(next: Thread) {
@@ -41,7 +42,7 @@ export default function Siri() {
   }
   function create() {
     const blank: Thread = {
-      id: "new-" + ++nextId.current, section: "Today", title: "New Conversation", preview: "", turns: [],
+      id: crypto.randomUUID(), section: "Today", title: "New Conversation", preview: "", turns: [],
     };
     setThreads(all => [blank, ...all]);
     setFilter(filters[0]);
@@ -72,7 +73,7 @@ export default function Siri() {
   }
 
   return <HStack fill grow spacing={0}>
-    <History threads={threads} selected={selected} filter={filter} search={search} setFilter={setFilter}
+    <History threads={threads} selected={current.id} filter={filter} search={search} setFilter={setFilter}
       setSearch={setSearch} select={select} pin={row => update({ ...row, pinned: !row.pinned })} remove={remove} />
     <VStack grow width={0.5} background={0x41414c} />
     <VStack fill grow spacing={0} background={windowOptions.background}>

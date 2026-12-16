@@ -106,10 +106,10 @@ export function mockReply(question: string, attachment?: Attachment): Answer {
     const trip = /\b(transit|transportation|travel|commute)\b/i.test(question);
     return { text: "Here’s a sample calendar entry. Your real calendar hasn’t changed.", event: trip ? travel : reading };
   }
-  if (/\b(map|maps|direction|directions|where|transit|drive|route|meadow)\b/i.test(question))
-    return { text: "Here’s a sample route to Mothers Meadow. The trip takes about 40 minutes by transit.", maps: true };
   if (/\b(weather|forecast|temperature|rain|sunny)\b/i.test(question)) return { text: forecast };
   if (/\b(wear|bring|pack|dress)\b/i.test(question)) return { text: picnic };
+  if (/\b(map|maps|direction|directions|where|transit|drive|route|meadow)\b/i.test(question))
+    return { text: "Here’s a sample route to Mothers Meadow. The trip takes about 40 minutes by transit.", maps: true };
   if (/\b(read|reading|book|books|park)\b/i.test(question))
     return { text: "The next Read in the Park meetup is Saturday at 2 PM. Bring a book you enjoy and something comfortable to sit on." };
   if (/\b(hello|hi|hey|siri)\b/i.test(question)) return { text: "Hi! What would you like to know about the day in the park?" };

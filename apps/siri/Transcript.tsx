@@ -26,7 +26,7 @@ function CalendarEntry({ event, toggle }: { event: EventCard; toggle: () => void
       <VStack align="leading" spacing={0}>
         <Text size={13} weight="semibold" color={cyan} singleLine>{event.title}</Text>
         <HStack spacing={2} color={secondaryCyan}>
-          <Symbol icon="mappin.circle" symbolSize={9} />
+          <Symbol icon="location.circle" symbolSize={9} />
           <Text size={11} singleLine>{event.location}</Text>
         </HStack>
         <HStack spacing={2} color={secondaryCyan}>
@@ -42,7 +42,7 @@ function CalendarEntry({ event, toggle }: { event: EventCard; toggle: () => void
       <Button label={event.removed ? "Restore event" : "Remove event"} onPress={() => { toggle(); setExpanded(false); }} />
       <Button label="Done" onPress={() => setExpanded(false)} />
     </HStack>}
-    <HStack top={22} leading={19.5} spacing={3} height={38}>
+    <HStack top={22} leading={19.5} spacing={2.5} height={38}>
       <Symbol icon={event.removed ? "minus.circle.fill" : "checkmark.circle.fill"}
         symbolSize={14.5} weight="semibold" color={event.removed ? 0xfe635c : 0x30d158} />
       <Text size={13} color={ink}>{event.removed ? "Removed" : "Created"}</Text>
@@ -73,7 +73,7 @@ function Directions() {
 }
 
 function Exchange({ turn, previous, toggle }: { turn: Turn; previous?: Turn; toggle: () => void }) {
-  const gap = !previous ? 0 : previous.maps ? 45.5 : previous.event ? 70.5 : 44;
+  const gap = !previous ? 0 : previous.maps ? 45.5 : previous.event ? 71 : 44;
   return <VStack fill align="leading" spacing={0} top={gap}>
     <VStack fill align="trailing" insetX={18} spacing={9}>
       {turn.attachment && <AttachmentPreview item={turn.attachment} />}

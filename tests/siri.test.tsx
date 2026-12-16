@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { startHotSession, withHotReload } from "@glasswave/core";
 import { mount } from "./harness";
 import Siri from "../apps/siri/App";
 import { filterHistory, initialThreads, mockReply, sendMessage, toggleEvent } from "../apps/siri/model";
@@ -13,6 +14,30 @@ function withSiri(run: (app: ReturnType<typeof mount>) => void) {
     app.unmount();
   }
 }
+
+test.skipIf(process.env.NODE_ENV === "production")("Siri keeps the selected thread and unsent draft through a development remount", () => {
+  const stop = startHotSession();
+  try {
+    withSiri(app => {
+      app.send("Grid", "press");
+      app.send("New Conversation", "press");
+      app.send("Ask Siri", "text", "Weather in Mothers Meadow?");
+      app.send("Send", "press");
+      app.send("Ask Siri", "text", "What should I pack?");
+      withHotReload(() => app.render(<Siri key="replacement" />));
+      expect(app.control("Grid").props.selected).toBe(true);
+      expect(app.control("Open Weather in Mothers Meadow?").props.selected).toBe(true);
+      expect(app.control("Ask Siri").props.text).toBe("What should I pack?");
+      expect(app.labels()).toContain(mockReply("forecast").text);
+      app.send("New Conversation", "press");
+      expect(app.control("Ask Siri").props.text).toBe("");
+      app.send("Open Weather in Mothers Meadow?", "press");
+      expect(app.control("Ask Siri").props.text).toBe("What should I pack?");
+    });
+  } finally {
+    stop();
+  }
+});
 
 test("Siri opens the travel transcript and displays the same history as a grid or list", () => withSiri(app => {
   const transcript = app.nodes("scroll").find(n => n.props.scrollToEnd !== undefined)!;
