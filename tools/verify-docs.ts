@@ -116,10 +116,22 @@ try {
             const tree = await request(pid, { cmd: "tree", search: label });
             const button = tree.nodes.find(n => n.label === label);
             assert(button, "Missing " + label);
-            await request(pid, { cmd: "press", id: button.id });
-            await until(() => commits.length > 1, "button update in " + name);
-            assert.equal(commits[1].commands, 1);
-            if (/Counter\.tsx$/.test(name)) assert.equal(commits[1].bytes, 20);
+            const count = label === "Add one" ? 10 : 1;
+            for (let step = 1; step <= count; step++) {
+              await request(pid, { cmd: "press", id: button.id });
+              await until(() => commits.length > step, "button update " + step + " in " + name);
+              const edit = commits[step];
+              assert.equal(edit.commands, 1);
+              if (count === 1) continue;
+              // Each measured counter sends one string property. AppKit
+              // sends its label options together in a nativeConfig field.
+              const text = String(step);
+              const value = name === "AppKitCounter.ts" ? JSON.stringify({ text, size: 40, weight: "bold" }) : text;
+              assert.equal(edit.properties, 1);
+              assert.equal(edit.nodes, commits[0].nodes);
+              assert.equal(edit.bytes, 19 + Buffer.byteLength(value));
+            }
+            if (count > 1) console.log(name, "· 10 presses · patch bytes", commits.slice(1).map(c => c.bytes).join(","));
           }
           console.log(name, "·", commits[0].nodes, "nodes", label ? "· button updated" : "");
         });

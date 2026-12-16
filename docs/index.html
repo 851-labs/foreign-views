@@ -1280,6 +1280,8 @@ bun run inspect explain</code></pre>
         <h2 id="packets">Binary packets</h2>
         <p>The writer sends an eight-byte header with the schema fingerprint and command count, followed by operations to create nodes, patch properties, splice children or invoke native commands. The reader validates bounds, strings, numbers, and ownership before applying a packet.</p>
         <p>Bun lends Swift the buffer for the duration of <code>ui_apply</code>. Swift copies values that must outlive that call. Packets are limited to 64 MiB and 500,000 commands.</p>
+        <p>Try the <a href="#counter">counter</a>. Each press changes one string property. The header, command, property tag and length take 19 bytes together. The SwiftUI label sends a single digit for 20 bytes in total. At 10, it sends two digits for 21 bytes. The AppKit label keeps text, font size and weight together in its <code>nativeConfig</code> field. Its packets grow from 57 to 58 bytes. The same native views stay mounted.</p>
+        <p><code>bun run check:docs</code> verifies all ten presses in each window. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/architecture.md#a-button-press-in-bytes">packet breakdown</a>.</p>
         <h2 id="core-test">Try the core without a window</h2>
         <p>Save this code as <code>Packets.ts</code> in the repository root to see the core encode a label and then patch it. A callback receives each binary packet. No framework or window is required.</p>
         <pre data-file="Packets.ts"><code>import { HostTree, Instance } from "@foreign-views/core";
