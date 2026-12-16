@@ -1,75 +1,78 @@
 # Glasswave
 
-Build a native macOS window in React and TypeScript. Bun runs the components and hooks. A custom React renderer sends incremental binary updates through `bun:ffi` to SwiftUI. An app can also put a Metal canvas and an isolated WebKit page anywhere in the same tree.
+Write native macOS apps in TypeScript with React or Solid. Bun runs your components on a worker. A shared host sends binary changes through `bun:ffi` to SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
-| [Lumen](apps/lumen/App.tsx) · Metal art studio | [Relay](apps/relay/App.tsx) · Orbit simulator |
-| --- | --- |
-| ![Silk drift rendered by Lumen](docs/media/lumen.jpg) | ![Relay rendering 10,000 simulated satellites](docs/media/relay.jpg) |
-| Edit a curve in WebKit, adjust native controls, drag the artwork and export a PNG. | Search and sort a catalog, star a satellite, rotate the globe and inspect a live chart. |
+[SDK reference](docs/sdk.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md)
 
-The previews are frames from the demos’ Metal shaders. [The original Glasswave demo](apps/glasswave/App.tsx) uses SwiftUI throughout, including its animated gradient and Liquid Glass controls.
+## Run Pulse
 
-## Run
-
-Use macOS 26 or later, a Metal-capable Mac for the graphics demos, Xcode with the macOS 26 SDK or newer, and Bun. Tested on Apple silicon with Bun 1.4.5. From a fresh checkout, install the pinned project dependencies once.
+Use macOS 26 or later, Xcode with Swift 6.2 and the macOS 26 SDK or newer, and Bun. The graphics demos require Metal. Tested on Apple silicon with Bun 1.4.5.
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
-bun run dev lumen
+bun run dev pulse
 ```
 
-| Command | Result |
+Open a second terminal in this checkout and run `bun run dev pulse-solid`. The two windows use the same [score](apps/pulse/model.ts) and keep independent state.
+
+![Pulse showing four colored tracks and a 16-step light sequencer](docs/media/pulse-window.jpg)
+
+Click the first Coral pad. The count falls from 24 to 23. Start playback with Space, change the tempo, then pause. Edit the title in [React](apps/pulse/App.tsx) or [Solid](apps/pulse-solid/App.tsx) and save to see a live update. Pulse is a silent light sequencer.
+
+Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](docs/comparison.md), a single pad toggle checked 108 host nodes in React and 4 in Solid. Both sent a 76-byte patch. React took less time to shift the entire pattern. These measurements cover JavaScript through binary encoding and exclude native layout and display.
+
+## Try the apps
+
+| App | Build and open | Things to try |
+| --- | --- | --- |
+| [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
+| [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Search, read, flag, archive, undo a change or save a draft in a three-pane inbox. |
+| [Siri Demo](apps/siri/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
+| [Lumen](apps/lumen/App.tsx) | `bun run lumen` | Pause with Space, drag the Metal artwork, edit its WebKit curve and export a PNG with ⇧⌘S. |
+| [Relay](apps/relay/App.tsx) | `bun run relay` | Rotate the globe, sort the synthetic catalog or enable **10K** and **Burst** to mount every matching row. |
+| [Inspector](apps/inspector/App.tsx) | `bun run inspector` | Connect to a development window, expand a view, inspect a property and follow its changes. |
+
+Mail and Siri are offline UI studies with mock data. They never access your accounts, send messages, record audio, contact an AI service or change the calendar. Lumen and Relay use WebKit for specific interactive graphics. The other demos run entirely through native views.
+
+| Mail Demo | Siri Demo |
 | --- | --- |
-| `bun run dev` | Open Glasswave with Fast Refresh |
-| `bun run dev lumen` or `bun run dev relay` | Edit a demo while its window stays open |
-| `bun run start`, `bun run lumen`, `bun run relay` | Build and open a standalone local app |
-| `bun run build:all` | Build Glasswave.app, Lumen.app and Relay.app in this directory |
-| `bun run hybrid` | Open the earlier constructor-based SVG example |
-| `bun run check` | Check generated code, TypeScript, renderer tests, Swift tests and offscreen Metal frames |
-| `bun run check:refresh` | Open a temporary test window, edit its sources, check recovery and quit |
-| `bun run bench` | Measure the old JSON path, current binary bridge and Relay workloads |
+| ![Mail Demo with a mailbox sidebar, inbox and empty reading pane](docs/media/mail-window.jpg) | ![Siri Demo with conversation history, a travel card and an input field](docs/media/siri-window.jpg) |
 
-The standalone apps bundle Bun, the JS dependencies and the native library. The build uses local ad hoc signing. Distribution and notarization are separate steps.
+| Lumen | Relay |
+| --- | --- |
+| ![Lumen with Metal artwork, a flow curve and native controls](docs/media/lumen-window.jpg) | ![Relay with an orbiting satellite and live telemetry](docs/media/relay-window.jpg) |
 
-## See the pieces work together
+## How the packages fit together
 
-- **Glasswave** — Type your name and press Return. Increment the counter. In `apps/glasswave/App.tsx`, change the heading and save. The counter and the native window survive compatible edits.
-- **Lumen** — Pause the scene and drag one of the five curve points. The web editor sends a value to React, which updates the Metal uniforms. Switch palettes to see React update the curve without reloading its document. The arrows cycle through four compositions. Export PNG saves the drawable at its current pixel dimensions, without the control overlay.
-- **Relay** — Choose 10K, search for `Orion-1250`, press Return, star it and clear the search. Use the scope button to center the globe on it. Try Power and hover over the chart. The simulation uses synthetic satellites and telemetry. **Burst** keeps all matching React rows mounted and samples up to 512 rows every 125 ms. Clear any filters first for maximum load. Expect a brief pause when mounting all 10,000 rows. Turn Burst off to return to the windowed list.
+- [`@glasswave/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
+- [`@glasswave/react`](packages/react) uses the React reconciler. Start with [Counter.tsx](examples/Counter.tsx) and `bun run dev examples/Counter.tsx`.
+- [`@glasswave/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. Try [SolidCounter.tsx](examples/SolidCounter.tsx) with `bun run dev examples/SolidCounter.tsx`.
+- [GlassNative](native/Sources/GlassNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
-## Write a native view
+All three packages are private Bun workspaces. The original `glasswave` import forwards to the React package. The [constructor example](examples/hybrid.ts) still runs with `bun run hybrid`. Each process hosts one window.
 
-Run `bun run dev examples/Counter.tsx` and edit [this component](examples/Counter.tsx) while its window is running.
+## Develop and inspect
 
-```tsx
-import { useState } from "react";
-import { Button, Text, VStack } from "glasswave";
+Run `bun run dev pulse --inspect` and open `bun run inspector` in another terminal. Select the slider in the hierarchy, then drag the tempo in Pulse. The inspector shows which properties changed and how many bytes crossed the bridge. You can also run `bun run inspect watch`.
 
-export const windowOptions = {
-  title: "Counter", width: 340, height: 240,
-};
+![The native inspector shows a MetalView in Lumen, event timings and the last changed properties](docs/media/inspector-window.jpg)
 
-export default function Counter() {
-  const [count, setCount] = useState(0);
-  return (
-    <VStack spacing={18}>
-      <Text size={48} weight="bold" digits numeric>{count}</Text>
-      <Button prominent onPress={() => setCount(n => n + 1)}>
-        Add one
-      </Button>
-    </VStack>
-  );
-}
-```
+Inspection is local, opt-in and read-only by default. Labels and actions require [separate flags](docs/inspector.md). Standalone apps disable the inspection endpoint.
 
-The app entry exports a default component and window options. For a direct launch, see [main.ts](main.ts). There is no DOM in this counter. Its button is a SwiftUI button, and React owns the number.
+Compatible edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
 
-## Learn more
+Open `docs/index.html` for searchable offline documentation. See the [performance guide](docs/performance.md) for measurement scope and workload details.
 
-Run `open docs/index.html` from the repo root for the searchable documentation site. The guides, examples, and API reference work offline.
+## Verify and package
 
-- [How the renderer, refresh loop and FFI protocol work](docs/architecture.md)
-- [Components, events, web messages and shader bindings](docs/sdk.md)
-- [Measurements, methodology and limits](docs/performance.md)
+| Command | What it does |
+| --- | --- |
+| `bun run check` | Check the schema and TypeScript, exercise the renderers, run Swift tests and draw offscreen Metal frames. |
+| `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
+| `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
+| `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
+| `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
+| `bun run build:all` | Build all seven standalone apps in the checkout. |
+| `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and launch each app outside the repo. |
 
-This is a single-window macOS prototype. The SDK lives in [sdk/](sdk/) and the Swift package in [native/](native/). The private package name `glasswave` resolves locally in this checkout. React and its reconciler are pinned together because the host interface is version-sensitive.
+Standalone apps bundle Bun, dependencies and the Swift library. They use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
