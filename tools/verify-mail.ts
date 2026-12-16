@@ -113,7 +113,25 @@ try {
       '  </VStack>;',
       '}',
     ];
-    await writeFile(entry, [solid ? "/** @jsxImportSource @foreign-views/solid */" : "", ...setup, ...code].join("\n"));
+    const source = [solid ? "/** @jsxImportSource @foreign-views/solid */" : "", ...setup, ...code].join("\n");
+    const navigation = source.replace("export default function Demo", "function Messages") + "\n" + [
+      'import { Sidebar, SidebarItem, SplitView, SplitPane, Toolbar } from "@foreign-views/' + name + '";',
+      ...(name === "appkit" ? [
+        'import { Button } from "@foreign-views/swiftui";',
+        'export default function Demo() { return new SplitView([',
+        '  new Toolbar([new Button({ label: "Compose", onPress() {} })]),',
+        '  new Sidebar([new SidebarItem([], { label: "Inbox", onPress() {} })]),',
+        '  new SplitPane([Messages()]),',
+        ']); }',
+      ] : [
+        'export default function Demo() { return <SplitView>',
+        '  <Toolbar><Button label="Compose" onPress={() => {}} /></Toolbar>',
+        '  <Sidebar><SidebarItem label="Inbox" onPress={() => {}} /></Sidebar>',
+        '  <SplitPane><Messages /></SplitPane>',
+        '</SplitView>; }',
+      ]),
+    ].join("\n");
+    await writeFile(entry, source);
     await checkWindow([process.execPath, "tools/dev.ts", entry, "--inspect"],
       { env: { ...env, FOREIGN_VIEWS_SNAPSHOT: "" } }, async ({ pid, until, commits }) => {
         assert((await request(pid, { cmd: "tree", kind: "native" })).nodes.length > 0);
@@ -124,8 +142,22 @@ try {
         assert.equal(commits[1].commands, 1);
         assert.equal(commits[1].properties, 0);
         assert.equal((await request(pid, { cmd: "bridge" })).recent.at(-1)?.changes[0].op, "invoke");
-        console.log(name, "· 145 messages · reveal", commits[1].bytes, "bytes");
+        // Start without a navigation import. A live edit must be able to add
+        // the window controllers and tear them down again in the same process.
+        for (const text of [navigation, source]) {
+          const before = commits.length;
+          await writeFile(entry, text);
+          await until(() => commits.length > before, "live edit to window navigation");
+          for (const kind of ["toolbar", "sidebar"]) {
+            const { nodes } = await request(pid, { cmd: "tree", kind });
+            assert.equal(nodes.length, text === navigation ? 1 : 0, name + " " + kind);
+          }
+          assert((await request(pid, { cmd: "tree", search: "Reveal" })).nodes.length);
+          assert.equal((await request(pid, { cmd: "info" })).errors, 0);
+        }
+        console.log(name, "· 145 messages · reveal", commits[1].bytes, "bytes · live window edits");
       });
+    await writeFile(join(dir, name + "-navigation." + (name === "appkit" ? "ts" : "tsx")), navigation);
   }
   const config = join(dir, "tsconfig.json");
   await writeFile(config, JSON.stringify({

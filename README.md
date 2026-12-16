@@ -155,7 +155,7 @@ The launch, Pulse, embedded and Mail window benchmarks require a real display. T
 | `bun run check:swift-consumer` | Test a separate Swift host from local sources, including a ZIP. In a Git checkout, add `--github` to test the same commit from the public repository. |
 | `bun run check:embedded` | Relocate a Swift-owned app, exercise both TypeScript panels with all three renderers and type-check its exported gradient. |
 | `bun run check:folio` | Navigate a PDF, search from AppKit, verify native highlights and check thumbnail updates. |
-| `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
+| `bun run check:mail` | Exercise Mail’s native controls and hot-reload a toolbar and sidebar around the AppKit list in all three renderers. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |

@@ -6,6 +6,21 @@ Foreign Views has three ways to build a window. [Plain TypeScript](../packages/c
 
 A Bun application hands the main thread to AppKit and runs TypeScript on a worker. A [standalone JavaScriptCore build](standalone.md) runs the same entry on a private serial queue and links the Swift runtime into the executable. A [SwiftUI application](embedded.md) can keep its scenes and mount one or more independent TypeScript panels instead. Each panel uses a bundled script, a private JavaScriptCore context and a native tree. All three use the same TypeScript renderers and validate the same binary packets. Only the Bun host uses `bun:ffi`. See the [comparison](embedded.md#compare-the-hosts) for measured size, startup and input costs.
 
+## How to add native API coverage
+
+Match the binding to the responsibility macOS takes on. The three TypeScript renderers can share a single native implementation.
+
+| What an app needs | Where the behavior belongs |
+| --- | --- |
+| A control with writable properties and a target-action callback | Pick the properties in the [AppKit catalog](modules.md#discover-appkit-controls). Generate the typed binding and compile just that declaration with the app. |
+| A SwiftUI initializer, modifiers or child content | Use [SwiftUI declarations](modules.md#generate-a-swiftui-initializer) when the generator understands the types. Check availability and compile the combination against the local SDK. |
+| Window ownership, focus, selection or controller lifetimes | Expose a reusable SDK component. [Window navigation](navigation.md) owns its AppKit controllers. The application supplies titles, children and event handlers. |
+| A specialized view or service outside these contracts | Register an [app-owned module](modules.md#build-a-new-module) and call it from any renderer. This can ship independently of an SDK release. |
+
+For example, macOS positions the toolbar, tracks each split divider and controls overflow. [Mail](../apps/mail/controls.tsx) decides what Reply means and when it is enabled. The same toolbar can run a file browser without any knowledge of messages. Keep this distinction when adding commands or events to the SDK.
+
+For a new optional feature, group the public imports together, select its Swift implementation in the [release builder](../tools/modules.ts) and test apps both with and without it. Verify [signed host symbols](../tools/verify-bundles.ts), [size](standalone.md#what-ships-in-the-app) and live edits. Type declarations add no runtime code, while shared schemas and built-in registrations can still affect every app.
+
 ## Follow an AppKit update
 
 [Logbook](../apps/logbook/App.ts) creates an AppKit split view with a table and an editor. TypeScript owns handles. The Swift [projection](../native/Sources/ForeignViewsNative/AppKitHost.swift) retains native objects and connects children when their parent changes. The worker supplies the initial table bytes and can [edit rows by key](appkit.md#edit-by-key). AppKit supplies cells synchronously from its own data, reuses rows as the user scrolls and reports selection by key. [Text controls](appkit.md#native-text-edits) number committed edits so an older response cannot overwrite newer input.
