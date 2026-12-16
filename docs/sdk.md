@@ -339,7 +339,11 @@ The test clock starts at zero and advances synchronously. Callbacks scheduled fo
 
 ## Window snapshots
 
-Run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
+Run `bun run snapshot pulse` to save `.build/snapshots/pulse.png` without presenting the app. To choose a location, run `bun run snapshot lumen path.png`. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds.
+
+The [snapshot helper](../tools/snapshot.ts) mounts the real view hierarchy offscreen. AppKit draws the content and window background into a bitmap. Each SDK Metal surface renders a copy of its current frame into a private texture. WebKit supplies its own image. PDFKit draws each visible page at its current position and zoom. The helper places those images in the view hierarchy for one drawing pass and removes them afterwards. The [pixel tests](../native/Tests/ForeignViewsNativeTests/SnapshotTests.swift) check these layers. A failed preview never retries with a visible window.
+
+This is a layout preview. It excludes system window chrome and shadows. Glass effects, focus rings, third-party layers and view controllers that load content only in `viewDidAppear` can differ. A logged-in macOS graphics session is still required. For a composited screenshot on a dedicated desktop, run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot pulse`. That version deliberately activates the app and asks ScreenCaptureKit only for its own window. For an interactive export of just the Metal artwork, increment the view’s `capture` prop.
 
 ## Inspect and extend
 

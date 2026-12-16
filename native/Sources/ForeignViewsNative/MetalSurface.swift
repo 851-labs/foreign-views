@@ -185,6 +185,41 @@ struct MetalSurface: NSViewRepresentable {
         func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
             if view.isPaused { view.needsDisplay = true }
         }
+        #if DEBUG
+        // Render a copy of the current frame. A preview must not consume a
+        // drawable, advance the animation or trigger the app's export action.
+        func preview(size: CGSize) throws -> CGImage {
+            guard let program, let queue, size.width > 0, size.height > 0,
+                  size.width <= 16384, size.height <= 16384 else { throw WireError.invalid("Metal preview") }
+            let width = max(1, Int(size.width.rounded())), height = max(1, Int(size.height.rounded()))
+            let descriptor = MTLTextureDescriptor.texture2DDescriptor(pixelFormat: .bgra8Unorm, width: width,
+                                                                     height: height, mipmapped: false)
+            descriptor.storageMode = .private
+            descriptor.usage = .renderTarget
+            let pass = MTLRenderPassDescriptor()
+            guard let texture = queue.device.makeTexture(descriptor: descriptor),
+                  let command = queue.makeCommandBuffer() else { throw WireError.invalid("Metal target") }
+            pass.colorAttachments[0].texture = texture
+            pass.colorAttachments[0].loadAction = .clear
+            pass.colorAttachments[0].storeAction = .store
+            guard let encoder = command.makeRenderCommandEncoder(descriptor: pass) else {
+                throw WireError.invalid("Metal encoder")
+            }
+            var copy = frame
+            copy[0] = Float(width)
+            copy[1] = Float(height)
+            interaction.write(to: &copy)
+            program.encode(encoder, frame: copy, inputs: inputs)
+            encoder.endEncoding()
+            let pixels = Readback(texture, command)
+            command.commit()
+            command.waitUntilCompleted()
+            guard command.status == .completed, let image = pixels?.image() else {
+                throw WireError.invalid("Metal readback")
+            }
+            return image
+        }
+        #endif
         func draw(in view: MTKView) {
             guard let p = previous, let program,
                   let drawable = view.currentDrawable, let pass = view.currentRenderPassDescriptor,
@@ -252,12 +287,19 @@ struct Readback {
         blit.endEncoding()
     }
 
-    func png() -> Data? {
+    func image() -> CGImage? {
         let format = CGBitmapInfo.byteOrder32Little.rawValue | CGImageAlphaInfo.premultipliedFirst.rawValue
-        guard let context = CGContext(data: buffer.contents(), width: width, height: height,
-                                      bitsPerComponent: 8, bytesPerRow: rowBytes,
-                                      space: CGColorSpaceCreateDeviceRGB(), bitmapInfo: format),
-              let image = context.makeImage() else { return nil }
+        // A composited preview can outlive this command's Metal buffer.
+        let data = Data(bytes: buffer.contents(), count: rowBytes * height)
+        guard let provider = CGDataProvider(data: data as CFData) else { return nil }
+        return CGImage(width: width, height: height, bitsPerComponent: 8, bitsPerPixel: 32,
+                       bytesPerRow: rowBytes, space: CGColorSpaceCreateDeviceRGB(),
+                       bitmapInfo: CGBitmapInfo(rawValue: format), provider: provider,
+                       decode: nil, shouldInterpolate: false, intent: .defaultIntent)
+    }
+
+    func png() -> Data? {
+        guard let image = image() else { return nil }
         return NSBitmapImageRep(cgImage: image).representation(using: .png, properties: [:])
     }
 

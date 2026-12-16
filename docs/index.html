@@ -258,11 +258,12 @@ bun run check:jsc</code></pre>
         <p>The smaller app lives in <code>.build/jsc</code>. It supports all three renderers, native components, menus, timers and Swift services. Open the window synchronously. For files or network access, use a <a href="#module-services">Swift service</a> or keep the default Bun build. The JavaScriptCore context has no DOM.</p>
         <p>For an existing SwiftUI application, use an <a href="#embedded">embedded panel</a>. It shares the same JavaScript engine and keeps the enclosing window under Swift control.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
-        <p>The development-only snapshot helper launches a temporary app, captures its own window, writes a PNG, and closes that process. It includes SwiftUI controls and any embedded Metal or WebKit views.</p>
+        <p>The snapshot helper runs a temporary development host offscreen, saves its content as a PNG and closes the process. Your current app keeps focus. The preview includes native controls, SDK Metal surfaces, embedded WebKit views and PDF pages.</p>
         <pre><code>bun run snapshot pulse</code></pre>
         <p>The default path is <code>.build/snapshots/pulse.png</code>. To choose another location, pass a PNG path after the target name.</p>
         <pre><code>bun run snapshot pulse .build/snapshots/first-pattern.png</code></pre>
         <p>For an animated scene, use <code>FOREIGN_VIEWS_SNAPSHOT_DELAY=3</code> to wait three seconds after the first successful native commit. Use <a href="#export">MetalView capture</a> for just the artwork.</p>
+        <p>Offscreen previews omit the title bar and shadows. Glass effects can look different. For a composited screenshot in a dedicated desktop session, run <code>FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot pulse</code>. This explicitly brings the app to the foreground.</p>
         <h2 id="checks">Check your setup</h2>
         <p>Run <code>bun run test</code> for all package and app tests. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>.</p>
         <p>Run <code>bun test ./apps/pulse/tests</code> to check the Pulse score and compare the two renderers. Import <code>mount</code> from <code>@foreign-views/react/testing</code> or <code>@foreign-views/solid/testing</code> to test a view without a window. Both use <code>@foreign-views/core/testing</code> to capture packets and commits. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/sdk.md#test-a-view-without-a-window">counter tests</a>.</p>

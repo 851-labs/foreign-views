@@ -1,6 +1,8 @@
 #if DEBUG
 import AppKit
+import PDFKit
 import ScreenCaptureKit
+import WebKit
 
 // While a window is moving or opening the compositor may supply a thumbnail
 // in one corner of a transparent frame. Foreign Views windows have opaque interiors.
@@ -12,8 +14,80 @@ func coversWindow(_ bitmap: NSBitmapImageRep) -> Bool {
         .allSatisfy { (bitmap.colorAt(x: $0.0, y: $0.1)?.alphaComponent ?? 0) > 0 }
 }
 
-/// A development snapshot is scoped to this host's own window, including
-/// SwiftUI glass, Metal and WebKit. No desktop or other app is captured.
+/// Draw only the content view. This path never asks the window server for a
+/// capture and never orders the window in, even when rendering fails.
+@MainActor
+func offscreenBitmap(_ window: NSWindow) async throws -> NSBitmapImageRep {
+    guard !window.isVisible, !window.isKeyWindow, !NSApp.isActive,
+          let view = window.contentView else { throw WireError.invalid("expected a hidden window") }
+    view.layoutSubtreeIfNeeded()
+    // GPU, web and tiled PDF content live outside the view's normal drawing pass.
+    // Temporarily put their pixels in place in the actual hierarchy, so
+    // clipping, scroll offsets and SwiftUI overlays retain their order.
+    func surfaces(_ v: NSView) -> [NSView] {
+        if v.isHiddenOrHasHiddenAncestor || v.visibleRect.isEmpty { return [] }
+        if v is Canvas || v is WKWebView || v is PDFView { return [v] }
+        return v.subviews.flatMap { surfaces($0) }
+    }
+    let layers = surfaces(view)
+    var frames: [(NSView, NSRect, NSImage)] = []
+    let deadline = ContinuousClock.now + .seconds(5)
+    for case let web as WKWebView in layers {
+        while web.isLoading {
+            guard ContinuousClock.now < deadline else { throw WireError.invalid("WebKit preview timed out") }
+            try await Task.sleep(for: .milliseconds(25))
+        }
+        let image = try await web.takeSnapshot(configuration: nil)
+        frames.append((web, web.bounds, image))
+    }
+    guard window.contentView === view, !window.isVisible, !NSApp.isActive else {
+        throw WireError.invalid("Preview host changed during capture")
+    }
+    for case let canvas as Canvas in layers {
+        guard let driver = canvas.delegate as? MetalSurface.Driver else { throw WireError.invalid("Missing Metal driver") }
+        let image = try driver.preview(size: canvas.convertToBacking(canvas.bounds).size)
+        frames.append((canvas, canvas.bounds, NSImage(cgImage: image, size: canvas.bounds.size)))
+    }
+    for case let pdf as PDFView in layers {
+        // An offscreen PDFView can lay out its tiles without ever painting
+        // them. Use the actual page positions, including zoom and scrolling.
+        for page in pdf.visiblePages {
+            let box = pdf.displayBox
+            let rect = pdf.convert(page.bounds(for: box), from: page).standardized
+            guard rect.intersects(pdf.visibleRect), !rect.isEmpty else { continue }
+            let size = pdf.convertToBacking(rect).size
+            let scale = min(1, 4096 / max(size.width, size.height))
+            let pixels = NSSize(width: size.width * scale, height: size.height * scale)
+            frames.append((pdf, rect, page.thumbnail(of: pixels, for: box)))
+        }
+    }
+    var inserts: [NSImageView] = []
+    defer { for overlay in inserts { overlay.removeFromSuperview() } }
+    for (target, rect, image) in frames {
+        guard target.window === window else { throw WireError.invalid("Preview surface was removed") }
+        let overlay = NSImageView(frame: rect)
+        overlay.imageScaling = .scaleAxesIndependently
+        overlay.image = image
+        target.addSubview(overlay)
+        inserts.append(overlay)
+    }
+    let rect = view.bounds
+    guard rect.width > 0, rect.height > 0,
+          let bitmap = view.bitmapImageRepForCachingDisplay(in: rect)
+    else { throw WireError.invalid("no drawable content") }
+    view.cacheDisplay(in: rect, to: bitmap)
+    guard let context = NSGraphicsContext(bitmapImageRep: bitmap) else { throw WireError.invalid("Preview background") }
+    NSGraphicsContext.saveGraphicsState()
+    NSGraphicsContext.current = context
+    window.effectiveAppearance.performAsCurrentDrawingAppearance {
+        window.backgroundColor.setFill()
+        NSRect(origin: .zero, size: bitmap.size).fill(using: .destinationOver)
+    }
+    NSGraphicsContext.restoreGraphicsState()
+    return bitmap
+}
+
+/// A development snapshot is scoped to this host's own window.
 @MainActor
 package func snapshotIfRequested(_ window: NSWindow) {
     let env = ProcessInfo.processInfo.environment
@@ -22,6 +96,16 @@ package func snapshotIfRequested(_ window: NSWindow) {
     Task { @MainActor [weak window] in
         do {
             try await Task.sleep(for: .seconds(delay))
+            if WindowPresentation.offscreen {
+                guard let window else { return }
+                let bitmap = try await offscreenBitmap(window)
+                guard let png = bitmap.representation(using: .png, properties: [:]) else {
+                    throw WireError.invalid("could not encode the preview")
+                }
+                try png.write(to: URL(fileURLWithPath: file), options: .atomic)
+                print("[snapshot] Saved offscreen content at \(bitmap.pixelsWide)×\(bitmap.pixelsHigh)")
+                return
+            }
             for attempt in 0..<12 {
                 if attempt > 0 { try await Task.sleep(for: .milliseconds(180)) }
                 guard let window, window.isVisible else { return }
@@ -46,7 +130,7 @@ package func snapshotIfRequested(_ window: NSWindow) {
             }
             print("[snapshot] No complete window frame. Keep the demo visible and try again.")
         } catch {
-            print("[snapshot] \(error.localizedDescription)")
+            print("[snapshot] \(error)")
         }
     }
 }

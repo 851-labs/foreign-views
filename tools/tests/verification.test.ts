@@ -21,3 +21,9 @@ test("an explicit offscreen session takes precedence over visible test requests"
   expect(testWindowEnv({}, hidden).FOREIGN_VIEWS_OFFSCREEN).toBe("1");
   expect(() => requireDisplay("Window timing", hidden)).toThrow(/FOREIGN_VIEWS_VISIBLE_TESTS=1/);
 });
+
+test("asking for a PNG alone never authorizes a foreground launch", () => {
+  const child = testWindowEnv({ FOREIGN_VIEWS_SNAPSHOT: "preview.png" }, {});
+  expect(child.FOREIGN_VIEWS_OFFSCREEN).toBe("1");
+  expect(child.FOREIGN_VIEWS_SNAPSHOT).toBe("preview.png");
+});

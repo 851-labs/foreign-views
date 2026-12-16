@@ -11,7 +11,6 @@ export function requireDisplay(task: string, env: NodeJS.ProcessEnv = process.en
 }
 
 export function testWindowEnv(overrides: NodeJS.ProcessEnv = {}, env: NodeJS.ProcessEnv = process.env): NodeJS.ProcessEnv {
-  if (overrides.FOREIGN_VIEWS_SNAPSHOT) requireDisplay("Window capture", env);
   return {
     ...env,
     FOREIGN_VIEWS_TRACE: "1",

@@ -13,8 +13,8 @@ import SwiftUI
             FileHandle.standardError.write(Data("Foreign Views · offscreen host was not enabled\n".utf8))
             exit(EXIT_FAILURE)
         }
-        let window = WindowPresentation.hiddenWindow(rect: NSRect(origin: .zero, size: size),
-                                                       style: [.titled, .closable, .fullSizeContentView])
+        let window = WindowPresentation.hiddenWindow(
+            rect: NSRect(origin: .zero, size: size), style: [.titled, .closable, .fullSizeContentView])
         window.isReleasedWhenClosed = false
         let delegate = CloseDelegate()
         window.delegate = delegate
@@ -23,6 +23,9 @@ import SwiftUI
         window.contentView = view
         window.setContentSize(size)
         view.layoutSubtreeIfNeeded()
+        #if DEBUG
+        snapshotIfRequested(window)
+        #endif
         withExtendedLifetime((window, delegate)) { app.run() }
     }
 }

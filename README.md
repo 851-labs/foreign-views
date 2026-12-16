@@ -129,6 +129,8 @@ The `check:*` scripts use **offscreen windows by default**. The app runs its own
 
 To run a development host offscreen yourself, use `FOREIGN_VIEWS_OFFSCREEN=1 bun run dev pulse` and stop it with Control-C. This also works when invoking a freshly built executable directly. Launch Services and Finder are outside this mode. Custom native code must keep its own windows, sheets and activation calls out of the test path.
 
+Run `bun run snapshot lumen` for a [hidden PNG preview](docs/sdk.md#window-snapshots) with native controls, Metal and WebKit. The preview contains the window content. The title bar, shadows and system glass can differ from an on-screen capture.
+
 The launch, Pulse, embedded and Mail window benchmarks require a real display. They stop before opening windows unless you opt in. For example, in a dedicated Mac session run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:launch --smoke`. The same opt-in enables normal activation and presentation checks for `check:*`. An explicit `FOREIGN_VIEWS_OFFSCREEN=1` always takes priority.
 
 | Command | What it does |
@@ -164,7 +166,7 @@ The launch, Pulse, embedded and Mail window benchmarks require a real display. T
 | `bun run bench:mail:frames` | [Measure visible changes](docs/mail-performance.md) by sampling the benchmark’s own window on an active display. |
 | `bun run bench:recycling` | Replay the same mock inbox in AppKit with [view reuse on and off](docs/recycling.md). |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
-| `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
+| `bun run snapshot mail` | Save an offscreen PNG of Mail in `.build/snapshots/`. |
 | `bun run build:all` | Build all thirteen standalone apps in the checkout. |
 | `bun run check:jsc` | Build and launch the nine [JavaScriptCore apps](docs/standalone.md), including both versions of Pulse. |
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |

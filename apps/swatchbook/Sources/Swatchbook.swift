@@ -58,7 +58,7 @@ struct Studio: View {
                 NSApp.activate(ignoringOtherApps: true)
             }
             #if DEBUG
-            if let window = NSApp.windows.first(where: { $0.contentView != nil && $0.canBecomeMain }) {
+            if !OffscreenHost.isRequested, let window = NSApp.windows.first(where: { $0.contentView != nil && $0.canBecomeMain }) {
                 EmbeddedDebug.snapshotIfRequested(window)
             }
             #endif
