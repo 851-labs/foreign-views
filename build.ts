@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { targets, windowTargets } from "./tools/targets";
 import { stageBundle, stageHost, stageSwiftProduct, stageWindow } from "./tools/bundle";
-import { buildModules, buildWindowHost } from "./tools/modules";
+import { buildModules, buildWindowHost, nativeOmissions } from "./tools/modules";
 
 const args = process.argv.slice(2);
 if (process.env.FOREIGN_VIEWS_OFFSCREEN === "1" && args.includes("--open")) {
@@ -44,12 +44,6 @@ for (const key of selected) {
   const entry = dir + "/main.ts";
   const embedded = !project && key === "swatchbook";
   const solid = project ? args.includes("--solid") : key === "pulse-solid";
-  const script = jsc ? await (await import("./tools/embed")).bundleWindow(entry, solid) : undefined;
-  const host = jsc ? await buildWindowHost(dir) : embedded ? undefined : await buildModules(dir, "release");
-  if (!embedded && !host && !stockHostBuilt) {
-    await $`swift build --package-path native -c release`;
-    stockHostBuilt = true;
-  }
   const id = (project ? "local.foreign-views.project." : "local.foreign-views.") + key + (jsc ? ".jsc" : "");
   const app = dist && project ? resolve(project, "dist", jsc ? "jsc" : "", name + ".app")
     : (jsc ? ".build/jsc/" : project ? ".build/apps/" : preview ? ".build/preview/" : "") + name + ".app";
@@ -60,8 +54,16 @@ for (const key of selected) {
     await Bun.write(contents + "/Resources/LICENSE", Bun.file("LICENSE"));
     const icon = project ? "waveform" : key;
     await $`iconutil -c icns .build/${icon}.iconset -o ${contents}/Resources/AppIcon.icns`;
+    const features = (graph?: Bun.BuildMetafile) => {
+      const omitted = nativeOmissions(args.includes("--all-native") ? undefined : graph);
+      if (omitted.length) console.log("Omitting unused native features", omitted.map(f => f.slice(8)).join(", "));
+      return omitted;
+    };
     if (jsc) {
-      await stageWindow(host!, exe, contents, script!);
+      const { compileWindow } = await import("./tools/embed");
+      const { script, metafile } = await compileWindow(entry, solid);
+      const host = await buildWindowHost(dir, undefined, false, features(metafile));
+      await stageWindow(host, exe, contents, script);
     } else if (embedded) {
       const { writePanel } = await import("./tools/embed");
       const mode = preview ? "debug" : "release";
@@ -73,16 +75,27 @@ for (const key of selected) {
         const script = contents + "/Resources/" + input.split(".")[0] + ".js";
         await writePanel(resolve(dir, "panels", input), script);
       }
-    } else if (solid) {
-      const { buildSolid } = await import("@foreign-views/solid/compiler");
-      await buildSolid(entry, exe);
     } else {
-      await $`bun build --compile --production ${entry} --outfile ${exe}`;
+      let graph: Bun.BuildMetafile | undefined;
+      if (solid) {
+        const { buildSolid } = await import("@foreign-views/solid/compiler");
+        graph = await buildSolid(entry, exe);
+      } else {
+        // Keep the graph outside the signed .app, inside stageBundle's scratch folder.
+        const meta = resolve(staged, "..", "bundle-meta.json");
+        await $`bun build --compile --production ${entry} --outfile ${exe} --metafile=${meta}`;
+        graph = await Bun.file(meta).json();
+      }
+      const host = await buildModules(dir, "release", features(graph));
+      if (!host && !stockHostBuilt) {
+        await $`swift build --package-path native -c release`;
+        stockHostBuilt = true;
+      }
+      await stageHost(host ?? "native/.build/release/libForeignViewsNative.dylib", contents, !!host);
     }
     const plist = (await Bun.file("Info.plist").text())
       .replaceAll("Foreign Views", name).replace("local.foreign-views.demo", id);
     await Bun.write(contents + "/Info.plist", plist);
-    if (!embedded && !jsc) await stageHost(host ?? "native/.build/release/libForeignViewsNative.dylib", contents, !!host);
     await $`codesign -fs - --no-strict ${staged}`.quiet();
     await $`codesign --verify --deep ${staged}`;
   });

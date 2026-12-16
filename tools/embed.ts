@@ -32,17 +32,19 @@ async function bundleProgram(input: string, solid: boolean, kind: "panel" | "win
   }
   const build = await Bun.build({
     entrypoints: [runner], files: { [runner]: 'import "./environment"; import ' + JSON.stringify(entry) + ';' },
-    target: "browser", format: "iife", minify: true, throw: false, plugins,
+    target: "browser", format: "iife", metafile: kind === "window", minify: true, throw: false, plugins,
     define: { "process.env.NODE_ENV": '"production"' },
     loader: { ".html": "text", ".metal": "text", ".txt": "text" },
   });
   if (!build.success) throw Error(build.logs.map(log => log.message).join("\n"));
   if (build.outputs.length !== 1 || build.outputs[0].size > 16 * 1024 * 1024)
     throw Error("Expected one self-contained script up to 16 MiB");
-  return await build.outputs[0].text();
+  return { script: await build.outputs[0].text(), metafile: build.metafile };
 }
 
-export const bundlePanel = (input: string, solid = false) => bundleProgram(input, solid, "panel");
+export async function bundlePanel(input: string, solid = false) {
+  return (await bundleProgram(input, solid, "panel")).script;
+}
 /** Report common missing globals that can survive tree shaking without
  * an import (for example Bun.file). This is a compatibility diagnostic,
  * not a security check. It never runs the application's JavaScript. */
@@ -76,9 +78,13 @@ async function checkGlobals(script: string) {
 }
 
 export async function bundleWindow(input: string, solid = false) {
-  const script = await bundleProgram(input, solid, "window");
-  await checkGlobals(script);
-  return script;
+  return (await compileWindow(input, solid)).script;
+}
+
+export async function compileWindow(input: string, solid = false) {
+  const program = await bundleProgram(input, solid, "window");
+  await checkGlobals(program.script);
+  return program;
 }
 
 export async function writePanel(input: string, output: string, solid = false) {

@@ -82,6 +82,7 @@ export default function Hello() {
       <Snippet>{`bun run build pulse --jsc --open
 bun run check:jsc`}</Snippet>
       <p>The smaller app lives in <code>.build/jsc</code>. It supports all three renderers, native components, menus, timers and Swift services. Open the window synchronously. For files or network access, use a <GuideLink id="module-services">Swift service</GuideLink> or keep the default Bun build. The JavaScriptCore context has no DOM.</p>
+      <p>Both release modes omit native window navigation and the AppKit summary list when their imports drop out of the bundle. Development keeps both for hot reload. If you build components from raw names at runtime, add <code>--all-native</code>. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/standalone.md#what-ships-in-the-app">signed app size comparison</a>.</p>
       <p>For an existing SwiftUI application, use an <GuideLink id="embedded">embedded panel</GuideLink>. It shares the same JavaScript engine and keeps the enclosing window under Swift control.</p>
       <h2 id="snapshots">Save a window snapshot</h2>
       <p>The snapshot helper runs a temporary development host offscreen, saves its content as a PNG and closes the process. Your current app keeps focus. The preview includes native controls, SDK Metal surfaces, embedded WebKit views and PDF pages.</p>

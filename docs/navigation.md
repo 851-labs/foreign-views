@@ -53,4 +53,6 @@ The same component names are available from `@foreign-views/solid`. With plain T
 - Nest items for disclosure. Sections start open and nested items start closed. Choose `defaultExpanded` for an initial value or pair `expanded` with `onExpandedChange`. Pair `collapsed` with `onCollapsedChange` to control sidebar visibility.
 - A row menu targets the clicked row even if another row is selected. Shift-F10 and the accessibility Show Menu action open the same commands. Use stable row keys so actions stay attached to the intended record.
 
+Release builds use the public imports to decide whether to include these controllers. See [what ships in the app](standalone.md#what-ships-in-the-app) for `--all-native` and size measurements.
+
 [Window tests](../native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift) exercise real AppKit objects offscreen, including removal, focus and rejected layout changes.

@@ -46,6 +46,40 @@ In a [440-launch comparison](window-benchmarks.md#the-same-source-on-bun-and-jav
 
 The [Pulse comparison](window-benchmarks.md#sustained-interaction-on-both-runtimes) drove the same grid in React and Solid. The median time to first motion differed by less than one 120 Hz capture interval between the runtimes. Both displayed every sampled playback step. A handwritten SwiftUI version showed earlier motion and used less CPU.
 
+## What ships in the app
+
+Adding a TypeScript API and adding machine code to every app are separate decisions. Type declarations disappear during bundling. Shared schema entries, registration code and icons still have a cost. The release builder now reads Bun’s **retained inputs** after tree shaking and compiles two groups of Swift code independently.
+
+- Import [window navigation](navigation.md) from React, Solid or AppKit to get native split panes, toolbar and sidebar controllers. They share one implementation.
+- Use [the AppKit summary list](mail-table.md) to get its table, reusable cells and row actions. Mail keeps both groups because it can switch lists while running.
+
+The [builder](../build.ts) checks the bundle once, before SwiftPM runs. A barrel re-export that contributes zero bytes does not turn on a feature. The generated [Swift package](../tools/modules.ts) applies omissions only to the SDK’s native target. The manifest forms part of the build cache key. Development and Swift-owned panels keep the complete host, so adding an import during hot reload never requires a new binary.
+
+Use normal component imports. If a low-level renderer constructs raw view tags or module names at runtime, pass `--all-native` to keep every built-in implementation. An unrecognized bundle graph also keeps the full host. The switch does not add third-party modules or change the JavaScript runtime. Other built-in controls are still compiled together.
+
+### Measured size
+
+Each column below is the sum of file lengths in an ad hoc signed arm64 `.app`, including the icon, resources and executable. These are uncompressed file sizes on one Mac with Bun 1.4.5. The two label builds used identical source and assets. Mail has a different icon.
+
+| App | Bun | System JavaScriptCore |
+| --- | ---: | ---: |
+| One React label, automatic selection | 87.882 MiB | 3.531 MiB |
+| Same label, `--all-native` | 88.199 MiB | 3.833 MiB |
+| Mail, both groups in use | 88.179 MiB | 3.805 MiB |
+
+Automatic selection saved **332,864 bytes** with Bun and **316,048 bytes** with JavaScriptCore for the label. Relative to [the SDK before these controls](https://github.com/851-labs/foreign-views/commit/719be01), the label grew by 2,400 and 3,026 bytes respectively. Mail grew by 195,712 and 212,406 bytes. The old Mail already shipped a custom Swift table. These figures measure disk size only. Measure memory and latency separately.
+
+To compare your own app, run the following in a generated React project, replacing `MyCounter` with the project name. Repeat with `--jsc` and `dist/jsc/MyCounter.app` for the system runtime.
+
+```sh
+bun run build
+find dist/MyCounter.app -type f -exec stat -f %z {} + | awk '{bytes += $1} END {print bytes}'
+bun run build --all-native
+find dist/MyCounter.app -type f -exec stat -f %z {} + | awk '{bytes += $1} END {print bytes}'
+```
+
+[Graph tests](../tools/tests/native-features.test.ts) cover all three adapters. The [packaging checks](../tools/verify-bundles.ts) inspect Swift symbols in both Pulse apps and Mail, then launch the apps offscreen.
+
 ## From the entry point to the window
 
 1. Bun compiles local sources into one script of at most 16 MiB. The [window runtime](../packages/core/src/embedded/window.ts) replaces the Bun launcher during bundling. The API used by the entry and components stays the same.

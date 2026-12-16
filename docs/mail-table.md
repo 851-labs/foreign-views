@@ -42,7 +42,7 @@ Use distinct positive integer IDs. Keep a revision and its buffer together until
 
 | Part | Responsibility |
 | --- | --- |
-| [React tree](../apps/mail/Mailboxes.tsx) | The View Options menu, the current result set and a typed ref to the mounted table. A changed query does not itself replace the native control. |
+| [Toolbar](../apps/mail/controls.tsx) and [message list](../apps/mail/Mailboxes.tsx) | The View Options menu, the current result set and a typed ref to the mounted table. A changed query does not itself replace the native control. |
 | [TypeScript data source](../apps/mail/table.ts) | Project each visible message to ID, sender, date, subject, folder and account. Retain the previous buffer when those fields are unchanged. Share edit operations across both lists. |
 | [SDK declaration](../packages/appkit/src/summary-list.ts) | Type the rows, marks and menu actions. Expose focus and reveal commands, selection and a versioned row action. |
 | [AppKit table](../native/Sources/ForeignViewsNative/SummaryList.swift) | Validate IDs and revisions before changing the view. Supply rows to NSTableView on the main actor, handle keyboard input, and return versioned IDs to the worker. |

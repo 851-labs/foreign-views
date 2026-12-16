@@ -38,7 +38,7 @@ bun run dev
 
 Edit the button in `App.ts` or `App.tsx`. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
 
-To package the same counter with system JavaScriptCore, run `bun run build --jsc` and `open dist/jsc/MyCounter.app`. Both versions use the same `main.ts`. See [runtime choices and limits](docs/standalone.md#choose-a-runtime).
+To package the same counter with system JavaScriptCore, run `bun run build --jsc` and `open dist/jsc/MyCounter.app`. Both versions use the same `main.ts`. See [runtime choices and limits](docs/standalone.md#choose-a-runtime) and [how unused native controls affect app size](docs/standalone.md#what-ships-in-the-app).
 
 For a [reading tracker](docs/sdk.md#try-generated-swiftui-controls) with a native Stepper, Gauge and Toggle, start with `bun run create-app ../Reading --swiftui`. Add `--react` or `--solid` for JSX.
 

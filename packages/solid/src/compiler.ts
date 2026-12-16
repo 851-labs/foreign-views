@@ -112,7 +112,7 @@ async function build(config: Bun.BuildConfig) {
     throw: false, ...config,
   });
   if (!result.success) throw Error(result.logs.map(log => log.message).join("\n"));
-  return result.outputs;
+  return result;
 }
 
 export type ModuleCache = Map<string, { code: string; exports: unknown }>;
@@ -128,7 +128,7 @@ export async function compileSolid<T = SolidApp>(entry: string, options: {
   // case the watcher can still reload by mounting a fresh component.
   const refresh = !!hot && process.env.NODE_ENV !== "production";
   const dependencies = refresh ? new Set<string>() : undefined;
-  const [bundle] = await build({
+  const { outputs: [bundle] } = await build({
     entrypoints: [path], target: "node", format: "cjs",
     plugins: [solidPlugin({ files, refresh, dependencies })],
   });
@@ -151,9 +151,11 @@ export async function compileSolid<T = SolidApp>(entry: string, options: {
 
 /** Compile a main.ts entry that calls runApp into a self-contained Bun executable. */
 export async function buildSolid(entry: string, outfile: string) {
-  await build({
+  const result = await build({
+    metafile: true,
     entrypoints: [resolve(entry)], target: "bun", compile: { outfile: resolve(outfile) },
     minify: true, define: { "process.env.NODE_ENV": JSON.stringify("production") },
     plugins: [solidPlugin({ standalone: true })],
   });
+  return result.metafile;
 }

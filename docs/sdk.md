@@ -109,6 +109,8 @@ For a plain TypeScript app, pass a view builder to `runApp` from `@foreign-views
 
 Use `host: "appkit"` or `host: "swiftui"` to select [the root hosting mode](hybrid.md). The defaults are AppKit for plain TypeScript and SwiftUI for JSX. `requires` lists the [compiled modules](modules.md) the app needs before startup.
 
+For a native window with resizable columns, place [`SplitView`, `Toolbar` and `Sidebar`](navigation.md) at the root. The [Mail demo](../apps/mail/App.tsx) uses them from React. The same declarations work with Solid and plain TypeScript.
+
 Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
 
 Use the [application menu bar](appkit.md#application-menus) on your root view for native commands and key equivalents. A `Menu` inside a SwiftUI layout creates a separate in-window menu.

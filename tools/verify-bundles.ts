@@ -28,6 +28,12 @@ try {
     const host = jsc || id === "swatchbook" ? exe : resolve(app, "Contents/Frameworks/libForeignViewsNative.dylib");
     const symbols = (await $`xcrun nm -ap ${host}`.quiet()).text();
     assert(!symbols.includes(" OSO "), name + " includes a Swift object-file map");
+    // Verify linked code, independently of the bundler report. The two Pulse
+    // apps use ordinary controls. Mail can switch to the summary list at runtime.
+    if (id === "pulse" || id === "pulse-solid" || id === "mail") {
+      assert.equal(/ForeignViewsNative\d+WindowNavigation/.test(symbols), id === "mail", name + " navigation");
+      assert.equal(/ForeignViewsNative\d+SummaryList/.test(symbols), id === "mail", name + " summary list");
+    }
     const bytes = Buffer.from(await Bun.file(host).arrayBuffer());
     if (!visibleTests()) assert(bytes.includes("FOREIGN_VIEWS_OFFSCREEN"), "Rebuild " + name + " with offscreen support first");
     assert(!bytes.includes(resolve(import.meta.dir, "..") + "/"), name + " includes the checkout path");
