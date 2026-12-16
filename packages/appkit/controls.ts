@@ -47,14 +47,38 @@ export class NSButton extends ModuleView<typeof button> {
 }
 
 export const segments = defineNativeView({
-  name: "appkit.segments@1", props: { labels: "string", selected: "integer" }, events: { onChange: "integer" },
+  name: "appkit.segments@2",
+  props: { labels: "string[]", selected: "integer", revision: "integer" }, events: { onChange: "integer" },
 });
+
+type SegmentOptions = Omit<NativeProps<typeof segments>, "selected" | "revision"> & { selected?: number };
+
+function checkedLabels(labels: readonly string[], selected: number, previous?: readonly string[]): readonly string[] {
+  if (!Array.isArray(labels) || labels.length > 64 || !Number.isInteger(selected) ||
+      selected < 0 || selected >= labels.length)
+    throw RangeError("Expected a valid selection and 1–64 segments");
+  if (labels === previous) return labels;
+  const copy: string[] = [...labels];
+  if (copy.some(label => typeof label !== "string" || !label.isWellFormed()))
+    throw TypeError("Expected well-formed segment labels");
+  if (copy.length === previous?.length && copy.every((value, i) => value === previous[i])) return previous;
+  return Object.freeze(copy);
+}
+
 export class NSSegmentedControl extends ModuleView<typeof segments> {
-  constructor({ labels, selected = 0, ...options }: Omit<NativeProps<typeof segments>, "labels" | "selected"> &
-              { labels: readonly string[]; selected?: number }) {
-    if (!Number.isInteger(selected) || selected < 0 || selected >= labels.length || labels.length > 64)
-      throw RangeError("Expected a valid selection and 1–64 segments");
-    super(segments, { ...options, labels: JSON.stringify(labels), selected });
+  constructor({ labels, selected = 0, ...options }: SegmentOptions) {
+    super(segments, { ...options, labels: checkedLabels(labels, selected), selected, revision: 1 });
+  }
+
+  override set(patch: Partial<SegmentOptions>) {
+    if ("revision" in patch) throw Error("Segment revisions are managed by the control");
+    if (!("labels" in patch || "selected" in patch)) return super.set(patch);
+    const { labels, selected } = { ...this.props, ...patch };
+    const next = checkedLabels(labels, selected, this.props.labels);
+    // An index from the previous label order must never reach the new handler.
+    const revision = next === this.props.labels ? this.props.revision : this.props.revision + 1;
+    if (!Number.isSafeInteger(revision)) throw RangeError("Segment revision exhausted");
+    return super.set({ ...patch, labels: next, revision });
   }
 }
 

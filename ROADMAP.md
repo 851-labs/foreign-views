@@ -4,9 +4,6 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-59"></a>**FV-59 · Use typed labels for segmented controls** (small) · **In progress**\
-  The constructor takes labels as an array, but updates and JSX require a JSON string. Use the same array on every path, check native control identity and discard delayed selection events after the labels change.
-
 - [ ] <a name="fv-57"></a>**FV-57 · Verify the vendored SDK from a source archive** (small) · **In progress**\
   Run the local Swift consumer without Git metadata. Keep the remote check pinned to the current repository, including when the extracted files sit inside another checkout. Run the same checks on the source archive and verify signed bundles after extraction.
 
@@ -17,6 +14,7 @@ The first [implementation plan](docs/native-plan.md) is complete. Start with [Ap
 
 ## Shipped
 
+- [x] <a name="fv-59"></a>**FV-59 · Use typed labels for segmented controls**. [Segmented controls](docs/appkit.md#change-a-segmented-control) now take typed arrays at creation and during edits. [Three-way packet tests](packages/appkit/tests/adapters.test.tsx) reject stale clicks, and a [native test](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) verifies target cleanup and retained identity.
 - [x] <a name="fv-56"></a>**FV-56 · Compare sustained interaction under both standalone runtimes**. The [five-way Pulse comparison](docs/window-benchmarks.md#sustained-interaction-on-both-runtimes) passed 50 trials across two passes. The window sampler saw all 1,200 steps. Both runtimes sent matching update sizes. The difference in median motion was below one sample interval.
 - [x] <a name="fv-58"></a>**FV-58 · Honor a system Quit request before releasing a Bun window**. [Quit handling](docs/architecture.md#what-happens-on-quit) now unmounts responsive windows on a system Quit, including one requested inside a main-queue callback. [Twelve lifecycle checks](tools/verify-loop.ts) passed across Bun and JavaScriptCore. A blocked Bun worker gets two seconds before native teardown.
 - [x] <a name="fv-52"></a>**FV-52 · Find and reduce sustained SwiftUI rendering work**. [Pulse on the AppKit run loop](docs/window-benchmarks.md#let-appkit-schedule-the-display) used 72% less main-thread CPU per typical pad edit in React and Solid. All 432 cursor steps were visible and six pairs of window captures matched below the title bar. [Window tests](tools/verify-loop.ts) cover launch, resize, editing and teardown.

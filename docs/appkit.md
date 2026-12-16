@@ -63,6 +63,27 @@ A shortcut always includes Command. Use a lowercase letter, digit or one of `,./
 
 Try **View → Filter by Level** in [Logbook](../apps/logbook/App.ts). ⌘0 clears the filter. ⌘1 through ⌘4 choose a level. ⌘F focuses search and ⌘L focuses the table. The menu and segmented control share one action. File → Open Log calls `OpenFileButton.choose()` to present the same sheet as its toolbar button.
 
+## Change a segmented control
+
+```ts
+import { NSSegmentedControl } from "@foreign-views/appkit";
+
+const range = new NSSegmentedControl({
+  labels: ["Day", "Week", "Month"],
+  onChange(selected) { range.set({ selected }); },
+});
+
+function showQuarter() {
+  range.set({ labels: ["Month", "Quarter", "Year"], selected: 1 });
+}
+```
+
+Use an array of 1–64 strings. If you remove the selected item, pass a valid zero-based selection in the same call. The control copies the labels, keeps the same native view and increments its revision when the labels change. A queued click on the old “Week” segment cannot accidentally select “Quarter”.
+
+In React or Solid, use `nativeComponent(segments)` with `labels`, `selected`, `revision` and `onChange`. Start at revision 1 and increase it when the labels or their order change. Selection alone needs no new revision. The [three-renderer check](../packages/appkit/tests/adapters.test.tsx) exercises the same edits on each path.
+
+The native ID is now `appkit.segments@2`. Rebuild the host when updating the SDK. Pass arrays directly in place of any serialized label string.
+
 ## Native text edits
 
 `NSSearchField` and editable `NSTextView` keep typing, selection and input method composition in AppKit. Every committed change has a revision. A write carries the latest revision delivered to that control on the worker. An older reply cannot overwrite keystrokes still on their way to the worker. React and Solid use the same protocol through `nativeComponent(search)` and `nativeComponent(editor)`.

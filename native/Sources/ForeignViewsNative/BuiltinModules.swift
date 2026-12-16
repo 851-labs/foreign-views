@@ -19,7 +19,7 @@ enum SlotGroup: NativeSwiftComponent {
         try registry.register("appkit.label@1", LabelControl.self)
         try registry.register("appkit.symbol@1", SymbolControl.self)
         try registry.register("appkit.button@1", ButtonControl.self)
-        try registry.register("appkit.segments@1", SegmentsControl.self)
+        try registry.register("appkit.segments@2", SegmentsControl.self)
         try registry.register("appkit.open@1", OpenControl.self)
         try registry.register("appkit.search@2", SearchControl.self)
         try registry.register("appkit.editor@2", EditorControl.self)

@@ -435,3 +435,49 @@ private func edits(_ rows: [[String]], against base: Double = 1) -> Data {
     #expect(!view.isSelectable && !view.isEditable)
     #expect(view.stringValue == "#00B58C")
 }
+
+@MainActor @Test func segmentLabelsAndQueuedActionsReferToTheSameOrder() throws {
+    _ = NSApplication.shared
+    events = []
+    let model = target()
+    let instance = SegmentsControl(context: NativeContext(model))
+    let control = try #require(instance.view as? NSSegmentedControl)
+    defer { withExtendedLifetime(model) {} }
+    let first = try SegmentsControl.prepare(.init(labels: ["Day","Nuit 🌙"], selected: 1, revision: 1), data: nil, previous: nil)
+    instance.update(first)
+    #expect(control.segmentCount == 2)
+    #expect(control.label(forSegment: 1) == "Nuit 🌙")
+    #expect(control.selectedSegment == 1)
+    let labels = ["Nuit 🌙", #"Deep "blue""#, "Day"]
+    func reject(_ values: [String], _ selected: Int, _ revision: Int) {
+        #expect(throws: (any Error).self) {
+            try SegmentsControl.prepare(.init(labels: values, selected: selected, revision: revision),
+                                        data: nil, previous: first)
+        }
+    }
+    reject(labels, 0, 1)
+    reject(first.labels, 0, 0)
+    reject([], 0, 2)
+    reject(Array(repeating: "Day", count: 65), 0, 2)
+    reject(labels, 3, 2)
+    #expect(control.selectedSegment == 1)
+    #expect(control.label(forSegment: 1) == "Nuit 🌙")
+    let second = try SegmentsControl.prepare(.init(labels: labels, selected: 2, revision: 2), data: nil, previous: first)
+    instance.update(second)
+    #expect(control === instance.view)
+    #expect(control.segmentCount == 3)
+    #expect(control.label(forSegment: 1) == #"Deep "blue""#)
+    #expect(control.selectedSegment == 2)
+    #expect(events.isEmpty)
+    control.selectedSegment = 0
+    #expect(control.sendAction(control.action, to: control.target))
+    #expect(events.count == 1)
+    #expect(events.last?.0 == "onChange")
+    #expect(events.last?.1 == 2)
+    #expect(events.last?.2 == "0")
+    let third = try SegmentsControl.prepare(.init(labels: labels, selected: 1, revision: 2), data: nil, previous: second)
+    instance.update(third)
+    #expect(control.selectedSegment == 1)
+    instance.dismantle()
+    #expect(control.target == nil && control.action == nil)
+}

@@ -78,17 +78,27 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
 }
 
 @MainActor final class SegmentsControl: NSObject, NativeComponent {
-    struct Options: Decodable { let labels: String; let selected: Int }
-    struct State { let labels: [String]; let selected: Int }
+    struct Options: Decodable {
+        let labels: [String]
+        let selected, revision: Int
+    }
     private let control = NSSegmentedControl()
     private let context: NativeContext
+    private var revision = 0
     var view: NSView { control }
-    static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State {
-        let labels = try JSONDecoder().decode([String].self, from: Data(options.labels.utf8))
-        guard data == nil, labels.count <= 64, labels.indices.contains(options.selected)
+
+    static func prepare(_ options: Options, data: Data?, previous: Options?) throws -> Options {
+        guard data == nil, options.labels.count <= 64, options.labels.indices.contains(options.selected),
+              (1...9_007_199_254_740_991).contains(options.revision)
         else { throw WireError.invalid("invalid segments") }
-        return State(labels: labels, selected: options.selected)
+        if let previous {
+            guard options.revision > previous.revision ||
+                    (options.revision == previous.revision && options.labels == previous.labels)
+            else { throw WireError.invalid("stale segment labels") }
+        }
+        return options
     }
+
     init(context: NativeContext) {
         self.context = context
         super.init()
@@ -96,14 +106,21 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         control.target = self
         control.action = #selector(changed)
     }
-    func update(_ state: State) {
-        if control.segmentCount != state.labels.count { control.segmentCount = state.labels.count }
-        for (index, label) in state.labels.enumerated() {
-            if control.label(forSegment: index) != label { control.setLabel(label, forSegment: index) }
+    func update(_ state: Options) {
+        if revision != state.revision {
+            revision = state.revision
+            if control.segmentCount != state.labels.count { control.segmentCount = state.labels.count }
+            for (index, label) in state.labels.enumerated() {
+                if control.label(forSegment: index) != label { control.setLabel(label, forSegment: index) }
+            }
         }
         control.selectedSegment = state.selected
     }
-    @objc private func changed() { context.emit("onChange", control.selectedSegment) }
+    @objc private func changed() {
+        let index = control.selectedSegment
+        guard (0..<control.segmentCount).contains(index) else { return }
+        context.emit("onChange", index, revision: revision)
+    }
     func dismantle() { control.target = nil; control.action = nil }
 }
 
