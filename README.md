@@ -68,7 +68,7 @@ Inspection is local, opt-in and read-only by default. Use `--inspect` to omit so
 
 Compatible React and Solid edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
 
-Open `docs/index.html` for searchable offline documentation. See the [performance guide](docs/performance.md) for measurement scope and workload details.
+Run `bun run describe Button` for accepted props, callbacks and a JSX example. Add `--json` for the [machine-readable reference](docs/sdk.md#look-up-a-component). Open `docs/index.html` for searchable offline documentation. See the [performance guide](docs/performance.md) for measurement scope and workload details.
 
 ## Verify and package
 

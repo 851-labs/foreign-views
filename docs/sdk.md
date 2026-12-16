@@ -1,12 +1,36 @@
 # Foreign Views SDK guide
 
-Use `open docs/index.html` from the repo root for the searchable, offline version. Run examples from this checkout after [setup](../README.md). Bun resolves all three SDK packages through local workspaces.
+Use `open docs/index.html` from the repo root for the searchable, offline version. Run examples from this checkout after [setup](../README.md). Bun resolves the SDK packages through local workspaces.
 
 | Package | Responsibility |
 | --- | --- |
 | [`@foreign-views/core`](../packages/core) | Shared control types, native node model, binary protocol, events, Swift bridge, and diagnostics. The core runs independently of React and Solid. |
 | [`@foreign-views/react`](../packages/react) | Typed React components and a custom React reconciler. Import hooks from `react`. |
 | [`@foreign-views/solid`](../packages/solid) | Native Solid components, reactive property updates, JSX compiler, and development tools. Import signals and effects from `solid-js` inside compiled entries. |
+| [`@foreign-views/appkit`](../packages/appkit) | [Imperative AppKit](appkit.md) with a window, views, controls and a reusable table. |
+| [`@foreign-views/swiftui`](../packages/swiftui) | [Imperative SwiftUI](hybrid.md) with ordered modifiers and AppKit hosting. |
+| [`@foreign-views/metal`](../packages/metal) | [Metal rendering](metal.md) under a native container. |
+
+## Look up a component
+
+```sh
+bun run describe
+bun run describe Button
+bun run describe Toggle --json
+bun run describe --all --json
+```
+
+Use `describe` for JSX shared by React and Solid. A question mark marks an optional prop. The examples are JSX expressions you can paste inside a component after importing the named views. JSON output includes the names and encodings of native fields, callback signatures and input events. In TypeScript, use the same data without starting a window.
+
+```ts
+import { describeComponent } from "@foreign-views/core/describe";
+
+const { props, handlers } = describeComponent("Toggle");
+console.log(props.value.wire);          // [{ field: "checked", encoding: "bool" }]
+console.log(handlers.onChange.events);  // ["toggle"]
+```
+
+The development renderer points out unsupported keys like `Button.onClick` and suggests `onPress`. It checks supplied handler types and simple values. Run TypeScript for required props and cross-field constraints. After editing [the component definitions](../packages/core/components.ts), use `bun run catalog` to regenerate the reference. `bun run check` verifies the generated file and mounts the examples with both renderers. Custom [native modules](modules.md) use their own typed definitions.
 
 ## Run the same counter
 

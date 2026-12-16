@@ -16,6 +16,9 @@ export interface CommitStats {
 }
 export type Submit = (bytes: Uint8Array) => void;
 
+const validate = process.env.NODE_ENV === "production" ? undefined :
+  (require("./diagnostics") as typeof import("./diagnostics")).validateProps;
+
 function label(value: unknown): string {
   if (Array.isArray(value)) return value.map(label).join("");
   if (value == null || typeof value === "boolean") return "";
@@ -25,6 +28,7 @@ function label(value: unknown): string {
 
 function nativeProps(kind: Kind, props: Props) {
   if (kind === "native") return encodeModule(props);
+  validate?.(kind, props);
   const result: Props = {};
   for (const name in props) {
     if (name === "sourceLocation") continue;

@@ -9,6 +9,7 @@
     "./inspect/client": "./inspect/client.ts",
     "./watch": "./watch.ts",
     "./generator": "./generator.ts",
+    "./describe": "./describe.ts",
     "./source-plugin": "./source-plugin.ts",
     "./testing": "./testing.ts"
   }
