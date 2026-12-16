@@ -1,5 +1,8 @@
-import { Fragment, useState, type Dispatch } from "react";
-import { Action, Button, Divider, HStack, List, Menu, ScrollView, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
+import { Fragment, useLayoutEffect, useRef, useState, type Dispatch, type RefObject } from "react";
+import type { NativeHandle } from "@foreign-views/core";
+import { MailTable } from "./foreign-views.generated";
+import { mailSnapshot, rowEdit, tableProps, type MailSnapshot } from "./table";
+import { nativeComponent, Action, Button, Divider, HStack, List, Menu, ScrollView, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 import {
   accounts, belongs, correspondent, flags, folderNames, folders, title, unreadCount,
   type Mailbox, type MailEvent, type MailState, type Message,
@@ -92,8 +95,7 @@ function MessageRow({ message: m, selected, onPress, last, dispatch }: {
   message: Message; selected: boolean; last: boolean; onPress: () => void; dispatch: Dispatch<MailEvent>;
 }) {
   const muted = selected ? 0xd0eaff : colors.muted;
-  const edit = (label: string, changes: Partial<Pick<Message, "folder" | "unread" | "flag">>) =>
-    dispatch({ type: "edit", id: m.id, label, changes });
+  const edit = (operation: Parameters<typeof rowEdit>[1]) => dispatch(rowEdit(m, operation));
   return <VStack height={80} spacing={0}>
     <Action label={m.subject || "(No Subject)"} onPress={onPress} selected={selected} width={380} height={79}
       radius={8} background={selected ? colors.blue : undefined} leading={8} trailing={10}
@@ -114,16 +116,16 @@ function MessageRow({ message: m, selected, onPress, last, dispatch }: {
       <Menu variant="context" label="Message actions">
         <Button label={m.unread ? "Mark Message as Read" : "Mark Message as Unread"}
           icon={m.unread ? "envelope.open" : "envelope"}
-          onPress={() => edit(m.unread ? "Marked as read" : "Marked as unread", { unread: !m.unread })} />
+          onPress={() => edit("read")} />
         <Button label={m.flag ? "Unflag Message" : "Flag Message"} icon={m.flag ? "flag.slash" : "flag"}
-          onPress={() => edit(m.flag ? "Flag removed" : "Flagged", { flag: m.flag ? undefined : "Orange" })} />
+          onPress={() => edit("flag")} />
         <Divider />
         {m.folder !== "Inbox" && <Button label="Return to Inbox" icon="tray"
-          onPress={() => edit("Moved to Inbox", { folder: "Inbox" })} />}
+          onPress={() => edit("Inbox")} />}
         {m.folder !== "Archive" && <Button label="Archive Message" icon="archivebox"
-          onPress={() => edit("Moved to Archive", { folder: "Archive" })} />}
+          onPress={() => edit("Archive")} />}
         {m.folder !== "Trash" && <Button label="Move to Trash" icon="trash"
-          onPress={() => edit("Moved to Trash", { folder: "Trash" })} />}
+          onPress={() => edit("Trash")} />}
       </Menu>
     </Action>
     <HStack width={342} height={1} offsetX={9}
@@ -131,9 +133,26 @@ function MessageRow({ message: m, selected, onPress, last, dispatch }: {
   </VStack>;
 }
 
-export function MessageList({ state, dispatch, toggleSidebar, sidebar, rows, select }: Props & {
-  sidebar: boolean; rows: Message[]; select: (m: Message) => void;
-}) {
+const NativeMessages = nativeComponent(MailTable);
+interface Messages {
+  table: RefObject<NativeHandle<typeof MailTable> | null>;
+  rows: Message[];
+  selection?: number;
+  select: (m: Message) => void;
+  dispatch: Dispatch<MailEvent>;
+}
+
+function AppKitMessages({ table, rows, selection, select, dispatch }: Messages) {
+  const committed = useRef<MailSnapshot | undefined>(undefined);
+  const snapshot = mailSnapshot(rows, committed.current);
+  useLayoutEffect(() => { committed.current = snapshot; });
+  return <VStack fill grow top={14} spacing={0}>
+    <NativeMessages ref={table} {...tableProps(snapshot, selection, select, dispatch)} />
+  </VStack>;
+}
+
+export function MessageList({ state, dispatch, toggleSidebar, sidebar, rows, select, selection, table,
+  native, toggleNative }: Props & Messages & { sidebar: boolean; native: boolean; toggleNative(): void }) {
   const unread = state.query || state.unreadOnly ? rows.filter(m => m.unread).length : unreadCount(state, state.box);
   const count = `${rows.length} message${rows.length === 1 ? "" : "s"}${unread ? `, ${unread} unread` : ""}`;
   return <VStack width={400} grow spacing={0} background={colors.content}>
@@ -157,13 +176,21 @@ export function MessageList({ state, dispatch, toggleSidebar, sidebar, rows, sel
           <Divider />
           <Button label="Mark All as Read" icon="envelope.open" disabled={!unread}
             onPress={() => dispatch({ type: "markRead" })} />
+          <Divider />
+          <Button label="Use AppKit List" icon="tablecells" selected={native} onPress={toggleNative} />
+          {native && <Button label="Focus Message List" icon="list.bullet" disabled={!rows.length}
+            shortcut="cmd+l" onPress={() => table.current?.command("focus")} />}
+          {native && <Button label="Show Selected Message" icon="scope"
+            disabled={!rows.some(m => m.id === selection)}
+            onPress={() => { if (selection) table.current?.command("reveal", selection); }} />}
         </Menu>
       </HStack>
     </HStack>
-    {rows.length
-      ? <List key={title(state.box) + state.query + state.unreadOnly + state.sort}
+    {rows.length && native
+      ? <AppKitMessages rows={rows} select={select} dispatch={dispatch} selection={selection} table={table} />
+      : rows.length ? <List key={title(state.box) + state.query + state.unreadOnly + state.sort}
           data={rows} rowHeight={80} keyOf={m => m.id} fill grow top={14}>
-          {(m, i) => <MessageRow message={m} dispatch={dispatch} selected={m.id === state.selected} last={i === rows.length - 1}
+          {(m, i) => <MessageRow message={m} dispatch={dispatch} selected={m.id === selection} last={i === rows.length - 1}
             onPress={() => select(m)} />}
         </List>
       : <Text size={14} weight="medium" color={colors.muted} fill grow bottom={52}>

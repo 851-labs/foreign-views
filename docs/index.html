@@ -445,7 +445,13 @@ export default function Draft() {
         <figure data-app="Mail"><img src="media/mail-window.jpg" alt="Mailboxes, message list, and reading pane in the native Mail demo" width="1680" height="1054" loading="lazy"></figure>
         <pre><code>bun run mail</code></pre>
         <p>Press <kbd>⌘ F</kbd> to search, open a message, and reply with <kbd>⌘ R</kbd>. Move a message to the trash and undo with <kbd>⌘ Z</kbd>. Use <kbd>⌘ N</kbd> to compose a local message.</p>
-        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <a href="#menus">Native menus</a> · <a href="#inputs">Text fields</a></p>
+        <h3 id="mail-appkit">Swap the message list</h3>
+        <p>Click <strong>Downloading Messages</strong>, open a message, then choose <strong>… → Use AppKit List</strong> at the top of the middle column. The reader stays open. Search for <code>miller</code> and press Return to transfer focus to the results. Use the arrow keys or right-click a row. Switch back with the same menu.</p>
+        <figure data-app="AppKit list"><img src="media/mail-appkit-window.jpg" alt="A message selected in the AppKit table next to Mail’s SwiftUI reader" width="1800" height="1129" loading="lazy"></figure>
+        <p>The Swift module owns row reuse, keyboard selection and the context menu. React owns the messages. Selecting a row updates a small configuration record. Scrolling stays in AppKit.</p>
+        <pre><code>FOREIGN_VIEWS_MAIL_TABLE=1 bun run dev mail
+bun run check:mail</code></pre>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-table.md">AppKit module walkthrough</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <a href="#menus">Native menus</a> · <a href="#inputs">Text fields</a></p>
 
         <h2 id="siri">Siri</h2>
         <p>Search conversation history and explore a local assistant mockup. Replies, attachments, routes, and calendar cards use built-in samples. The demo has no access to the microphone, your calendar, or location data.</p>

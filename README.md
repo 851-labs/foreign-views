@@ -39,7 +39,7 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 | [Scope](docs/hybrid.md) | `bun run scope` | Rotate a Metal knot, choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
 | [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 generated entries, navigate by keyboard or open a local log with ⌘O. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
-| [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Search, read, flag, archive, undo a change or save a draft in a three-pane inbox. |
+| [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Swap the [message list](docs/mail-table.md) between SwiftUI and AppKit, search, archive, undo or save a draft. |
 | [Siri Demo](apps/siri/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
 | [Lumen](apps/lumen/App.tsx) | `bun run lumen` | Pause with Space, drag the Metal artwork, edit its WebKit curve and export a PNG with ⇧⌘S. |
 | [Relay](apps/relay/App.tsx) | `bun run relay` | Rotate the globe, sort the synthetic catalog or enable **10K** and **Burst** to mount every matching row. |
@@ -92,7 +92,8 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:appkit-refresh` | Edit TypeScript and Metal in real windows, reject a bad build and verify handler replacement and cleanup. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
-| `bun run check:modules` | Compile two local Swift modules and test named content and callbacks from TypeScript, React and Solid. |
+| `bun run check:modules` | Compile two local Swift modules and test named content, commands and callbacks from TypeScript, React and Solid. |
+| `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |

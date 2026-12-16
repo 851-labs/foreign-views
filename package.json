@@ -33,6 +33,7 @@
     "check:static": "swift build --package-path native && bun benchmarks/static/refresh.ts",
     "check:solid-refresh": "swift build --package-path native && bun tools/verify-solid-refresh.ts",
     "snapshot": "swift build --package-path native && bun tools/snapshot.ts",
+    "check:mail": "bun tools/verify-mail.ts",
     "check:modules": "swift build --package-path native && bun tools/verify-modules.ts",
     "docs:export": "bun tools/export-docs.ts",
     "check:docs": "swift build --package-path native && bun tools/verify-docs.ts --windows",

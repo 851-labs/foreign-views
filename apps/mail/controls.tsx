@@ -24,7 +24,7 @@ export function SidebarToggle({ onPress, hidden }: { onPress: () => void; hidden
     onPress={onPress} shortcut="cmd+ctrl+s" glass />;
 }
 
-function Search({ state, dispatch }: { state: MailState; dispatch: Dispatch<MailEvent> }) {
+function Search({ state, dispatch, focusList }: { state: MailState; dispatch: Dispatch<MailEvent>; focusList(): void }) {
   const [focus, setFocus] = useState(0);
   const search = (query: string) => dispatch({ type: "search", query });
   return <HStack minWidth={96} maxWidth={325} height={36} glass="capsule" insetX={10} spacing={6}>
@@ -33,7 +33,7 @@ function Search({ state, dispatch }: { state: MailState; dispatch: Dispatch<Mail
       <Symbol icon="magnifyingglass" symbolSize={13} weight="medium" color={0xacacae} />
     </Action>
     <TextField label="Search" value={state.query} onChange={search} size={13} focusToken={focus}
-      fill onSubmit={() => setFocus(0)} />
+      fill onSubmit={() => { setFocus(0); focusList(); }} />
     {state.query && <Action label="Clear Search" shortcut="escape" onPress={() => { search(""); setFocus(0); }}>
       <Symbol icon="xmark.circle.fill" symbolSize={13} color={colors.muted} />
     </Action>}
@@ -47,8 +47,8 @@ function Separator() {
 type Reply = "Reply" | "Reply All" | "Forward";
 export type StartDraft = (mode?: Reply) => void;
 
-export function Toolbar({ state, dispatch, message, start }: {
-  state: MailState; dispatch: Dispatch<MailEvent>; message?: Message; start: StartDraft;
+export function Toolbar({ state, dispatch, message, start, focusList }: {
+  state: MailState; dispatch: Dispatch<MailEvent>; message?: Message; start: StartDraft; focusList(): void;
 }) {
   const [preferred, setPreferred] = useState<Flag>("Orange");
   const edit = (label: string, changes: Partial<Pick<Message, "folder" | "flag">>) => {
@@ -108,6 +108,6 @@ export function Toolbar({ state, dispatch, message, start }: {
       </HStack>
     </HStack>
     <Spacer />
-    <Search state={state} dispatch={dispatch} />
+    <Search state={state} dispatch={dispatch} focusList={focusList} />
   </HStack>;
 }

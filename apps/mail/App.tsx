@@ -1,8 +1,10 @@
-import { useState, type Dispatch, type SetStateAction } from "react";
+import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
   Action, Button, HStack, Menu, ScrollView, Spacer, Symbol, Text, TextField,
   VStack, ZStack, useHotState, type WindowOptions,
 } from "@foreign-views/react";
+import type { NativeHandle } from "@foreign-views/core";
+import { MailTable, requiredViews } from "./foreign-views.generated";
 import { Sidebar, MessageList } from "./Mailboxes";
 import { colors, Toolbar, type StartDraft } from "./controls";
 import {
@@ -12,7 +14,7 @@ import {
 
 export const windowOptions = {
   title: "Mail", width: 1512, height: 949, minWidth: 1160, minHeight: 540,
-  appearance: "dark", background: colors.content, trafficLights: "inset",
+  appearance: "dark", background: colors.content, trafficLights: "inset", requires: requiredViews,
 } satisfies WindowOptions;
 
 function Reader({ message: m, dispatch }: { message: Message; dispatch: Dispatch<MailEvent> }) {
@@ -103,6 +105,8 @@ export default function Mail() {
   // Preserve both the local mailbox and the active editor. A draft can
   // refer to a message created since the development session started.
   const [state, setState] = useHotState("mail.box", initialState);
+  const table = useRef<NativeHandle<typeof MailTable>>(null);
+  const [native, setNative] = useHotState("mail.table", () => process.env.FOREIGN_VIEWS_MAIL_TABLE === "1");
   const [sidebar, showSidebar] = useHotState("mail.sidebar", true);
   const [draft, editDraft] = useHotState<Draft | undefined>("mail.draft", undefined);
   function dispatch(event: MailEvent) {
@@ -121,13 +125,15 @@ export default function Mail() {
   return <HStack fill grow spacing={0} color={0xffffff}>
     {sidebar && <Sidebar {...shared} />}
     {sidebar && <VStack width={0.5} grow background={colors.sidebarRule} />}
-    <MessageList {...shared} sidebar={sidebar} rows={rows} select={select} />
+    <MessageList {...shared} sidebar={sidebar} rows={rows} select={select} table={table}
+      selection={draft?.id ?? state.selected} native={native} toggleNative={() => setNative(v => !v)} />
     <VStack width={1} grow background={colors.rule} />
     {draft
       ? <Editor key={draft.id ?? "new"} draft={draft} change={editDraft} close={() => editDraft(undefined)} dispatch={dispatch} />
       : <ZStack fill grow alignY="bottom" background={colors.content}>
           <VStack fill grow spacing={0}>
-            <Toolbar state={state} dispatch={dispatch} message={message} start={start} />
+            <Toolbar state={state} dispatch={dispatch} message={message} start={start}
+              focusList={() => table.current?.command("focus")} />
             <HStack fill height={0.5} background={colors.toolbarRule} />
             {message
               ? <Reader message={message} dispatch={dispatch} />

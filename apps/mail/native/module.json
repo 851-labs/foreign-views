@@ -1,0 +1,13 @@
+{
+  "module": "MailControls",
+  "sources": ["MailTable.swift", "MessageCell.swift"],
+  "views": [{
+    "name": "mail.messages@1", "type": "MailTable", "kind": "appkit", "binary": true,
+    "props": { "revision": "integer", "selection": "integer?", "marks": "string" },
+    "commands": { "focus": "void", "reveal": "integer" },
+    "events": {
+      "onSelect": "integer", "onToggleRead": "integer", "onToggleFlag": "integer",
+      "onInbox": "integer", "onArchive": "integer", "onTrash": "integer"
+    }
+  }]
+}

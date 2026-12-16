@@ -166,6 +166,8 @@ Run `bun run check:modules` to build [the probe](../packages/core/tests/fixtures
 
 ## AppKit lifecycle
 
+[Mail’s message list](mail-table.md) uses this API for a real data source, including native selection, keyboard input and recycled cells.
+
 For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViewsModules/NativeComponent.swift). Set `typealias Options = YourTypeOptions`, initialize `YourTypeEvents(context: context)` and expose the retained NSView. The host owns each instance from mount through teardown.
 
 1. During validation, `prepare(_:data:previous:)` converts options and bytes into a state value. Keep this function pure. A later command in the same packet can still fail. The default accepts plain options with no buffer.
