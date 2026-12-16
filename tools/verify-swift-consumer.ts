@@ -1,0 +1,64 @@
+import { $ } from "bun";
+import { strict as assert } from "node:assert";
+import { cp, mkdtemp, rename, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join, resolve } from "node:path";
+import { createProject } from "./create-app";
+import { sample, stageSwiftHost } from "../benchmarks/embedded/fixture";
+
+const args = process.argv.slice(2);
+const remote = args[0] === "--github";
+if (args.length > 1 || (args.length && !remote)) throw Error("Usage: bun run check:swift-consumer [--github]");
+const source = resolve(import.meta.dir,"../benchmarks/embedded");
+const scratch = await mkdtemp(join(tmpdir(), "independent swift host "));
+const head = (await $`git rev-parse HEAD`.quiet()).text().trim();
+const repo = "https://github.com/851-labs/foreign-views.git";
+
+try {
+  const original = await createProject(join(scratch,"original","Sample"), "appkit");
+  for (const path of ["foreign-views.json","embedded.ts","panel.ts","native","host"])
+    await cp(join(source,path),join(original,path), {recursive:true});
+  await rm(join(original,"native/ForeignViews.generated.swift"));
+  const project = join(scratch, "Sample");
+  await rename(original, project);
+  await $`bun install --ignore-scripts --offline`.cwd(project).quiet();
+  await $`bun run modules --swift`.cwd(project).quiet();
+  await $`bun run modules --check --swift`.cwd(project).quiet();
+  for (const file of ["native/ForeignViews.generated.swift","foreign-views.generated.ts"]) {
+    assert.equal(await Bun.file(join(project,file)).text(), await Bun.file(join(source,file)).text(), file);
+  }
+  await $`bun run check`.cwd(project).quiet();
+  await $`bun run embed embedded.ts Counter.js`.cwd(project).quiet();
+  const manifest = await Bun.file(join(source,"Package.swift")).text();
+
+  // Use a vendored local path by default. The network check pins the exact
+  // immutable revision and starts with an empty SwiftPM repository cache.
+  async function test(name: string, swift: string) {
+    const consumer = join(scratch,name);
+    for (const path of ["native","host"])
+      await cp(join(project,path),join(consumer,path), {recursive:true});
+    await Bun.write(join(consumer,"Package.swift"),swift);
+    await $`swift build --cache-path ${join(scratch,"cache")} -c release --product SwiftHost`
+      .cwd(consumer).env({ ...process.env, GIT_TERMINAL_PROMPT:"0" });
+    const app = join(scratch, name + ".app");
+    const executable = await stageSwiftHost(app,join(consumer,".build/release/SwiftHost"),join(project,"Counter.js"));
+    await $`codesign --verify --deep --strict ${app}`;
+    if (name === "Git") {
+      const lock = await Bun.file(join(consumer, "Package.resolved")).json();
+      assert(lock.pins.some((p: any) => p.identity === "foreign-views" && p.state.revision === head));
+    }
+    await rm(consumer, {recursive:true});
+    return executable;
+  }
+  const local = await test("Local", manifest.replace('"../.."', '"../Sample/vendor/foreign-views/native"'));
+  const git = remote ? await test("Git", manifest
+    .replace('.package(name: "ForeignViews", path: "../..")', '.package(url: "' + repo + '", revision: "' + head + '")')
+    .replaceAll('package: "ForeignViews"', 'package: "foreign-views"')) : undefined;
+  await rm(project, {recursive:true});
+  const result = sample(local, "Swift");
+  console.log("Moved Swift host ·", result.count, "actions ·",result.bridge.bytes,"bytes");
+  if (git) {
+    assert.equal(sample(git,"Swift").bridge.bytes, result.bridge.bytes);
+    console.log("Verified the same control with the public package at", head);
+  }
+} finally { await rm(scratch, { recursive:true, force:true }); }

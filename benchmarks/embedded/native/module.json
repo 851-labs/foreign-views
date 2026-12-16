@@ -1,0 +1,9 @@
+{
+  "module": "PanelMeasurement",
+  "sources": ["Probe.swift", "Frames.swift"],
+  "views": [{
+    "name": "benchmark.panel@1", "type": "PanelProbe", "kind": "appkit",
+    "props": { "count": "integer" },
+    "events": { "onPress": "void", "onResult": "string" }
+  }]
+}
