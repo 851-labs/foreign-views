@@ -40,6 +40,7 @@ import Testing
         let window = WindowPresentation.hiddenWindow(rect: rect, style: [.titled, .resizable, .fullSizeContentView])
         window.isReleasedWhenClosed = false
         window.title = "Original"
+        window.appearance = NSAppearance(named: .aqua)
         let content = WindowContent(frame: rect)
         window.contentViewController = content.makeController()
         window.contentMinSize = NSSize(width: 880, height: 420)
@@ -95,6 +96,13 @@ import Testing
         // The window server does not composite the sidebar glass for hidden
         // windows. Ensure both its rows and the separate titlebar get drawn.
         let before = source.view.subviews.count
+        let outlineStyle = outline.selectionHighlightStyle
+        let selected = outline.selectedRow
+        let row = try #require(outline.rowView(atRow: selected, makeIfNecessary: true))
+        let style = row.selectionHighlightStyle
+        let cell = outline.view(atColumn: 0, row: selected, makeIfNecessary: true) as? NSTableCellView
+        let label = try #require(cell?.textField)
+        let frame = label.convert(label.bounds, to: nil)
         let bitmap = try await offscreenBitmap(window)
         let scale = CGFloat(bitmap.pixelsWide) / window.frame.width
         func ink(in rect: NSRect) -> Bool {
@@ -109,6 +117,13 @@ import Testing
         }
         #expect(ink(in: NSRect(x: 12, y: 8, width: 90, height: 36)))
         #expect(ink(in: NSRect(x: 10, y: 60, width: 140, height: 90)))
+        // The selection itself can be a black mask in a light appearance.
+        // Check the glyphs inside the label, away from the icon and badge.
+        #expect(ink(in: NSRect(x: frame.minX, y: window.frame.height - frame.maxY,
+                              width: frame.width, height: frame.height)))
+        #expect(outline.selectionHighlightStyle == outlineStyle)
+        #expect(row.selectionHighlightStyle == style && outline.selectedRow == selected)
+        #expect(fieldView.currentEditor() != nil)
         #expect(source.view.subviews.count == before)
         #endif
         let first = try #require(outline.item(atRow: 1))

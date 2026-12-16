@@ -70,6 +70,11 @@ func offscreenBitmap(_ window: NSWindow) async throws -> NSBitmapImageRep {
         let rect = outline.visibleRect.intersection(outline.bounds)
         guard !rect.isEmpty, let scroll = outline.enclosingScrollView, let parent = scroll.superview,
               let image = outline.bitmapImageRepForCachingDisplay(in: rect) else { continue }
+        // A source-list selection normally provides a mask to the compositor.
+        // Ask AppKit for its ordinary selection background for this draw only.
+        let style = outline.selectionHighlightStyle
+        outline.selectionHighlightStyle = .regular
+        defer { outline.selectionHighlightStyle = style }
         outline.cacheDisplay(in: rect, to: image)
         let rows = NSImage(size: rect.size)
         rows.addRepresentation(image)
