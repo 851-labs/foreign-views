@@ -42,4 +42,4 @@ Save as `SolidDraft.tsx`, run `bun run dev SolidDraft.tsx`, and type a sentence.
 - Use small, immutable data values. Objects transfer by reference. Avoid callbacks, native handles and objects tied to a disposed owner. Focus, caret position, undo history and scroll position remain subject to native view identity.
 - Production and standalone builds disable restoration. No data goes to disk or over the inspector connection as part of this feature.
 
-Run `bun test ./packages/tests/session.test.ts` to exercise both compilers, ordinary unmounts, renderer isolation and explicit resets.
+Run `bun test session.test.ts` from the repository root to check [session isolation and key matching](../packages/core/tests/session.test.ts), [React hook restoration](../packages/react/tests/session.test.ts) and [Solid signal restoration](../packages/solid/tests/session.test.ts).

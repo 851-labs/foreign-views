@@ -68,13 +68,13 @@ Open `docs/index.html` for searchable offline documentation. See the [performanc
 
 ## Verify and package
 
-Packages and apps keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. Run `bun test ./packages/tests` for the [integration suite](packages/tests), which exercises both renderers.
+Each package or app keeps tests in its own `tests/` folder. From the repository root, run `bun test ./packages/core/tests` for [core behavior](packages/core/tests) or `bun test ./apps/pulse/tests` for the [Pulse score and React–Solid parity checks](apps/pulse/tests).
 
 [React](packages/react/testing.ts) and [Solid](packages/solid/testing.ts) use the same [core utilities](packages/core/testing.ts) to [test views without a window](docs/sdk.md#test-a-view-without-a-window).
 
 | Command | What it does |
 | --- | --- |
-| `bun run test` | Run all Bun tests across packages, apps and integrations. |
+| `bun run test` | Run all package and app tests, including cross-renderer checks. |
 | `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |

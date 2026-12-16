@@ -272,7 +272,7 @@ test("pressing Add one updates the Solid counter", async () => {
 });
 ```
 
-See the [shared binding test](../packages/tests/bindings.test.tsx) for both renderers in one test. Run `bun test ./packages/tests` to check all cross-renderer behavior.
+See the [shared binding test](../packages/core/tests/bindings.test.tsx) for both renderers in one test. Run `bun test ./apps/pulse/tests` to compare [Pulse in React and Solid](comparison.md).
 
 ## Window snapshots
 

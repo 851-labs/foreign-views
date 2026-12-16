@@ -200,8 +200,8 @@ export default function Hello() {
         <pre><code>bun run snapshot pulse .build/snapshots/first-pattern.png</code></pre>
         <p>For an animated scene, use <code>FOREIGN_VIEWS_SNAPSHOT_DELAY=3</code> to wait three seconds after the first successful native commit. Use <a href="#export">MetalView capture</a> for just the artwork.</p>
         <h2 id="checks">Check your setup</h2>
-        <p>Run <code>bun run test</code> for the package, app and integration suites. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>.</p>
-        <p>Run <code>bun test ./packages/tests</code> for the cross-renderer suite. Import <code>mount</code> from <code>@foreign-views/react/testing</code> or <code>@foreign-views/solid/testing</code> to test a view without a window. Both use <code>@foreign-views/core/testing</code> to capture packets and commits. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/sdk.md#test-a-view-without-a-window">counter test</a>.</p>
+        <p>Run <code>bun run test</code> for all package and app tests. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>.</p>
+        <p>Run <code>bun test ./apps/pulse/tests</code> to check the Pulse score and compare the two renderers. Import <code>mount</code> from <code>@foreign-views/react/testing</code> or <code>@foreign-views/solid/testing</code> to test a view without a window. Both use <code>@foreign-views/core/testing</code> to capture packets and commits. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/sdk.md#test-a-view-without-a-window">counter tests</a>.</p>
         <p><code>bun run check</code> verifies generated types, TypeScript, Bun tests, Swift tests, and offscreen GPU frames. <code>bun run check:refresh</code> and <code>bun run check:solid-refresh</code> verify reload and recovery in temporary windows.</p>
       </article>
 

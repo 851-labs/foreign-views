@@ -1,9 +1,19 @@
 import { expect, test } from "bun:test";
-import { batchBindings, signal } from "@foreign-views/core";
+import { batchBindings, HostTree, Instance, signal } from "@foreign-views/core";
 import { Text, VStack } from "@foreign-views/react";
 import { mount as mountReact } from "@foreign-views/react/testing";
 import { Text as SolidText } from "@foreign-views/solid";
 import { mount as mountSolid } from "@foreign-views/solid/testing";
+
+test("a Text binding cannot share a label with children", () => {
+  const source = signal("valid");
+  const errors: unknown[] = [];
+  const tree = new HostTree(() => {}, e => errors.push(e));
+  tree.root.add(new Instance(tree, "text", { children: "bad", bind: source }));
+  tree.flush();
+  expect(String(errors[0])).toContain("both children");
+  expect(tree.mounted.size).toBe(1);
+});
 
 test("a synchronous nested batch patches each bound instance once, including across roots", async () => {
   const source = signal(1);

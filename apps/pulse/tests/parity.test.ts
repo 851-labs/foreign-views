@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { control, input, pulseApps, snapshot, type App } from "../../benchmarks/compare-apps";
-import { tracks } from "../../apps/pulse/model";
+import { control, input, pulseApps, snapshot, type App } from "../../../benchmarks/compare-apps";
+import { tracks } from "../model";
 
 const renderers = await pulseApps();
 
