@@ -2,6 +2,7 @@
 // window. Leave the developer's source files alone, including on failure.
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { resolve } from "node:path";
+import { verifyAssets } from "./verify-assets";
 import { strict as assert } from "node:assert";
 
 await mkdir(".build", { recursive: true });
@@ -126,6 +127,7 @@ try {
   await Bun.write(html, page("beta"));
   await until(() => stdout.includes("web beta:🌊 'quoted' $1"), "web content refresh");
   console.log("Hybrid refresh passed · same window, bidirectional WebKit, shader fallback and recovery");
+  await verifyAssets(entry, "react", () => stdout, until);
 } finally {
   proc.kill("SIGTERM");
   const timeout = setTimeout(() => proc.kill("SIGKILL"), 3000);

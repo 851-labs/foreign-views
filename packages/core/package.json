@@ -5,6 +5,7 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
-    "./inspect/client": "./inspect/client.ts"
+    "./inspect/client": "./inspect/client.ts",
+    "./watch": "./watch.ts"
   }
 }

@@ -5,16 +5,15 @@ import refreshPlugin from "react-refresh/babel";
 import { transformSync } from "@babel/core";
 import { dirname, relative, resolve } from "node:path";
 import { createRequire } from "node:module";
-import { watch } from "node:fs";
+import { watchSources } from "@glasswave/core/watch";
 import type { ComponentType } from "react";
 import { withHotReload, type WindowOptions } from "@glasswave/core";
 
 Refresh.injectIntoGlobalHook(globalThis);
 
 export type DemoModule = { default: ComponentType; windowOptions: WindowOptions };
-export async function compile(entry: string) {
+export async function compile(entry: string, files = new Set<string>()) {
   const base = dirname(resolve(entry));
-  const files = new Set<string>();
   const result = await Bun.build({
     entrypoints: [resolve(entry)],
     target: "node", format: "cjs",
@@ -23,9 +22,10 @@ export async function compile(entry: string) {
     plugins: [{
       name: "glasswave-fast-refresh",
       setup(builder) {
-        builder.onLoad({ filter: /\.(metal|html|txt)$/ }, async ({path}) => {
+        builder.onLoad({ filter: /\.(metal|html|txt|json)$/ }, async ({path}) => {
+          if (path.includes("/node_modules/")) return;
           files.add(path);
-          return { loader:"text", contents:await Bun.file(path).text() };
+          return { loader: path.endsWith(".json") ? "json" : "text", contents: await Bun.file(path).text() };
         });
         builder.onLoad({ filter: /\.[jt]sx?$/ }, async ({ path }) => {
           if (path.includes("/node_modules/")) return;
@@ -67,39 +67,13 @@ export async function compile(entry: string) {
 }
 
 export function watchApp(entry: string, apply: (mod: DemoModule) => void, report: (err: unknown) => void) {
-  let busy = false, pending = false;
-  let timer: ReturnType<typeof setTimeout>;
-  const folders = new Map<string, ReturnType<typeof watch>>();
-  function observe(dir: string) {
-    if (folders.has(dir)) return;
-    folders.set(dir, watch(dir, { recursive: true }, (_, path) => {
-      if (!path || !/\.(?:[jt]sx?|html|metal|json|txt)$/.test(path)) return;
-      if (path.split("/").some(part => [".git",".build","node_modules"].includes(part))) return;
-      clearTimeout(timer);
-      timer = setTimeout(reload, 75);
-    }));
-  }
-  async function reload() {
-    if (busy) { pending = true; return; }
-    busy = true;
-    const start = performance.now();
-    try {
-      const next = await compile(entry);
-      for (const file of next.files) observe(dirname(file));
-      report("");
-      withHotReload(() => {
-        next.apply();
-        apply(next.app);
-      });
-      console.log(`[refresh] ${relative(process.cwd(), entry)} · ${Math.round(performance.now()-start)} ms · pid ${process.pid}`);
-    } catch (error) {
-      report(error);
-    } finally {
-      busy = false;
-      if (pending) { pending = false; void reload(); }
-    }
-  }
-  observe(dirname(resolve(entry)));
-  void reload();
-  return () => { clearTimeout(timer); for (const watcher of folders.values()) watcher.close(); };
+  return watchSources(entry, "refresh", async (files, active) => {
+    const next = await compile(entry, files);
+    if (!active()) return;
+    report("");
+    withHotReload(() => {
+      next.apply();
+      apply(next.app);
+    });
+  }, report);
 }

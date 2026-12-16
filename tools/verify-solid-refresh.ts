@@ -3,6 +3,7 @@
 import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
+import { verifyAssets } from "./verify-assets";
 
 await mkdir(".build", { recursive: true });
 const dir = await mkdtemp(resolve(".build/solid-refresh-"));
@@ -77,6 +78,7 @@ try {
   assert(commits.length >= 5 && commits.every(commit => commit.nodes === 1 && commit.bytes > 0));
   console.log("Solid refresh passed · pid", proc.pid, "· signals survived edits and recovery · keyed state obeyed its version ·",
     commits.map(commit => commit.bytes).join(", "), "bytes per commit");
+  await verifyAssets(entry, "solid", () => stdout, until);
 } finally {
   proc.kill("SIGTERM");
   const timeout = setTimeout(() => proc.kill("SIGKILL"), 3000);

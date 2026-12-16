@@ -1,5 +1,5 @@
-import { watch, type FSWatcher } from "node:fs";
-import { dirname, relative, resolve } from "node:path";
+import { watchSources } from "@glasswave/core/watch";
+import { resolve } from "node:path";
 import { withHotReload } from "@glasswave/core";
 import { batch } from "../client";
 import { compileSolid, type ModuleCache, type SolidApp } from "../compiler";
@@ -65,8 +65,9 @@ export function createSolidReload(entry: string, mount: Mount, report?: Report) 
     return { app, modules, nextCache };
   }
 
-  return async function reload(files = new Set<string>()) {
+  return async function reload(files = new Set<string>(), activeWatcher = () => true) {
     let { app, modules, nextCache } = await stage(files, active);
+    if (!activeWatcher()) return files;
     report?.("");
     // Only reconnect a named, registered root with the same identity. A
     // removed component, opt-out or render failure gets a fresh Solid owner.
@@ -89,6 +90,7 @@ export function createSolidReload(entry: string, mount: Mount, report?: Report) 
     }
     if (remount) {
       if (previous?.size) ({ app, modules } = await stage(files));
+      if (!activeWatcher()) return files;
       apply(() => mount(app, onRenderError));
     }
     active = modules;
@@ -99,57 +101,5 @@ export function createSolidReload(entry: string, mount: Mount, report?: Report) 
 
 /** Watch the imported files, including text assets, across atomic editor saves. */
 export function watchSolid(entry: string, mount: Mount, report: Report) {
-  const path = resolve(entry);
-  const folders = new Map<string, FSWatcher>();
-  let files = new Set([path]);
-  let timer: ReturnType<typeof setTimeout>;
-  let busy = false, pending = false, stopped = false, failed = false;
-  const reload = createSolidReload(path,
-    (app, onError) => { if (!stopped) mount(app, onError); },
-    error => { if (!stopped) report(error); });
-
-  function observe(dir: string) {
-    if (folders.has(dir)) return;
-    folders.set(dir, watch(dir, { recursive: true }, (_, name) => {
-      if (!name || !/\.(?:[jt]sx?|html|metal|json|txt)$/.test(name)) return;
-      if (!failed && !files.has(resolve(dir, name))) return;
-      clearTimeout(timer);
-      timer = setTimeout(update, 75);
-    }));
-  }
-
-  async function update() {
-    if (stopped) return;
-    if (busy) { pending = true; return; }
-    busy = true;
-    const start = performance.now();
-    const changed = new Set([path]);
-    try {
-      await reload(changed);
-      if (stopped) return;
-      files = changed;
-      failed = false;
-      console.log(`[solid-refresh] ${relative(process.cwd(), path)} · ${Math.round(performance.now()-start)} ms · pid ${process.pid}`);
-    } catch (error) {
-      failed = true;
-      if (!stopped) report(error);
-    } finally {
-      if (!stopped) {
-        const needed = new Set([...changed].map(file => dirname(file)));
-        for (const dir of needed) observe(dir);
-        if (!failed) for (const [dir, watcher] of folders) {
-          if (!needed.has(dir)) { watcher.close(); folders.delete(dir); }
-        }
-      }
-      busy = false;
-      if (pending) { pending = false; void update(); }
-    }
-  }
-  observe(dirname(path));
-  void update();
-  return () => {
-    stopped = true;
-    clearTimeout(timer);
-    for (const watcher of folders.values()) watcher.close();
-  };
+  return watchSources(entry, "solid-refresh", createSolidReload(entry, mount, report), report);
 }
