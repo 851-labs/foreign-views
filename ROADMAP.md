@@ -4,10 +4,7 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-39"></a>**FV-39 · Call a Swift service directly from TypeScript** (large) · **In progress**\
-  Generate typed asynchronous calls with cancellation for both Bun and embedded panels. Verify concurrent and delayed calls, errors, teardown, compatibility checks and isolation between panels. Require no invisible views.
-
-- [ ] <a name="fv-40"></a>**FV-40 · Use controllers and services in one document app** (medium)\
+- [ ] <a name="fv-40"></a>**FV-40 · Use controllers and services in one document app** (medium) · **In progress**\
   Exercise an Apple framework in an independent TypeScript app using fictional local content. Verify native navigation, async search, keyboard focus and release packaging.
 
 - [ ] <a name="fv-41"></a>**FV-41 · Generate a SwiftUI initializer without a handwritten adapter** (large)\
@@ -15,6 +12,7 @@
 
 ## Shipped
 
+- [x] <a name="fv-39"></a>**FV-39 · Call a Swift service directly from TypeScript**. [Generated services](docs/modules.md#call-a-swift-service) expose typed Swift methods without adding views. [Three live windows](tools/verify-modules.ts) and [two independent panels](native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) verified async results, typed failures, timeouts and cancellation. [Swift tests](native/Tests/ForeignViewsNativeTests/ServiceTests.swift) enforce packet and lifetime limits.
 - [x] <a name="fv-38"></a>**FV-38 · Embed an app-owned NSViewController**. [Controller modules](docs/modules.md#bring-an-nsviewcontroller) receive a parent under four [tested layouts](native/Tests/ForeignViewsNativeTests/ControllerTests.swift). The [live meter](packages/core/tests/fixtures/native/ProbeMeter.swift) handles a keyboard shortcut after appearance and returns typed results with all three renderers.
 - [x] <a name="fv-36"></a>**FV-36 · Keep decorative content out of native accessibility labels**. [Native groups and decorative content](docs/hybrid.md#accessibility-across-hosts) keep Swatchbook’s two groups and six adjustable sliders distinct with [all three renderers](packages/core/tests/accessibility.test.tsx). [AppKit tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) verify visibility and keyboard focus through updates.
 - [x] <a name="fv-37"></a>**FV-37 · Make the Swift package usable from a separate repository**. [SwiftPM](Package.swift) exposes the embedded and module products. [Generated bindings](docs/embedded.md#link-a-custom-native-control) let an independent [Swift app](tools/verify-swift-consumer.ts) use the same custom control from a Git revision or a vendored SDK. Both recorded 61 native actions and 4,892 bytes after source removal.

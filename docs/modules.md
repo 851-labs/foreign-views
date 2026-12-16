@@ -1,6 +1,6 @@
 # Ship a native control without changing Foreign Views
 
-A native module adds one or more SwiftUI views or AppKit objects to a specific application. [Scope](../apps/scope) uses [a SwiftUI popover](../apps/scope/native/PlaybackRate.swift) to control playback and [an AppKit color well](../apps/scope/native/GridInk.swift) to color its grid. Both are compiled from source in the app directory. Logbook and other apps keep using the stock host.
+A native module adds SwiftUI views, AppKit views or controllers, or [async Swift services](#call-a-swift-service) to a specific application. [Scope](../apps/scope) uses [a SwiftUI popover](../apps/scope/native/PlaybackRate.swift) to control playback and [an AppKit color well](../apps/scope/native/GridInk.swift) to color its grid. Both are compiled from source in the app directory. Logbook and other apps keep using the stock host.
 
 ## Run the working module
 
@@ -314,6 +314,79 @@ meter.command("increment", 7);
 - Commands require a retained AppKit object. A SwiftUI value can embed that object. The API exposes only the cases the module author declares.
 
 The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swift), [declaration](../packages/core/tests/fixtures/native/module.json) and [three working examples](../tools/verify-modules.ts) cover the whole round trip. All three return the sequence 3, 6, 0, 7, then report 8.75 dB from the selected scale.
+
+## Call a Swift service
+
+A command targets a mounted control. To call Swift independently of any view, declare a service. You can list `services` alongside `views` in `native/module.json` or leave out `views` entirely. The [tested example](../packages/core/tests/fixtures/services) implements a tiny in-memory index. Add its directory to your project’s `foreign-views.json`, then run `bun run modules <project>` and restart the development window. For a [Swift-owned host](embedded.md#link-a-custom-native-control), run `bun run modules --swift <project>` and compile both Swift files into your target.
+
+```json
+{
+  "module": "IndexService",
+  "sources": ["Index.swift"],
+  "services": [{
+    "type": "BookIndex",
+    "name": "test.index@1",
+    "records": {
+      "Query": { "text": "string", "start": "integer?" },
+      "Hit": { "title": "string", "page": "integer" }
+    },
+    "methods": {
+      "search": { "input": "Query", "output": "Hit[]" }
+    }
+  }]
+}
+```
+
+Write one static Swift method per entry. A method can have an unlabeled parameter or no parameter (`"input": "void"`). Each returns its declared type or `Void`. The generator checks the signature at compile time. At runtime it dispatches the declared names only.
+
+```swift
+import ForeignViewsModules
+
+enum BookIndex {
+    static func search(_ request: BookIndexQuery) async throws -> [BookIndexHit] {
+        guard !request.text.isEmpty else {
+            throw NativeServiceFailure("empty", "Enter a search term")
+        }
+        let titles = ["Harbor lights", "Sea birds", "River harbor"]
+        try Task.checkCancellation()
+        return titles.enumerated().compactMap { i, title in
+            guard i >= (request.start ?? 0), title.lowercased().contains(request.text) else { return nil }
+            return BookIndexHit(page: i + 1, title: title)
+        }
+    }
+}
+```
+
+Pass `requires: requiredNative` in your window or panel options to check every linked interface. `requiredViews` and `requiredServices` are also exported separately. You can check one optional service with `supportsNativeService(BookIndex, nativeCapabilities())` from `@foreign-views/core`. Call a service from an event handler, a component effect or the synchronous app builder.
+
+```ts
+import { BookIndex, requiredNative } from "./foreign-views.generated";
+
+export const windowOptions = {
+  title: "Index", width: 400, height: 300, requires: requiredNative,
+};
+
+let pending: AbortController | undefined;
+async function search(term: string) {
+  pending?.abort();
+  const controller = pending = new AbortController();
+  try {
+    const hits = await BookIndex.search({ text: term, start: 1 }, {
+      signal: controller.signal, timeoutMs: 3000,
+    });
+    if (controller === pending) console.log(hits);
+  } catch (error) {
+    if (!controller.signal.aborted) console.error(error);
+  }
+}
+// In an event handler, call void search("harbor") to find page 3.
+```
+
+Start a new controller for each search. Call `pending?.abort()` when the query changes and on cleanup. Use a React effect cleanup, Solid’s `onCleanup` or AppKit’s `onHotDispose` for a reloaded builder. Guard against older results that finished before cancellation. A timeout rejects with `NativeServiceError` code `timeout`. An abort uses the signal’s reason. Handle both in the caller. Throw `NativeServiceFailure(code, message)` to give TypeScript a specific error. Other Swift errors become a generic `failed` error.
+
+Each window or embedded panel owns a separate queue. Up to 64 requests can be in flight. Method names and arguments share a 256 KiB request budget. Replies have a separate 256 KiB limit and the usual [record bounds](#records-and-arrays). Large data should stay native or use paging. A call and its eventual result use independent messages. They do not count as view commits or alter the view tree. Cancellation requests Swift task cancellation and suppresses late replies. Check for cancellation inside long loops. A job that ignores cancellation holds a slot until it finishes.
+
+The host decodes requests off the main actor. Use `@MainActor` explicitly for methods accessing AppKit. The host isolates request IDs and lifetimes. If a service uses mutable static Swift state, the app must choose how to synchronize and separate that state. Use [the live checks](../tools/verify-modules.ts) and [two-panel test](../native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) as examples.
 
 ## Reuse a local Swift package
 

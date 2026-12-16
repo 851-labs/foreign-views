@@ -2,7 +2,7 @@
 
 Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Bun runs application code on a worker. A shared host sends binary changes through `bun:ffi` to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
-[SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Embed in SwiftUI](docs/embedded.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
+[SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Swift services](docs/modules.md#call-a-swift-service) · [Embed in SwiftUI](docs/embedded.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
 
 ## Open a native window
 

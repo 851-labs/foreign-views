@@ -1,4 +1,6 @@
 import { defineNativeView, type EventType, type NativeDefinition, type PropType } from "./modules";
+import { serviceShape, type NativeServiceDefinition } from "./services";
+import type { Records } from "./records";
 import { createHash } from "node:crypto";
 
 export interface Extension extends NativeDefinition {
@@ -7,7 +9,14 @@ export interface Extension extends NativeDefinition {
   contract: string;
 }
 export interface LocalProduct { path: string; product: string }
-export interface NativeModule { module: string; sources: string[]; views: Extension[]; packages?: LocalProduct[] }
+export interface Service extends NativeServiceDefinition { type: string }
+export interface NativeModule {
+  module: string;
+  sources: string[];
+  views: Extension[];
+  services?: Service[];
+  packages?: LocalProduct[];
+}
 
 const types = { string: "String", number: "Double", integer: "Int", boolean: "Bool", void: "Void" };
 function swiftType(t: PropType | EventType, prefix: string) {
@@ -17,7 +26,7 @@ function swiftType(t: PropType | EventType, prefix: string) {
 }
 const reserved = new Set(["ForeignViewsModules", "ForeignViewsNative", "SwiftUI", "AppKit", "Swift", "Foundation",
   "NativeContext","NativeBindingUpdate","Binding","NativeRegistrar","NativeChildren","NativeComponent","NativeControllerComponent","NativeSwiftComponent","ForeignViewsBindings",
-  "NativeRecord","NativeFieldValue","NativeBudget","Codable","Sendable","Equatable","Encodable","Decodable",
+  "NativeService","NativeServiceOperation","NativeServiceFailure","NativeRecord","NativeFieldValue","NativeBudget","Codable","Sendable","Equatable","Encodable","Decodable",
   "String","Int","Double","Bool","Optional","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
 
 function object(raw: unknown, name: string): Record<string, unknown> {
@@ -41,11 +50,40 @@ function dictionary<T extends string>(raw: unknown) {
   return Object.fromEntries(sorted) as Record<string, T>;
 }
 
+function records(raw: unknown) {
+  return Object.fromEntries(Object.entries(object(raw, "records")).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)
+    .map(([name, fields]) => [name, dictionary<PropType>(fields)]));
+}
+
+function interfaceStamp(kind: string, spec: unknown) {
+  return createHash("sha256").update(JSON.stringify([kind, spec])).digest("hex").slice(0,32);
+}
+
+function nativeName(raw: unknown) {
+  if (typeof raw !== "string" || raw.startsWith("appkit.") || raw.startsWith("foreign."))
+    throw Error("Choose an app-specific versioned name");
+  return raw;
+}
+
+function parseService(raw: unknown): Service {
+  const s = object(raw, "service");
+  keys(s, ["type", "name", "methods", "records"]);
+  const type = identifier(s.type);
+  const methods = Object.fromEntries(Object.entries(object(s.methods, "service methods"))
+    .sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0).map(([name, raw]) => {
+      const method = object(raw, "service method");
+      keys(method, ["input", "output"]);
+      return [name, { input: method.input as EventType, output: method.output as EventType }];
+    }));
+  const spec = serviceShape({ name: nativeName(s.name), methods, ...(s.records !== undefined && { records: records(s.records) }) });
+  return { type, ...spec, contract: interfaceStamp("service", spec) };
+}
+
 /** Reject code-like identifiers before generating either Swift or TypeScript.
  * Module sources and any local library products are explicit build inputs. */
 export function parseModule(raw: unknown): NativeModule {
   const m = object(raw, "native module");
-  keys(m, ["module","sources","views","packages"]);
+  keys(m, ["module","sources","views","services","packages"]);
   const module = identifier(m.module);
   if (!Array.isArray(m.sources) || !m.sources.length || m.sources.some(s => typeof s !== "string" ||
     !/^[a-zA-Z][a-zA-Z0-9_+-]{0,119}\.swift$/.test(s) || /^(package|main|bindings)\.swift$/i.test(s)) ||
@@ -71,8 +109,12 @@ export function parseModule(raw: unknown): NativeModule {
       return { path, product };
     });
   }
-  if (!Array.isArray(m.views) || !m.views.length) throw Error("Expected views in " + module);
-  const views = m.views.map((item): Extension => {
+  if (m.services !== undefined && (!Array.isArray(m.services) || !m.services.length))
+    throw Error("Expected a list of services in " + module);
+  const services = m.services?.map(parseService);
+  const entries = m.views === undefined ? [] : m.views;
+  if (!Array.isArray(entries) || (!entries.length && !services)) throw Error("Expected views or services in " + module);
+  const views = entries.map((item): Extension => {
     const v = object(item, "view");
     keys(v, ["type","kind","name","props","events","children","binary","slots","commands","bindings","records"]);
     const type = identifier(v.type);
@@ -88,19 +130,16 @@ export function parseModule(raw: unknown): NativeModule {
       throw Error("Commands require a retained AppKit component");
     if (v.slots !== undefined && (v.kind !== "swiftui" || !Array.isArray(v.slots) || v.children !== undefined))
       throw Error("Use either slots or children on a SwiftUI container");
-    if (typeof v.name !== "string" || v.name.startsWith("appkit.") || v.name.startsWith("foreign.")) throw Error("Choose an app-specific versioned name");
-    const spec = defineNativeView({ name: v.name, props: dictionary<PropType>(v.props),
+    const spec = defineNativeView({ name: nativeName(v.name), props: dictionary<PropType>(v.props),
       events: dictionary<EventType>(v.events), children: v.slots !== undefined || v.children === true, binary: v.binary === true,
-      ...(v.records !== undefined && { records: Object.fromEntries(
-        Object.entries(object(v.records, "records")).sort(([a],[b]) => a < b ? -1 : a > b ? 1 : 0)
-          .map(([name, fields]) => [name, dictionary<PropType>(fields)])) }),
+      ...(v.records !== undefined && { records: records(v.records) }),
       ...(v.slots !== undefined && { slots: v.slots as string[] }),
       ...(v.bindings !== undefined && { bindings: dictionary<string>(v.bindings) }),
       ...(v.commands !== undefined && { commands: dictionary<EventType>(v.commands) }) });
-    const contract = createHash("sha256").update(JSON.stringify([v.kind, spec])).digest("hex").slice(0,32);
+    const contract = interfaceStamp(v.kind, spec);
     return { type, kind: v.kind, ...spec, contract };
   });
-  return { module, sources: m.sources, views, ...(packages && { packages }) };
+  return { module, sources: m.sources, views, ...(services && { services }), ...(packages && { packages }) };
 }
 
 export function checkNames(modules: NativeModule[]) {
@@ -111,6 +150,10 @@ export function checkNames(modules: NativeModule[]) {
   }
   for (const m of modules) {
     unique(targets, m.module.toLowerCase());
+    for (const service of m.services ?? []) {
+      unique(components, service.name);
+      for (const suffix of ["", "Factory", ...Object.keys(service.records ?? {})]) unique(types, service.type + suffix);
+    }
     for (const v of m.views) {
       unique(components, v.name);
       for (const suffix of ["","View","Props","Options","Events","Factory","Slots","Command","Bindings",
@@ -123,9 +166,15 @@ export const header = "// Generated by bun run modules. Edit module.json and reg
 export function generateTypeScript(modules: NativeModule[]) {
   checkNames(modules);
   const views = modules.flatMap(m => m.views);
-  const extra = (views.some(v => v.slots) ? "SlottedView, type NativeSlots, " : "") +
-    (views.some(v => v.records) ? "type NativeRecord, " : "");
-  const lines = [header, 'import { defineNativeView, ModuleView, ' + extra + 'type NativeProps, type View } from "@foreign-views/core";'];
+  const services = modules.flatMap(m => m.services ?? []);
+  const symbols = [
+    ...(views.length ? ["defineNativeView", "ModuleView"] : []),
+    ...(services.length ? ["defineNativeService"] : []),
+    ...(views.some(v => v.slots) ? ["SlottedView", "type NativeSlots"] : []),
+    ...([...views,...services].some(v => v.records) ? ["type NativeRecord"] : []),
+    ...(views.length ? ["type NativeProps", "type View"] : []),
+  ];
+  const lines = [header, 'import { ' + symbols.join(", ") + ' } from "@foreign-views/core";'];
   for (const { type, kind, ...spec } of views) {
     lines.push("", "export const " + type + " = defineNativeView(" + JSON.stringify(spec, null, 2) + ");",
       ...Object.keys(spec.records ?? {}).map(name => "export type " + type + name +
@@ -137,28 +186,52 @@ export function generateTypeScript(modules: NativeModule[]) {
         spec.children ? ", children: readonly View[] = []" : "") + ") {",
       "    super(" + type + ", props" + (spec.slots ? ", slots" : spec.children ? ", children" : "") + ");", "  }", "}");
   }
+  for (const { type, ...spec } of services) {
+    lines.push("", "export const " + type + " = defineNativeService(" + JSON.stringify(spec, null, 2) + ");",
+      ...Object.keys(spec.records ?? {}).map(name => "export type " + type + name +
+        " = NativeRecord<typeof " + type + ", " + JSON.stringify(name) + ">;"));
+  }
   lines.push("", "export const requiredViews = [" + views.map(v => v.type).join(", ") + "] as const;");
+  if (services.length) lines.push("export const requiredServices = [" + services.map(s => s.type).join(", ") + "] as const;",
+    "export const requiredNative = [...requiredViews, ...requiredServices] as const;");
   return lines.join("\n") + "\n";
 }
 
 export function generateSwift(m: NativeModule) {
   checkNames([m]);
   const lines = [header, "import ForeignViewsModules", "import SwiftUI"];
-  for (const { type, kind, children, slots, props, events, commands, bindings, records } of m.views) {
-    const swift = (t: PropType | EventType) => swiftType(t, type);
-    function validator(fields: Readonly<Record<string, PropType>>, record: boolean) {
-      lines.push("    func validateNative(_ budget: inout NativeBudget) throws {");
-      if (record) lines.push("        try budget.take()");
-      for (const key of Object.keys(fields)) lines.push("        try self.`" + key + "`.validateNative(&budget)");
-      lines.push("    }");
-    }
+  function validator(fields: Readonly<Record<string, PropType>>, record: boolean) {
+    lines.push("    func validateNative(_ budget: inout NativeBudget) throws {");
+    if (record) lines.push("        try budget.take()");
+    for (const key of Object.keys(fields)) lines.push("        try self.`" + key + "`.validateNative(&budget)");
+    lines.push("    }");
+  }
+  function writeRecords(type: string, records?: Records) {
     for (const [name, fields] of Object.entries(records ?? {})) {
       lines.push("", "struct " + type + name + ": Codable, Sendable, Equatable, NativeFieldValue {");
       for (const [key, value] of Object.entries(fields))
-        lines.push("    " + (value.endsWith("?") ? "var" : "let") + " `" + key + "`: " + swift(value));
+        lines.push("    " + (value.endsWith("?") ? "var" : "let") + " `" + key + "`: " + swiftType(value, type));
       validator(fields, true);
       lines.push("}");
     }
+  }
+  for (const { type, methods, records } of m.services ?? []) {
+    writeRecords(type, records);
+    lines.push("", "private enum " + type + "Factory: NativeService {",
+      "    static func prepare(_ call: NativeCall) throws -> NativeServiceOperation {", "        switch call.name {");
+    for (const [name, { input, output }] of Object.entries(methods)) {
+      const empty = input === "void";
+      lines.push("        case " + JSON.stringify(name) + ":",
+        empty ? "            try call.noValue()" : "            let value = try call.value(" + swiftType(input, type) + ".self)",
+        "            return NativeServiceOperation { () async throws -> " + swiftType(output, type) + " in",
+        "                try await " + type + ".`" + name + "`(" + (empty ? "" : "value") + ")",
+        "            }");
+    }
+    lines.push("        default: throw NativeModuleError.invalidCommand", "        }", "    }", "}");
+  }
+  for (const { type, kind, children, slots, props, events, commands, bindings, records } of m.views) {
+    const swift = (t: PropType | EventType) => swiftType(t, type);
+    writeRecords(type, records);
     const validate = Object.values(props).some(value => /^[A-Z]|\[\]|^integer/.test(value));
     lines.push("", "struct " + type + "Options: Decodable, Sendable" + (validate ? ", NativeFieldValue" : "") + " {");
     for (const [key, value] of Object.entries(props)) lines.push("    let `" + key + "`: " + swift(value));
@@ -223,6 +296,10 @@ export function generateSwift(m: NativeModule) {
       "    }", "}");
   }
   lines.push("", "@MainActor public enum ForeignViewsBindings {", "    public static func install(in registry: any NativeRegistrar) throws {");
+  for (const { name, type, contract } of m.services ?? []) {
+    lines.push("        try registry.registerService(" + JSON.stringify(name) + ", " + type +
+      "Factory.self, contract: " + JSON.stringify(contract) + ")");
+  }
   for (const {name, type, kind, contract, children, commands} of m.views) {
     const fn = kind === "swiftui" ? "registerSwiftUI" : kind === "controller" ? "registerController" : "register";
     if (kind !== "swiftui") lines.push("        let _: " + type + "Options.Type = " + type + ".Options.self");

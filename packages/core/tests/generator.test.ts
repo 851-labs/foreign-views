@@ -132,3 +132,31 @@ test("controller components must own their view and can take typed commands", ()
   expect(() => parse({ slots: ["heading"] })).toThrow();
   expect(() => parse({ bindings: { zoom: "onPlace" } })).toThrow();
 });
+
+test("service-only modules generate typed operations with no view requirement", () => {
+  const service = { type:"IndexService", name:"studio.index@1", records:{ Query:{term:"string"} },
+    methods:{ search:{input:"Query", output:"integer[]"}, refresh:{input:"void", output:"void"} } };
+  const parse = (item = {}) => parseModule({ module:"Books", sources:["Index.swift"], services:[{...service,...item}] });
+  const m = parse(), swift = generateSwift(m), ts = generateTypeScript([m]);
+  expect(m.views).toHaveLength(0);
+  expect(swift).toContain("registry.registerService");
+  expect(swift).toContain("try call.value(IndexServiceQuery.self)");
+  expect(swift).toContain("() async throws -> [Int]");
+  expect(swift).toContain("try call.noValue()");
+  expect(ts).toContain("defineNativeService");
+  expect(ts).toContain("NativeRecord<typeof IndexService");
+  expect(ts).toContain("requiredNative = [...requiredViews, ...requiredServices]");
+  expect(ts).not.toContain("ModuleView");
+  expect(generateTypeScript([parse({ methods:Object.fromEntries(Object.entries(service.methods).reverse()) })])).toBe(ts);
+  const modified = parse({ methods:{ search:{input:"Query",output:"string"} } });
+  expect(m.services![0].contract).not.toBe(modified.services![0].contract);
+  for (const methods of [null, [], {}, { execute:{} }, { request:{input:"Any",output:"void"} },
+    { request:{ input:"string?",output:"void" } }, { run:{input:"string",output:"void", extra:"number"} },
+    ...["then", "name", "contract", "methods", "constructor", "run()", "bad.value", "A", ""].map(k =>
+      ({ [k]:service.methods.search }))]) expect(() => parse({methods})).toThrow();
+  for (const change of [{ name:"foreign.x@1" }, { name:"unversioned" }, { type:"NativeServiceOperation" },
+    { kind:"appkit" }, { records:{ Query:{term:"Query"} } }]) expect(() => parse(change)).toThrow();
+  const collision = parseModule({ ...input, services:[{...service,name:view.name}] });
+  expect(() => generateSwift(collision)).toThrow("Duplicate");
+  expect(() => generateSwift(parseModule({ ...input, services:[{...service,type:view.type}] }))).toThrow("Duplicate");
+});

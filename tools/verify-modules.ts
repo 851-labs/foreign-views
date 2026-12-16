@@ -9,8 +9,8 @@ await mkdir(".build", { recursive: true });
 const dir = await mkdtemp(resolve(".build/foreign-modules-"));
 const file = (name: string) => resolve(dir, name);
 try {
-  // The app consumes two separate, explicitly named source directories.
-  const modules = ["packages/core/tests/fixtures/native", "apps/scope/native"].map(src => relative(dir, resolve(src)));
+  // The app links a view target, a service-only target and Scope's native module.
+  const modules = ["packages/core/tests/fixtures/native", "packages/core/tests/fixtures/services", "apps/scope/native"].map(src => relative(dir, resolve(src)));
   await writeFile(file("foreign-views.json"), JSON.stringify({ modules }));
   const output = file("foreign-views.generated.ts");
   await writeFile(output, "// hand written");
@@ -49,7 +49,7 @@ try {
       assert.equal(commits[1].nodes, 5);
       assert.equal(commits[1].commands, 1);
       assert(commits[1].bytes < 50);
-      console.log(renderer, "· two linked modules · SwiftUI onAppear updated its detail slot ·", commits[1].bytes, "bytes");
+      console.log(renderer, "· three linked modules · SwiftUI onAppear updated its detail slot ·", commits[1].bytes, "bytes");
     });
   }
   // A native control emits readiness and invokes a menu shortcut in the
@@ -168,6 +168,58 @@ try {
         assert.equal(commits[0].nodes, 2);
         await until(() => commits.some(c => c.nodes === 3), "two-way SwiftUI bindings in " + renderer);
         console.log(renderer, "· Stepper & Toggle · 3 immediate writes · worker corrected 4 to 3");
+      });
+  }
+  // No hidden view is required to call a service. The success label only
+  // appears once valid results, cancellation and typed errors agree.
+  for (const renderer of ["appkit","react","solid"]) {
+    const entry = file(renderer === "appkit" ? "Service.ts" : renderer === "solid" ? "SolidService.tsx" : "Service.tsx");
+    const isReact = renderer === "react";
+    await writeFile(entry, [
+      renderer === "solid" ? "/** @jsxImportSource @foreign-views/solid */" : "",
+      'import { BookIndex, requiredNative, type BookIndexHit } from "./foreign-views.generated";',
+      'import { NativeServiceError } from "@foreign-views/core";',
+      options.replace("requiredViews", "requiredNative"),
+      'async function probe() {',
+      '  const controller = new AbortController();',
+      '  const old = BookIndex.search({ text:"cancel" }, { signal:controller.signal });',
+      '  controller.abort();',
+      '  const aborted = await old.then(() => false, e => e.name === "AbortError");',
+      '  const timeout = await BookIndex.search({ text:"cancel" }, { timeoutMs:10 })',
+      '    .then(() => false, e => e instanceof NativeServiceError && e.code === "timeout");',
+      '  const [matches, count] = await Promise.all([BookIndex.search({ text:"harbor", start:1 }), BookIndex.count()]);',
+      '  const result: BookIndexHit = matches[0];',
+      '  const failed = await BookIndex.fail("Bad 🧭").then(() => false, e =>',
+      '    e instanceof NativeServiceError && e.code === "badQuery" && e.message === "Bad 🧭");',
+      '  const reset = await BookIndex.reset();',
+      '  if (aborted && timeout && failed && count === 3 && reset === undefined && matches.length === 1 &&',
+      '      result.title === "River harbor" && result.page === 3) return result.title;',
+      '  throw Error("Service check failed");',
+      '}',
+      ...(renderer === "appkit" ? [
+        'import { Text } from "@foreign-views/swiftui";',
+        'export default function Search() {',
+        '  const status = new Text("Loading");',
+        '  void probe().then(result => status.setText(result));',
+        '  return status;',
+        '}',
+      ] : [
+        isReact ? 'import { useEffect, useState } from "react";' : 'import { createSignal, onMount } from "solid-js";',
+        'import { Text } from "@foreign-views/' + renderer + '";',
+        'export default function Search() {',
+        '  const [title, set] = ' + (isReact ? "useState" : "createSignal") + '("Loading");',
+        isReact ? '  useEffect(() => { void probe().then(set); }, []);' : '  onMount(() => { void probe().then(set); });',
+        '  return <Text>{' + (isReact ? 'title' : 'title()') + '}</Text>;',
+        '}',
+      ]),
+    ].join("\n"));
+    await checkWindow([process.execPath, "tools/dev.ts", ...(renderer === "solid" ? ["--solid"] : []), entry],
+      {}, async ({ commits, until }) => {
+        await until(() => commits.length >= 2, "service results for " + renderer);
+        assert.equal(commits[0].nodes, 1);
+        assert.equal(commits[1].nodes, 1);
+        assert.equal(commits[1].properties, 1);
+        console.log(renderer, "· async search, concurrent count, failure, abort, timeout and reset · one visible node");
       });
   }
   // The stock host does not include this module. Preflight should fail before
