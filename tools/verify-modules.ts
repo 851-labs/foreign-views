@@ -57,7 +57,8 @@ try {
   // twice, resets, then increments again. Check every intermediate event.
   const sequence = [
     'import type { NativeHandle } from "@foreign-views/core";',
-    'import { ProbeMeter, requiredViews } from "./foreign-views.generated";',
+    'import { ProbeMeter, requiredViews, type ProbeMeterReport, type ProbeMeterScale } from "./foreign-views.generated";',
+    'const scales: ProbeMeterScale[] = [{gain:1,ticks:[]}, {gain:1.25,label:"dB ↗",ticks:[0,5,10]}];',
     options,
     'const levels: number[] = [];',
     'let ready = false;',
@@ -69,10 +70,12 @@ try {
     '  meter.command("increment", 3);',
     '  meter.command("reset");',
     '  meter.command("increment", 7);',
+    '  meter.command("measure", {index:1, tags:["🪩", "left"]});',
     '}',
-    'function receive(level: number, done: () => void) {',
-    '  levels.push(level);',
-    '  if (levels.join() === "3,6,0,7") done();',
+    'function receive(reports: readonly ProbeMeterReport[], done: () => void) {',
+    '  const [r] = reports;',
+    '  if (levels.join() === "3,6,0,7" && reports.length === 1 && r.reading === 8.75 && r.scale.label === "dB ↗" &&',
+    '    r.scale.ticks.join() === "0,5,10" && r.request.index === 1 && r.request.tags?.join() === "🪩,left") done();',
     '}',
   ];
   for (const renderer of ["appkit","react","solid"]) {
@@ -84,8 +87,8 @@ try {
       'import { ProbeMeterView } from "./foreign-views.generated";',
       'export default function Demo() {',
       '  const value = new Text("Waiting");',
-      '  const meter = new ProbeMeterView({ limit: 10, onReady() { ready = true; },',
-      '    onLevel(n) { receive(n, () => value.setText("Done")); },',
+      '  const meter = new ProbeMeterView({ limit: 10, scales, onReady() { ready = true; },',
+      '    onLevel(n) { levels.push(n); }, onReport(n) { receive(n, () => value.setText("Done")); },',
       '  });',
       '  return column([meter, value], { padding: 42, menuBar: menu(() => drive(meter)) });',
       '}',
@@ -98,19 +101,19 @@ try {
         : '  let meter!: NativeHandle<typeof ProbeMeter>;',
       '  const [value, set] = ' + (isReact ? "useState" : "createSignal") + '("Waiting");',
       '  return <VStack menuBar={menu(() => drive(' + (isReact ? "meter.current!" : "meter") + '))}>',
-      '    <Meter limit={10} ref={meter} onReady={() => { ready = true; }}',
-      '    onLevel={n => receive(n, () => set("Done"))} />',
+      '    <Meter limit={10} scales={scales} ref={meter} onReady={() => { ready = true; }}',
+      '    onLevel={n => { levels.push(n); }} onReport={n => receive(n, () => set("Done"))} />',
       '    <Text>{' + (isReact ? "value" : "value()") + '}</Text></VStack>;',
       '}',
     ])].join("\n"));
     await checkWindow([process.execPath, "tools/dev.ts", ...(renderer === "solid" ? ["--solid"] : []), entry],
       {}, async ({ commits, until }) => {
         await until(() => commits.length >= 3, "ordered native commands in " + renderer);
-        assert.equal(commits[1].commands, 4);
+        assert.equal(commits[1].commands, 5);
         assert.equal(commits[1].properties, 0);
         assert.equal(commits[2].commands, 1);
         assert.equal(commits[2].properties, 1);
-        console.log(renderer, "· ⌘G → NSLevelIndicator reported 3, 6, 0, 7 ·", commits[1].bytes, "bytes");
+        console.log(renderer, "· ⌘G → NSLevelIndicator reported 3, 6, 0, 7 · nested records returned 8.75 dB ·", commits[1].bytes, "bytes");
       });
   }
   const controls = [

@@ -7,9 +7,14 @@
     "events": { "onReady": "integer" }
   }, {
     "name": "test.probe-meter@1", "kind": "appkit", "type": "ProbeMeter",
-    "props": { "limit": "integer" },
-    "events": { "onReady": "void", "onLevel": "integer" },
-    "commands": { "increment": "integer", "reset": "void" }
+    "records": {
+      "Scale": { "gain": "number", "label": "string?", "ticks": "integer[]" },
+      "Request": { "index": "integer", "tags": "string[]?" },
+      "Report": { "reading": "number", "request": "Request", "scale": "Scale" }
+    },
+    "props": { "limit": "integer", "scales": "Scale[]" },
+    "events": { "onReady": "void", "onLevel": "integer", "onReport": "Report[]" },
+    "commands": { "increment": "integer", "reset": "void", "measure": "Request" }
   }, {
     "name": "test.probe-adjust@1", "kind": "swiftui", "type": "ProbeAdjust",
     "props": { "level": "integer", "enabled": "boolean" },

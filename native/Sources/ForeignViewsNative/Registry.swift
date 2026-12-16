@@ -67,6 +67,7 @@ struct NativeCapability: Encodable {
         }
         try add(name, "appkit", C.acceptsChildren, contract) { config, data, previous in
             let options = try JSONDecoder().decode(C.Options.self, from: config)
+            try checkNativeValue(options)
             let state = try C.prepare(options, data: data, previous: previous?.state as? C.State)
             let implementation = NativeRecipe.Implementation.appKit(
                 create: { C(context: $0) }, update: { ($0 as! C).update(state) })
@@ -87,6 +88,7 @@ struct NativeCapability: Encodable {
         try add(name, "swiftui", C.acceptsChildren, contract) { config, data, previous in
             guard data == nil else { throw NativeModuleError.unexpectedData }
             let options = try JSONDecoder().decode(C.Options.self, from: config)
+            try checkNativeValue(options)
             let implementation = NativeRecipe.Implementation.swiftUI { context, children in
                 AnyView(C.body(options, context: context, children: children))
             }

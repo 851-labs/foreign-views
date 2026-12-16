@@ -1,13 +1,14 @@
 import type { Props } from "./schema";
 import type { Style } from "./components";
 
-export type ValueType = "string" | "boolean" | "number" | "integer";
-export type PropType = ValueType | `${ValueType}?`;
-export type EventType = ValueType | "void";
+import { checkedValue, isField, scalar, validateRecords, type Value, type Options,
+  type PropType, type EventType, type Records } from "./records";
+export type { ValueType, PropType, EventType, Records } from "./records";
 
 export interface NativeDefinition {
   name: string;
   props: Readonly<Record<string, PropType>>;
+  records?: Records;
   events: Readonly<Record<string, EventType>>;
   /** SwiftUI prop → edit event. Each pair tracks native edits independently. */
   bindings?: Readonly<Record<string, string>>;
@@ -42,10 +43,8 @@ export function requireNativeViews(required: readonly NativeDefinition[], availa
   }
 }
 
-type Value<T> = T extends `${infer K}?` ? Value<K> :
-  T extends "string" ? string : T extends "boolean" ? boolean : T extends "void" ? void : number;
-type Options<T> = { [K in keyof T as T[K] extends `${string}?` ? never : K]: Value<T[K]> } &
-  { [K in keyof T as T[K] extends `${string}?` ? K : never]?: Value<T[K]> };
+export type NativeRecord<D extends NativeDefinition & { records: Records }, K extends keyof D["records"]> =
+  Options<D["records"][K], D>;
 export interface NativeEdit {
   readonly revision: number;
   /** False after another edit, an explicit reset or unmount. */
@@ -55,10 +54,10 @@ export type TextEdit = NativeEdit;
 type EditEvent<D extends NativeDefinition> = D extends { textInput: true } ? "onChange" :
   D extends { bindings: infer B } ? B[keyof B] : never;
 type Handlers<D extends NativeDefinition> = { [K in keyof D["events"]]?: K extends EditEvent<D>
-  ? (value: Value<D["events"][K]>, edit: NativeEdit) => void
-  : (value: Value<D["events"][K]>) => void };
+  ? (value: Value<D["events"][K], D>, edit: NativeEdit) => void
+  : (value: Value<D["events"][K], D>) => void };
 export type NativeCommand<D extends NativeDefinition> = D extends { commands: infer C }
-  ? { [K in keyof C & string]: C[K] extends "void" ? [name: K] : [name: K, value: Value<C[K]>] }[keyof C & string]
+  ? { [K in keyof C & string]: C[K] extends "void" ? [name: K] : [name: K, value: Value<C[K], D>] }[keyof C & string]
   : never;
 export interface NativeHandle<D extends NativeDefinition> {
   readonly id: number;
@@ -69,7 +68,7 @@ export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHei
 export type NativeSlots<D extends NativeDefinition, Child> =
   D extends { slots: readonly (infer S extends string)[] } ? { [K in S]: Child } : never;
 export type NativeProps<D extends NativeDefinition, Child = never> =
-  Options<D["props"]> & Handlers<D> & { layout?: NativeLayout; menuBar?: Style["menuBar"] } &
+  Options<D["props"], D> & Handlers<D> & { layout?: NativeLayout; menuBar?: Style["menuBar"] } &
   (D extends { binary: true } ? { data?: Uint8Array } : {}) &
   (D extends { slots: readonly string[] }
     ? [Child] extends [never] ? {} : { slots: NativeSlots<D, Child>; children?: never }
@@ -86,6 +85,7 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
   if (!/^[a-zA-Z][\w.-]{0,119}@[1-9][0-9]{0,5}$/.test(spec.name)) {
     throw TypeError("Use a versioned native component ID, for example app.table@1");
   }
+  const records = spec.records !== undefined ? validateRecords(spec.records) : undefined;
   if (spec.slots !== undefined) {
     if (!spec.children || !Array.isArray(spec.slots) || !spec.slots.length || spec.slots.length > 64 ||
         spec.slots.some(key => typeof key !== "string" || !/^[a-z][a-zA-Z0-9_]{0,63}$/.test(key) ||
@@ -96,10 +96,10 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
     throw TypeError("Revisioned text inputs require a string onChange and manage their own revision");
   for (const [key, value] of Object.entries(spec.props)) {
     if (!/^[a-zA-Z]\w*$/.test(key) || reserved.has(key) || /^on[A-Z]/.test(key) ||
-        !/^(string|boolean|integer|number)\??$/.test(value)) throw TypeError("Invalid native property " + key);
+        !isField(records, value, true)) throw TypeError("Invalid native property " + key);
   }
   for (const [key, value] of Object.entries(spec.events)) {
-    if (!/^on[A-Z]\w*$/.test(key) || !/^(string|boolean|integer|number|void)$/.test(value))
+    if (!/^on[A-Z]\w*$/.test(key) || !isField(records, value, false))
       throw TypeError("Invalid native event " + key);
   }
   if (spec.bindings !== undefined) {
@@ -111,7 +111,7 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
       throw TypeError("Declare 1–64 bindings using distinct events");
     for (const [name, event] of pairs) {
       if (!Object.hasOwn(spec.props, name) || typeof event !== "string" ||
-          !Object.hasOwn(spec.events, event) || spec.props[name] !== spec.events[event])
+          !Object.hasOwn(spec.events, event) || !scalar(spec.props[name]) || spec.props[name] !== spec.events[event])
         throw TypeError("Binding " + name + " needs a required prop and an event of the same type");
     }
   }
@@ -121,9 +121,9 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
     const commands = Object.entries(spec.commands);
     if (!commands.length || commands.length > 128 || commands.some(([key, type]) =>
       !/^[a-z][a-zA-Z0-9_]{0,63}$/.test(key) || reserved.has(key) || key === "self" ||
-      typeof type !== "string" || !/^(string|boolean|integer|number|void)$/.test(type))) throw TypeError("Invalid native commands");
+      typeof type !== "string" || !isField(records, type, false))) throw TypeError("Invalid native commands");
   }
-  return Object.freeze({ ...spec, ...(spec.commands && { commands: Object.freeze({ ...spec.commands }) }),
+  return Object.freeze({ ...spec, ...(records && { records }), ...(spec.commands && { commands: Object.freeze({ ...spec.commands }) }),
     ...(spec.bindings && { bindings: Object.freeze({ ...spec.bindings }) }),
     ...(spec.slots && { slots: Object.freeze([...spec.slots]) }),
     props: Object.freeze({ ...spec.props }), events: Object.freeze({ ...spec.events }) });
@@ -154,21 +154,14 @@ export function orderedSlots<T>(definition: NativeDefinition, slots: unknown, ch
   });
 }
 
-function matches(type: string, value: unknown) {
-  if (type === "integer") return Number.isSafeInteger(value);
-  if (type === "number") return Number.isFinite(value);
-  if (type === "void") return value === undefined || value === null;
-  return typeof value === type;
-}
-
 /** Commands are ephemeral. Never retain their values as part of a view's props. */
 export function encodeCommand(spec: NativeDefinition, name: string, args: readonly unknown[]) {
   if (!spec.commands || typeof name !== "string" || !Object.hasOwn(spec.commands, name))
     throw TypeError("Unknown command " + name + " on " + spec.name);
   const type = spec.commands[name];
-  if (args.length !== (type === "void" ? 0 : 1) || !matches(type, args[0]))
+  if (args.length !== (type === "void" ? 0 : 1))
     throw TypeError(spec.name + " expected " + type + " for " + name);
-  const payload = JSON.stringify({ name, value: args[0] });
+  const payload = JSON.stringify({ name, value: checkedValue(spec.records, type, args[0], spec.name + "." + name) });
   if (payload.length > 65536 || Buffer.byteLength(payload) > 65536)
     throw RangeError("Native commands are limited to 64 KiB");
   return payload;
@@ -194,15 +187,14 @@ export function encodeModule(input: Props, editSequence = 0, editSequences?: Rec
   const spec = input.definition as NativeDefinition;
   if (!spec?.name) throw TypeError("Missing native component definition");
   const config: Props = Object.create(null);
+  const budget = { remaining: 65_536 };
   if (spec.contract) config.$contract = spec.contract;
   if (spec.textInput && editSequence) config.editSequence = editSequence;
   if (spec.bindings && editSequences) config.editSequences = editSequences;
   for (const [key, type] of Object.entries(spec.props)) {
     const value = input[key], optional = type.endsWith("?");
     if (optional && value === undefined) continue;
-    if (!matches(optional ? type.slice(0,-1) : type, value))
-      throw TypeError(spec.name + " expected " + type + " for " + key);
-    config[key] = value;
+    config[key] = checkedValue(spec.records, optional ? type.slice(0,-1) : type, value, spec.name + "." + key, budget);
   }
   for (const key of Object.keys(input)) {
     if (key === "definition" || key === "ref" || key === "layout" || key === "menuBar" || key === "sourceLocation" ||
@@ -213,8 +205,10 @@ export function encodeModule(input: Props, editSequence = 0, editSequences?: Rec
         throw TypeError(spec.name + " expected a function for " + key);
     } else throw TypeError("Unknown " + spec.name + " property " + key);
   }
-  const properties: Props = { ...nativeLayout(input.layout as NativeLayout), nativeType: spec.name,
-    nativeConfig: JSON.stringify(config) };
+  const nativeConfig = JSON.stringify(config);
+  if (nativeConfig.length > 1_048_576 && Buffer.byteLength(nativeConfig) > 4 * 1024 * 1024)
+    throw RangeError("Native configuration exceeds 4 MiB. Use a binary payload for bulk data.");
+  const properties: Props = { ...nativeLayout(input.layout as NativeLayout), nativeType: spec.name, nativeConfig };
   if (input.data !== undefined) {
     if (!(input.data instanceof Uint8Array)) throw TypeError("Expected Uint8Array data");
     properties.nativeData = input.data;
@@ -225,12 +219,18 @@ export function encodeModule(input: Props, editSequence = 0, editSequences?: Rec
 /** The native emitter cannot call an arbitrary JavaScript method by name. */
 export function dispatchModule(input: Props, payload: string, acceptEdit?: (binding?: string) => NativeEdit | undefined) {
   const spec = input.definition as NativeDefinition;
+  if (payload.length > 1_048_576 && Buffer.byteLength(payload) > 4 * 1024 * 1024)
+    throw RangeError("Native event exceeds 4 MiB");
   const event: unknown = JSON.parse(payload);
   if (typeof event !== "object" || !event || !("name" in event) || typeof event.name !== "string" ||
       !Object.hasOwn(spec.events, event.name)) throw TypeError("Undeclared native event");
-  const value = "value" in event ? event.value : undefined;
   const type = spec.events[event.name];
-  if (!matches(type, value)) throw TypeError("Invalid " + spec.name + " event value for " + event.name);
+  let value: unknown;
+  try {
+    value = checkedValue(spec.records, type, "value" in event ? event.value : undefined, spec.name + "." + event.name);
+  } catch (cause) {
+    throw TypeError("Invalid native event value. " + (cause as Error).message, { cause });
+  }
   // Validate before advancing any revision. onSubmit never advances an edit.
   const binding = spec.bindings && Object.keys(spec.bindings).find(key => spec.bindings![key] === event.name);
   const editing = binding !== undefined || (spec.textInput && event.name === "onChange");

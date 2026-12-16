@@ -167,7 +167,7 @@ export class View<P extends object = object> {
 }
 
 export class ModuleView<D extends NativeDefinition> extends View<NativeProps<D>> {
-  constructor(definition: D, props: NativeProps<D>, children: readonly View[] = []) {
+  constructor(definition: D, props: NoInfer<NativeProps<D>>, children: readonly View[] = []) {
     super("native", props, children, definition);
   }
   command(...args: NativeCommand<D>): void;

@@ -23,7 +23,9 @@ import SwiftUI
 
     public func emit(_ name: String) { emit(name, Optional<Int>.none) }
     public func emit<T: Encodable>(_ name: String, _ value: T, revision: Int = 0) {
-        guard isMounted, let data = try? JSONEncoder().encode(Event(name: name, value: value)) else { return }
+        guard isMounted, (try? checkNativeValue(value)) != nil,
+              let data = try? JSONEncoder().encode(Event(name: name, value: value)),
+              data.count <= 4 * 1024 * 1024 else { return }
         enqueue(String(decoding: data, as: UTF8.self), revision)
     }
 }
@@ -70,7 +72,7 @@ public extension NativeComponent where State == Options {
     }
 }
 
-public enum NativeModuleError: Error { case unexpectedData, invalidCommand, invalidBinding }
+public enum NativeModuleError: Error { case unexpectedData, invalidCommand, invalidBinding, invalidValue }
 
 /// The generated command enum decodes a single, bounded request. Only the
 /// declared argument type is accepted. Raw selectors never reach AppKit.
@@ -87,9 +89,8 @@ public struct NativeCall {
     }
     public func value<T: Decodable>(_ type: T.Type) throws -> T {
         let value = try arguments.decode(type, forKey: .value)
-        if let n = value as? Int, !(-9_007_199_254_740_991...9_007_199_254_740_991).contains(n) {
-            throw NativeModuleError.invalidCommand
-        }
+        do { try checkNativeValue(value) }
+        catch { throw NativeModuleError.invalidCommand }
         return value
     }
 }

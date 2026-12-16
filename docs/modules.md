@@ -40,7 +40,7 @@ In `native/module.json`, give the Swift target a distinct name, list the Swift f
 }
 ```
 
-Names end with a major version. A property can be a `string`, `boolean`, finite `number` or safe `integer`. Add `?` to make it optional. Events carry one of those values or `void`. Use `binary: true` on an AppKit module for a separate optional byte buffer. The generator validates identifiers and only accepts explicitly listed Swift filenames in the module folder.
+Names end with a major version. A property can be a `string`, `boolean`, finite `number`, safe `integer`, [record or array](#records-and-arrays). Add `?` to make it optional. Events carry one of those values or `void`. Use `binary: true` on an AppKit module for a separate optional byte buffer. The generator validates identifiers and only accepts explicitly listed Swift filenames in the module folder.
 
 ### 2. Write the missing SwiftUI behavior
 
@@ -218,6 +218,39 @@ For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViews
 
 When a native data source can outlive a search, send stable item IDs back to TypeScript. Add a required `revision` property of type `integer`. The generated Swift event methods then accept a `revision:` argument. Start at 1 and advance the revision when the set or order of items changes. Call `events.onSelect(id, revision: options.revision)` with the revision of the source the user interacted with. The worker ignores the event if a newer snapshot has replaced it. Omitting the argument uses 0 and skips the comparison.
 
+## Records and arrays
+
+Give each view its own named types. A chart, map or meter can accept structured data and report a selection in the same vocabulary. This is part of a view declaration in [the meter fixture](../packages/core/tests/fixtures/native/module.json).
+
+```json
+{
+  "records": {
+    "Scale": { "gain": "number", "label": "string?", "ticks": "integer[]" },
+    "Request": { "index": "integer", "tags": "string[]?" },
+    "Report": { "reading": "number", "request": "Request", "scale": "Scale" }
+  },
+  "props": { "limit": "integer", "scales": "Scale[]" },
+  "commands": { "measure": "Request" },
+  "events": { "onReport": "Report[]" }
+}
+```
+
+For a view named `ProbeMeter`, the generator exports `ProbeMeterScale`, `ProbeMeterRequest` and `ProbeMeterReport` in TypeScript. Swift gets three `Codable`, `Equatable`, `Sendable` structs with the same names. Event handlers and command arguments infer their types.
+
+```ts
+const meter = new ProbeMeterView({
+  limit: 10,
+  scales: [{ gain: 1.25, label: "dB", ticks: [0, 5, 10] }],
+  onReady() { meter.command("measure", { index: 0 }); },
+  onReport([report]) { console.log(report.reading, report.scale.label); },
+});
+```
+
+- Start a record name with an uppercase letter and field names with lowercase letters. Use `T[]` for arrays, `T?` for optional fields and `T[]?` for optional arrays. Omit an absent field. Array entries are required. Only properties and record fields can be optional.
+- Types can refer to other declared records up to eight levels deep. Cycles are rejected. Each view can declare 64 records of 64 fields each. Type names and fields are sorted before computing the interface fingerprint.
+- Each array holds at most 4,096 entries. A payload can have at most 65,536 values counting arrays, records and their contents. Configuration and events use up to 4 MiB of UTF-8 JSON. Commands have the smaller limit below. The TypeScript encoder rejects unknown fields and reports the path to malformed data. Generated Swift decoders validate nested values before use.
+- Changing one field resends the configuration. Use a retained control with commands or a separate binary buffer for large, frequently changing datasets. The [paged table](appkit.md#paging-on-demand) demonstrates a bounded working set.
+
 ## Native commands
 
 Use a property for persistent state like a meter’s limit. Use a command for one request to the mounted control. For example, two increments by 3 should both run. In an AppKit component's manifest, declare `"commands": { "increment": "integer", "reset": "void" }`. The generator creates an enum, including its decoder. Implement the cases in the same class as `update`.
@@ -245,12 +278,12 @@ meter.command("reset");
 meter.command("increment", 7);
 ```
 
-- A command takes one string, boolean, finite number or safe integer. A `void` command takes no argument. Each encoded request is capped at 64 KiB. Use binary data for larger state.
+- A command takes one scalar, record or array. A `void` command takes no argument. Each encoded request is capped at 64 KiB. Use binary data for larger state.
 - Calls are queued in order. The main actor validates the complete packet, applies its state and child changes, then runs the commands. There is no synchronous result. Use a declared event for a response.
 - A removed view drops pending work. Calling a stale ref throws. A rejected packet can retry its properties without replaying commands. If SwiftUI has yet to create the underlying NSView, the host can hold up to 64 commands for that node until it appears. Removing the node discards them.
 - Commands require a retained AppKit object. A SwiftUI value can embed that object. The API exposes only the cases the module author declares.
 
-The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swift), [declaration](../packages/core/tests/fixtures/native/module.json) and [three working examples](../tools/verify-modules.ts) cover the whole round trip. All three return the sequence 3, 6, 0, 7.
+The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swift), [declaration](../packages/core/tests/fixtures/native/module.json) and [three working examples](../tools/verify-modules.ts) cover the whole round trip. All three return the sequence 3, 6, 0, 7, then report 8.75 dB from the selected scale.
 
 ## Reuse a local Swift package
 
@@ -273,7 +306,7 @@ Only link trusted packages. SwiftPM evaluates their manifests and resolves their
 
 ## Compatibility and build boundary
 
-The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, binding pairs, commands, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
+The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, records, events, binding pairs, commands, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
 [The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the listed module sources and their explicit dependencies enter the build. They run with the app's permissions. The builder handles local SwiftPM products and companion resource bundles. It does not configure external binary frameworks, entitlements or runtime plug-in loading. Check Apple API availability in the Swift implementation.
 

@@ -7,6 +7,7 @@ import AppKit
     private let meter = NSLevelIndicator()
     private let events: ProbeMeterEvents
     private var ready = false
+    private var scales: [ProbeMeterScale] = []
     var view: NSView { meter }
 
     init(context: NativeContext) {
@@ -15,6 +16,7 @@ import AppKit
     }
 
     func update(_ options: Options) {
+        scales = options.scales
         meter.maxValue = Double(options.limit)
         if !ready {
             ready = true
@@ -36,6 +38,11 @@ import AppKit
         switch command {
         case let .increment(amount):
             meter.doubleValue = max(0, min(meter.maxValue, meter.doubleValue + Double(amount)))
+        case let .measure(request):
+            guard scales.indices.contains(request.index) else { return }
+            let scale = scales[request.index]
+            events.onReport([ProbeMeterReport(reading: meter.doubleValue * scale.gain, request: request, scale: scale)])
+            return
         case .reset:
             meter.doubleValue = 0
         }
