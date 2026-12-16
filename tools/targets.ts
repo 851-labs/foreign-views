@@ -1,4 +1,5 @@
 export const targets = {
+  logbook: "Logbook",
   pulse: "Pulse React",
   "pulse-solid": "Pulse Solid",
   lumen: "Lumen",

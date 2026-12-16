@@ -46,6 +46,18 @@ export class NSButton extends ModuleView<typeof button> {
   constructor(options: NativeProps<typeof button>) { super(button, options); }
 }
 
+export const segments = defineNativeView({
+  name: "appkit.segments@1", props: { labels: "string", selected: "integer" }, events: { onChange: "integer" },
+});
+export class NSSegmentedControl extends ModuleView<typeof segments> {
+  constructor({ labels, selected = 0, ...options }: Omit<NativeProps<typeof segments>, "labels" | "selected"> &
+              { labels: readonly string[]; selected?: number }) {
+    if (!Number.isInteger(selected) || selected < 0 || selected >= labels.length || labels.length > 64)
+      throw RangeError("Expected a valid selection and 1–64 segments");
+    super(segments, { ...options, labels: JSON.stringify(labels), selected });
+  }
+}
+
 export const openButton = defineNativeView({
   name: "appkit.open@1", props: { title: "string", symbol: "string?", shortcut: "string?" },
   events: { onOpen: "string" },

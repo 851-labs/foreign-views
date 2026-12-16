@@ -4,6 +4,7 @@
   "license": "MIT",
   "scripts": {
     "start": "bun run build.ts pulse --open",
+    "logbook": "bun run build.ts logbook --open",
     "lumen": "bun run build.ts lumen --open",
     "relay": "bun run build.ts relay --open",
     "waveform": "bun run build.ts waveform --open",

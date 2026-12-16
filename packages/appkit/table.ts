@@ -17,7 +17,7 @@ export const table = defineNativeView({
   props: {
     columnSpec: "string", revision: "integer", selection: "string?", rowHeight: "number?",
     query: "string?", filterColumn: "integer?", filterValue: "string?", focusToken: "integer?",
-    header: "boolean?", alternating: "boolean?", revealToken: "integer?", reuse: "boolean?",
+    header: "boolean?", alternating: "boolean?", revealToken: "integer?", reuse: "boolean?", selectFirst: "boolean?",
   },
   events: { onSelect: "string", onActivate: "string", onCount: "integer" },
 });

@@ -1,6 +1,6 @@
 # Foreign Views
 
-Write native macOS apps in TypeScript with React or Solid. Bun runs your components on a worker. A shared host sends binary changes through `bun:ffi` to SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
+Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Bun runs application code on a worker. A shared host sends binary changes through `bun:ffi` to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
 [SDK reference](docs/sdk.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
 
@@ -27,6 +27,7 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 
 | App | Build and open | Things to try |
 | --- | --- | --- |
+| [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 generated entries, navigate by keyboard or open a local log with ⌘O. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
 | [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Search, read, flag, archive, undo a change or save a draft in a three-pane inbox. |
 | [Siri Demo](apps/siri/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
@@ -48,6 +49,7 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 ## How the packages fit together
 
 - [`@foreign-views/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
+- [`@foreign-views/appkit`](packages/appkit) exposes AppKit controls, tables and windows directly to TypeScript. See [the counter and Logbook](docs/appkit.md).
 - [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
 - [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
@@ -62,7 +64,7 @@ Run `bun run dev pulse --inspect` and open `bun run inspector` in another termin
 
 Inspection is local, opt-in and read-only by default. Labels and actions require [separate flags](docs/inspector.md). Standalone apps disable the inspection endpoint.
 
-Compatible edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
+Compatible React and Solid edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
 
 Open `docs/index.html` for searchable offline documentation. See the [performance guide](docs/performance.md) for measurement scope and workload details.
 

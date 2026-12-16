@@ -10,9 +10,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 - [ ] <a name="fv-14"></a>**FV-14 · Register native components and retain view instances** (large) · **In progress**\
   Resolve versioned factories once, apply validated binary updates to live instances and release removed views. Cover unsupported types, malformed packets, identity, events, teardown and a real extension outside the host.
-- [ ] <a name="fv-16"></a>**FV-16 · Ship Logbook** (medium) · **In progress**\
-  Search, filter and inspect a large log, then load a local file. Build a standalone app using only the AppKit package and TypeScript. Verify native keyboard selection, a clean shutdown and no application-specific Swift.
-- [ ] <a name="fv-17"></a>**FV-17 · Compose SwiftUI, AppKit and Metal** (large)\
+- [ ] <a name="fv-17"></a>**FV-17 · Compose SwiftUI, AppKit and Metal** (large) · **In progress**\
   Use SwiftUI controls, an AppKit table and a Metal surface in one window. Exercise both embedding directions, prove native lifetime across updates and use the same extension from React and Solid.
 - [ ] <a name="fv-18"></a>**FV-18 · Generate bindings for app-owned modules** (large)\
   Build an opt-in Swift module outside the SDK, generate its typed bindings, and use it in development and a standalone app without changing the core schema.
@@ -44,6 +42,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-16"></a>**FV-16 · Ship Logbook**. [Logbook](docs/appkit.md) runs entirely from TypeScript against AppKit. [Tests](apps/logbook/tests/App.test.ts) cover local files, invalid input, concurrent loads and a 100,000-row search.
 - [x] <a name="fv-15"></a>**FV-15 · Expose AppKit directly from TypeScript**. [TypeScript views](packages/appkit) use AppKit controls and a reusable table. [Native tests](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) cover keyboard navigation, bounds and identity. [Worker tests](packages/appkit/tests/views.test.ts) cover batching and stale events.
 - [x] <a name="fv-13"></a>**FV-13 · Share test utilities across renderers**. [Core](packages/core/testing.ts) dispatches input and records update packets for [React and Solid tests](docs/sdk.md#test-a-view-without-a-window). The [renderer isolation test](packages/core/tests/testing.test.tsx) verifies that inputs reach the correct root.
 - [x] <a name="fv-12"></a>**FV-12 · License Foreign Views under MIT**. All workspace manifests declare [MIT](LICENSE). The [bundle check](tools/verify-bundles.ts) verifies the license in each signed app.

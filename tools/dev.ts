@@ -5,11 +5,20 @@ await launch(async () => {
   startHotSession();
   const args = process.argv.slice(2);
   const name = args.find(arg => !arg.startsWith("-")) ?? (args.includes("--solid") ? "pulse-solid" : "pulse");
-  const entry = resolve(name.endsWith(".tsx") ? name : `apps/${name}/App.tsx`);
+  const entry = resolve(/\.tsx?$/.test(name) ? name :
+    (await Bun.file(`apps/${name}/App.ts`).exists()) ? `apps/${name}/App.ts` : `apps/${name}/App.tsx`);
   const file = Bun.file(entry);
   if (!(await file.exists())) throw Error("Missing entry " + entry);
   if (name === "inspector") delete process.env.FOREIGN_VIEWS_INSPECT;
   else if (args.includes("--inspect")) process.env.FOREIGN_VIEWS_INSPECT = "1";
+  if (entry.endsWith(".ts")) {
+    const { NSWindow } = await import("@foreign-views/appkit");
+    const mod = await import(entry);
+    const view = mod.default();
+    const window = new NSWindow(mod.windowOptions);
+    window.contentView = view;
+    return window;
+  }
   const solid = args.includes("--solid") || name === "pulse-solid" ||
     /@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)\b/.test(await file.slice(0, 1024).text());
   if (solid) {

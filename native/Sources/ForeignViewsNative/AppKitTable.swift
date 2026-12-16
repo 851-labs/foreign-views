@@ -49,7 +49,7 @@ final class TableRecords {
         var selection, query, filterValue: String?
         var filterColumn, focusToken, revealToken: Int?
         var rowHeight: CGFloat?
-        var header, alternating, reuse: Bool?
+        var header, alternating, reuse, selectFirst: Bool?
     }
     struct State {
         let options: Options
@@ -172,9 +172,15 @@ final class TableRecords {
             if let row = position(wanted) {
                 if table.selectedRow != row { table.selectRowIndexes(IndexSet(integer: row), byExtendingSelection: false) }
                 if requested || filtering { table.scrollRowToVisible(row) }
+            } else if options.selectFirst == true && numberOfRows(in: table) > 0 {
+                table.selectRowIndexes(IndexSet(integer: 0), byExtendingSelection: false)
+                table.scrollRowToVisible(0)
             } else {
                 table.deselectAll(nil)
                 if filtering && numberOfRows(in: table) > 0 { table.scrollRowToVisible(0) }
+            }
+            if reload, options.selectFirst == true, key(table.selectedRow) != wanted {
+                context.emit("onSelect", key(table.selectedRow) ?? "", revision: options.revision)
             }
         }
         if let token = options.focusToken, token != old?.focusToken {

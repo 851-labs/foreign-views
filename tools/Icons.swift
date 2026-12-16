@@ -3,7 +3,7 @@
 import AppKit
 
 enum Mark: String {
-    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform
+    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform, logbook
 }
 
 func color(_ rgb: Int, _ alpha: CGFloat = 1) -> CGColor {
@@ -229,6 +229,17 @@ func draw(_ g: CGContext, _ mark: Mark) {
     case .siri: siri(g)
     case .pulse, .pulseSolid: pulse(g,solid:mark == .pulseSolid)
     case .inspector: inspector(g)
+    case .logbook:
+        wash(g, [0x394753, 0x14212e, 0x111525], from: a, to: b)
+        halo(g, CGPoint(x: 320, y: 670), 550, 0x54e8bd, 0.28)
+        let paper = rounded(199, 205, 626, 618, 91)
+        shadow(g, paper, color(0x051122), drop: 23, blur: 46)
+        shade(g, paper, [0xf4fffb,0xd1dae8], from: a, to: b)
+        for (i, ink) in [0x0ea67c,0xed9230,0xe04b5d,0x487698].enumerated() {
+            let y = 694 - CGFloat(i) * 119
+            fill(g, circle(323, y, 28), color(ink))
+            fill(g, rounded(397, y - 21, i == 2 ? 230 : 324, 42, 20), color(0x23374b, 0.93))
+        }
     case .waveform:
         wash(g, [0x202a50, 0x0b0d1b, 0x211735], from: a, to: b)
         halo(g, CGPoint(x: 320, y: 670), 385, 0x00cfff, 0.28)

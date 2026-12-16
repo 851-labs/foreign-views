@@ -75,6 +75,36 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     func dismantle() { button.target = nil; button.action = nil }
 }
 
+@MainActor final class SegmentsControl: NSObject, NativeComponent {
+    struct Options: Decodable { let labels: String; let selected: Int }
+    struct State { let labels: [String]; let selected: Int }
+    private let control = NSSegmentedControl()
+    private let context: NativeContext
+    var view: NSView { control }
+    static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State {
+        let labels = try JSONDecoder().decode([String].self, from: Data(options.labels.utf8))
+        guard data == nil, labels.count <= 64, labels.indices.contains(options.selected)
+        else { throw WireError.invalid("invalid segments") }
+        return State(labels: labels, selected: options.selected)
+    }
+    init(context: NativeContext) {
+        self.context = context
+        super.init()
+        control.trackingMode = .selectOne
+        control.target = self
+        control.action = #selector(changed)
+    }
+    func update(_ state: State) {
+        if control.segmentCount != state.labels.count { control.segmentCount = state.labels.count }
+        for (index, label) in state.labels.enumerated() {
+            if control.label(forSegment: index) != label { control.setLabel(label, forSegment: index) }
+        }
+        control.selectedSegment = state.selected
+    }
+    @objc private func changed() { context.emit("onChange", control.selectedSegment) }
+    func dismantle() { control.target = nil; control.action = nil }
+}
+
 @MainActor final class OpenControl: NSObject, NativeComponent {
     struct Options: Decodable { let title: String; let symbol, shortcut: String? }
     private let button = NSButton()
