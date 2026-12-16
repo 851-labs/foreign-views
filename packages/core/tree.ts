@@ -1,6 +1,7 @@
 import { EventID, fieldID, kinds, type Kind, type Props } from "./schema";
 import { Packet } from "./wire";
 import type { Wave } from "./components";
+import type { Binding, BoundText } from "./bindings";
 
 export interface Input {
   id: number; event: number; number: number; second?: number; text: string;
@@ -24,6 +25,7 @@ function nativeProps(kind: Kind, props: Props) {
   const result: Props = {};
   for (const name in props) {
     if (name === "ref" || name === "children" || name === "points" || name === "texture" || name.startsWith("on")) continue;
+    if (name === "bind" && kind === "text") continue;
     if (!fieldID.has(name)) throw TypeError("Unknown native prop " + name);
     if (props[name] !== undefined) result[name] = props[name];
   }
@@ -174,6 +176,63 @@ export class Instance {
   }
 }
 
+// Renderer commits consume pending bindings, too. A microtask is needed
+// only when an external data source changes without a renderer commit.
+const pending = new Set<HostTree>();
+let depth = 0, scheduled = false;
+
+function drain() {
+  for (const tree of [...pending]) if (pending.has(tree)) tree.flush();
+}
+
+function schedule(tree: HostTree) {
+  pending.add(tree);
+  if (depth || scheduled) return;
+  scheduled = true;
+  queueMicrotask(() => { scheduled = false; drain(); });
+}
+
+/** Flush pending direct bindings when the outermost synchronous batch ends. */
+export function batchBindings<T>(work: () => T): T {
+  depth++;
+  try { return work(); }
+  finally { if (!--depth && pending.size) drain(); }
+}
+
+type Source = Binding<BoundText>;
+type Subscription = { source: Source; stop: () => void };
+
+// A binding never owns the input object. Start from the normalized display
+// props and restore static values when an optional dynamic key disappears.
+function textProps(node: Instance, source: Source) {
+  if (node.input.children != null || node.input.text != null)
+    throw TypeError("Text cannot have both children and a binding");
+  if (typeof source?.get !== "function" || typeof source.subscribe !== "function")
+    throw TypeError("Expected a Text binding");
+  const value = source.get();
+  const fields = value && typeof value === "object" ? value : undefined;
+  if (fields) for (const key in fields) {
+    if (key !== "text" && key !== "color" && key !== "opacity")
+      throw TypeError("Unsupported bound Text property " + key);
+  }
+  const text = fields ? fields.text : value;
+  if (typeof text !== "number" && typeof text !== "string")
+    throw TypeError("A Text binding must provide a string or number");
+  const props: Props = { ...node.props, text: String(text) };
+  for (const key of ["color", "opacity"] as const) {
+    const next = fields?.[key];
+    if (next !== undefined && node.input[key] !== undefined)
+      throw TypeError("Two writers for Text." + key);
+    if (next !== undefined) {
+      if (key === "color" ? !Number.isInteger(next) || next < 0 || next > 0xffffff :
+          !Number.isFinite(next) || next < 0 || next > 1)
+        throw RangeError("Invalid bound Text." + key);
+      props[key] = next;
+    } else if (node.input[key] === undefined) delete props[key];
+  }
+  return props;
+}
+
 export class HostTree {
   nextId = 0;
   root = new Instance(this, "root", {});
@@ -182,27 +241,78 @@ export class HostTree {
   structural = new Set<Instance>();
   detached = new Set<Instance>();
   private packet = new Packet();
+  private subscriptions = new Map<Instance, Subscription>();
+  private committing = false;
+  private deferred = new Set<Instance>();
   /** The accepted packet is borrowed until the next flush. */
   onCommit?: (stats: CommitStats, packet: Uint8Array) => void;
 
   constructor(readonly submit: Submit, private report: (error: unknown) => void) {}
 
+  private unsubscribe(node: Instance) {
+    const watch = this.subscriptions.get(node);
+    if (!watch) return;
+    this.subscriptions.delete(node);
+    try { watch.stop(); } catch (error) { this.report(error); }
+  }
+
+  private observe(node: Instance, justMounted = false) {
+    const source = node.input.bind as Source | undefined;
+    if (this.subscriptions.get(node)?.source === source) return;
+    this.unsubscribe(node);
+    if (typeof source?.subscribe !== "function" || typeof source.get !== "function") return;
+    try {
+      let watch: Subscription | undefined;
+      const notify = () => {
+        if (!watch || this.subscriptions.get(node) !== watch || node.input.bind !== source) return;
+        if (this.committing) this.deferred.add(node);
+        else { this.changed.add(node); schedule(this); }
+      };
+      watch = { source, stop: source.subscribe(notify) };
+      this.subscriptions.set(node, watch);
+      if (justMounted) {
+        // A source may change between encoding a creation and subscribing.
+        const next = textProps(node, source);
+        if (next.text !== node.sent.text || next.color !== node.sent.color || next.opacity !== node.sent.opacity)
+          notify();
+      }
+    } catch (error) { this.report(error); }
+  }
+
   private create(node: Instance, pending: Instance[]) {
     if (this.mounted.has(node.id)) return;
     for (const child of node.children) this.create(child, pending);
     node.sentChildren = node.children.map(x => x.id);
+    if (node.input.bind !== undefined) node.props = textProps(node, node.input.bind as Source);
     this.packet.create(node.id, node.kind, node.props, node.sentChildren);
     pending.push(node);
   }
   private forget(node: Instance) {
     this.mounted.delete(node.id);
+    if (node.kind === "text" && this.subscriptions.size) this.unsubscribe(node);
     for (const child of node.children) this.forget(child);
   }
 
-  // Only inspect the parents and properties marked by the renderer. Stage changes until
-  // Swift accepts the packet so a failed edit can be fixed by the next commit.
   flush() {
+    if (this.committing) return;
+    pending.delete(this);
     if (!this.changed.size && !this.structural.size) return;
+    this.committing = true;
+    try { this.commit(); }
+    finally {
+      this.committing = false;
+      // Preserve notifications raised synchronously inside submit/subscribe.
+      if (this.deferred.size) {
+        for (const node of this.deferred) if (this.mounted.has(node.id)) this.changed.add(node);
+        this.deferred.clear();
+        if (this.changed.size) schedule(this);
+      }
+    }
+  }
+
+  // Stage changes until Swift accepts the packet. A retry samples each
+  // binding again against the last accepted values, including on mount.
+  private commit() {
     const t = performance.now();
     const packet = this.packet;
     const created: Instance[] = [];
@@ -221,7 +331,13 @@ export class HostTree {
         edits.push([parent,ids]);
       }
       for (const node of this.changed) {
-        if (this.mounted.has(node.id)) packet.patch(node.id, node.sent, node.props);
+        if (!this.mounted.has(node.id)) continue;
+        // Already mounted. Switch the reader before sampling so a new value
+        // can also retry a rejected replacement, even if React stays idle.
+        if (node.kind === "text" && (node.input.bind !== undefined || this.subscriptions.size))
+          this.observe(node);
+        if (node.input.bind !== undefined) node.props = textProps(node, node.input.bind as Source);
+        packet.patch(node.id, node.sent, node.props);
       }
       if (packet.commands) {
         data = packet.finish();
@@ -236,6 +352,7 @@ export class HostTree {
     for (const node of created) {
       this.mounted.set(node.id, node);
       node.sent = node.props;
+      if (node.input.bind !== undefined) this.observe(node, true);
     }
     for (const [parent, ids] of edits) parent.sentChildren = ids;
     for (const node of this.changed) node.sent = node.props;

@@ -7,6 +7,7 @@ import { Catalog } from "./Catalog";
 import { Segments } from "./Segments";
 import { Telemetry } from "./Telemetry";
 import { SignalFeed } from "./feed";
+import { batchBindings } from "@glasswave/core";
 import { coordinates, counts, createCatalog, initialCamera, parameters, particleBuffer, type Satellite } from "./simulation";
 import { amber, aqua, base, edge, mint, panel, soft } from "./theme";
 import { world } from "./world";
@@ -78,8 +79,10 @@ function OrbitView({active, catalog, starred, star, feed, burst, playing, play}:
     if (!playing) return;
     const timer = setInterval(() => {
       const seconds = elapsed(latest.current);
-      if (burst) feed.scan(seconds, 512);
-      else feed.scanWindow(seconds);
+      batchBindings(() => {
+        if (burst) feed.scan(seconds, 512);
+        else feed.scanWindow(seconds);
+      });
     }, burst ? 125 : 500);
     return () => clearInterval(timer);
   },[feed,burst,playing]);

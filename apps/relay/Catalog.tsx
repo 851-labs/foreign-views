@@ -1,13 +1,15 @@
-import { memo, useCallback, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
+import { memo, useDeferredValue, useMemo, useState } from "react";
+import { binding } from "@glasswave/core";
 import { Action, Button, HStack, List, Spacer, Symbol, Text, TextField, VStack } from "@glasswave/react";
 import { filtered, sorts, type Satellite } from "./simulation";
 import { SignalFeed } from "./feed";
 import { amber, aqua, dim, mint, panel, paper, raised, soft } from "./theme";
 
 function Signal({id, feed}: {id: number; feed: SignalFeed}) {
-  const subscribe = useCallback((notify: () => void) => feed.observe(id, notify), [feed,id]);
-  const dbm = useSyncExternalStore(subscribe, () => feed.read(id));
-  return <Text mono size={11} width={38} color={dbm > -82 ? mint : dbm > -95 ? soft : amber}>{dbm}</Text>;
+  const level = useMemo(() => binding(
+    () => feed.read(id), notify => feed.observe(id, notify),
+  ).map(dbm => ({ text: dbm, color: dbm > -82 ? mint : dbm > -95 ? soft : amber })), [feed, id]);
+  return <Text mono size={11} width={38} bind={level} />;
 }
 
 const Row = memo(function Row({ satellite, selected, pinned, pick, feed }: {

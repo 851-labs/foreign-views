@@ -126,3 +126,21 @@ test("the radio scan notifies subscribers only for changed rows in its batch", (
   expect(near).toBeLessThanOrEqual(1);
   expect(far).toBe(2);
 });
+
+test("independent observers of one Relay reading release their own subscription", () => {
+  const feed = new SignalFeed(2);
+  const events: string[] = [];
+  const first = feed.observe(0, () => events.push("A"));
+  const second = feed.observe(0, () => events.push("B"));
+  feed.scanWindow(240);
+  first();
+  feed.scanWindow(0);
+  expect(events).toEqual(["A", "B", "B"]);
+  second();
+  const last = feed.observe(0, () => events.push("C"));
+  first();
+  feed.scanWindow(240);
+  last();
+  feed.scanWindow(0);
+  expect(events).toEqual(["A", "B", "B", "C"]);
+});

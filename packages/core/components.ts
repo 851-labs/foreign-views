@@ -1,4 +1,5 @@
 import type { Kind } from "./schema";
+import type { Binding, BoundText } from "./bindings";
 
 export interface Style {
   width?: number; height?: number; minWidth?: number; minHeight?: number;
@@ -73,11 +74,11 @@ export interface ComponentProps<Child> {
   Spacer: Style;
   Divider: Style & { vertical?: boolean };
   Text: Style & {
-    children: Label; weight?: Weight; size?: number; rounded?: boolean; mono?: boolean;
+    weight?: Weight; size?: number; rounded?: boolean; mono?: boolean;
     italic?: boolean; digits?: boolean; singleLine?: boolean; numeric?: boolean;
     tracking?: number; lineLimit?: number; scale?: number; selectable?: boolean;
     textAlign?: "leading" | "center" | "trailing"; lineSpacing?: number; lineHeight?: number;
-  };
+  } & ({ children: Label; bind?: never } | { children?: never; bind: Binding<BoundText> });
   Symbol: Style & { icon: string; symbolSize?: number; weight?: Weight };
   Image: Style & { source: string; fit?: "fit" | "fill" };
   Button: ButtonStyle & {

@@ -5,20 +5,25 @@ import { sample } from "./simulation";
 export class SignalFeed {
   private cursor = 0;
   private values: Int16Array;
-  private listeners = new Map<number, () => void>();
+  private listeners = new Map<number, Set<() => void>>();
   constructor(readonly count: number) {
     this.values = Int16Array.from({length: count}, (_,i) => Math.round(sample(i, 0, "Signal")));
   }
   read(id: number) { return this.values[id]; }
   observe(id: number, notify: () => void) {
-    this.listeners.set(id, notify);
-    return () => { this.listeners.delete(id); };
+    let listeners = this.listeners.get(id);
+    if (!listeners) this.listeners.set(id, listeners = new Set());
+    listeners.add(notify);
+    return () => {
+      if (listeners.delete(notify) && !listeners.size) this.listeners.delete(id);
+    };
   }
   private publish(id: number, seconds: number) {
     const next = Math.round(sample(id, seconds, "Signal"));
     if (next === this.values[id]) return;
     this.values[id] = next;
-    this.listeners.get(id)?.();
+    const listeners = this.listeners.get(id);
+    if (listeners) for (const notify of listeners) notify();
   }
   // In windowed mode spend the entire scan budget on the current viewport.
   scanWindow(seconds: number) {
