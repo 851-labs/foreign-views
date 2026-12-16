@@ -54,6 +54,11 @@ private func supported(_ value: Any) -> Bool {
     private let cells: [String: Cell]
     private let updates: [NativeBindingUpdate]
 
+    package static func prepare(_ updates: [NativeBindingUpdate], previous: Self?) throws -> Self? {
+        if updates.isEmpty && previous == nil { return nil }
+        return try Self(updates, previous: previous)
+    }
+
     package init(_ updates: [NativeBindingUpdate], previous: Self?) throws {
         var cells: [String: Cell] = [:]
         var events = Set<String>()
@@ -87,6 +92,16 @@ private func supported(_ value: Any) -> Bool {
 }
 
 public extension NativeContext {
+    /// Read the latest accepted value for a native control. A pending
+    /// AppKit edit wins over a worker reply to an earlier event.
+    func boundValue<Value: Equatable & Encodable & Sendable>(_ name: String, fallback: Value) -> Value {
+        bindings?.cell(name)?.value as? Value ?? fallback
+    }
+
+    func setBoundValue<Value: Equatable & Encodable & Sendable>(_ name: String, _ next: Value) {
+        bindings?.cell(name)?.write(next, into: self)
+    }
+
     /// Generated factories always use the matching Swift type and field name.
     func binding<Value: Equatable & Encodable & Sendable>(_ name: String, fallback: Value) -> Binding<Value> {
         guard let cell = bindings?.cell(name), cell.value is Value else { return .constant(fallback) }

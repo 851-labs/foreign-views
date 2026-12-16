@@ -11,7 +11,7 @@ export interface NativeDefinition {
   props: Readonly<Record<string, PropType>>;
   records?: Records;
   events: Readonly<Record<string, EventType>>;
-  /** SwiftUI prop → edit event. Each pair tracks native edits independently. */
+  /** Prop → native edit event. Each pair tracks local edits independently. */
   bindings?: Readonly<Record<string, string>>;
   /** Fire-and-forget operations on a retained native object. */
   commands?: Readonly<Record<string, EventType>>;

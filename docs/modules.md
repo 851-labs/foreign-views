@@ -4,6 +4,53 @@ A native module adds SwiftUI views, AppKit views or controllers, or [async Swift
 
 Use an [initializer](#generate-a-swiftui-initializer) when the desired SwiftUI view takes ordinary values, bindings, actions or content. Use a [Swift implementation](#build-a-new-module) when you need custom behavior, framework-specific types or direct access to native state.
 
+## Generate an AppKit control
+
+Use a `control` declaration for an AppKit `NSControl` subclass that supports `init(frame:)`, ordinary writable scalar properties and target-action. The following is a complete `native/module.json`.
+
+```json
+{
+  "module": "Mixer",
+  "views": [{
+    "type": "Gain", "kind": "appkit", "name": "mixer.gain@1",
+    "props": { "minValue": "number", "maxValue": "number", "level": "number" },
+    "events": { "onChange": "number" },
+    "bindings": { "level": "onChange" },
+    "control": {
+      "type": "NSSlider",
+      "properties": ["minValue", "maxValue", { "property": "doubleValue", "value": "level" }]
+    }
+  }]
+}
+```
+
+In a [plain TypeScript project](sdk.md#start-an-independent-project), put `{"modules":["./native"]}` in `foreign-views.json` next to `main.ts`. Run `bun run modules`, put this in `App.ts` and run `bun run dev`.
+
+```ts
+import { column, NSTextField } from "@foreign-views/appkit";
+import { GainView, requiredViews } from "./foreign-views.generated";
+
+export const windowOptions = { title: "Mixer", width: 380, height: 180, requires: requiredViews };
+
+export default function App() {
+  const label = new NSTextField({ text: "25%" });
+  const slider = new GainView({
+    minValue: 0, maxValue: 100, level: 25, layout: { accessible: "Gain", width: 220 },
+    onChange(value) {
+      slider.set({ level: value });
+      label.stringValue = Math.round(value) + "%";
+    },
+  });
+  return column([slider, label], { align: "center", spacing: 12, padding: 44 });
+}
+```
+
+Use `nativeComponent(Gain)` in React or Solid. The [generator](../packages/core/control-generator.ts) assigns the listed properties in order, only when their values differ. Simple names such as `minValue` use the same prop name in TypeScript. The last entry maps the TypeScript prop `level` to the Swift property `doubleValue`. Set the range before the value. The Swift compiler checks the property types and the initializer.
+
+Choose one `bindings` pair to receive the current value from target-action. The control updates locally. An older reply from TypeScript cannot overwrite a pending native edit. A handler can accept or correct the latest edit by changing the prop. With no update the controlled value returns to its previous setting. Alternatively declare one `void` event and set `"action": "onPress"` inside `control` for a push button. Read-only displays can omit both. The [fixture](../packages/core/tests/fixtures/controls/module.json) includes a switch whose on/off state maps to a boolean.
+
+This shorthand covers up to 64 required scalar properties. Use `layout` for visibility, disabled state, accessibility and dimensions. Set `minimumMacOS` inside `control` for newer classes. AppKit may impose additional value constraints or require a particular configuration. For delegates, continuous text editing, custom validation, data sources and non-scalar values, [implement a Swift module](#build-a-new-module).
+
 ## Discover SwiftUI controls
 
 Run these commands in either the SDK checkout or a new project created with `bun run create-app`.

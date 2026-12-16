@@ -104,6 +104,7 @@ struct NativeCapability: Encodable {
                 create: { C(context: $0) }, update: { ($0 as! C).update(state) })
             var recipe = NativeRecipe(state: state, implementation: implementation, acceptsChildren: C.acceptsChildren)
             recipe.isController = controller
+            recipe.bindings = try NativeBindingBatch.prepare(C.bindings(options), previous: previous?.bindings)
             if C.Command.self != NoNativeCommand.self {
                 recipe.prepareCommand = { data in
                     let command = try JSONDecoder().decode(C.Command.self, from: data)
@@ -124,9 +125,7 @@ struct NativeCapability: Encodable {
             let implementation = NativeRecipe.Implementation.swiftUI { context, children in
                 AnyView(C.body(options, context: context, children: children))
             }
-            let updates = C.bindings(options)
-            let batch = updates.isEmpty && previous?.bindings == nil ? nil
-                : try NativeBindingBatch(updates, previous: previous?.bindings)
+            let batch = try NativeBindingBatch.prepare(C.bindings(options), previous: previous?.bindings)
             return NativeRecipe(state: options, implementation: implementation, acceptsChildren: C.acceptsChildren,
                                 slotNames: C.slotNames, bindings: batch)
         }

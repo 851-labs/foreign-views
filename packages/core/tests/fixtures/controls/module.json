@@ -1,0 +1,36 @@
+{
+  "module": "MixerControls",
+  "views": [
+    {
+      "name": "mixer.gain@1", "type": "Gain", "kind": "appkit",
+      "props": { "level": "number", "isContinuous": "boolean", "minValue": "number", "maxValue": "number" },
+      "events": { "onChange": "number" },
+      "bindings": { "level": "onChange" },
+      "control": {
+        "type": "NSSlider",
+        "properties": ["minValue", "maxValue", "isContinuous", { "property": "doubleValue", "value": "level" }]
+      }
+    },
+    {
+      "name": "mixer.active@1", "type": "Active", "kind": "appkit",
+      "props": { "state": "boolean" }, "events": { "onChange": "boolean" },
+      "bindings": { "state": "onChange" },
+      "control": { "type": "NSSwitch", "properties": ["state"] }
+    },
+    {
+      "name": "mixer.clear@1", "type": "Clear", "kind": "appkit",
+      "props": { "title": "string" }, "events": { "onPress": "void" },
+      "control": { "type": "NSButton", "properties": ["title"], "action": "onPress" }
+    },
+    {
+      "name": "mixer.readout@1", "type": "Readout", "kind": "appkit",
+      "props": { "stringValue": "string", "isEditable": "boolean" },
+      "control": { "type": "NSTextField", "properties": ["isEditable", "stringValue"] }
+    },
+    {
+      "name": "mixer.future@1", "type": "FutureStepper", "kind": "appkit",
+      "props": { "doubleValue": "number", "increment": "number" },
+      "control": { "type": "NSStepper", "properties": ["increment","doubleValue"], "minimumMacOS": "99.0" }
+    }
+  ]
+}

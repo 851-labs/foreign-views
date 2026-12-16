@@ -48,6 +48,9 @@ public extension NativeObject {
     associatedtype State = Options
     associatedtype Command: Decodable & Sendable = NoNativeCommand
     static var acceptsChildren: Bool { get }
+    /// A control may declare immediate, main-actor values that accept
+    /// delayed worker acknowledgements through the same cells as SwiftUI.
+    static func bindings(_ options: Options) -> [NativeBindingUpdate]
     static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State
     init(context: NativeContext)
     func update(_ state: State)
@@ -74,6 +77,7 @@ public extension NativeComponent where Command == NoNativeCommand {
 
 public extension NativeComponent {
     static var acceptsChildren: Bool { false }
+    static func bindings(_ options: Options) -> [NativeBindingUpdate] { [] }
 }
 public extension NativeComponent where State == Options {
     static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State {
