@@ -22,6 +22,7 @@ function graph() {
       prop("NSMeter","minValue","Double"),prop("NSMeter","maxValue","Swift.Double"),
       prop("NSMeter","color","NSColor?"),prop("NSChannel","doubleValue","Double",false),
       prop("NSChannel","state","NSControl.StateValue"),
+      prop("NSChannel","color","NSColor"),prop("NSChannel","dateValue","Date"),
       {...prop("NSMeter","obsolete","Int"),availability:[{domain:"macOS",deprecated:{major:13}}]},
       {...prop("NSMeter","hint","String"),availability:[{domain:"macOS",introduced:{major:27,minor:1}}]},
       {...prop("NSMeter","privateValue","Bool"),accessLevel:"internal"},
@@ -50,6 +51,13 @@ test("selection preserves order, adopts the newest property availability and reu
   expect(view.control.minimumMacOS).toBe("27.1");
   expect(view.bindings).toEqual({doubleValue:"onChange"});
   expect(view.events).toEqual({onChange:"number"});
+  for (const [bind,adapter] of [["color","AppKitColorRGBA8"],["dateValue","UnixMilliseconds"]]) {
+    const custom = declaration(channel,{bind}).views[0];
+    expect(custom.adapters).toEqual({[bind]:adapter});
+    expect(custom.props).toEqual({[bind]:"integer"});
+    expect(custom.events).toEqual({onChange:"integer"});
+    expect(()=>declaration(channel,{bind,props:["state"]})).toThrow("Choose one control value");
+  }
   expect(declaration(channel,{bind:"state"}).views[0].events).toEqual({onChange:"boolean"});
   expect(declaration(meter,{press:true}).views[0].events).toEqual({onPress:"void"});
   for (const selection of [{},{props:["minValue","minValue"]},{props:["doubleValue","minValue"]},

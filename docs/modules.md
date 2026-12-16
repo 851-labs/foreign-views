@@ -20,7 +20,7 @@ bun run appkit NSButton --props title --press --emit
 
 Copy the first export into a new `native/module.json`. To add another control, merge its entry into `views`. Give different versions of the same control distinct `type` and `name` values. Add `{"modules":["./native"]}` to `foreign-views.json`, run `bun run modules` and restart the host. The slider export provides `SystemNSSliderView` in plain TypeScript and `SystemNSSlider` for `nativeComponent` in JSX. The [example below](#generate-an-appkit-control) renames the control and value.
 
-The [scanner](../tools/appkit/properties.ts) follows public subclasses up to `NSControl`, uses the most specific declaration and includes each field’s owner. `--json` lists the properties it skipped and why. The [Swift check](../tools/appkit/compiler.ts) tests `init(frame:)` and the generated property reads and writes for a macOS 26 target. SDKs 27.2 and 27.3 each accepted **469 combinations across 25 of 26 classes** on this Mac. A property inherited by five classes counts five times.
+The [scanner](../tools/appkit/properties.ts) follows public subclasses up to `NSControl`, uses the most specific declaration and includes each field’s owner. `--json` lists the properties it skipped and why. The [Swift check](../tools/appkit/compiler.ts) tests `init(frame:)` and the generated property reads and writes for a macOS 26 target. SDKs 27.2 and 27.3 each accepted **479 combinations across 25 of 26 classes** on this Mac. A property inherited by five classes counts five times.
 
 Compilation cannot tell you which values a control accepts at runtime or when it sends its action. For instance, set a slider’s limits before its value. Run `bun run check:appkit` in the SDK checkout to [build a separate app](../tools/verify-appkit.ts), remove its source and exercise the exported slider, switch, button and readout in the relocated binary.
 
@@ -95,9 +95,9 @@ The HTML file is a standalone, searchable catalog. Switch among TypeScript, Reac
 
 The [scanner](../tools/swiftui/signatures.ts) reads public SwiftUI and SwiftUICore symbol graphs from the installed macOS SDK. It counts top-level public structs with an explicit View conformance in the graphs. It tries the required arguments and a second form with supported defaults. It specializes some generics to concrete scalar types. Several overloads may yield the same call. A single initializer may yield several calls.
 
-The [Swift check](../tools/swiftui/compiler.ts) compiles the real module contract, then type-checks the generated Swift with warnings treated as errors for a macOS 26 target. The scan removes its temporary files when it finishes. On this Mac, SDKs 27.2 and 27.3 each listed 120 view structs, 701 initializer symbols and **145 checked calls across 62 structs**. Run `bun run check:swiftui` in the SDK checkout to exercise selection, rejected labels and combined output. Your results depend on the installed SDK.
+The [Swift check](../tools/swiftui/compiler.ts) compiles the real module contract, then type-checks the generated Swift with warnings treated as errors for a macOS 26 target. The scan removes its temporary files when it finishes. On this Mac, SDKs 27.2 and 27.3 each listed 120 view structs, 701 initializer symbols and **151 checked calls across 64 structs**. Run `bun run check:swiftui` in the SDK checkout to exercise selection, rejected labels and combined output. Your results depend on the installed SDK.
 
-These numbers measure which signatures compile. They say nothing about modifier coverage, usable values or required parent views. A label that expects a string, a child slot and an event all behave differently. A view that requires a specific environment still needs that environment. For a control that needs a date binding, a delegate or a richer type, [supply your own Swift implementation](#build-a-new-module).
+These numbers measure which signatures compile. They say nothing about modifier coverage, usable values or required parent views. A label that expects a string, a child slot and an event all behave differently. A view that requires a specific environment still needs that environment. For another value type, [add a conversion](#convert-a-field-to-a-native-type). For a delegate or custom lifecycle, [supply your own Swift implementation](#build-a-new-module).
 
 ## Generate a SwiftUI initializer
 
@@ -405,6 +405,27 @@ onRate(value, edit) {
 Each pair has its own edit number. If an older acknowledgement arrives during a drag, the newer native value survives. A correction for another field in that packet still applies. Removing the view invalidates its edits and disables writes through old Swift bindings. The revision counts edits made by the native control. If your app starts a separate asynchronous operation when it sets the prop programmatically, also guard that operation with your own request ID.
 
 Declare up to 64 pairs per SwiftUI view. Each must match a required scalar prop with a distinct event of the same type. The generated binding emits that event automatically. Ordinary events remain available through `events`. The snapshot `revision` convention below is separate and cannot be combined with these bindings on the same component. [ProbeAdjust](../packages/core/tests/fixtures/native/ProbeAdjust.swift) shows independent integer and Boolean bindings in one view.
+
+## Bind dates and colors
+
+These controls use the same two numbers in plain TypeScript, React and Solid. Run each command separately to see its declaration. The [combined manifest](../packages/core/tests/fixtures/pickers/module.json) exports all four together, with no project Swift files.
+
+```sh
+bun run swiftui DatePicker ColorPicker --emit
+bun run appkit NSDatePicker --bind dateValue --emit
+bun run appkit NSColorWell --bind color --emit
+```
+
+| TypeScript value | SwiftUI field | AppKit field | Conversion |
+| --- | --- | --- | --- |
+| `Date.UTC(2026, 5, 21, 16, 30)` | `DatePicker.selection` | `NSDatePicker.dateValue` | `UnixMilliseconds` |
+| `0x186d67ff` | `ColorPicker.selection` | `NSColorWell.color` | `SwiftUIColorRGBA8` or `AppKitColorRGBA8` |
+
+For the first pair, keep a single instant in integer milliseconds since the Unix epoch. The range covers Gregorian years 1 through 9999 in UTC. Native edits round to the nearest millisecond. The picker uses the system calendar and time zone for display. A day without a time zone needs a separate representation.
+
+For the second pair, use an unsigned integer from 0 to `0xffffffff`, in `0xRRGGBBAA` order. The final byte controls opacity. If you assemble the number with bitwise operators, use `>>> 0` to keep the result unsigned. The [conversions](../native/Sources/ForeignViewsModules/SystemValues.swift) resolve a solid color, clip to sRGB and round each channel to 8 bits. Patterns without a solid color are rejected. A dynamic appearance or wide-gamut color needs a custom adapter.
+
+Handle `onChange` by setting the new number on both controls or storing it in shared state. Run `bun run check:pickers` in the checkout. The [live test](../tools/verify-pickers.ts) edits each native control and checks that both copies and the TypeScript app agree, including a partially transparent color.
 
 ## Convert a field to a native type
 

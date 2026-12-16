@@ -68,3 +68,32 @@ private enum VolumePercent: NativeValueAdapter {
     #expect(edit(0.5) == nil)
     #expect(binding.wrappedValue == 0.75 && events.count == 2)
 }
+
+@MainActor @Test func unixMillisecondsUseInstantsAndRoundTripPickerPrecision() throws {
+    for n in [-62_135_596_800_000, -1, 0, 1, 1_704_114_000_123, 253_402_300_799_999] {
+        try NativeValues.validate(UnixMilliseconds.self, n)
+        #expect(UnixMilliseconds.encode(UnixMilliseconds.decode(n)) == n)
+    }
+    #expect(UnixMilliseconds.encode(Date(timeIntervalSince1970: -1.1118)) == -1_112)
+    #expect(UnixMilliseconds.encode(Date(timeIntervalSince1970: .infinity)) == nil)
+    for n in [-62_135_596_800_001,253_402_300_800_000,Int.max,Int.min] {
+        #expect(throws: NativeModuleError.invalidValue) { try NativeValues.validate(UnixMilliseconds.self,n) }
+    }
+}
+
+@MainActor @Test func sRGBPickerConversionsRetainFourChannelsAndRejectInvalidValues() throws {
+    for n in 0..<256 {
+        let value = (n << 24) | ((255-n) << 16) | (127 << 8) | ((n + 31) % 256)
+        let cocoa = AppKitColorRGBA8.decode(value)
+        #expect(AppKitColorRGBA8.encode(cocoa) == value)
+        let swift = SwiftUIColorRGBA8.decode(value)
+        #expect(SwiftUIColorRGBA8.encode(swift) == value)
+        #expect(SwiftUIColorRGBA8.encode(Color(nsColor:cocoa)) == value)
+    }
+    #expect(SwiftUIColorRGBA8.encode(Color(.sRGB,red:1,green:0,blue:0,opacity:0.5)) == 0xff000080)
+    #expect(SwiftUIColorRGBA8.encode(.clear) == 0)
+    for n in [-1, 0x1_0000_0000, Int.min, Int.max] {
+        #expect(throws: NativeModuleError.invalidValue) { try NativeValues.validate(SwiftUIColorRGBA8.self,n) }
+        #expect(!AppKitColorRGBA8.accepts(n))
+    }
+}

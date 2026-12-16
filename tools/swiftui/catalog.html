@@ -192,6 +192,11 @@ function show() {
     "Use this example in " + (tab === "ts" ? "App.ts" : "App.tsx") + " of a " +
     (tab === "ts" ? "plain TypeScript" : tab === "react" ? "React" : "Solid") + " starter.") +
     " The command prints the declaration after checking your installed SDK.";
+  for (const [prop, adapter] of Object.entries(d.adapters || {})) {
+    const detail = adapter === "UnixMilliseconds" ? "integer milliseconds since the Unix epoch" :
+      adapter === "SwiftUIColorRGBA8" ? "a 0xRRGGBBAA sRGB integer, including alpha" : adapter;
+    get("usage").textContent += " The " + prop + " field uses " + detail + ".";
+  }
   color(tab === "json" ? JSON.stringify({module:"SystemControls",views:[d]},null,2) : samples[tab]);
   get("message").textContent = "";
 }

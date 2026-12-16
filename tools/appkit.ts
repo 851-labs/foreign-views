@@ -38,6 +38,7 @@ async function main() {
   for (const f of entry.fields) {
     console.log("  " + f.name.padEnd(29) + f.type.padEnd(11) + f.owner +
       (f.minimumMacOS ? " · macOS " + f.minimumMacOS + "+" : ""));
+    if (f.adapter) console.log("    Uses " + f.adapter);
   }
   console.log("\nUse --json for skipped fields and reasons. Use --help for export examples.");
 }

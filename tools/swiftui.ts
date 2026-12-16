@@ -52,7 +52,8 @@ async function main() {
     for (const { id,call,declaration:d } of entry.forms) {
       const os = d.initializer.minimumMacOS;
       const fields = [...Object.entries(d.props), ...Object.entries(d.events)]
-        .map(([key,type]) => key + ": " + type).concat((d.slots ?? []).map(key => key + ": View"));
+        .map(([key,type]) => key + ": " + type + (d.adapters?.[key] ? " (" + d.adapters[key] + ")" : ""))
+        .concat((d.slots ?? []).map(key => key + ": View"));
       console.log("  " + id + "   " + call + (os ? "   macOS " + os + "+" : "") +
         (fields.length ? "\n                 " + fields.join(", ") : ""));
     }

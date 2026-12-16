@@ -118,3 +118,5 @@ The SDK scan found SwiftUI DatePicker and ColorPicker, but both need bindings to
 
 - **FV-47**. Let the app supply a small Swift conversion for a declared scalar. Validate input during preflight, run native conversion on the main actor and preserve the existing two-way edit sequence. A custom type should work without changing the registry or packet format.
 - **FV-48**. Exercise the mechanism on both sides with Unix milliseconds for instants and 8-bit sRGB with alpha for colors. Keep the wire representation explicit. Check actual native controls, rejected inputs, type mismatches, compiler exports and adapter parity.
+
+The [adapter contract](modules.md#convert-a-field-to-a-native-type) and [picker bindings](modules.md#bind-dates-and-colors) now cover both cases. The scan grew to 151 SwiftUI calls across 64 structs and 479 AppKit class and property pairs on both SDKs. All 453 SwiftUI examples passed a headless comparison. In [three live windows](../tools/verify-pickers.ts), an AppKit edit updated the SwiftUI controls and a SwiftUI edit reached AppKit with the same date and color.

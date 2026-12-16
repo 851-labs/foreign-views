@@ -63,8 +63,19 @@ test("labels, numeric specializations, actions, default arguments and OS guards 
   expect(layout.forms[1].declaration.props).toEqual({spacing:"number"});
 });
 
+test("picker bindings select a single integer adapter for input and edits", () => {
+  for (const [type, adapter] of [["Date", "UnixMilliseconds"], ["Color", "SwiftUIColorRGBA8"]]) {
+    const [view] = candidates([graph([["selection","selection","Binding<" + type + ">"]])]);
+    expect(view.forms[0].declaration).toMatchObject({
+      props: {selection:"integer"}, events:{onChange:"integer"},
+      bindings:{selection:"onChange"}, adapters:{selection:adapter},
+    });
+    expect(generateSwift(parseModule(manifest(view.forms[0])))).toContain(adapter + ".self");
+  }
+});
+
 test("unsupported parameters and unsafe names are never emitted as expressions", () => {
-  for (const type of ["URL","(Int) -> Void","Binding<Date>","[Int]","Binding<String?>","F()"]) {
+  for (const type of ["URL","(Int) -> Void","Binding<URL>","[Int]","Binding<String?>","F()"]) {
     const [item] = candidates([graph([["value","value",type]])]);
     expect(item.forms).toHaveLength(0);
     expect(Object.keys(item.skipped)).toHaveLength(1);

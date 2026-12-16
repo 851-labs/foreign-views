@@ -16,6 +16,7 @@ type Input = {
   props: Record<string, string>;
   events: Record<string, string>;
   bindings?: Record<string, string>;
+  adapters?: Record<string, string>;
   slots?: string[];
   initializer: { type: string; arguments: InitializerArgument[]; minimumMacOS?: string };
 };
@@ -84,7 +85,9 @@ function add(decl: Input, arg: Argument, symbol: Symbol) {
     args.push({label, action:event});
   } else {
     const binding = /^Binding<(\w+)>$/.exec(type);
-    const scalar = valueType(binding?.[1] ?? type.replace(/\?$/, ""), symbol);
+    const adapter = binding?.[1] === "Date" ? "UnixMilliseconds" :
+      binding?.[1] === "Color" ? "SwiftUIColorRGBA8" : undefined;
+    const scalar = adapter ? "integer" : valueType(binding?.[1] ?? type.replace(/\?$/, ""), symbol);
     if (!scalar) {
       if (arg.defaulted) return; // Keep Apple's default for unsupported values.
       if (arg.builder) throw Error("Builder with arguments");
@@ -96,6 +99,7 @@ function add(decl: Input, arg: Argument, symbol: Symbol) {
     // CGFloat?. The shorter form already covers an omitted spacing value.
     const optional = type.endsWith("?") && type !== "CGFloat?";
     decl.props[name] = scalar + (optional ? "?" : "");
+    if (adapter) (decl.adapters ??= Object.create(null))[name] = adapter;
     if (binding) {
       const event = "on" + upper(name) + "Change";
       (decl.bindings ??= Object.create(null))[name] = event;

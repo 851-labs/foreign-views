@@ -4,13 +4,11 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-48"></a>**FV-48 · Discover and exercise native date and color bindings** (medium) · **In progress**\
-  Use the same value conversions for SwiftUI and AppKit. Support Unix milliseconds and packed sRGB with alpha. Check SDK discovery, native round trips, accepted and rejected edits and the three renderers.
-
-The first [implementation plan](docs/native-plan.md) is complete. The open items address gaps found in the SDK scan. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
+The first [implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
 ## Shipped
 
+- [x] <a name="fv-48"></a>**FV-48 · Discover and exercise native date and color bindings**. [Picker declarations](docs/modules.md#bind-dates-and-colors) map native dates to Unix milliseconds and colors to packed sRGB. [Live checks](tools/verify-pickers.ts) verified edits both ways in three windows. SDKs 27.2 and 27.3 each accepted 151 SwiftUI calls across 64 view structs and 479 AppKit class and property pairs.
 - [x] <a name="fv-47"></a>**FV-47 · Let projects map TypeScript fields to framework types**. A [Swift value adapter](docs/modules.md#convert-a-field-to-a-native-type) maps a scalar to a platform type in generated controls. The [percentage example](packages/core/tests/fixtures/adapters) compiles under SwiftUI and AppKit. [Native tests](native/Tests/ForeignViewsNativeTests/NativeValueTests.swift) cover rejection, correction, stale edits and disposal.
 - [x] <a name="fv-49"></a>**FV-49 · Run standalone Swift checks with the same SDK as SwiftPM**. All direct Swift probes now resolve the selected macOS SDK. [Control checks](tools/verify-controls.ts), [guide code](tools/verify-docs.ts), Swatchbook and [the optimized fixture](benchmarks/native.ts) passed under Xcode SDK 27.3 with an inherited 27.2 SDKROOT.
 - [x] <a name="fv-46"></a>**FV-46 · Give generated SwiftUI controls ordered modifiers**. [Ordered modifiers](docs/modules.md#apply-swiftui-modifiers-in-order) support typed fields, actions, slots, static members and literal values. [Six live windows](tools/verify-initializers.ts) verified the resulting controls, including one named switch and a button enabled by a prop. Invalid signatures fail compilation.

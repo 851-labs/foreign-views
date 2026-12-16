@@ -5,6 +5,7 @@ const cap = (s: string) => s[0].toUpperCase() + s.slice(1);
 const titles: Record<string,string> = {
   Toggle:"Show reading progress", Stepper:"Pages read", Button:"Add bookmark", Menu:"Library",
   TextField:"Reading notes", DisclosureGroup:"Details", Label:"Reading list", GroupBox:"Favorites",
+  DatePicker:"Reading time", ColorPicker:"Bookmark color",
 };
 const literal = (name: string, type: string) => {
   if (type.startsWith("number")) return /spacing|radius|width|height|length/i.test(name) ? "12" : "0.5";
@@ -16,6 +17,8 @@ const literal = (name: string, type: string) => {
 
 function snippet({declaration: d}: Form, adapter: "ts" | "react" | "solid") {
   const sample = (name: string, type: string) =>
+    d.adapters?.[name] === "UnixMilliseconds" ? "Date.UTC(2026, 5, 21, 16, 30)" :
+    d.adapters?.[name] === "SwiftUIColorRGBA8" ? "0x186d67ff" :
     (name === "label" || name === "title") && type === "string" && titles[d.initializer.type] ?
       JSON.stringify(titles[d.initializer.type]) : literal(name,type);
   const type = d.type + (adapter === "ts" ? "View" : "");

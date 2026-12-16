@@ -1,0 +1,113 @@
+{
+  "module": "Pickers",
+  "views": [
+    {
+      "type": "SystemNSDatePicker",
+      "kind": "appkit",
+      "name": "system.nsdatepicker@1",
+      "props": {
+        "dateValue": "integer"
+      },
+      "events": {
+        "onChange": "integer"
+      },
+      "bindings": {
+        "dateValue": "onChange"
+      },
+      "adapters": {
+        "dateValue": "UnixMilliseconds"
+      },
+      "control": {
+        "type": "NSDatePicker",
+        "properties": [
+          "dateValue"
+        ]
+      }
+    },
+    {
+      "type": "SystemNSColorWell",
+      "kind": "appkit",
+      "name": "system.nscolorwell@1",
+      "props": {
+        "color": "integer"
+      },
+      "events": {
+        "onChange": "integer"
+      },
+      "bindings": {
+        "color": "onChange"
+      },
+      "adapters": {
+        "color": "AppKitColorRGBA8"
+      },
+      "control": {
+        "type": "NSColorWell",
+        "properties": [
+          "color"
+        ]
+      }
+    },
+    {
+      "type": "SystemDatePicker",
+      "kind": "swiftui",
+      "name": "system.datepicker@1",
+      "props": {
+        "title": "string",
+        "selection": "integer"
+      },
+      "events": {
+        "onChange": "integer"
+      },
+      "initializer": {
+        "type": "DatePicker",
+        "arguments": [
+          {
+            "label": "_",
+            "value": "title"
+          },
+          {
+            "label": "selection",
+            "binding": "selection"
+          }
+        ]
+      },
+      "adapters": {
+        "selection": "UnixMilliseconds"
+      },
+      "bindings": {
+        "selection": "onChange"
+      }
+    },
+    {
+      "type": "SystemColorPicker",
+      "kind": "swiftui",
+      "name": "system.colorpicker@1",
+      "props": {
+        "title": "string",
+        "selection": "integer"
+      },
+      "events": {
+        "onChange": "integer"
+      },
+      "initializer": {
+        "type": "ColorPicker",
+        "arguments": [
+          {
+            "label": "_",
+            "value": "title"
+          },
+          {
+            "label": "selection",
+            "binding": "selection"
+          }
+        ]
+      },
+      "adapters": {
+        "selection": "SwiftUIColorRGBA8"
+      },
+      "bindings": {
+        "selection": "onChange"
+      }
+    }
+  ]
+}

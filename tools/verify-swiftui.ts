@@ -15,6 +15,7 @@ import { generateTypeScript, parseModule } from "@foreign-views/core/generator";
 import { combine, scan, verify } from "./swiftui/compiler";
 import { examples } from "./swiftui/examples";
 import { manifest } from "./swiftui/signatures";
+import pickers from "../packages/core/tests/fixtures/pickers/module.json";
 
 async function cli(args: string[], fail = false) {
   const child = Bun.spawn([process.execPath, join(import.meta.dir,"swiftui.ts"), ...args], { stdout:"pipe", stderr:"pipe" });
@@ -38,6 +39,9 @@ for (const name of ["Toggle","Gauge","Text","Button","Stepper","VStack","TextEdi
 const controls = ["Stepper","Gauge","Toggle"];
 const expected = combine(controls.map(n => entries.get(n)!.forms[0]));
 assert.deepEqual(parseModule(JSON.parse(await cli([...controls, "--emit"]))), parseModule(expected));
+const selected = JSON.parse(await cli(["DatePicker","ColorPicker","--emit"]));
+assert.deepEqual(parseModule(selected).views,
+  parseModule(pickers).views.filter(view => view.kind === "swiftui"));
 const toggle = entries.get("Toggle")!.forms.find(f => f.call === "Toggle(isOn:label:)")!;
 const alt = await cli(["toggle","--emit","--form",toggle.id]);
 assert.deepEqual(parseModule(JSON.parse(alt)), parseModule(combine([toggle])));

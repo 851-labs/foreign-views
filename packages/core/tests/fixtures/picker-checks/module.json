@@ -1,0 +1,8 @@
+{
+  "module":"PickerChecks",
+  "sources":["CheckPickers.swift"],
+  "views":[{
+    "type":"CheckPickers", "name":"checks.pickers@1", "kind":"appkit",
+    "props":{"date":"integer","color":"integer"}, "events":{"onResult":"string"}
+  }]
+}

@@ -6,6 +6,7 @@ export interface Property {
   name: string;
   owner: string;
   type: ValueType;
+  adapter?: string;
   minimumMacOS?: string;
 }
 export interface Control {
@@ -24,9 +25,10 @@ function property(view: Symbol, field: Symbol): Property {
   if (!fragments.some(f => f.kind === "keyword" && f.spelling === "set")) throw Error("No public setter");
   const text = fragments.map(f => f.spelling).join("");
   const spelling = /:\s*([.\w]+)\s*\{/.exec(text)?.[1]?.replace(/^Swift\./,"");
-  const type = name === "state" && spelling === "NSControl.StateValue" ? "boolean" : types.get(spelling ?? "");
+  const adapter = spelling === "Date" ? "UnixMilliseconds" : spelling === "NSColor" ? "AppKitColorRGBA8" : undefined;
+  const type = adapter ? "integer" : name === "state" && spelling === "NSControl.StateValue" ? "boolean" : types.get(spelling ?? "");
   if (!type) throw Error("Needs a Swift adapter");
-  return {name,owner,type,...(minimumMacOS && {minimumMacOS})};
+  return {name,owner,type,...(adapter && {adapter}),...(minimumMacOS && {minimumMacOS})};
 }
 
 // Walk subclasses back to NSControl. Let the most specific declaration win,
@@ -102,10 +104,12 @@ export function declaration(entry: Control, { props=[], bind, press }: Selection
   const minimumMacOS = fields.map(f => f.minimumMacOS).filter((v):v is string => !!v)
     .sort((a,b) => version(b) - version(a))[0];
   const values = Object.fromEntries(fields.map(f => [f.name,f.type]));
+  const adapters = Object.fromEntries(fields.filter(f => f.adapter).map(f => [f.name,f.adapter!]));
   const manifest = { module:"SystemControls", views:[{
     type:"System" + entry.name, kind:"appkit", name:"system." + entry.name.toLowerCase() + "@1",
     props:values, events:bind ? {onChange:values[bind]} : press ? {onPress:"void"} : {},
     ...(bind && {bindings:{[bind]:"onChange"}}),
+    ...(Object.keys(adapters).length && {adapters}),
     control:{type:entry.name, properties:keys,...(press && {action:"onPress"}),...(minimumMacOS && {minimumMacOS})},
   }] };
   parseModule(manifest);

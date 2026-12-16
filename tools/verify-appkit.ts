@@ -8,6 +8,8 @@ import { request } from "@foreign-views/core/inspect/client";
 import { createProject } from "./create-app";
 import { checkWindow } from "./window-check";
 import { scan } from "./appkit/compiler";
+import { declaration } from "./appkit/properties";
+import pickers from "../packages/core/tests/fixtures/pickers/module.json";
 
 const index = await scan();
 const slider = index.controls.find(c => c.name === "NSSlider")!;
@@ -15,6 +17,10 @@ assert(slider.fields.some(f => f.name === "doubleValue" && f.owner === "NSContro
 assert(slider.fields.some(f => f.name === "minValue" && f.owner === "NSSlider"));
 assert.match(slider.skipped.knobThickness,/No public setter/);
 assert.match(slider.skipped.isEnabled,/reserved/);
+for (const [name,bind] of [["NSDatePicker","dateValue"],["NSColorWell","color"]]) {
+  const entry = index.controls.find(c=>c.name===name)!;
+  assert.deepEqual(declaration(entry,{bind}).views[0], pickers.views.find(v=>v.control?.type===name));
+}
 console.log("AppKit",index.sdk,"·",index.setters,"checked setters across",index.supported,"of",index.types,"control classes");
 
 const app = `import { batch, column, NSButton } from "@foreign-views/appkit";

@@ -20,7 +20,7 @@ const reserved = new Set([
   "accessibilityLabel","accessibilityHidden","translatesAutoresizingMaskIntoConstraints",
   "autoresizesSubviews","needsLayout","needsDisplay","needsUpdateConstraints","self","super",
 ]);
-const aliases = new Set(["objectValue","stringValue","integerValue","doubleValue","floatValue","intValue","state"]);
+const aliases = new Set(["objectValue","stringValue","integerValue","doubleValue","floatValue","intValue","state","dateValue","color"]);
 
 export function controlMember(name: string) {
   return /^[a-z][a-zA-Z0-9_]{0,63}$/.test(name) && !reserved.has(name) && !Object.hasOwn(Object.prototype,name);

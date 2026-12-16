@@ -127,6 +127,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
 | `bun run check:modules` | Compile local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
+| `bun run check:pickers` | Edit [date and color pickers](docs/modules.md#bind-dates-and-colors) in both AppKit and SwiftUI with plain TypeScript, React and Solid. |
 | `bun run check:controls` | Exercise [generated AppKit controls](docs/modules.md#generate-an-appkit-control), real target-action and delayed worker corrections. |
 | `bun run check:appkit` | Discover local NSControl properties and exercise four exports in a separate, relocated app. |
 | `bun run check:initializers` | Verify [SwiftUI declarations](docs/modules.md#generate-a-swiftui-initializer), availability, native actions and two-way updates in all three renderers. |
@@ -149,10 +150,10 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run bench:recycling` | Replay the same mock inbox in AppKit with [view reuse on and off](docs/recycling.md). |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
 | `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
-| `bun run build:all` | Build all twelve standalone apps in the checkout. |
+| `bun run build:all` | Build all thirteen standalone apps in the checkout. |
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |
 
-Eleven apps include Bun, their dependencies and the Swift library. Swatchbook uses a Swift executable and local scripts with JavaScriptCore. All twelve include the Foreign Views license and use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
+Twelve apps include Bun, their dependencies and the Swift library. Swatchbook uses a Swift executable and local scripts with JavaScriptCore. All thirteen include the Foreign Views license and use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
 
 ## License
 
