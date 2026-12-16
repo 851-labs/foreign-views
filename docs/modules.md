@@ -4,6 +4,29 @@ A native module adds SwiftUI views, AppKit views or controllers, or [async Swift
 
 Use an [initializer](#generate-a-swiftui-initializer) when the desired SwiftUI view takes ordinary values, bindings, actions or content. Use a [Swift implementation](#build-a-new-module) when you need custom behavior, framework-specific types or direct access to native state.
 
+## Discover SwiftUI controls
+
+Run these commands in either the SDK checkout or a new project created with `bun run create-app`.
+
+```sh
+bun run swiftui
+bun run swiftui Toggle
+bun run swiftui Stepper Gauge --emit
+bun run swiftui --json > controls.json
+```
+
+The first command lists controls. The second gives each checked call an ID and shows the TypeScript fields it needs. Choose a particular overload shape with `bun run swiftui Toggle --form <id> --emit`. Without an ID, the command selects the shortest checked form of each control, then checks the entire generated module again. Failing commands leave stdout empty.
+
+Copy the emitted JSON into a **new** `native/module.json` and add `{"modules":["./native"]}` to `foreign-views.json`. In an existing module, merge the desired entries under `views`. Start with one call per control. When using several forms of the same control, give each a distinct `type` and versioned `name`. Run `bun run modules` in your generated project, or `bun run modules Preferences` for the app below, and restart the host. The generated file exports a definition such as `SystemGauge` for JSX and a class such as `SystemGaugeView` for plain TypeScript.
+
+### What the count means
+
+The [scanner](../tools/swiftui/signatures.ts) reads public SwiftUI and SwiftUICore symbol graphs from the installed macOS SDK. It counts top-level public structs with an explicit View conformance in the graphs. It tries the required arguments and a second form with supported defaults. It specializes some generics to concrete scalar types. Several overloads may yield the same call. A single initializer may yield several calls.
+
+The [Swift check](../tools/swiftui/compiler.ts) compiles the real module contract, then type-checks the generated Swift with warnings treated as errors for a macOS 26 target. The scan removes its temporary files when it finishes. On this Mac, SDKs 27.2 and 27.3 each listed 120 view structs, 701 initializer symbols and **145 checked calls across 62 structs**. Run `bun run check:swiftui` in the SDK checkout to exercise selection, rejected labels and combined output. Your results depend on the installed SDK.
+
+These numbers measure which signatures compile. They say nothing about modifier coverage, usable values or required parent views. A label that expects a string, a child slot and an event all behave differently. A view that requires a specific environment still needs that environment. For a control that needs a date binding, a delegate or a richer type, [supply your own Swift implementation](#build-a-new-module).
+
 ## Generate a SwiftUI initializer
 
 Create `apps/Preferences/foreign-views.json` containing `{"modules":["./native"]}`. Put this declaration in `apps/Preferences/native/module.json`.

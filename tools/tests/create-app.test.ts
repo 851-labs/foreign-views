@@ -15,6 +15,8 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       expect(workspaces).toEqual(["appkit", "core", "swiftui", "metal", ...(adapter === "appkit" ? [] : [adapter])].sort());
       expect(await Bun.file(join(sdk, "LICENSE")).text()).toContain("MIT License");
       expect(await Bun.file(join(sdk, "native/Sources/ForeignViewsNative/Bridge.swift")).exists()).toBe(true);
+      expect(await Bun.file(join(sdk, "tools/swiftui/compiler.ts")).exists()).toBe(true);
+      expect(manifest.scripts.swiftui).toContain("tools/swiftui.ts");
       expect(manifest.dependencies["@foreign-views/" + adapter]).toBe("workspace:*");
       expect(manifest.scripts.build.includes("--solid")).toBe(adapter === "solid");
       expect(manifest.dependencies.react !== undefined).toBe(adapter === "react");

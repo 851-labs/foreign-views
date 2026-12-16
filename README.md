@@ -36,7 +36,7 @@ bun run dev
 
 Edit the button in `App.ts` or `App.tsx`. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
 
-To add a system control, [declare a SwiftUI initializer](docs/modules.md#generate-a-swiftui-initializer) in `native/module.json`. The generator maps your TypeScript props, actions and slots to the Swift call. Swift compiles and checks it with the rest of your app.
+Run `bun run swiftui Toggle` to [discover calls that compile with your SDK](docs/modules.md#discover-swiftui-controls). Add `--emit` to generate a declaration for `native/module.json`. The [generator](docs/modules.md#generate-a-swiftui-initializer) maps TypeScript props, bindings, actions and slots to the Swift call.
 
 ## Add TypeScript to an existing SwiftUI app
 

@@ -29,6 +29,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[]) {
     scripts: {
       dev: "swift build --package-path " + vendor + "/native && bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
       modules: "bun " + vendor + "/tools/modules.ts ./",
+      swiftui: "bun " + vendor + "/tools/swiftui.ts",
       embed: "bun " + vendor + "/tools/embed.ts",
       check: "tsc --noEmit && bun test ./tests",
       build: "bun " + vendor + "/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
@@ -77,6 +78,7 @@ async function collect(adapter: Adapter, name: string) {
   const manifestSource = await readFile(join(sdk, "native/Package.swift"), "utf8");
   files.set(vendor + "/native/Package.swift", manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
   for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/dev.ts", "tools/Icons.swift",
+                      "tools/swiftui.ts", "tools/swiftui/compiler.ts", "tools/swiftui/signatures.ts",
                       "tools/schema.ts", "tools/modules.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
   if (adapter === "react") await include("tools/refresh.ts");
   return files;
