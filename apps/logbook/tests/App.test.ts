@@ -148,3 +148,39 @@ test("native menu commands focus controls, select a level and open a file withou
     expect(ui.errors).toEqual([]);
   } finally { ui.unmount(); }
 });
+
+test("jumping to the last page and back retains a local file, search and selected record", async () => {
+  const input = { ...sample(28), name: "Fixture record" };
+  const ui = mount(App(sample(12), async () => input));
+  const root = ui.tree.root.children[0];
+  const find = (name: string) => ui.nodes().find(n => n.props.nativeType === name)!;
+  const props = (name: string) => JSON.parse(String(find(name).sent.nativeConfig));
+  function menu(text: string) {
+    const number = JSON.parse(String(root.sent.menuBar)).generation;
+    ui.dispatch([{id:root.id, event:EventID.menuCommand, text, number}]);
+  }
+  try {
+    await (find("appkit.open@1").input.onOpen as (s: string) => Promise<void>)("file");
+    ui.send(find(search.name), "native", '{"name":"onChange","value":"preview"}', 1);
+    ui.send(find(table.name), "native", '{"name":"onSelect","value":"3"}', 2);
+    menu("pages");
+    const id = "appkit.paged-table@1";
+    expect(props(id)).toMatchObject({total:1_000_000, targetRow:999_999});
+    expect(find(id).sent.nativeData).toBeUndefined();
+    ui.send(find(id), "native", '{"name":"onRequest","value":999936}', 1);
+    await Bun.sleep(1);
+    const bytes = find(id).sent.nativeData as Uint8Array;
+    expect(new DataView(bytes.buffer, bytes.byteOffset).getUint32(0, true)).toBe(64);
+    ui.send(find(id), "native", '{"name":"onSelect","value":"1000000"}', 1);
+    expect(props(editor.name).text).toContain("Expired unused thumbnails");
+    ui.send(find(search.name), "native", '{"name":"onSubmit","value":"23,453"}');
+    expect(props(id).targetRow).toBe(23452);
+    ui.send(find(search.name), "native", '{"name":"onSubmit","value":"0"}');
+    expect(props(id).targetRow).toBe(23452);
+    menu("back");
+    expect(props(table.name)).toMatchObject({ query: "preview", selection: "3" });
+    expect(props(editor.name).text).toContain("Scheduled preview generation");
+    expect(ui.nodes().some(n => String(n.sent.nativeConfig).includes("Fixture record"))).toBe(true);
+    expect(ui.errors).toEqual([]);
+  } finally { ui.unmount(); }
+});

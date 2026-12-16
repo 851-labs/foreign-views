@@ -27,6 +27,7 @@
     "siri": "bun run build.ts siri --open",
     "inspector": "bun run build.ts inspector --open",
     "inspect": "bun tools/inspect.ts",
+    "bench:paging": "NODE_ENV=production bun benchmarks/paging.ts",
     "bench:edits": "NODE_ENV=production bun benchmarks/edits.ts",
     "bench:mail:frames": "NODE_ENV=production bun benchmarks/mail/run.ts --frames",
     "bench:mail": "NODE_ENV=production bun benchmarks/mail/run.ts",

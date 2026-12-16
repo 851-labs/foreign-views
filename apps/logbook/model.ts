@@ -33,13 +33,15 @@ const examples = [
   ["Info", "Storage", "Saved document revision"],
   ["Info", "Gateway", "Accepted session"],
 ] as const;
+/** Reproduce any line independently without constructing earlier rows. */
+export function sampleRow(i: number): RecordRow {
+  const [level, source, message] = examples[i % examples.length];
+  const time = new Date(36_505_120 + i * 267).toISOString().slice(11,23);
+  return { id: String(i + 1), cells: [time, level, source, message] };
+}
 export function sample(count = maxRows): Log {
   if (!Number.isInteger(count) || count < 1 || count > maxRows) throw RangeError("Invalid sample size");
-  return { name: "Studio · sample", rows: Array.from({ length: count }, (_, i) => {
-    const [level, source, message] = examples[i % examples.length];
-    const time = new Date(36_505_120 + i * 267).toISOString().slice(11,23);
-    return { id: String(i + 1), cells: [time, level, source, message] };
-  }) };
+  return { name: "Studio · sample", rows: Array.from({ length: count }, (_, i) => sampleRow(i)) };
 }
 
 function recordFromLine(raw: string, id: string): RecordRow {

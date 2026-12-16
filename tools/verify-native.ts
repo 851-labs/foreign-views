@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { request } from "@foreign-views/core/inspect/client";
 import { checkWindow } from "./window-check";
 import { launch, NSWindow, NSButton, row, type View } from "@foreign-views/appkit";
 import { MetalView } from "@foreign-views/metal";
@@ -45,5 +46,29 @@ if (host === "appkit" || host === "swiftui") {
   await checkWindow([process.execPath, "tools/dev.ts", "logbook"], {}, async ({ commits }) => {
     assert(commits[0].nodes < 60 && commits[0].bytes > 6_000_000);
     console.log("Logbook · 100,000 records ·", commits[0].nodes, "views");
+  });
+  await checkWindow([process.execPath, "tools/dev.ts", "logbook", "--inspect"], {
+    env: { FOREIGN_VIEWS_LOGBOOK_PAGED: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1", FOREIGN_VIEWS_INSPECT_LABELS: "1" },
+  }, async ({ pid, commits, until }) => {
+    const loads = (start: number) => commits.slice(start).filter(c => c.bytes > 4_500).length;
+    const press = async (button: string) => {
+      const { nodes } = await request(pid, { cmd: "tree" });
+      const target = nodes.find(node => node.label === button);
+      assert(target, "No " + button + " button");
+      const n = commits.length;
+      await request(pid, { cmd: "press", id: target.id });
+      return n;
+    };
+    await until(() => loads(1) >= 2, "last page and neighbor");
+    assert(commits.reduce((sum, c) => sum + c.bytes, 0) < 40_000);
+    for (const [button, pages] of [["First",2], ["Middle",3], ["Last",2]] as const) {
+      const start = await press(button);
+      await until(() => loads(start) >= pages && commits.slice(start).some(c => c.commands >= 5), button + " selection");
+      assert(commits.slice(start).every(c => c.bytes < 25_000));
+    }
+    const n = await press("Back to logs");
+    await until(() => commits.slice(n).some(c => c.bytes > 6_000_000), "return to full search");
+    assert.equal((await request(pid, { cmd: "info" })).errors, 0);
+    console.log("Logbook · 1,000,000 records · first, middle, last, return to search");
   });
 }

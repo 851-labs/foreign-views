@@ -51,7 +51,7 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 | App | Build and open | Things to try |
 | --- | --- | --- |
 | [Scope](docs/hybrid.md) | `bun run scope` | Rotate a Metal knot, choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
-| [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 generated entries, navigate by keyboard or open a local log with ⌘O. |
+| [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 entries, open a log with ⌘O or browse [one million rows](docs/appkit.md#paging-on-demand) with ⇧⌘M. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
 | [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Swap the [message list](docs/mail-table.md) between SwiftUI and AppKit, search, archive, undo or save a draft. |
 | [Siri Demo](apps/siri/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
@@ -113,6 +113,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |
+| `bun run bench:paging` | Compare the native table’s full snapshot with on-demand reads at 100,000 and 1,000,000 rows. |
 | `bun run bench:edits` | Measure [keyed table updates](docs/appkit.md#edit-by-key) at 100 to 100,000 rows. |
 | `bun run bench:mail` | Compare [Mail’s table](docs/mail-table.md) under AppKit and SwiftUI parents with a real Bun worker. |
 | `bun run bench:mail:frames` | [Measure visible changes](docs/mail-performance.md) by sampling the benchmark’s own window on an active display. |

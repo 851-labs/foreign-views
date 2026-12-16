@@ -2,6 +2,7 @@ import {
   batch, column, createHotState, onHotDispose, row, NSButton, NSDivider, NSImageView, NSSearchField, NSSegmentedControl,
   NSSpacer, NSSplitView, NSTableView, NSTextField, NSTextView, OpenFileButton, type MenuBar, type WindowOptions,
 } from "@foreign-views/appkit";
+import { browsePages } from "./pages";
 import { detail, readLog, sample, type Level, type Log } from "./model";
 
 export const windowOptions: WindowOptions = {
@@ -13,11 +14,31 @@ const panel = 0x242629;
 const count = new Intl.NumberFormat("en-US");
 const scopes = ["All", "Error", "Warning", "Info", "Debug"] as const;
 
-export default function App(initial = sample(), load = readLog) {
+export default function App(initial?: Log, load = readLog) {
   const state = createHotState("logbook/view", {
-    file: undefined as Log | undefined, id: initial.rows[5]?.id ?? initial.rows[0]?.id, query: "", scope: 0,
+    file: undefined as Log | undefined, id: initial?.rows[5]?.id ?? initial?.rows[0]?.id ?? "6", query: "", scope: 0,
   }).value;
-  let log = state.file ?? initial;
+  const pages = createHotState("logbook/pages", { open: !initial && process.env.FOREIGN_VIEWS_LOGBOOK_PAGED === "1", index: 999_999 }).value;
+  const root = column([]);
+  let cancel: (() => void) | undefined;
+  onHotDispose(() => cancel?.());
+  function library() {
+    pages.open = false;
+    cancel = showLibrary(root, state, initial, load, paged);
+  }
+  function paged() {
+    cancel?.();
+    pages.open = true;
+    browsePages(root, pages, library);
+  }
+  if (pages.open) paged();
+  else library();
+  return root;
+}
+
+function showLibrary(root: ReturnType<typeof column>, state: { file?: Log; id: string; query: string; scope: number },
+                     initial: Log | undefined, load: typeof readLog, paged: () => void) {
+  let log = state.file ?? initial ?? sample();
   let index = new Map(log.rows.map(row => [row.id, row]));
   const selected = index.get(state.id) ?? log.rows[0];
   const name = new NSTextField({ text: log.name, secondary: true, size: 12, truncate: true });
@@ -94,7 +115,6 @@ export default function App(initial = sample(), load = readLog) {
     });
   }
   let ticket = 0;
-  onHotDispose(() => { ticket++; });
   const open = new OpenFileButton({
     title: "Open…", symbol: "folder", layout: { help: "Open a UTF-8 log or JSON Lines file (⌘O)" },
     async onOpen(path) {
@@ -115,6 +135,7 @@ export default function App(initial = sample(), load = readLog) {
       { title: "File", items: [
         { id: "open", title: "Open Log…", shortcut: "o", onPress: () => open.choose() },
         { id: "sample", title: "Load Sample", onPress: loadSample },
+        { id: "pages", title: "Browse Million-Row Sample", shortcut: "shift+m", onPress: paged },
       ] },
       { title: "View", items: [
         { id: "find", title: "Search Entries", shortcut: "f", onPress: () => query.focus() },
@@ -148,7 +169,7 @@ export default function App(initial = sample(), load = readLog) {
   ], { background: panel, layout: { minWidth: 264 } });
   showCount(log.rows.length);
   show(selected?.id ?? "");
-  const root = column([
+  root.setChildren([
     toolbar, new NSDivider(),
     new NSSplitView([
       column([filterBar, new NSDivider(), table], { layout: { minWidth: 403 } }), inspector,
@@ -156,6 +177,7 @@ export default function App(initial = sample(), load = readLog) {
     new NSDivider(),
     row([status, new NSSpacer(), new NSTextField({ text: "↑ ↓  Navigate     ⌘O  Open file", size: 11, secondary: true })],
       { horizontalInset: 16, layout: { height: 30 } }),
-  ], { menuBar: commands() });
-  return root;
+  ]);
+  root.set({ menuBar: commands() });
+  return () => { ticket++; };
 }

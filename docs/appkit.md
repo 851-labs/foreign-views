@@ -105,6 +105,55 @@ AppKit reuses rows by default. Pass `reuse: false` for comparison. The [recyclin
 
 The memory cost of the snapshot, decoded strings and index scales with the data. The mounted view tree does not. [Tests](../apps/logbook/tests/App.test.ts) load 100,000 records and check that filtering and selection leave the binary dataset alone.
 
+## Paging on demand
+
+In Logbook, press ⇧⌘M or choose **File → Browse Million-Row Sample**. Jump to First, Middle or Last. Use ⌘L to enter a line number. The footer counts rows read, including prefetches and revisits. Choose **Back to logs** to restore the previous log, filter and selection.
+
+![Logbook showing the millionth row after reading two pages](media/logbook-paged-window.jpg)
+
+For a cold start in this mode run `FOREIGN_VIEWS_LOGBOOK_PAGED=1 bun run dev logbook`. To try the minimal case, save this as `Pages.ts` in the checkout and run `bun run dev Pages.ts`.
+
+```ts
+import { PagedRows, PagedTableView } from "@foreign-views/appkit";
+
+export const windowOptions = { title: "Pages", width: 480, height: 370 };
+
+export default function App() {
+  const rows = new PagedRows({
+    columns: [{ title: "Entry", width: 420 }],
+    total: 1_000_000, pageSize: 256,
+    read({ start, count }) {
+      return Array.from({ length: count }, (_, i) => ({
+        id: String(start + i), cells: ["Entry " + (start + i + 1)],
+      }));
+    },
+  });
+  return new PagedTableView(rows, { targetRow: 999_999 });
+}
+```
+
+Pick one [PagedRows](../packages/appkit/paged.ts) instance per table. The reader is called with `{ start, count, signal }`. Return exactly `count` entries, synchronously or as a promise, in the order requested. Use unique, stable string IDs. A final page can be short. Pass `signal` to abortable I/O. A jump cancels a superseded read, and a late completion is ignored even when the underlying operation cannot be cancelled.
+
+- A page holds 128–1,024 rows and up to 4 MiB of packed data. The default is 256 rows. The table supports up to one million rows. It uses the same cell formatting as the full snapshot.
+- AppKit asks for missing visible data first, then the adjacent pages. The cache has room for six visible pages and two neighbors. A placeholder is a real reusable cell. The host fills its existing text field when the data arrives. A pending selection emits its stable key only after the row is available.
+- `table.reveal(index)` selects a zero-based position. `table.focus()` requests keyboard focus. Implement `onError(error, request)` on the data source to explain a failed page. It remains marked **Unavailable** until a retry, eviction or reload. Call `table.retry()` to retry.
+- To filter or sort, query your backing store and call `rows.reload(newTotal, newReader)`. This starts a fresh revision and invalidates prior requests. The normal `NSTableView` snapshot is useful when full-text search and fine-grained edits should run entirely on the Mac.
+- With React or Solid, use `nativeComponent(pagedTable)`. Pass the snapshot from `rows.get` and subscribe with `rows.subscribe`. [Tests](../packages/appkit/tests/paged.test.tsx) show React’s `useSyncExternalStore` and Solid’s signal with cleanup.
+
+### What changed in the benchmark
+
+Run `bun run bench:paging`. The [Bun driver](../benchmarks/paging.ts) and [optimized AppKit fixture](../benchmarks/paging.swift) use the same four Logbook columns, cell strings and 780 × 441 point window. Six new native processes per case ran in rotating order on an Apple M4 Max, macOS 27.2.1, Bun 1.4.5.
+
+| Data source | Rows | Initial bytes including prefetch | Initial native apply and layout | Native memory increase | Bytes across 12 positions |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Full snapshot | 100,000 | 7,062,847 | 83.95 ms | 63.04 MiB | 7,062,847 |
+| Paged | 100,000 | 35,905 | 30.04 ms | 9.95 MiB | 294,484 |
+| Paged | 1,000,000 | 35,908 | 29.92 ms | 9.66 MiB | 282,333 |
+
+Values are medians. Time sums native packet application, layout and submission through the first viewport and its prefetch. The test excludes data generation, worker transport, disk or network reads, and display scanout. Memory is the highest sampled change in native process physical footprint over an empty window. It excludes Bun. Raw runs are in `.build/bench/paging.json`.
+
+At a million rows, the table mounted with 278 bytes. Over the full sequence it loaded 17 pages and held at most 768 rows in the native cache. The driver checked 190 visible row positions per run, including partial rows. The full snapshot needs no further data for any of these jumps. A slower data source will make the paged placeholders visible for longer.
+
 ## Edit by key
 
 ```ts

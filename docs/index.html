@@ -330,6 +330,26 @@ export default function Inbox() {
         <p>A binary snapshot supplies the native data source. Scrolling, cell reuse and keyboard navigation all stay in AppKit. Use <code>query</code> for native search, <code>reveal(key)</code> to scroll to a match, <code>updateRows</code> for edits and <code>replaceRows</code> for a new set or order. Keys must be unique, stable NFC strings.</p>
         <p>In JSX use <code>nativeComponent(table)</code> and the same AppKit data format. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/appkit/tests/adapters.test.tsx">three-renderer test</a> or explore <a href="#logbook">Logbook</a>.</p>
 
+        <h2 id="native-pages">Paging on demand</h2>
+        <p>Start a table on its last line without creating a million JavaScript objects. Save this as <code>Pages.ts</code>, then run <code>bun run dev Pages.ts</code>.</p>
+        <pre data-file="Pages.ts"><code>import { PagedRows, PagedTableView } from "@foreign-views/appkit";
+
+export const windowOptions = { title: "Pages", width: 480, height: 370 };
+
+export default function App() {
+  const rows = new PagedRows({
+    columns: [{ title: "Entry", width: 420 }],
+    total: 1_000_000, pageSize: 256,
+    read({ start, count }) {
+      return Array.from({ length: count }, (_, i) =&gt; ({
+        id: String(start + i), cells: ["Entry " + (start + i + 1)],
+      }));
+    },
+  });
+  return new PagedTableView(rows, { targetRow: 999_999 });
+}</code></pre>
+        <p>AppKit reuses cells. It requests missing pages for the viewport, followed by one neighbor on each side. Return exactly <code>count</code> rows, in order, with stable IDs. For network or file reads, pass the request’s <code>signal</code> through to your loader. Calling <code>rows.reload()</code> cancels old work. Use <code>table.retry()</code> to retry failed pages.</p>
+        <p>Try <strong>File → Browse Million-Row Sample</strong> in <a href="#logbook">Logbook</a>. The original mode keeps the full set locally for fast filtering. The <a href="https://github.com/851-labs/foreign-views/blob/main/docs/appkit.md#paging-on-demand">paging benchmark</a> compares the same four columns in both.</p>
         <h2 id="text-edits">Text edits &amp; selection</h2>
         <p><code>NSSearchField</code> and <code>NSTextView</code> keep input method composition and selection on the Mac. The worker receives <code>onChange(value, edit)</code> after a committed change. If more typing arrives before a reply, the control ignores that older revision.</p>
         <p>After asynchronous work, check <code>edit.isCurrent()</code> before applying results. A later edit, explicit reset or unmount makes the result stale. Use <code>field.replace("")</code> for a deliberate reset, or change the integer <code>reset</code> prop in JSX.</p>
@@ -452,6 +472,8 @@ export default function Draft() {
         <p>Explore 100,000 synthetic records in a window built entirely with AppKit. Filter by level, type a query and move through the results with the arrow keys. Press <kbd>⌘ O</kbd> to open your own UTF-8 log or JSON Lines file. The app reads it locally.</p>
         <figure data-app="Logbook"><img src="media/logbook-window.jpg" alt="AppKit toolbar, filtered log table and a selected record in the detail reader" width="1800" height="1086" loading="lazy"></figure>
         <pre><code>bun run logbook</code></pre>
+        <p>Press <kbd>⇧ ⌘ M</kbd> to try a million rows. Use First, Middle and Last, or press <kbd>⌘ L</kbd> to enter a line number. The footer tracks how many rows the app has read. Choose Back to logs to restore your search.</p>
+        <figure data-app="Logbook"><img src="media/logbook-paged-window.jpg" alt="The millionth record in Logbook is selected. Only 320 records have been read." width="1800" height="1086" loading="lazy"></figure>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/logbook/App.ts">TypeScript view</a> · <a href="#native-table">Table example</a> · <a href="#text-edits">Native editing</a></p>
         <h2 id="scope">Scope</h2>
         <p>Rotate the Metal knot, choose a preset and change the ribbon width. Press Space to pause. Click the speedometer for a SwiftUI popover and the swatch for an AppKit color well. Press <kbd>⌘ 0</kbd> to center the camera or <kbd>⇧ ⌘ S</kbd> to save a PNG.</p>

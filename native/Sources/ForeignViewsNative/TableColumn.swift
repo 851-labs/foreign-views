@@ -1,5 +1,15 @@
 import AppKit
 
+/// Semantic colors add meaning to log levels, but an emphasized selection
+/// needs the system's contrasting foreground. Re-evaluate it on cell reuse.
+@MainActor private final class ValueCell: NSTableCellView {
+    var normalColor: NSColor = .labelColor { didSet { updateColor() } }
+    override var backgroundStyle: NSView.BackgroundStyle { didSet { updateColor() } }
+    private func updateColor() {
+        textField?.textColor = backgroundStyle == .emphasized ? .alternateSelectedControlTextColor : normalColor
+    }
+}
+
 struct TableColumn: Decodable, Equatable {
     let title: String
     let width: CGFloat
@@ -31,11 +41,11 @@ extension TableColumn {
 
     @MainActor func cell(in tableView: NSTableView, id: NSUserInterfaceItemIdentifier,
                          value: String, reuse: Bool = true, created: () -> Void = {}) -> NSTableCellView {
-        let cell: NSTableCellView
-        if reuse, let old = tableView.makeView(withIdentifier: id, owner: nil) as? NSTableCellView {
+        let cell: ValueCell
+        if reuse, let old = tableView.makeView(withIdentifier: id, owner: nil) as? ValueCell {
             cell = old
         } else {
-            cell = NSTableCellView()
+            cell = ValueCell()
             if reuse { cell.identifier = id }
             let field = NSTextField(labelWithString: "")
             field.translatesAutoresizingMaskIntoConstraints = false
@@ -50,11 +60,15 @@ extension TableColumn {
             ])
             created()
         }
-        let field = cell.textField!
+        update(value: value, in: cell)
+        return cell
+    }
+
+    @MainActor func update(value: String, in view: Any?) {
+        guard let cell = view as? ValueCell, let field = cell.textField else { return }
         let weight: NSFont.Weight = self.bold == true ? .semibold : .regular
         field.font = self.mono == true ? .monospacedSystemFont(ofSize: 12, weight: weight) : .systemFont(ofSize: 13, weight: weight)
         field.stringValue = value
-        field.textColor = self.colors?[value].map(NSColor.init(fvRGB:)) ?? (self.secondary == true ? .secondaryLabelColor : .labelColor)
-        return cell
+        cell.normalColor = self.colors?[value].map(NSColor.init(fvRGB:)) ?? (self.secondary == true ? .secondaryLabelColor : .labelColor)
     }
 }

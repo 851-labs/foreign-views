@@ -153,10 +153,12 @@ import ForeignViewsModules
                 TableColumn.install(columns, in: table)
             }
         }
-        table.rowHeight = o.rowHeight ?? 28
+        if old == nil || old?.rowHeight != o.rowHeight { table.rowHeight = o.rowHeight ?? 28 }
         if o.header == false { table.headerView = nil }
         else if table.headerView == nil { table.headerView = NSTableHeaderView() }
-        table.usesAlternatingRowBackgroundColors = o.alternating ?? true
+        if old == nil || old?.alternating != o.alternating {
+            table.usesAlternatingRowBackgroundColors = o.alternating ?? true
+        }
         if reset {
             table.deselectAll(nil)
             table.reloadData()
@@ -191,8 +193,15 @@ import ForeignViewsModules
     }
 
     private func reloadPage(_ start: Int, _ o: Options) {
-        let rows = IndexSet(integersIn: start..<min(o.total, start + o.pageSize))
-        table.reloadData(forRowIndexes: rows, columnIndexes: IndexSet(integersIn: columns.indices))
+        // A prefetched page often has no views at all. Include any retained
+        // offscreen row views as well as the partially visible edge rows.
+        let page = start..<min(o.total, start + o.pageSize)
+        table.enumerateAvailableRowViews { [self] row, index in
+            guard page.contains(index) else { return }
+            for (col, spec) in columns.enumerated() {
+                spec.update(value: cellText(index, col, o), in: row.view(atColumn: col))
+            }
+        }
     }
 
     private func page(_ row: Int) -> (TableRecords, Int)? {
@@ -210,14 +219,13 @@ import ForeignViewsModules
     func tableView(_ tableView: NSTableView, viewFor column: NSTableColumn?, row: Int) -> NSView? {
         guard let id = column?.identifier, let col = Int(id.rawValue.dropFirst()), columns.indices.contains(col),
               let o = options else { return nil }
-        let value: String
-        if let (records, index) = page(row) {
-            value = records.cells[index * columns.count + col]
-        } else {
-            let message = failed.contains(row - row % o.pageSize) ? "Unavailable" : "Loading…"
-            value = col == 0 ? message : ""
-        }
-        return columns[col].cell(in: tableView, id: id, value: value)
+        return columns[col].cell(in: tableView, id: id, value: cellText(row, col, o))
+    }
+
+    private func cellText(_ row: Int, _ col: Int, _ o: Options) -> String {
+        if let (records, index) = page(row) { return records.cells[index * columns.count + col] }
+        guard col == 0 else { return "" }
+        return failed.contains(row - row % o.pageSize) ? "Unavailable" : "Loading…"
     }
 
     private func publishSelection() {
