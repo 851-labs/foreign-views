@@ -27,7 +27,7 @@ struct ActionScene: View {
         guard task == nil else { return }
         task = Task { [weak self] in
             guard let self else { return }
-            let result = await run()
+            let result = phase == -1 ? await reading() : await run()
             if !Task.isCancelled { events.onResult(result) }
         }
     }
@@ -71,6 +71,45 @@ struct ActionScene: View {
         let raw: Any? = button("Notifications")?.accessibilityValue?()
         return (raw as? NSNumber)?.boolValue == enabled &&
             controls.contains { title($0) == (enabled ? "Enabled" : "Disabled") }
+    }
+
+    private func inventory() -> String {
+        controls.map { node in
+            let value: Any? = node.accessibilityValue?()
+            return (node.accessibilityRole?()?.rawValue ?? "?") + " " + title(node) + " " + String(describing: value)
+        }.joined(separator:" / ")
+    }
+
+    private func reading() async -> String {
+        guard await wait({ button("Show pages left") != nil && button("Read to page 58") != nil }) else {
+            return inventory()
+        }
+        func gauge(_ page: Double) -> Bool {
+            let element = controls.first(where: { title($0) == "Reading progress" })
+            let value: Any? = element?.accessibilityValue?()
+            guard let progress = value as? NSNumber else { return false }
+            return abs(progress.doubleValue - page / 120) < 0.001
+        }
+        guard gauge(48) else { return "initial gauge" }
+        // Advance the backing control through target-action. The native
+        // arrow cells expose no reliable in-process accessibility press.
+        func find(_ node: NSView) -> NSStepper? {
+            if let stepper = node as? NSStepper { return stepper }
+            for child in node.subviews { if let hit = find(child) { return hit } }
+            return nil
+        }
+        guard let root = view.window?.contentView, let stepper = find(root) else { return "missing NSStepper" }
+        stepper.doubleValue += stepper.increment
+        guard stepper.sendAction(stepper.action, to: stepper.target) else { return "increment" }
+        guard await wait({ button("Read to page 59") != nil && gauge(49) }),
+              button("Show pages left")?.accessibilityPerformPress?() == true,
+              await wait({ controls.contains(where: { title($0) == "71 left" }) }) else {
+            print("[reading] after toggle " + inventory())
+            return "binding"
+        }
+        guard button("Start over")?.accessibilityPerformPress?() == true,
+              await wait({ button("Read to page 10") != nil && gauge(0) }) else { return "reset" }
+        return "verified"
     }
 
     private func run() async -> String {

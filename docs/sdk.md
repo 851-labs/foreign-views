@@ -362,3 +362,23 @@ Close the development window, run `bun run build` and open `dist/MyCounter.app`.
 The project carries a source snapshot in `vendor/foreign-views`, including the MIT license, native runtime, build tools, common packages and selected renderer. Commit the snapshot and your own lockfile. No path back to the SDK checkout is required. SDK changes in the original repository do not propagate automatically. To adopt a newer version, generate a sibling project, review the changes to the vendor directory and manifests, and rerun the checks.
 
 In the SDK checkout, `bun run check:projects` [moves all three templates](../tools/verify-projects.ts) out of their creation directories. It checks a button press, a real edit, and a second press in the same window. It verifies each standalone bundle’s signature and launches it after removing the temporary source project.
+
+### Try generated SwiftUI controls
+
+```sh
+bun run create-app ../Reading --swiftui
+cd ../Reading
+bun install --ignore-scripts
+bun run check
+bun run dev
+```
+
+Add `--react` or `--solid` on the first line for JSX. The plain TypeScript version uses the imperative API and requests a SwiftUI window. All three use the same [declaration](../tools/reading-module.json) and bundle their own SDK. No handwritten Swift source is required in the app.
+
+![The reading tracker with a gauge, page stepper and toggle](media/reading-window.jpg)
+
+Use the Stepper to turn a page, check **Show pages left** or press Return to advance by ten. Click **Start over** to return to zero. The app remembers the page during a live edit. Closing the window ends the session. The [template](../tools/reading.ts) includes a test for both page limits, the binding values and the gauge.
+
+Run `bun run swiftui Stepper Gauge Toggle --emit` in the project to see the definitions on your Mac. The starter includes a pinned copy so app creation itself needs no SDK scan. Edit the declarations in `native/module.json` and run `bun run modules` to regenerate the TypeScript bindings. Restart the app to rebuild the linked Swift implementation. See [discovery and the offline catalog](modules.md#discover-swiftui-controls).
+
+In the SDK checkout, `bun run check:swiftui-projects` checks each project after moving it to a new path. It regenerates bindings, runs the app tests, changes a button label in a running window, checks the retained page, verifies the local signature and launches the app after deleting the temporary project.

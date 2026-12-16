@@ -1,0 +1,86 @@
+{
+  "module": "SystemControls",
+  "views": [
+    {
+      "type": "SystemStepper",
+      "kind": "swiftui",
+      "name": "system.stepper@1",
+      "props": {
+        "title": "string",
+        "value": "integer"
+      },
+      "events": {
+        "onChange": "integer"
+      },
+      "initializer": {
+        "type": "Stepper",
+        "arguments": [
+          {
+            "label": "_",
+            "value": "title"
+          },
+          {
+            "label": "value",
+            "binding": "value"
+          }
+        ]
+      },
+      "bindings": {
+        "value": "onChange"
+      }
+    },
+    {
+      "type": "SystemGauge",
+      "kind": "swiftui",
+      "name": "system.gauge@1",
+      "props": {
+        "value": "number"
+      },
+      "events": {},
+      "initializer": {
+        "type": "Gauge",
+        "arguments": [
+          {
+            "label": "value",
+            "value": "value"
+          },
+          {
+            "label": "label",
+            "slot": "label"
+          }
+        ]
+      },
+      "slots": [
+        "label"
+      ]
+    },
+    {
+      "type": "SystemToggle",
+      "kind": "swiftui",
+      "name": "system.toggle@1",
+      "props": {
+        "title": "string",
+        "isOn": "boolean"
+      },
+      "events": {
+        "onChange": "boolean"
+      },
+      "initializer": {
+        "type": "Toggle",
+        "arguments": [
+          {
+            "label": "_",
+            "value": "title"
+          },
+          {
+            "label": "isOn",
+            "binding": "isOn"
+          }
+        ]
+      },
+      "bindings": {
+        "isOn": "onChange"
+      }
+    }
+  ]
+}

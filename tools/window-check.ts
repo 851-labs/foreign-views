@@ -5,7 +5,7 @@ import type { CommitStats } from "@foreign-views/core";
 
 export async function checkWindow(
   command: string[],
-  options: { cwd?: string; env?: Record<string, string>; expectedRejections?: number },
+  options: { cwd?: string; env?: Record<string, string>; expectedRejections?: number; startupTimeout?: number },
   test: (app: { pid: number; commits: CommitStats[]; until: (predicate: () => boolean, label: string) => Promise<void> }) => Promise<void>,
 ) {
   const child = Bun.spawn(command, {
@@ -29,7 +29,7 @@ export async function checkWindow(
     read(child.stderr, text => stderr += text),
   ];
   async function until(predicate: () => boolean, label: string) {
-    const deadline = performance.now() + 15_000;
+    const deadline = performance.now() + (commits.length ? 15_000 : options.startupTimeout ?? 15_000);
     while (!predicate()) {
       if (child.exitCode != null || performance.now() >= deadline) throw Error("Failed " + label);
       await Bun.sleep(35);

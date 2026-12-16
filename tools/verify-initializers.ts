@@ -5,6 +5,8 @@ import { generateSwift, parseModule } from "@foreign-views/core/generator";
 import { request } from "@foreign-views/core/inspect/client";
 import { bindings, buildModules } from "./modules";
 import { checkWindow } from "./window-check";
+import { reading } from "./reading";
+import readingModule from "./reading-module.json";
 
 const common = `
 import { nativeCapabilities, supportsNativeView } from "@foreign-views/core";
@@ -76,13 +78,47 @@ export default function App() {
 `;
 }
 
+function testReader(adapter: "appkit" | "react" | "solid") {
+  const start = `import Reader, { windowOptions as options } from "./Book-${adapter}";
+import * as api from "./foreign-views.generated";
+export const windowOptions = {
+  ...options, height:410, requires: options.requires.filter(view => view !== api.FutureControl),
+};
+`;
+  if (adapter === "appkit") return start + `
+import { Button, VStack } from "@foreign-views/swiftui";
+export default function App() {
+  const status = new Button({label:"Waiting",disabled:true,onPress() {}});
+  const probe = new api.ActionChecksView({phase:-1, layout:{height:1}, onResult: label => status.set({label})});
+  return new api.ActionSceneView({},[new VStack([status, Reader(), probe])]);
+}
+`;
+  const solid = adapter === "solid";
+  return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + start + `
+import { Button, VStack, nativeComponent } from "@foreign-views/${adapter}";
+import { ${solid ? "createSignal" : "useState"} as state } from "${solid ? "solid-js" : "react"}";
+const Scene = nativeComponent(api.ActionScene);
+const Probe = nativeComponent(api.ActionChecks);
+export default function App() {
+  const [label,setLabel] = state("Waiting");
+  return <Scene><VStack>
+    <Button label={${solid ? "label()" : "label"}} disabled onPress={() => {}} />
+    <Reader />
+    <Probe phase={-1} layout={{height:1}} onResult={setLabel} />
+  </VStack></Scene>;
+}
+`;
+}
+
 await mkdir(".build", { recursive:true });
 const dir = await mkdtemp(resolve(".build/initializers-"));
 const file = (path: string) => join(dir,path);
 try {
   const fixtures = "../../packages/core/tests/fixtures/";
   const controls = fixtures + "initializers";
-  await writeFile(file("foreign-views.json"), JSON.stringify({ modules:[controls, fixtures + "actions"] }));
+  await mkdir(file("reading"));
+  await writeFile(file("reading/module.json"), JSON.stringify({...readingModule,module:"ReadingControls"}));
+  await writeFile(file("foreign-views.json"), JSON.stringify({ modules:[controls, fixtures + "actions", "./reading"] }));
   await bindings(dir, false);
   await buildModules(dir, "debug");
 
@@ -96,7 +132,12 @@ try {
   const diagnostics = await new Response(swift.stderr).text();
   assert.notEqual(await swift.exited, 0, "An invalid Toggle initializer should not compile");
   assert.match(diagnostics, /incorrectArgument/);
-  const entries = { "App.ts":imperative, "React.tsx":jsx(false), "Solid.tsx":jsx(true) };
+  const entries: Record<string,string> = { "App.ts":imperative, "React.tsx":jsx(false), "Solid.tsx":jsx(true) };
+  for (const adapter of ["appkit","react","solid"] as const) {
+    const suffix = adapter === "appkit" ? ".ts" : ".tsx";
+    await writeFile(file("Book-" + adapter + suffix),reading(adapter,"Reader")["App" + suffix]);
+    entries["Reader-" + adapter + suffix] = testReader(adapter);
+  }
   for (const [name, source] of Object.entries(entries)) await writeFile(file(name), source);
   const config = file("tsconfig.json");
   await writeFile(config, JSON.stringify({
@@ -117,7 +158,8 @@ try {
         assert.equal((await request(pid, {cmd:"info"})).errors, 0);
         assert(commits.length >= 4);
         assert(commits.every(c => c.nodes === commits[0].nodes));
-        console.log(name, "· manifest-only SwiftUI · native Toggle and Button · DisclosureGroup label updated · availability verified");
+        console.log(name, name.startsWith("Reader-") ? "· live Stepper, Toggle and reset" :
+          "· manifest-only SwiftUI · native Toggle and Button · DisclosureGroup label updated · availability verified");
       });
   }
 } finally {

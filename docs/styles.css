@@ -142,6 +142,8 @@ th:first-child, td:first-child { text-align: left; }
 figure { margin: 24px 0; }
 figure img { display: block; width: 100%; height: auto; border-radius: 1.5% / 2.25%; }
 figure button { display: block; width: 100%; cursor: zoom-in; border-radius: 1.5% / 2.25%; }
+figure[data-app=Reading] { max-width: 460px; }
+figure[data-app=Reading] :is(button, img) { border-radius: 3.5% / 5%; }
 figure[data-app=Pulse] :is(button, img) { border-radius: 2% / 3.7%; }
 .references { font-size: 15px; word-spacing: .15em; }
 .references a { word-spacing: normal; }

@@ -8,7 +8,7 @@ const base = await Bun.file(resolve(sdk, "package.json")).json();
 const versions: Record<string, string> = { ...base.dependencies, ...base.devDependencies };
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
-function manifest(name: string, adapter: Adapter, workspaces: string[]) {
+function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui: boolean) {
   const ts = adapter === "appkit";
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {};
@@ -27,7 +27,8 @@ function manifest(name: string, adapter: Adapter, workspaces: string[]) {
   return {
     name: name.toLowerCase(), private: true, type: "module",
     scripts: {
-      dev: "swift build --package-path " + vendor + "/native && bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
+      dev: (swiftui ? "" : "swift build --package-path " + vendor + "/native && ") +
+        "bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
       modules: "bun " + vendor + "/tools/modules.ts ./",
       swiftui: "bun " + vendor + "/tools/swiftui.ts",
       embed: "bun " + vendor + "/tools/embed.ts",
@@ -40,11 +41,11 @@ function manifest(name: string, adapter: Adapter, workspaces: string[]) {
 
 // Copy only SDK sources into a project. No dependency cache, other apps,
 // absolute symlinks, Git history or native build products move with it.
-async function collect(adapter: Adapter, name: string) {
+async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   const packages = ["core", "appkit", "swiftui", "metal"];
   if (adapter !== "appkit") packages.push(adapter);
-  const files = new Map<string, string>(Object.entries(starter(adapter, name)));
-  files.set("package.json", json(manifest(name, adapter, packages)));
+  const files = new Map<string, string>(Object.entries(starter(adapter, name, swiftui)));
+  files.set("package.json", json(manifest(name, adapter, packages, swiftui)));
   files.set("tsconfig.json", json({
     compilerOptions: {
       target: "ESNext", lib: ["ESNext"], module: "Preserve", moduleResolution: "Bundler",
@@ -85,13 +86,13 @@ async function collect(adapter: Adapter, name: string) {
   return files;
 }
 
-export async function createProject(path: string, adapter: Adapter) {
+export async function createProject(path: string, adapter: Adapter, { swiftui = false } = {}) {
   if (!["appkit", "react", "solid"].includes(adapter)) throw Error("Expected appkit, react or solid");
   const dir = resolve(path);
   const name = basename(dir);
   if (!/^[A-Za-z][A-Za-z0-9-]{0,79}$/.test(name))
     throw Error("Choose a name starting with a letter and containing up to 80 letters, digits or hyphens");
-  const files = await collect(adapter, name);
+  const files = await collect(adapter, name, swiftui);
   await mkdir(dirname(dir), { recursive: true });
   try { await mkdir(dir); }
   catch (error) {
@@ -107,12 +108,14 @@ export async function createProject(path: string, adapter: Adapter) {
 }
 
 if (import.meta.main) {
-  const [folder, choice = "--appkit", ...extra] = process.argv.slice(2);
-  const usage = "bun run create-app <new-directory> [--appkit | --react | --solid]";
+  const [folder, ...options] = process.argv.slice(2);
+  const [choice = "--appkit", ...extra] = options.filter(arg => arg !== "--swiftui");
+  const usage = "bun run create-app <new-directory> [--appkit | --react | --solid] [--swiftui]";
   if (folder === "--help") console.log(usage);
   else {
-    if (!folder || folder.startsWith("-") || extra.length || !/^--(appkit|react|solid)$/.test(choice)) throw Error(usage);
-    const dir = await createProject(folder, choice.slice(2) as Adapter);
+    if (!folder || folder.startsWith("-") || extra.length || new Set(options).size !== options.length ||
+        !/^--(appkit|react|solid)$/.test(choice)) throw Error(usage);
+    const dir = await createProject(folder, choice.slice(2) as Adapter, { swiftui: options.includes("--swiftui") });
     console.log("Created", dir, "\n\ncd '" + dir.replaceAll("'", "'\\''") + "'\nbun install\nbun run check\nbun run dev");
   }
 }

@@ -49,6 +49,7 @@
     "check:swift-consumer": "bun tools/verify-swift-consumer.ts",
     "check:swiftpm": "bun tools/verify-swiftpm.ts",
     "check:projects": "bun tools/verify-projects.ts",
+    "check:swiftui-projects": "bun tools/verify-projects.ts --swiftui",
     "check:folio": "bun tools/verify-folio.ts",
     "check:mail": "bun tools/verify-mail.ts",
     "check:initializers": "swift build --package-path native && bun tools/verify-initializers.ts",

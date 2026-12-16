@@ -4,11 +4,18 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-43"></a>**FV-43 · Build a portable project with generated SwiftUI controls** (medium) · **In progress**\
-  Make the same interactive screen in plain TypeScript, React and Solid outside this checkout. Verify generated controls, state, hot reload and launch after source removal. Keep the default counter small.
+- [ ] <a name="fv-44"></a>**FV-44 · Generate an AppKit control from a declaration** (large) · **In progress**\
+  Allow a local manifest to create an NSControl, write scalar properties in order and read a typed action. Check real controls, late edits, identity, invalid keys and teardown in all three adapters.
+
+- [ ] <a name="fv-45"></a>**FV-45 · Find AppKit properties with the installed compiler** (medium)\
+  List publicly writable scalar properties on an NSControl, show inherited fields, then compile the selected declaration. Check two SDKs, rejected combinations and a detached project.
+
+- [ ] <a name="fv-46"></a>**FV-46 · Give generated SwiftUI controls ordered modifiers** (medium)\
+  Generate typed modifier calls on a system initializer. Preserve call order and bindings, exercise a real control, and require invalid signatures to fail during compilation.
 
 ## Shipped
 
+- [x] <a name="fv-43"></a>**FV-43 · Build a portable project with generated SwiftUI controls**. The [reading tracker](docs/sdk.md#try-generated-swiftui-controls) uses SwiftUI Stepper, Gauge and Toggle in three adapters with no handwritten Swift. [Live checks](tools/verify-initializers.ts) advanced the stepper, checked the gauge, toggled the label and reset the book. [Detached projects](tools/verify-projects.ts) passed regeneration, live edits, signing and launch without source.
 - [x] <a name="fv-42"></a>**FV-42 · Find SwiftUI calls in the installed SDK**. [Browse SwiftUI calls](docs/modules.md#discover-swiftui-controls) with `bun run swiftui --html > SwiftUI.html`. SDKs 27.2 and 27.3 each passed 145 calls across 62 view structs. The [verification](tools/verify-swiftui.ts) compared headless trees, binding edits and packet sizes for 435 examples, then [WebKit](tools/VerifyCatalog.swift) checked every declaration at two widths.
 - [x] <a name="fv-41"></a>**FV-41 · Generate a SwiftUI initializer without a handwritten adapter**. Use a [manifest](docs/modules.md#generate-a-swiftui-initializer) to bind SwiftUI initializers with ordered arguments. [Six declarations](packages/core/tests/fixtures/initializers/module.json) compiled with no handwritten adapter. [Three live apps](tools/verify-initializers.ts) verified Toggle, Button, the visible DisclosureGroup label and an OS fallback. Swift rejected an invalid argument label.
 - [x] <a name="fv-40"></a>**FV-40 · Use controllers and services in one document app**. [Folio](docs/folio.md) pairs a PDFKit controller with a cancellable index service. [Model tests](apps/folio/tests/App.test.ts) bound the preview cache on 512 pages. The [live check](tools/verify-folio.ts) verified three search results, native highlights, page keys and bookmarks. The relocated app rendered six thumbnails in a 54,114-byte update.

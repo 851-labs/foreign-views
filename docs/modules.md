@@ -104,7 +104,7 @@ Set `"minimumMacOS": "27.0"` inside `initializer` for an API introduced after ma
 
 This path covers a single public SwiftUI initializer. The Swift compiler checks actual availability, argument order and generic constraints. For range expressions, custom modifiers, delegates, closures with parameters, collections, app-specific values or native resources, use a Swift implementation. There is no raw code field in the manifest.
 
-`bun run check:initializers` compiles [six definitions](../packages/core/tests/fixtures/initializers/module.json), exercises Toggle and Button through their native accessibility actions and checks the label in a DisclosureGroup. A test-only SwiftUI environment makes the controls accessible inside each test window. It also verifies a simulated future OS requirement and rejection of an incorrect Swift label.
+`bun run check:initializers` compiles [six definitions](../packages/core/tests/fixtures/initializers/module.json), exercises Toggle and Button through their native accessibility actions and checks the label in a DisclosureGroup. A test-only SwiftUI environment makes the controls accessible inside each test window. It also verifies a simulated future OS requirement and rejection of an incorrect Swift label. Three additional [reading trackers](sdk.md#try-generated-swiftui-controls) drive the AppKit stepper action, read the gauge and use the native toggle and reset actions.
 
 ## Run the working module
 

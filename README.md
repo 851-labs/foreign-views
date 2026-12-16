@@ -36,6 +36,8 @@ bun run dev
 
 Edit the button in `App.ts` or `App.tsx`. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
 
+For a [reading tracker](docs/sdk.md#try-generated-swiftui-controls) with a native Stepper, Gauge and Toggle, start with `bun run create-app ../Reading --swiftui`. Add `--react` or `--solid` for JSX.
+
 Run `bun run swiftui Toggle` to [discover calls that compile with your SDK](docs/modules.md#discover-swiftui-controls). Use `bun run swiftui --html > SwiftUI.html` for a searchable offline catalog with examples in all three renderers. Add `--emit` to generate a declaration for `native/module.json`. The [generator](docs/modules.md#generate-a-swiftui-initializer) maps TypeScript props, bindings, actions and slots to the Swift call.
 
 ## Add TypeScript to an existing SwiftUI app
@@ -125,7 +127,9 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:modules` | Compile local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
 | `bun run check:initializers` | Verify [SwiftUI declarations](docs/modules.md#generate-a-swiftui-initializer), availability, native actions and two-way updates in all three renderers. |
 | `bun run check:swiftpm` | Link [local Swift libraries](docs/modules.md#reuse-a-local-swift-package), change code and resources, recover from build failure and verify the moved app. |
-| `bun run check:projects` | Generate, relocate, edit, test, sign and launch all three project templates outside the checkout. |
+| `bun run check:swiftui` | Check the local SDK, exercise the generated examples, then verify the offline catalog in WebKit. |
+| `bun run check:projects` | Generate, relocate, edit, test, sign and launch the three counter projects outside the checkout. |
+| `bun run check:swiftui-projects` | Repeat with the reading tracker, regenerating and checking the linked controls. |
 | `bun run check:swift-consumer` | Build a Swift host outside the repo. Add `--github` to also fetch and test the public package at the current commit. |
 | `bun run check:embedded` | Relocate a Swift-owned app, exercise both TypeScript panels with all three renderers and type-check its exported gradient. |
 | `bun run check:folio` | Navigate a PDF, search from AppKit, verify native highlights and check thumbnail updates. |

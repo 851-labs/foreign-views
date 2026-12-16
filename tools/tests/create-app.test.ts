@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { createProject } from "../create-app";
+import { bindings } from "../modules";
 
 test("projects include a local SDK, one renderer, and no other projects or caches", async () => {
   const base = await mkdtemp(join(tmpdir(), "fv-starter "));
@@ -18,6 +19,7 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       expect(await Bun.file(join(sdk, "tools/swiftui/compiler.ts")).exists()).toBe(true);
       expect(await Bun.file(join(sdk, "tools/swiftui/catalog.html")).exists()).toBe(true);
       expect(manifest.scripts.swiftui).toContain("tools/swiftui.ts");
+      expect(await Bun.file(join(dir,"foreign-views.json")).exists()).toBe(false);
       expect(manifest.dependencies["@foreign-views/" + adapter]).toBe("workspace:*");
       expect(manifest.scripts.build.includes("--solid")).toBe(adapter === "solid");
       expect(manifest.dependencies.react !== undefined).toBe(adapter === "react");
@@ -27,6 +29,26 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       }
     }
   } finally { await rm(base, { recursive: true }); }
+});
+
+test("the optional SwiftUI starter carries complete bindings and no handwritten Swift", async () => {
+  const base = await mkdtemp(join(tmpdir(), "fv-reading-"));
+  try {
+    for (const adapter of ["appkit","react","solid"] as const) {
+      const dir = await createProject(join(base,"Read-" + adapter),adapter,{swiftui:true});
+      const [module] = await bindings(dir,true);
+      expect(module.definition.sources).toEqual([]);
+      expect(module.definition.views.map(v=>v.initializer?.type)).toEqual(["Stepper","Gauge","Toggle"]);
+      expect(await readdir(join(dir,"native"))).toEqual(["module.json"]);
+      const entry = await Bun.file(join(dir,adapter === "appkit" ? "App.ts" : "App.tsx")).text();
+      expect(entry).toContain('title: "Read-' + adapter + '"');
+      expect(entry).toContain("requires: requiredViews");
+      expect(entry).toContain("Show pages left");
+      const project = await Bun.file(join(dir,"package.json")).json();
+      expect(project.scripts.dev).not.toContain("swift build");
+      expect(await Bun.file(join(dir,"README.md")).text()).not.toContain("Add one");
+    }
+  } finally { await rm(base, {recursive:true,force:true}); }
 });
 
 test("an existing directory or symlink is never a new project", async () => {

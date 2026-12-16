@@ -206,6 +206,16 @@ bun run dev</code></pre>
         <pre><code>bun run build
 open dist/MyCounter.app</code></pre>
         <p>The project includes a headless test and the SDK source it uses in <code>vendor/foreign-views</code>. Commit that directory and your lockfile. You can move the project independently. The commands in the rest of this guide run in the original checkout.</p>
+        <h2 id="reading-project">Try generated SwiftUI controls</h2>
+        <p>Create a reading tracker in plain TypeScript. Add <code>--react</code> or <code>--solid</code> on the first line for JSX. The same three SwiftUI controls work in each version.</p>
+        <pre><code>bun run create-app ../Reading --swiftui
+cd ../Reading
+bun install --ignore-scripts
+bun run check
+bun run dev</code></pre>
+        <p>Use the Stepper to turn one page or press Return to advance by ten. Check <strong>Show pages left</strong> and edit the book title. The setting and page survive the edit.</p>
+        <figure data-app="Reading"><img width="460" height="316" src="media/reading-window.jpg" alt="The Long Crossing at 40 percent with native SwiftUI controls"></figure>
+        <p>The app uses <a href="#module-initializers">generated initializers</a>. Edit <code>native/module.json</code> to change the SwiftUI calls, run <code>bun run modules</code>, then restart.</p>
         <h2 id="run-native">Run an AppKit app</h2>
         <pre><code>bun run dev logbook</code></pre>
         <p>Type <strong>queue</strong> into <a href="#logbook">Logbook</a> and choose Errors. Search and selection run against 100,000 local sample records. Open <a href="#scope">Scope</a> in a second Terminal window to try SwiftUI and Metal.</p>

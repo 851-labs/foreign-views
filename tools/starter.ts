@@ -1,3 +1,5 @@
+import { reading } from "./reading";
+
 export type Adapter = "appkit" | "react" | "solid";
 
 const appkit = `import { column, createHotState, NSButton, NSTextField } from "@foreign-views/appkit";
@@ -87,17 +89,35 @@ test("pressing Add one updates the existing label", () => {
 `;
 }
 
-export function starter(adapter: Adapter, name: string) {
+export function starter(adapter: Adapter, name: string, swiftui = false) {
   const file = adapter === "appkit" ? "App.ts" : "App.tsx";
   const code = adapter === "appkit" ? appkit : jsx(adapter === "solid");
+  const steps = swiftui ? `This reading tracker uses SwiftUI Stepper, Gauge and Toggle. Change the page,
+switch between percentage and pages left, then edit \`${file}\`. The page and
+display setting survive the edit. Restart after changing window options or native code.
+
+The SwiftUI declarations are in \`native/module.json\`. To inspect or extend them,
+run the local SDK scanner and regenerate TypeScript after editing the JSON.
+
+\`\`\`sh
+bun run swiftui Stepper Gauge Toggle --emit
+bun run swiftui --html > SwiftUI.html
+bun run modules
+\`\`\`
+
+Commit the declarations and generated TypeScript together. Each build checks
+the Swift calls against the installed SDK.` : `Click **Add one**, then edit \`${file}\`. Try changing the label on the button.
+The window stays open and the counter retains its value. Restart after changing
+window options or native code. The Inspector is optional and off by default.`;
   return {
     [file]: code.replace('title: "Counter"', "title: " + JSON.stringify(name)),
     "main.ts": entry(adapter),
     "tests/App.test.ts": test(adapter),
+    ...(swiftui ? reading(adapter,name) : {}),
     ".gitignore": "node_modules/\n.build/\n.swiftpm/\ndist/\n.DS_Store\n",
     "README.md": `# ${name}
 
-This is a native macOS project using ${{ appkit: "AppKit", react: "React", solid: "Solid" }[adapter]} and TypeScript.
+This is a native macOS project using ${adapter === "appkit" ? swiftui ? "SwiftUI and TypeScript" : "AppKit and TypeScript" : (adapter === "react" ? "React" : "Solid") + " and TypeScript"}.
 Use macOS 26 or newer with Bun and a Swift toolchain that includes the macOS 26 SDK.
 
 \`\`\`sh
@@ -106,9 +126,7 @@ bun run check
 bun run dev
 \`\`\`
 
-Click **Add one**, then edit \`${file}\`. Try changing the label on the button.
-The window stays open and the counter retains its value. Restart after changing
-window options or native code. The Inspector is optional and off by default.
+${steps}
 
 \`\`\`sh
 bun run build

@@ -95,3 +95,15 @@ Two steps still depended on knowing Apple’s signatures and the SDK build proce
 
 - **FV-42** uses the Swift tools already installed on the Mac to discover public candidates. Keep the SDK’s symbol graphs local. Validate any suggested call with the installed compiler and count only verified forms. An overload can be available without every initializer on its type being representable.
 - **FV-43** uses declarations from that path in a portable starter. Check its app in all three adapters, including the native controls, edits and release bundle. Keep the original minimal projects available.
+
+### Results and the remaining direct controls
+
+The [SDK scanner](modules.md#discover-swiftui-controls) produced the same 145 checked SwiftUI calls on SDKs 27.2 and 27.3. All 435 examples passed headless comparisons. The [reading tracker](sdk.md#try-generated-swiftui-controls) adds three controls without an app-specific Swift file. All three variants passed real window checks, retained their page during edits and launched after removing the source directory.
+
+The tracker exposed two differences in reach. AppKit users still write Swift for a simple missing control such as NSSlider. SwiftUI callers can name a system initializer but still need Swift to choose a control-specific style. The next work covers those concrete cases.
+
+1. **FV-44**. Generate a retained AppKit object with ordered setters and optional target-action. Keep identity and native tracking on the main actor. Test a real NSSlider during repeated updates, dispose it, and prove stale data cannot overwrite an edit.
+2. **FV-45**. Inspect public setter names and scalar types from the local SDK. Use compiler validation to export just the properties an app requests. Leave framework objects, custom initializers, delegates and complex lifecycle in the Swift module path.
+3. **FV-46**. Apply an ordered list of modifiers to a generated SwiftUI call. Keep expressions constrained to typed fields, safe literals or named styles. Check the order and contract and exercise the modified controls in the tracker.
+
+All three paths compile with the app. No runtime selector strings, network services or distribution changes are required.
