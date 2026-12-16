@@ -798,8 +798,10 @@ bun run dev BadgeLab</code></pre>
         <h2 id="module-controls">Use an AppKit control</h2>
         <p>Run <code>bun run appkit</code> for the list of controls. Inspect a class, then choose which properties TypeScript should set. For a slider, set the limits first. Bind its value to receive changes through <code>onChange</code>.</p>
         <pre><code>bun run appkit NSSlider
+bun run appkit --html &gt; AppKit.html
 bun run appkit NSSlider --props minValue,maxValue --bind doubleValue --emit
 bun run appkit NSButton --props title --press --emit</code></pre>
+        <p>Open <code>AppKit.html</code> to pick properties offline. Try moving <code>doubleValue</code> ahead of the range to see why assignment order matters. Choose <strong>Reset</strong> to restore the slider. The output tabs show the module, a typed factory and matching React and Solid components. The page uses your SDK scan. Run its suggested command to compile your full selection before copying the declaration.</p>
         <p>Each export includes a complete declaration. Save one in a new <code>native/module.json</code> or merge the desired entries under <code>views</code>. Add the module to your project and regenerate the bindings. The Swift compiler checks the selected properties. You supply valid values for the control.</p>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#discover-appkit-controls">AppKit discovery and slider example</a></p>
         <h2 id="module-initializers">Use a SwiftUI initializer</h2>
@@ -1296,7 +1298,8 @@ console.log(sizes);</code></pre>
         <pre><code>bun Packets.ts</code></pre>
         <p>Expect <code>[46, 20]</code>. The first packet creates a label and inserts it into the root. The 20-byte patch changes its text from 0 to 1. If your callback needs the bytes after it returns, keep a copy with <code>bytes.slice()</code>. The writer reuses the underlying buffer.</p>
         <h2 id="event-loop">The worker and event loop</h2>
-        <p><code>launch</code> lets the main thread wait for AppKit events and handle display updates. A Bun worker runs application code, timers, and file watchers. When native input arrives, a byte on a private socket wakes the worker. Event data stays in memory and the worker drains it in batches.</p>
+        <p><code>launch</code> gives the main thread to <code>NSApplication.run()</code>. AppKit schedules layout and display, including SwiftUI animations. In the default run loop mode it yields to the launcher every 500 ms to check signals and worker exits.</p>
+        <p>A Bun worker runs application code, timers and file watchers. As soon as native input arrives, a byte on a private socket wakes the worker. Event data stays in memory and the worker drains it in batches. The worker can update the UI while the main thread is inside AppKit’s loop.</p>
         <p>Heavy JavaScript can delay state updates while native drawing continues. A synchronous commit still requires main-thread work. Opening a window directly on the main thread without the launcher uses a compatibility loop that shares time with Bun.</p>
         <h2 id="extend">Add a native view</h2>
         <p>Use a <a href="#native-modules">native module</a> for an app-owned API. For a new built-in primitive, add its shared types and kind in <code>packages/core/components.ts</code> and its fields in <code>packages/core/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
@@ -1344,6 +1347,14 @@ console.log(sizes);</code></pre>
           </table>
         </div>
         <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
+        <h2 id="live-metrics">Measure a live Mac window</h2>
+        <pre><code>bun run bench:launch --jsc --smoke
+bun run bench:pulse --smoke
+bun run bench:pulse:frames --smoke</code></pre>
+        <p>The first command builds ten variants of the same label. Compare plain AppKit and SwiftUI with the equivalent TypeScript views, then switch between Bun and JavaScriptCore. The runner measures app launch, the first plausible text, a stable glyph match and memory usage. Capture setup is included in the pixel timings.</p>
+        <p>Pulse compares a handwritten SwiftUI screen with React and Solid. One pass measures main-thread CPU during pad edits. The other samples just the benchmark window to check when a changed pad or cursor first appears. A model write and a visible change are separate events.</p>
+        <p>Use an active display and leave the machine free of other builds. The short runs check behavior. Omit <code>--smoke</code> for repeated trials and distributions under <code>.build/bench/</code>. These tests bring many windows to the front.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/window-benchmarks.md">Window results and timing boundaries</a></p>
         <h2 id="native-metrics">Native table measurements</h2>
         <pre><code>bun run bench:edits
 bun run bench:recycling</code></pre>

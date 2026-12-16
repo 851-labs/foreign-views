@@ -4,8 +4,8 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-52"></a>**FV-52 · Find and reduce sustained SwiftUI rendering work** (large) · **In progress**\
-  Pulse’s first live comparison showed heavy main-thread work during edits with either JSX renderer. Profile a private benchmark process, isolate a cause, and compare capture and CPU runs before adopting a fix. Preserve layout, timing, state, focus, accessibility and the wire protocol.
+- [ ] <a name="fv-56"></a>**FV-56 · Compare sustained interaction under both standalone runtimes** (medium) · **In progress**\
+  Use the same Pulse source, accessibility actions and frame checks with JavaScriptCore as well as Bun. Keep the observer out of release apps. Compare update sizes, cursor steps, CPU and visible response with the handwritten SwiftUI control. Account for differences in instrumentation.
 
 - [ ] <a name="fv-53"></a>**FV-53 · Measure a smaller standalone runtime for local UI** (medium) · **In progress**\
   The label benchmark measured an 88 MiB bundle with Bun. Try the same application source with a generated Swift host and system JavaScriptCore. Verify all three adapters and report compatibility limits, memory and file sizes before selecting a default.
@@ -14,6 +14,7 @@ The first [implementation plan](docs/native-plan.md) is complete. Start with [Ap
 
 ## Shipped
 
+- [x] <a name="fv-52"></a>**FV-52 · Find and reduce sustained SwiftUI rendering work**. [Pulse on the AppKit run loop](docs/window-benchmarks.md#let-appkit-schedule-the-display) used 72% less main-thread CPU per typical pad edit in React and Solid. All 432 cursor steps were visible and six pairs of window captures matched below the title bar. [Window tests](tools/verify-loop.ts) cover launch, resize, editing and teardown.
 - [x] <a name="fv-55"></a>**FV-55 · Browse AppKit setters and assemble a control offline**. The [offline AppKit editor](docs/modules.md#discover-appkit-controls) compiled 1,458 TypeScript and JSX samples. [WebKit checks](tools/verify-appkit-samples.ts) matched all 479 single-property declarations at both widths. Four controls ran in a relocated app after its project was removed.
 - [x] <a name="fv-54"></a>**FV-54 · Keep repeating timers on tempo**. [Pulse timing](docs/window-benchmarks.md#keeping-time) confirmed every cursor step in all nine windows. The 32nd step landed within 10 ms of its target in every captured React and Solid trial. [Deadline tests](packages/core/tests/clock.test.ts) cover missed beats, cancellation and fractional periods.
 - [x] <a name="fv-51"></a>**FV-51 · Compare Pulse against a handwritten SwiftUI implementation**. [All 18 Pulse trials](docs/window-benchmarks.md#pulse-baseline) passed. The two adapters sent matching edits. The sampler observed all 426 steps written during the recorded pass.

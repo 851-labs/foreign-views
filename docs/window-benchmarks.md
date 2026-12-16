@@ -124,3 +124,34 @@ The [clock-only run](https://github.com/851-labs/foreign-views/tree/ad360c865e41
 | Solid | 6.3 | 7.2 | 6.9 | 144 / 144 | 196.4 | 95.5% |
 
 Both TypeScript windows wrote and displayed the last step in every trial. The 32nd step was within 10 ms of its target in every captured React and Solid trial. CPU demand remained high throughout the edits. That pointed to a separate issue in the native host.
+
+### Let AppKit schedule the display
+
+[This change](https://github.com/851-labs/foreign-views/commit/04e455a) cut median main-thread CPU per pad edit by **72%** in both TypeScript apps. Median playback CPU fell from 96.5% to 50.3% in React and from 95.5% to 50.7% in Solid. Both comparisons use the corrected clock.
+
+A process sample during the earlier run showed repeated SwiftUI sizing and alignment work. In short exploratory builds, switching from manual window updates to AppKit’s own run loop reduced CPU use. Combining inset modifiers reduced it further. Disabling animations also saved work but changed the interaction, so both full runs kept the original animations.
+
+The [scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) now lets AppKit coordinate input, layout and display in worker applications. A timer yields back to the launcher for signals and worker exits. The [renderer](../native/Sources/ForeignViewsNative/Renderer.swift) expresses four edges as a single set of insets and skips redundant frame modifiers on controls that already size their contents. The direct, main-thread Bun path retains its short event waits. The full comparison tests the combined change. It cannot assign a fraction of the savings to each part.
+
+[The repeat](https://github.com/851-labs/foreign-views/tree/411d2be5eec3b6fb7c69d5e2ecad460e148a6f5a/benchmarks/pulse) passed 18 trials with 1,818 edits per mode. It returned 48,494 complete samples with zero rejected or incomplete frames. As above, times in milliseconds are the first median / subsequent median / subsequent p95.
+
+| Action | Implementation | Write | Main CPU | Motion | Matched |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Toggle | SwiftUI | 0.06 / 0.06 / 0.12 | 23.5 / 34.5 / 39.1 | 36.6 / 15.5 / 20.7 | 80.4 / 62.1 / 68.3 |
+| Toggle | React | 2.17 / 0.93 / 1.96 | 40.8 / 54.6 / 57.0 | 35.9 / 33.8 / 38.7 | 90.8 / 62.4 / 69.1 |
+| Toggle | Solid | 1.30 / 0.83 / 1.74 | 44.4 / 54.2 / 57.0 | 34.0 / 33.5 / 38.7 | 88.9 / 62.7 / 68.5 |
+| Shift | SwiftUI | 0.09 / 0.04 / 0.07 | 63.4 / 63.2 / 68.9 | 24.0 / 28.7 / 34.0 | 77.7 / 78.5 / 84.4 |
+| Shift | React | 1.55 / 0.88 / 2.67 | 75.3 / 74.5 / 78.3 | 56.1 / 47.2 / 56.0 | 103.7 / 101.1 / 107.9 |
+| Shift | Solid | 2.47 / 1.13 / 2.67 | 76.2 / 73.9 / 77.3 | 49.8 / 47.9 / 56.4 | 104.8 / 101.4 / 108.4 |
+
+A typical toggle started moving after 33–34 ms, down from 52 ms in the clock-only run. It reached the target tolerance after 62–63 ms, about 1 ms later than before. A typical shift started moving after 47–48 ms, down from 63–64 ms, and reached the target in about 101 ms, down from 117–118 ms. The SwiftUI reference still showed motion earlier in both cases. The packet sizes stayed at 76 and 1,229 bytes for the median toggle and shift.
+
+| Implementation | Steps written, each pass | Steps seen | Step interval p95, ms | Sample interval p95, ms | Playing CPU | Idle CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 144 | 144 | 125.1 | 132.3 | 40.0% | 0.02% |
+| React | 144 | 144 | 126.9 | 133.5 | 50.3% | 0.10% |
+| Solid | 144 | 144 | 127.8 | 131.6 | 50.7% | 0.16% |
+
+The captured cursor showed every expected step. The higher idle readings come from three one-second observations per implementation. Use a longer idle test for a power comparison.
+
+In a separate visual check, we captured initial and final frames from both revisions with identical sRGB settings. All six before-and-after pairs matched below the top 32 points, across 8,207,136 RGB pixels. A first comparison mixed Display P3 and sRGB and was discarded. [Rendering tests](../native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare directional and fractional insets with the original layout. [Window tests](../tools/verify-loop.ts) check launch notifications, focus through a resize and three edits, teardown, termination signals and worker exit status.
