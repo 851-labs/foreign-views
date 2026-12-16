@@ -1,13 +1,14 @@
 import { useEffect, useMemo, useRef, useState } from "react";
 import {
-  Action, Button, Divider, HStack, MetalView, Spacer, Symbol, Text, VStack,
+  Action, Button, Divider, HStack, Menu, MetalView, Spacer, Symbol, Text, VStack,
   ZStack, bridgeStats,
-} from "glasswave";
+} from "@glasswave/react";
 import { Catalog } from "./Catalog";
+import { Segments } from "./Segments";
 import { Telemetry } from "./Telemetry";
 import { SignalFeed } from "./feed";
 import { coordinates, counts, createCatalog, initialCamera, parameters, particleBuffer, type Satellite } from "./simulation";
-import { amber, aqua, base, edge, mint, panel, paper, raised, soft } from "./theme";
+import { amber, aqua, base, edge, mint, panel, soft } from "./theme";
 import { world } from "./world";
 import shader from "./orbit.metal" with { type: "text" };
 
@@ -34,6 +35,11 @@ function Performance() {
 }
 
 const speeds = [1, 30, 60, 240];
+// Between the driver's once-a-second time samples, estimate the current
+// location for a one-shot camera move and the next batch of radio samples.
+function elapsed(sample: {at: number; time: number; rate: number}, now = performance.now()) {
+  return sample.time + Math.min(1, (now-sample.at)/1000)*sample.rate;
+}
 function clock(seconds: number) {
   return new Date((43200 + seconds)*1000).toISOString().slice(11,19);
 }
@@ -47,45 +53,54 @@ type SceneProps = {
 };
 
 function OrbitView({active, catalog, starred, star, feed, burst, playing, play}: SceneProps) {
-  const [camera, setCamera] = useState(initialCamera);
+  const [camera, setCamera] = useState({...initialCamera, version: 0});
   const [grid, setGrid] = useState(true);
   const [fps, setFPS] = useState(0);
   const [speed, setSpeed] = useState(60);
   const [time, setTime] = useState(0);
   const [error, setError] = useState("");
-  const latest = useRef({at:performance.now(),time:0});
+  const latest = useRef({at:performance.now(), time:0, rate:speed});
   const fleet = useMemo(() => particleBuffer(catalog),[catalog]);
   const position = coordinates(active,time);
-  const cameraData = parameters(active,camera,grid,catalog.length);
+  const cameraData = useMemo(() => parameters(active,camera,grid,catalog.length),
+    [active,camera,grid,catalog.length]);
 
   function stats(fps: number, time: number) {
     if (fps > 0) setFPS(Math.round(fps));
     setTime(time);
-    latest.current = {at:performance.now(),time};
+    latest.current = {at:performance.now(), time, rate:playing ? speed : 0};
   }
+  useEffect(() => {
+    const at = performance.now();
+    latest.current = {at, time:elapsed(latest.current,at), rate:playing ? speed : 0};
+  },[playing,speed]);
   useEffect(() => {
     if (!playing) return;
     const timer = setInterval(() => {
-      const { at, time } = latest.current;
-      const elapsed = time + Math.min(1, (performance.now()-at)*.001)*speed;
-      if (burst) feed.scan(elapsed, 512);
-      else feed.scanWindow(elapsed);
+      const seconds = elapsed(latest.current);
+      if (burst) feed.scan(seconds, 512);
+      else feed.scanWindow(seconds);
     }, burst ? 125 : 500);
     return () => clearInterval(timer);
-  },[feed,burst,playing,speed]);
+  },[feed,burst,playing]);
 
+  // Native drags adjust the yaw and pitch in frame parameters 5 and 6.
+  // Send a token even if a repeated reset targets the same two angles.
   function centerSelected() {
-    setCamera(v => ({ ...v, ...position }));
+    const target = playing ? coordinates(active,elapsed(latest.current)) : position;
+    setCamera(v => ({ ...v, ...target, version:v.version+1 }));
   }
-  function drag({dx,dy}: {dx: number; dy: number}) {
-    setCamera(v => ({ ...v, yaw: (v.yaw-dx*Math.PI*2) % (2*Math.PI),
-      pitch: Math.max(-Math.PI/2, Math.min(Math.PI/2, v.pitch + dy*Math.PI)) }));
+  function resetCamera() {
+    setCamera(v => ({ ...initialCamera, version:v.version+1 }));
   }
-  const zoom = (change: number) => setCamera(v => ({...v, zoom: Math.min(2.2,Math.max(.7,v.zoom+change))}));
+  function zoom(delta: number) {
+    setCamera(v => ({ ...v, zoom:Math.min(220, Math.max(70, Math.round(v.zoom*100)+delta))/100 }));
+  }
   return <VStack spacing={0} fill grow>
     <ZStack fill grow>
       <MetalView fill grow shader={shader} texture={world} particles={fleet} uniforms={cameraData}
-        onStats={stats} onDrag={drag} speed={speed} paused={!playing} onError={setError} />
+        orbitOffset={5} interactionReset={camera.version} onStats={stats}
+        speed={speed} paused={!playing} onError={setError} />
       <VStack insetX={21} top={20} bottom={18} spacing={12} fill grow>
         <HStack alignY="top">
           <VStack align="leading" spacing={5}>
@@ -93,24 +108,29 @@ function OrbitView({active, catalog, starred, star, feed, burst, playing, play}:
               <Symbol icon="circle.fill" symbolSize={8} color={amber} />
               <Text size={21} weight="semibold" singleLine>{active.name}</Text>
               <Button variant="plain" label={starred ? "Remove star" : "Star satellite"} onPress={star}
-                icon={starred ? "star.fill" : "star"} color={starred ? amber : soft} width={22} height={22} />
+                shortcut="cmd+d" bounce={Number(starred)} icon={starred ? "star.fill" : "star"}
+                color={starred ? amber : soft} width={22} height={22} />
             </HStack>
             <Text mono size={11} color={soft}>{degrees(position.pitch,"NS")}  {degrees(position.yaw,"EW")}</Text>
           </VStack>
           <Spacer />
           <HStack height={32} insetX={13} spacing={7} glass="capsule">
             <Symbol icon="circle.fill" symbolSize={6} color={playing ? mint : amber} />
-            <Text size={11} mono>{playing ? fps + " FPS" : "PAUSED"}</Text>
+            <Text size={11} mono>{!playing ? "PAUSED" : fps ? fps + " FPS" : "LIVE"}</Text>
           </HStack>
         </HStack>
         {error && <Text mono size={11} selectable background={0x611c30} insetX={15} top={12} bottom={12}>{error}</Text>}
         <Spacer />
         <HStack>
           <Spacer />
-          <VStack spacing={10} width={35} top={10} bottom={10} glass="capsule">
-            <Button label="Zoom in" icon="plus" variant="plain" height={20} onPress={() => zoom(.15)} />
-            <Button label="Zoom out" icon="minus" variant="plain" height={20} onPress={() => zoom(-.15)} />
-            <Button label="Reset camera" icon="globe.americas" variant="plain" height={20} onPress={() => setCamera(initialCamera)} />
+          <VStack spacing={6} width={42} top={9} bottom={9} glass="capsule">
+            <Button label="Zoom in" icon="plus" variant="plain" width={30} height={22}
+              disabled={camera.zoom >= 2.2} shortcut="cmd+=" onPress={() => zoom(15)} />
+            <Text digits size={10} color={soft}>{Math.round(camera.zoom*100)}%</Text>
+            <Button label="Zoom out" icon="minus" variant="plain" width={30} height={22}
+              disabled={camera.zoom <= .7} shortcut="cmd+-" onPress={() => zoom(-15)} />
+            <Button label="Reset camera" icon="globe.americas" variant="plain" width={30} height={22}
+              shortcut="cmd+0" onPress={resetCamera} />
           </VStack>
         </HStack>
         <HStack spacing={12}>
@@ -118,17 +138,24 @@ function OrbitView({active, catalog, starred, star, feed, burst, playing, play}:
             <Button label={playing ? "Pause simulation" : "Play simulation"} icon={playing ? "pause.fill" : "play.fill"}
               variant="plain" width={24} height={24} onPress={play} />
             <Divider vertical height={16} />
-            <Action label="Change simulation speed" spacing={5} height={29}
-              onPress={() => setSpeed(n => speeds[(speeds.indexOf(n)+1)%speeds.length])}>
-              <Text size={12} weight="medium" digits>{speed}×</Text>
-              <Symbol icon="chevron.up.chevron.down" symbolSize={9} color={soft} />
-            </Action>
+            <HStack spacing={2}>
+              <Action label="Change simulation speed" height={29} help="Cycle through simulation speeds"
+                onPress={() => setSpeed(n => speeds[(speeds.indexOf(n)+1)%speeds.length])}>
+                <Text size={12} weight="medium" digits>{speed}×</Text>
+              </Action>
+              <Menu label="Choose simulation speed" icon="chevron.up.chevron.down" variant="plain"
+                width={18} height={29} symbolSize={9} color={soft}>
+                {speeds.map(rate => <Button key={rate} label={rate+"×"} selected={speed===rate}
+                  onPress={() => setSpeed(rate)} />)}
+              </Menu>
+            </HStack>
           </HStack>
           <Text mono size={11} color={soft}>{clock(time)} SIM</Text>
           <Spacer />
           <Text size={11} color={soft}>Drag to rotate</Text>
           <HStack spacing={10} height={40} insetX={14} glass="capsule">
             <Button label="Toggle grid" variant="plain" icon="grid" width={21} height={24}
+              help={grid ? "Hide latitude and longitude" : "Show latitude and longitude"}
               color={grid ? aqua : soft} onPress={() => setGrid(b => !b)} />
             <Button label="Center on satellite" variant="plain" icon="scope" width={21} height={24} onPress={centerSelected} />
           </HStack>
@@ -169,19 +196,16 @@ export default function Relay() {
       <Divider vertical height={18} />
       <Action label="Burst mode" spacing={6} height={28} insetX={10} radius={8} color={burst ? amber : soft}
         background={burst ? 0x3a2d22 : panel} border={burst ? 0x805a31 : edge} selected={burst}
+        animation="easeInOut" duration={0.18}
         help="Mount the entire catalog and scan 512 rows every 125 ms while playing" onPress={() => setBurst(b => !b)}>
         <Symbol icon="bolt.fill" symbolSize={11} />
         <Text size={12} weight="medium">Burst</Text>
       </Action>
-      <HStack background={raised} height={30} radius={9} insetX={2} spacing={2}>
-        {counts.map(n => <Action key={n} label={n.toLocaleString("en-US") + " satellites"} width={42} height={26}
-          selected={size===n} radius={7} background={size===n ? 0x395064 : undefined} onPress={() => {
-            if (selected>=n) pick(0);
-            setSize(n);
-          }}>
-          <Text size={12} weight="semibold" color={size===n ? paper : soft}>{n/1000}K</Text>
-        </Action>)}
-      </HStack>
+      <Segments options={counts} value={size} label={n => n.toLocaleString("en-US") + " satellites"}
+        title={n => n/1000+"K"} onChange={n => {
+          if (selected>=n) pick(0);
+          setSize(n);
+        }} />
     </HStack>
     <HStack height={1} fill background={edge} />
     <HStack fill grow spacing={0}>

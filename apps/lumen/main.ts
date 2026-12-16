@@ -1,5 +1,6 @@
+import { launch } from "@glasswave/core";
 import { createElement } from "react";
-import { runApp } from "glasswave";
+import { runApp } from "@glasswave/react";
 import Lumen, { windowOptions } from "./App";
 
-runApp(windowOptions, createElement(Lumen));
+launch(() => runApp(windowOptions, createElement(Lumen)));

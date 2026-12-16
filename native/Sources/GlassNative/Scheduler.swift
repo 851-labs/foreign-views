@@ -34,11 +34,13 @@ struct EventBatch: Sendable {
 
 @MainActor final class Scheduler {
     static let shared = Scheduler()
+    private init() {}
+
     private var callback: EventSink?
     private var pending: [PendingInput] = []
     private var writer: Int32 = -1
     private var signalled = false
-    private(set) var finished = false
+    private var finished = false
 
     func start(_ sink: @escaping EventSink) -> EventSink {
         finished = false
@@ -118,10 +120,12 @@ struct EventBatch: Sendable {
             // the main queue while asleep. Input ends the wait immediately.
             let deadline = Date(timeIntervalSinceNow: seconds)
             for i in 0..<64 {
-                guard let event = app.nextEvent(matching: .any, until: i == 0 ? deadline : .distantPast,
-                                                inMode: .default, dequeue: true) else { break }
-                app.sendEvent(event)
+                let event = app.nextEvent(matching: .any, until: i == 0 ? deadline : .distantPast,
+                                          inMode: .default, dequeue: true)
+                // ui_close can run on the main queue while nextEvent waits.
                 if finished { return 0 }
+                guard let event else { break }
+                app.sendEvent(event)
             }
             app.updateWindows()
         }

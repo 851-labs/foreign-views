@@ -1,5 +1,5 @@
 import { memo, useCallback, useDeferredValue, useMemo, useState, useSyncExternalStore } from "react";
-import { Action, Button, HStack, List, Spacer, Symbol, Text, TextField, VStack } from "glasswave";
+import { Action, Button, HStack, List, Spacer, Symbol, Text, TextField, VStack } from "@glasswave/react";
 import { filtered, sorts, type Satellite } from "./simulation";
 import { SignalFeed } from "./feed";
 import { amber, aqua, dim, mint, panel, paper, raised, soft } from "./theme";
@@ -31,12 +31,21 @@ type Props = {
 };
 export const Catalog = memo(function Catalog({catalog, feed, burst, selected, pins, pick}: Props) {
   const [query, setQuery] = useState("");
+  const [focusToken, setFocusToken] = useState(0);
   const search = useDeferredValue(query);
   const [favorites, setFavorites] = useState(false);
   const [order, setOrder] = useState(0);
   const pinsFilter = favorites ? pins : undefined;
   const rows = useMemo(() => filtered(catalog, search, sorts[order], pinsFilter), [catalog,search,order,pinsFilter]);
   const reset = () => { setQuery(""); setFavorites(false); };
+  const focusSearch = () => setFocusToken(n => n+1);
+
+  function submitSearch() {
+    // Return can arrive in the same native event batch as the last keystroke,
+    // before React has rendered the deferred list.
+    const matches = search === query ? rows : filtered(catalog, query, sorts[order], pinsFilter);
+    if (matches[0]) pick(matches[0].id);
+  }
 
   return <VStack width={267} grow spacing={0} background={panel} align="leading">
     <VStack spacing={13} insetX={16} top={17} bottom={9}>
@@ -47,10 +56,12 @@ export const Catalog = memo(function Catalog({catalog, feed, burst, selected, pi
         <Button label={favorites ? "Show all" : "Show starred"} icon={favorites ? "star.fill" : "star"}
           variant="plain" color={favorites ? amber : soft} width={22} height={22} onPress={() => setFavorites(v => !v)} />
       </HStack>
-      <HStack insetX={10} spacing={7} height={31} background={raised} radius={9}>
-        <Symbol icon="magnifyingglass" symbolSize={12} color={soft} />
-        <TextField label="Find satellite" value={query} onChange={setQuery} onSubmit={() => { if(rows[0]) pick(rows[0].id); }} />
-        {query && <Button label="Clear search" icon="xmark.circle.fill" color={soft} variant="plain" onPress={() => setQuery("")} />}
+      <HStack insetX={10} spacing={7} height={31} background={raised} radius={9} transition>
+        <Button label="Search catalog" icon="magnifyingglass" variant="plain" symbolSize={12} color={soft}
+          shortcut="cmd+f" help="Find by name or altitude in km (⌘F)" onPress={focusSearch} />
+        <TextField label="Find satellite" value={query} focusToken={focusToken} onChange={setQuery} onSubmit={submitSearch} />
+        {query && <Button label="Clear search" icon="xmark.circle.fill" color={soft} variant="plain" transition
+          onPress={() => { setQuery(""); focusSearch(); }} />}
       </HStack>
     </VStack>
     <HStack height={32} leading={19} trailing={17} spacing={5}>

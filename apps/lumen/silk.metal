@@ -32,7 +32,7 @@ fragment float4 gwFragment(GWVertex v [[stage_in]], constant GWFrame &f [[buffer
     float2 uv = v.uv;
     int mode = int(p[0]);
     float bend = p[1], lines = p[2], light = p[3];
-    float2 focus = float2(p[4], p[5]) - 0.5;
+    float2 focus = f.pointer - 0.5;
     float t = f.time * .39 + p[6];
     float2 ratio = f.size / min(f.size.x,f.size.y);
     float2 pos = (uv - .5 - focus*.75) * ratio;

@@ -3,7 +3,7 @@
   body { margin:0; overflow:hidden; background:#101722; -webkit-user-select:none }
   canvas { display:block; width:100%; height:100%; cursor:crosshair; outline-offset:-2px }
 </style>
-<canvas tabindex="0" role="slider" aria-label="Inspect samples" aria-valuemin="0" aria-valuemax="120"></canvas>
+<canvas tabindex="0" role="slider" aria-label="Inspect telemetry" aria-valuemin="0" aria-valuemax="120"></canvas>
 <script>
 const chart = document.querySelector("canvas");
 const ctx = chart.getContext("2d");
@@ -44,7 +44,8 @@ function paint() {
   const i = at === -1 ? 120 : at;
   const value = samples[i];
   chart.setAttribute("aria-valuenow", i);
-  chart.setAttribute("aria-valuetext", value + (channel === "Signal" ? " dBm" : " percent"));
+  const age = i===120 ? "now" : ((120-i)*minutes/120).toFixed(1) + " minutes ago";
+  chart.setAttribute("aria-valuetext", channel + " " + value + (channel === "Signal" ? " dBm, " : " percent, ") + age);
   if (at !== -1) {
     ctx.strokeStyle=tint(.65);ctx.lineWidth=1;ctx.setLineDash([3,3]);
     ctx.beginPath();ctx.moveTo(x(i),4);ctx.lineTo(x(i),h-21);ctx.stroke();
@@ -57,12 +58,17 @@ function inspect(i) {
   if (at===i) return;
   at=i;paint();window.webkit.messageHandlers.glasswave.postMessage(String(i));
 }
-chart.onpointerdown = chart.onpointermove = e => inspect(Math.max(0, Math.min(120, Math.round(120*(e.clientX-1)/(chart.clientWidth-39)))));
+chart.onpointerdown = chart.onpointermove = e => inspect(Math.max(0, Math.min(120, Math.round(120*(e.clientX-1)/Math.max(1,chart.clientWidth-39)))));
 chart.onpointerleave = chart.onblur = () => inspect(-1);
 chart.onkeydown = e => {
-  if (e.key==="ArrowRight" || e.key==="ArrowLeft") {
-    e.preventDefault();inspect(Math.max(0,Math.min(120,(at===-1 ? 120 : at) + (e.key==="ArrowRight" ? 1 : -1))));
-  } else if (e.key==="Escape") inspect(-1);
+  const i = at===-1 ? 120 : at;
+  const keys = {ArrowRight:i+1, ArrowUp:i+1, ArrowLeft:i-1, ArrowDown:i-1,
+                PageUp:i+30, PageDown:i-30, Home:0, End:120};
+  if (e.key==="Escape") inspect(-1);
+  else if (Object.hasOwn(keys,e.key)) {
+    e.preventDefault();
+    inspect(Math.max(0,Math.min(120,keys[e.key])));
+  }
 };
 window.addEventListener("glasswave", e => {data=JSON.parse(e.detail);paint()});
 new ResizeObserver(paint).observe(chart);

@@ -1,7 +1,8 @@
 import { useMemo, useState } from "react";
-import { Action, Button, HStack, Spacer, Symbol, Text, VStack, WebView } from "glasswave";
+import { Button, HStack, Spacer, Symbol, Text, VStack, WebView } from "@glasswave/react";
+import { Segments } from "./Segments";
 import { series, type Channel, type Satellite } from "./simulation";
-import { aqua, edge, mint, panel, paper, raised, soft } from "./theme";
+import { aqua, edge, mint, panel, paper, soft } from "./theme";
 import chart from "./chart.html" with { type: "text" };
 
 function Metric({ label, value }: { label: string; value: string }) {
@@ -16,11 +17,12 @@ export function Telemetry({ active, time }: {active: Satellite; time: number}) {
   const [minutes, setMinutes] = useState(20);
   const [probe, setProbe] = useState(-1);
   const samples = useMemo(() => series(active.id,time,channel,minutes), [active.id,time,channel,minutes]);
+  const payload = useMemo(() => JSON.stringify({samples,minutes,channel}), [samples,minutes,channel]);
   const isSignal = channel === "Signal";
   const output = samples[probe < 0 ? 120 : probe];
   function inspect(message: string) {
     const v = Number(message);
-    if (Number.isInteger(v) && v >= -1 && v <= 120) setProbe(v);
+    if (Number.isInteger(v) && String(v) === message && v >= -1 && v < samples.length) setProbe(v);
   }
   return <HStack background={panel} height={174} spacing={20} insetX={21} top={15} bottom={15}>
     <VStack width={192} spacing={11}>
@@ -37,21 +39,14 @@ export function Telemetry({ active, time }: {active: Satellite; time: number}) {
     <VStack width={1} grow background={edge} />
     <VStack spacing={7} fill>
       <HStack spacing={10}>
-        <HStack spacing={2} height={26} insetX={2} background={raised} radius={7}>
-          {(["Signal","Power"] as const).map(name =>
-            <Action key={name} label={name} onPress={() => setChannel(name)} height={22}
-              width={56} radius={5} selected={channel===name} background={channel===name ? 0x36465b : undefined}>
-              <Text size={11} weight="medium" color={channel===name ? paper : soft}>{name}</Text>
-            </Action>)}
-        </HStack>
+        <Segments compact options={["Signal","Power"] as const} value={channel} onChange={setChannel} />
         <Text mono weight="medium" size={13} color={isSignal ? aqua : mint}>{output.toFixed(1)}{isSignal ? " dBm" : "%"}</Text>
         <Spacer />
         {probe >= 0 && <Text mono size={10} color={soft}>{((120-probe)*minutes/120).toFixed(1)}m ago</Text>}
-        <Button variant="plain" label={minutes+" min"} help="Change history window"
+        <Button variant="plain" label={minutes+" min"} help="Switch between 20 and 60 minutes of history"
           color={soft} onPress={() => setMinutes(n => n === 20 ? 60 : 20)} />
       </HStack>
-      <WebView fill grow html={chart} interactive onMessage={inspect}
-        payload={JSON.stringify({samples,minutes,channel})} />
+      <WebView fill grow html={chart} interactive onMessage={inspect} payload={payload} />
     </VStack>
   </HStack>;
 }
