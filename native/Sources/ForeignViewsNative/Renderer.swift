@@ -36,6 +36,17 @@ struct SceneHost: View {
     }
 }
 
+#if DEBUG
+private struct MeasureFrame: ViewModifier {
+    let element: Element
+    func body(content: Content) -> some View {
+        content.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
+            element.measuredFrame = rect
+        }.onDisappear { element.measuredFrame = nil }
+    }
+}
+#endif
+
 struct NativeView: View {
     let element: Element
     private var p: Props { element.props }
@@ -51,9 +62,11 @@ struct NativeView: View {
                 .layoutPriority(element.kind == .spacer ? -1 : 0)
             #if DEBUG
             if element.inspecting {
-                styled.onGeometryChange(for: CGRect.self) { $0.frame(in: .global) } action: { rect in
-                    element.measuredFrame = rect
-                }.onDisappear { element.measuredFrame = nil }
+                // Measuring a Spacer directly can change the stack's layout.
+                // Its background receives the final size without bidding for space.
+                if element.kind == .spacer {
+                    styled.background { Color.clear.modifier(MeasureFrame(element: element)) }
+                } else { styled.modifier(MeasureFrame(element: element)) }
             } else { styled }
             #else
             styled

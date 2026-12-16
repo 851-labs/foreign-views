@@ -3,6 +3,31 @@ import Testing
 @testable import ForeignViewsNative
 
 struct StyleTests {
+    #if DEBUG
+    @Test @MainActor func inspectorKeepsSpacersFlexible() throws {
+        let sink: EventSink = { _, _, _, _, _, _ in }
+        func image(vertical: Bool, inspect: Bool) throws -> Data {
+            let leading = Element(id: 1, kind: .vstack,
+                                  props: Props(width: 20, height: 20, background: 0xcc0000), sink: sink)
+            let gap = Element(id: 2, kind: .spacer, sink: sink)
+            let trailing = Element(id: 3, kind: .vstack,
+                                   props: Props(width: 20, height: 20, background: 0x0000cc), sink: sink)
+            let root = Element(id: 4, kind: vertical ? .vstack : .hstack,
+                               props: Props(width: vertical ? 20 : 180, height: vertical ? 180 : 20, spacing: 0),
+                               children: [leading, gap, trailing], sink: sink)
+            for element in root.children + [root] { element.inspecting = inspect }
+            let rendered = ImageRenderer(content: NativeView(element: root))
+            let bytes = try #require(rendered.cgImage?.dataProvider?.data)
+            return bytes as Data
+        }
+        for vertical in [false, true] {
+            let standard = try image(vertical: vertical, inspect: false)
+            let inspected = try image(vertical: vertical, inspect: true)
+            #expect(standard == inspected)
+        }
+    }
+    #endif
+
     @Test func shortcutKeysAndModifiers() throws {
         let reply = try #require(Props(shortcut: "Cmd + Shift + R").keyboardShortcut)
         #expect(reply.key == "r")

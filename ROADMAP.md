@@ -11,6 +11,7 @@
 
 ## Shipped
 
+- [x] <a name="fv-28"></a>**FV-28 · Keep SwiftUI layout stable under inspection**. The Inspector measures the background of a spacer to avoid changing its size. [SwiftUI pixel checks](native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare horizontal and vertical layouts with inspection on and off.
 - [x] <a name="fv-25"></a>**FV-25 · Send typed commands to a mounted native view**. [Typed commands](docs/modules.md#native-commands) reach a retained AppKit object. [Tests](packages/core/tests/commands.test.tsx) cover stale refs and failed batches. [Real windows](tools/verify-modules.ts) return all four level changes from plain TypeScript, React and Solid.
 - [x] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery**. [Searchable offline guide](docs/index.html), [exporter](tools/export-docs.ts) and [example checks](tools/verify-docs.ts) cover all three entry points. [Ten standalone apps](tools/verify-bundles.ts) passed strict signing, license, launch, inspection and shutdown checks outside the checkout.
 - [x] <a name="fv-23"></a>**FV-23 · Give native modules named content slots**. [Named SwiftUI slots](docs/modules.md#named-swiftui-slots) power Scope’s popover. [All three adapters](tools/verify-modules.ts) update a single slot in 21 bytes. [Wire tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) reject missing, duplicate or reordered groups before changing any views.
