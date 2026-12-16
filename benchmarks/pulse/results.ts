@@ -112,6 +112,10 @@ export function summarize(trials:Trial[],frames:boolean) {
     absoluteDeviationMs:distribution(intervals.map(d=>Math.abs(d-period))),
     overOneAndHalfPeriods:intervals.filter(d=>d>1.5*period).length,
   });
+  const phase = (step: (t: Trial) => number) => distribution(trials.map(t => {
+    const i = step(t);
+    return (t.playback.writes[i].at - t.playback.play) * t.info.tickMs - i*period;
+  }));
   const ticks = trials.reduce((s,t)=>s+t.playback.writes.length-2,0);
   const seen = trials.reduce((s,t)=>s+t.playback.observed.length,0);
   return {
@@ -119,6 +123,13 @@ export function summarize(trials:Trial[],frames:boolean) {
     playback:{
       ticks, expected:trials.length*(trials[0].toggles.length === 3 ? 8 : 48),
       write:stats(gaps(t=>t.playback.writes.slice(1,-1))),
+      // Signed lateness relative to pressing Play, including the cost of
+      // handing control to the renderer and starting its repeating timer.
+      phaseMs:{
+        first:phase(()=>1),
+        step32:trials[0].toggles.length === 3 ? undefined : phase(()=>32),
+        last:phase(t=>t.playback.writes.length-2),
+      },
       sample:frames ? {seen,unobserved:ticks-seen,...stats(gaps(t=>t.playback.observed))} : undefined,
       playingCPUPercent:distribution(trials.map(t=>t.playback.playing.processPercent)),
       idleCPUPercent:distribution(trials.map(t=>t.playback.idle.processPercent)),

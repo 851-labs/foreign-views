@@ -4,7 +4,7 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-54"></a>**FV-54 · Keep repeating timers on tempo** (small)\
+- [ ] <a name="fv-54"></a>**FV-54 · Keep repeating timers on tempo** (small) · **In progress**\
   Pulse fell behind by about 50 ms at step 32 in the first measured runs. Test deadlines, late callbacks, pauses and cancellation with a manual clock. Check the actual beat times and visible cursor under both renderers.
 
 - [ ] <a name="fv-52"></a>**FV-52 · Find and reduce sustained SwiftUI rendering work** (large) · **In progress**\
