@@ -2,7 +2,7 @@ import { $ } from "bun";
 import { mkdir } from "node:fs/promises";
 import { basename, resolve } from "node:path";
 import { targets, windowTargets } from "./tools/targets";
-import { stageBundle, stageHost, stageWindow } from "./tools/bundle";
+import { stageBundle, stageHost, stageSwiftProduct, stageWindow } from "./tools/bundle";
 import { buildModules, buildWindowHost } from "./tools/modules";
 
 const args = process.argv.slice(2);
@@ -64,7 +64,8 @@ for (const key of selected) {
       const mode = preview ? "debug" : "release";
       await $`swift build --package-path ${dir} -c ${mode} --product ${name}`;
       const product = resolve(dir, ".build", mode, name);
-      await $`ditto --norsrc --noextattr ${product} ${exe}`;
+      if (preview) await $`ditto --norsrc --noextattr ${product} ${exe}`;
+      else await stageSwiftProduct(product, exe);
       for (const input of ["AppKit.ts", "React.tsx", "Solid.tsx"]) {
         const script = contents + "/Resources/" + input.split(".")[0] + ".js";
         await writePanel(resolve(dir, "panels", input), script);

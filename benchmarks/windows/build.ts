@@ -42,7 +42,7 @@ export async function environment(files: string[]) {
   const git = Bun.spawnSync(["git","-C",root,"rev-parse","--show-toplevel","HEAD"]);
   const [checkout, head] = git.stdout.toString().trim().split("\n");
   const sources = files.concat(["benchmarks/windows/build.ts","benchmarks/windows/observe.ts","benchmarks/windows/stats.ts",
-    "benchmarks/windows/SwiftWindow.swift","benchmarks/windows/WindowProbe.swift", "bun.lock"]);
+    "benchmarks/windows/SwiftWindow.swift","benchmarks/windows/WindowProbe.swift","tools/bundle.ts","bun.lock"]);
   return {
     revision:git.success && checkout === root ? head : undefined,
     fixtures:Object.fromEntries(await Promise.all(sources.map(async file=>[file,await digest(join(root,file))]))),

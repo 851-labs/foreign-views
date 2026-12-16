@@ -24,6 +24,11 @@ try {
     await $`codesign --verify --strict --deep ${app}`;
     assert.equal(await Bun.file(resolve(app, "Contents/Resources/LICENSE")).text(), license, name + " license");
     const exe = resolve(app, "Contents/MacOS", name);
+    const host = jsc || id === "swatchbook" ? exe : resolve(app, "Contents/Frameworks/libForeignViewsNative.dylib");
+    const symbols = (await $`xcrun nm -ap ${host}`.quiet()).text();
+    assert(!symbols.includes(" OSO "), name + " includes a Swift object-file map");
+    const bytes = Buffer.from(await Bun.file(host).arrayBuffer());
+    assert(!bytes.includes(resolve(import.meta.dir, "..") + "/"), name + " includes the checkout path");
     if (jsc) {
       const script = await Bun.file(resolve(app, "Contents/Resources/Main.js")).text();
       assert(script.includes("__foreignHost") && !script.includes("bun:ffi"), "Standalone entry");

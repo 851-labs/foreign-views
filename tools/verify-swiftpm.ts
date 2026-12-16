@@ -117,6 +117,9 @@ struct SwatchPanel: View {
   await rm(src, { recursive: true });
   for (const [i, app] of products.entries()) {
     assert((await readdir(join(app, "Contents/Frameworks"))).includes("libInkLabels.dylib"));
+    const library = join(app, "Contents/Frameworks/libInkLabels.dylib");
+    const symbols = (await $`xcrun nm -ap ${library}`.quiet()).text();
+    assert(!symbols.includes(" OSO "), "SwiftPM library includes a local debug map");
     assert((await readdir(join(app, "Contents/Resources"))).some(file => file.endsWith(".bundle")));
     await $`codesign --verify --strict --deep ${app}`;
     await screen([join(app, "Contents/MacOS", name)], base,

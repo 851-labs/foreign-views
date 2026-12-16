@@ -32,6 +32,12 @@ export async function stageBundle(target: string, identifier: string, build: (pa
   }
 }
 
+/** Only copy release Mach-O products here. SwiftPM keeps the full debug
+ * map and dSYM locally. Sign the staged copy after removing the map. */
+export async function stageSwiftProduct(product: string, destination: string) {
+  await $`xcrun strip -S -o ${destination} ${product}`.quiet();
+}
+
 /** SwiftPM builds the linked host in a package dedicated to this app.
  * Stage sibling dynamic products and resources in the app's standard paths. */
 export async function stageHost(host: string, contents: string, linked: boolean) {
@@ -39,7 +45,7 @@ export async function stageHost(host: string, contents: string, linked: boolean)
 }
 
 export async function stageWindow(host: string, exe: string, contents: string, js: string) {
-  await $`ditto --norsrc --noextattr ${host} ${exe}`;
+  await stageSwiftProduct(host, exe);
   await Bun.write(join(contents, "Resources", "Main.js"), js);
   await stageProducts(host, contents, true, []);
 }
@@ -56,7 +62,7 @@ async function stageProducts(host: string, contents: string, linked: boolean, li
   }
   for (const name of libs) {
     const lib = join(contents, "Frameworks", name);
-    await $`ditto --norsrc --noextattr ${join(dir, name)} ${lib}`;
+    await stageSwiftProduct(join(dir, name), lib);
     await $`codesign -fs - ${lib}`.quiet();
   }
 }

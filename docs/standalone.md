@@ -60,6 +60,8 @@ Use trusted local code. The build includes no remote updater. These are ad hoc s
 
 Run the executable directly to see errors on stderr. Add `FOREIGN_VIEWS_TRACE=1` to log per-commit sizes and times to stdout. Both release modes exclude the development inspector and file watcher.
 
+When staging a release, the [builder](../tools/bundle.ts) leaves SwiftPM’s debugging files in the build directory. It removes the object-file map from copies of the Swift host and libraries before signing them. That map includes absolute paths on the build machine. Keep the matching local dSYM if you need to symbolicate a crash. Review strings and resources supplied by the app or its dependencies separately.
+
 ```sh
 FOREIGN_VIEWS_TRACE=1 ".build/jsc/Pulse React.app/Contents/MacOS/Pulse React"
 bun run check:jsc
