@@ -48,7 +48,7 @@
         <svg aria-hidden="true"><use href="#i-search"/></svg><span>Search docs</span><kbd>⌘ K</kbd>
       </button>
       <div class="utilities">
-        <a href="https://github.com/pondorasti/glasswave" class="github" aria-label="Glasswave on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a href="https://github.com/pondorasti/foreign-views" class="github" aria-label="Glasswave on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
         <button class="icon-button theme" hidden aria-label="Switch to light mode"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
       </div>
     </div>
@@ -95,7 +95,7 @@
           <div id="counter-react">
             <pre><code>bun run dev examples/Counter.tsx</code></pre>
             <pre data-file="examples/Counter.tsx"><code>import { useState } from "react";
-import { Button, Text, VStack } from "@glasswave/react";
+import { Button, Text, VStack } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Counter", width: 340, height: 240,
@@ -115,9 +115,9 @@ export default function Counter() {
           </div>
           <div id="counter-solid">
             <pre><code>bun run dev --solid examples/SolidCounter.tsx</code></pre>
-            <pre data-file="examples/SolidCounter.tsx"><code>/** @jsxImportSource @glasswave/solid */
+            <pre data-file="examples/SolidCounter.tsx"><code>/** @jsxImportSource @foreign-views/solid */
 import { createSignal } from "solid-js";
-import { Button, Text, VStack } from "@glasswave/solid";
+import { Button, Text, VStack } from "@foreign-views/solid";
 
 export const windowOptions = {
   title: "Counter · Solid", width: 340, height: 240,
@@ -139,7 +139,7 @@ export default function Counter() {
         <p>Click <strong>Add one</strong> a few times. Change the button label in the file and save. <a href="#refresh">Fast Refresh</a> updates compatible edits in the same window.</p>
 
         <h2 id="native-rendering">How it renders</h2>
-        <p>Bun runs your TypeScript in a worker. Both renderers use <a href="#shared-core">@glasswave/core</a> to send changed properties and child ranges to Swift through <code>bun:ffi</code>, Bun’s foreign function interface. AppKit creates the window. SwiftUI handles layout, focus, accessibility, and drawing.</p>
+        <p>Bun runs your TypeScript in a worker. Both renderers use <a href="#shared-core">@foreign-views/core</a> to send changed properties and child ranges to Swift through <code>bun:ffi</code>, Bun’s foreign function interface. AppKit creates the window. SwiftUI handles layout, focus, accessibility, and drawing.</p>
         <p>The counter uses no DOM. The native button sends its event to your <code>onPress</code> handler in Bun. Changing the count from 0 to 1 sends a 20-byte update to Swift for the label. <a href="#button-event">Follow the event through the bridge</a>.</p>
 
         <h2 id="mixing-views">Mixing views</h2>
@@ -155,11 +155,11 @@ export default function Counter() {
           <li>Bun. The examples were tested with Bun 1.4.5 on Apple silicon.</li>
           <li>A Metal-capable Mac for Lumen, Relay, and the graphics checks.</li>
         </ul>
-        <p>The SDK supports one native window per process. Bun resolves <code>@glasswave/core</code>, <code>@glasswave/react</code>, and <code>@glasswave/solid</code> as local workspaces in this private repository.</p>
+        <p>The SDK supports one native window per process. Bun resolves <code>@foreign-views/core</code>, <code>@foreign-views/react</code>, and <code>@foreign-views/solid</code> as local workspaces in this private repository.</p>
         <h2 id="setup">Set up the repo</h2>
-        <p>If you have access to <a href="https://github.com/pondorasti/glasswave">the repository</a>, clone it or open your existing checkout in Terminal.</p>
-        <pre><code>git clone https://github.com/pondorasti/glasswave.git
-cd glasswave</code></pre>
+        <p>Clone <a href="https://github.com/pondorasti/foreign-views">the repository</a> in Terminal or open your existing checkout.</p>
+        <pre><code>git clone https://github.com/pondorasti/foreign-views.git
+cd foreign-views</code></pre>
         <p>From the repo root, install the pinned dependencies once.</p>
         <pre><code>bun install --frozen-lockfile --ignore-scripts</code></pre>
         <h2 id="run-counter">Run the counter</h2>
@@ -170,7 +170,7 @@ cd glasswave</code></pre>
         <p>The development command builds the Swift package, opens one window, and watches the entry’s source files. Close the window or press <kbd>Control</kbd> <kbd>C</kbd> in Terminal to exit.</p>
         <h2 id="own-entry">Create your own entry</h2>
         <p>Save this React component as <code>examples/Hello.tsx</code>. The development runner reads the named <code>windowOptions</code> export and renders the default component.</p>
-        <pre data-file="examples/Hello.tsx"><code>import { Text, VStack } from "@glasswave/react";
+        <pre data-file="examples/Hello.tsx"><code>import { Text, VStack } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Hello", width: 360, height: 220,
@@ -187,7 +187,7 @@ export default function Hello() {
         <pre><code>bun run dev examples/Hello.tsx</code></pre>
         <p>Keep the entry inside this checkout so it can resolve the package. See <a href="#windows">Windows</a> for a direct launch without the watcher.</p>
         <h2 id="build">Build the apps</h2>
-        <p>This command builds Pulse React, Pulse Solid, Mail Demo, Siri Demo, Lumen, Relay, and Glasswave Inspector. Each produces a standalone <code>.app</code> bundle in the project root. To package another app, add its target and configure its compiler and icon in <a href="https://github.com/pondorasti/glasswave/blob/main/build.ts">build.ts</a>.</p>
+        <p>This command builds Pulse React, Pulse Solid, Mail Demo, Siri Demo, Lumen, Relay, and Glasswave Inspector. Each produces a standalone <code>.app</code> bundle in the project root. To package another app, add its target and configure its compiler and icon in <a href="https://github.com/pondorasti/foreign-views/blob/main/build.ts">build.ts</a>.</p>
         <pre><code>bun run build:all</code></pre>
         <p>Each bundle includes Bun, the JavaScript dependencies, and the Swift dynamic library. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
@@ -204,13 +204,13 @@ export default function Hello() {
         <h1>React &amp; Solid</h1>
         <p>Choose how to manage state and update the view tree. Both renderers produce the same native SwiftUI controls and share one binary protocol.</p>
         <h2 id="shared-core">One shared core</h2>
-        <p><a href="https://github.com/pondorasti/glasswave/tree/main/packages/core">@glasswave/core</a> provides native node identities, property and child updates, event dispatch, the FFI bridge, and inspection. The core has no React or Solid dependency. Use one of its adapters to write an app in JSX.</p>
+        <p><a href="https://github.com/pondorasti/foreign-views/tree/main/packages/core">@foreign-views/core</a> provides native node identities, property and child updates, event dispatch, the FFI bridge, and inspection. The core has no React or Solid dependency. Use one of its adapters to write an app in JSX.</p>
         <h2 id="react">React</h2>
-        <p>Import the controls from <a href="https://github.com/pondorasti/glasswave/tree/main/packages/react">@glasswave/react</a> and hooks from <code>react</code>. State updates schedule React renders. The reconciler identifies affected views and the core encodes their changes at commit time.</p>
+        <p>Import the controls from <a href="https://github.com/pondorasti/foreign-views/tree/main/packages/react">@foreign-views/react</a> and hooks from <code>react</code>. State updates schedule React renders. The reconciler identifies affected views and the core encodes their changes at commit time.</p>
         <p>Use stable keys when mapping lists. Return cleanup functions from <code>useEffect</code> for timers and subscriptions. The <a href="#counter-react">React counter</a> reads state as <code>count</code>.</p>
         <h2 id="solid">Solid</h2>
-        <p>Import components from <a href="https://github.com/pondorasti/glasswave/tree/main/packages/solid">@glasswave/solid</a> and reactive primitives from <code>solid-js</code>. A component runs at setup. Reading <code>count()</code> in the <a href="#counter-solid">Solid counter</a> subscribes that expression to the signal. Changes update the properties or children that depend on it.</p>
-        <p>Put <code>/** @jsxImportSource @glasswave/solid */</code> at the top of a Solid TSX entry. The <code>solid-js</code> import source also works. The dev runner selects the Solid compiler from the pragma, the <code>pulse-solid</code> target, or an explicit <code>--solid</code> flag. It compiles JSX for the native host and loads Solid’s client runtime. Use uppercase native components. Raw DOM tags are unsupported.</p>
+        <p>Import components from <a href="https://github.com/pondorasti/foreign-views/tree/main/packages/solid">@foreign-views/solid</a> and reactive primitives from <code>solid-js</code>. A component runs at setup. Reading <code>count()</code> in the <a href="#counter-solid">Solid counter</a> subscribes that expression to the signal. Changes update the properties or children that depend on it.</p>
+        <p>Put <code>/** @jsxImportSource @foreign-views/solid */</code> at the top of a Solid TSX entry. The <code>solid-js</code> import source also works. The dev runner selects the Solid compiler from the pragma, the <code>pulse-solid</code> target, or an explicit <code>--solid</code> flag. It compiles JSX for the native host and loads Solid’s client runtime. Use uppercase native components. Raw DOM tags are unsupported.</p>
         <p>Use <code>createEffect</code> with <code>onCleanup</code> for subscriptions. Use <code>For</code> to iterate over objects by identity, or a <a href="#row-state">windowed List</a> with stable IDs for larger collections.</p>
         <h2 id="compare">Compare Pulse</h2>
         <p>Run the same 16-step light sequencer in two terminals. Both versions share a pattern and control layout. The React implementation uses hooks and keyed rows. The Solid version uses a store for individual pads and a selector for the playhead.</p>
@@ -239,7 +239,7 @@ export default function Hello() {
             <button type="button" data-renderer="solid" aria-controls="draft-solid" aria-pressed="false">Solid</button>
           </div>
           <div id="draft-react">
-            <pre data-file="examples/Draft.tsx"><code>import { TextField, useHotState } from "@glasswave/react";
+            <pre data-file="examples/Draft.tsx"><code>import { TextField, useHotState } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Draft", width: 420, height: 220,
@@ -256,8 +256,8 @@ export default function Draft() {
             <p>Type a sentence. Import <code>useState</code> from React, call <code>useState(0)</code> before the draft hook, and save. Changing hook order remounts the component. Your sentence should return.</p>
           </div>
           <div id="draft-solid">
-            <pre data-file="examples/SolidDraft.tsx"><code>/** @jsxImportSource @glasswave/solid */
-import { TextField, createHotSignal } from "@glasswave/solid";
+            <pre data-file="examples/SolidDraft.tsx"><code>/** @jsxImportSource @foreign-views/solid */
+import { TextField, createHotSignal } from "@foreign-views/solid";
 
 export const windowOptions = {
   title: "Draft", width: 420, height: 220,
@@ -275,12 +275,12 @@ export default function Draft() {
           </div>
         </div>
         <p>The first argument is a stable key. Use a different key for each mounted value. The second argument is the initial value. Change the optional version from 1 to 2 and save to reset the draft.</p>
-        <p>Values live in the current development worker. Ordinary unmounts and app restarts discard them. Duplicate keys are skipped. Cursor position, focus, and scroll position depend on the native view. See <a href="https://github.com/pondorasti/glasswave/blob/main/docs/session.md">session lifetime and resets</a>.</p>
+        <p>Values live in the current development worker. Ordinary unmounts and app restarts discard them. Duplicate keys are skipped. Cursor position, focus, and scroll position depend on the native view. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/session.md">session lifetime and resets</a>.</p>
         <h2 id="refresh-errors">Recover from errors</h2>
         <p>A syntax error leaves the previous UI running. Fix the file and save again to retry. A render exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
         <h2 id="refresh-restart">When to restart</h2>
         <p>Restart after editing <code>windowOptions</code>, SDK internals, or Swift sources. The development command rebuilds the native library. A standalone app has no file watcher.</p>
-        <p>Read the <a href="https://github.com/pondorasti/glasswave/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/pondorasti/glasswave/blob/main/packages/solid/compiler.ts">Solid compiler</a>.</p>
+        <p>Read the <a href="https://github.com/pondorasti/foreign-views/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/compiler.ts">Solid compiler</a>.</p>
       </article>
 
       <article id="examples">
@@ -295,35 +295,35 @@ export default function Draft() {
         <p>Run its Solid counterpart in another terminal.</p>
         <pre><code>bun run pulse-solid</code></pre>
         <p>Turn off the first Coral pad. The count drops to 23. Mute the Mint track with its eye button and the count drops to 15. Press Space to play or pause. <strong>Shift</strong> rotates the pattern one step and <strong>Reset</strong> restores the opening state.</p>
-        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/pulse/App.tsx">React view</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/pulse-solid/App.tsx">Solid view</a> · <a href="#compare">Compare updates</a></p>
+        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/pulse/App.tsx">React view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid view</a> · <a href="#compare">Compare updates</a></p>
 
         <h2 id="mail">Mail</h2>
         <p>Explore a sample inbox with native menus, keyboard shortcuts, and a multiline editor. Mail uses local demo messages. Sending a message updates the mock inbox without connecting to an account.</p>
         <figure data-app="Mail"><img src="media/mail-window.jpg" alt="Mailboxes, message list, and reading pane in the native Mail demo" width="1680" height="1054" loading="lazy"></figure>
         <pre><code>bun run mail</code></pre>
         <p>Press <kbd>⌘ F</kbd> to search, open a message, and reply with <kbd>⌘ R</kbd>. Move a message to the trash and undo with <kbd>⌘ Z</kbd>. Use <kbd>⌘ N</kbd> to compose a local message.</p>
-        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/mail/App.tsx">Mail view</a> · <a href="#menus">Native menus</a> · <a href="#inputs">Text fields</a></p>
+        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <a href="#menus">Native menus</a> · <a href="#inputs">Text fields</a></p>
 
         <h2 id="siri">Siri</h2>
         <p>Search conversation history and explore a local assistant mockup. Replies, attachments, routes, and calendar cards use built-in samples. The demo has no access to the microphone, your calendar, or location data.</p>
         <figure data-app="Siri"><img src="media/siri-window.jpg" alt="Siri’s conversation history and a sample route to a reading meetup" width="1680" height="1446" loading="lazy"></figure>
         <pre><code>bun run siri</code></pre>
         <p>Press <kbd>⌘ N</kbd> and ask about a calendar event or directions. Open a card or attach a sample photo. The microphone button inserts a sample phrase. Search with <kbd>⌘ F</kbd> or right-click a conversation to pin or delete it. In development, <a href="#draft-react">keyed state</a> preserves conversation history, unsent drafts, and your selection across edit-time remounts.</p>
-        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/siri/App.tsx">Siri view</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/siri/model.ts">Sample responses</a> · <a href="#scrollview">Scrolling</a></p>
+        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/siri/App.tsx">Siri view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/siri/model.ts">Sample responses</a> · <a href="#scrollview">Scrolling</a></p>
 
         <h2 id="lumen">Lumen</h2>
         <p>In this generative art studio, a WebKit curve editor and native sliders both update a Metal shader through React state.</p>
         <figure data-app="Lumen"><img src="media/lumen-window.jpg" alt="Lumen’s Silk drift artwork next to the native sliders and web curve editor" width="1680" height="1114" loading="lazy"></figure>
         <pre><code>bun run dev lumen</code></pre>
         <p>Press Space to pause. Drag a point on the flow curve, then drag the artwork itself. The animation stays frozen while the shader responds to edits. Center the artwork with <kbd>⌘ 0</kbd>. Use <kbd>⇧ ⌘ S</kbd> to export the current frame without the controls.</p>
-        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/lumen/App.tsx">React view</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/lumen/curve.html">Curve editor</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/lumen/silk.metal">Shader</a></p>
+        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/lumen/App.tsx">React view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/lumen/curve.html">Curve editor</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/lumen/silk.metal">Shader</a></p>
 
         <h2 id="relay">Relay</h2>
         <p>Explore a synthetic satellite catalog with a windowed list, a Metal globe, and a WebKit telemetry chart. The header shows the current load on the bridge.</p>
         <figure data-app="Relay"><img src="media/relay-window.jpg" alt="Relay displaying a selected orbit, a live chart, and a synthetic satellite catalog" width="1680" height="1132" loading="lazy"></figure>
         <pre><code>bun run dev relay</code></pre>
         <p>Choose <strong>10K</strong>, search for <code>Orion-1250</code>, and press Return. Star the result with <kbd>⌘ D</kbd>, clear the search, and center the globe on the satellite. Drag to rotate the globe. Use <kbd>⌘ 0</kbd> to reset the camera. Enable <strong>Burst</strong> to compare the cost of mounting every row with the default windowed list.</p>
-        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/relay/App.tsx">React view</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/relay/Catalog.tsx">Catalog</a> · <a href="#relay-load">Stress test</a></p>
+        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/apps/relay/App.tsx">React view</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/relay/Catalog.tsx">Catalog</a> · <a href="#relay-load">Stress test</a></p>
 
         <h2 id="inspect-demo">Inspector</h2>
         <p>Open <a href="#inspector">the native Inspector</a> beside a development build to see its control hierarchy, view updates, and input events as you interact with it.</p>
@@ -334,7 +334,7 @@ export default function Draft() {
         <p>An AppKit window hosts the SwiftUI tree. Use the development runner while editing an app, or call <code>runApp</code> directly to start it from TypeScript.</p>
         <h2 id="window-options">Window options</h2>
         <p>The development runner expects your entry to export a default component and a named <code>windowOptions</code> object. The host reads these options once at startup.</p>
-        <pre data-file="Window options"><code>import type { WindowOptions } from "@glasswave/react";
+        <pre data-file="Window options"><code>import type { WindowOptions } from "@foreign-views/react";
 
 export const windowOptions: WindowOptions = {
   title: "Studio",
@@ -354,9 +354,9 @@ export const windowOptions: WindowOptions = {
         <p>The content extends under the title bar. Reserve room for the window controls at the top left when laying out headers.</p>
         <h2 id="run-app">Direct launch</h2>
         <p>Save this entry next to the React counter. <code>launch</code> starts the native event loop on the main thread and runs your callback in a Bun worker.</p>
-        <pre data-file="examples/Launch.tsx"><code>import { launch } from "@glasswave/core";
+        <pre data-file="examples/Launch.tsx"><code>import { launch } from "@foreign-views/core";
 import { createElement } from "react";
-import { runApp } from "@glasswave/react";
+import { runApp } from "@foreign-views/react";
 import Counter, { windowOptions } from "./Counter";
 
 launch(() =&gt; runApp(windowOptions, createElement(Counter)));</code></pre>
@@ -364,8 +364,8 @@ launch(() =&gt; runApp(windowOptions, createElement(Counter)));</code></pre>
         <pre><code>swift build --package-path native
 bun examples/Launch.tsx</code></pre>
         <p>For Solid, compile the entry with the Solid compiler. This script uses <code>runSolid</code> to compile and launch a TSX file without a watcher.</p>
-        <pre data-file="examples/LaunchSolid.ts"><code>import { launch } from "@glasswave/core";
-import { runSolid } from "@glasswave/solid/dev";
+        <pre data-file="examples/LaunchSolid.ts"><code>import { launch } from "@foreign-views/core";
+import { runSolid } from "@foreign-views/solid/dev";
 
 await launch(() =&gt; runSolid("examples/SolidCounter.tsx"));</code></pre>
         <h2 id="window-lifecycle">Window lifecycle</h2>
@@ -375,14 +375,14 @@ await launch(() =&gt; runSolid("examples/SolidCounter.tsx"));</code></pre>
           <dt>report(error)</dt><dd>Display a diagnostic in the window. An empty string clears it.</dd>
           <dt>close()</dt><dd>Stop native event delivery, unmount the view, release the callback, and end the app.</dd>
         </dl>
-        <p>The host supports one window per process. See the <a href="https://github.com/pondorasti/glasswave/blob/main/packages/core/index.ts">core</a>, <a href="https://github.com/pondorasti/glasswave/blob/main/packages/react/index.ts">React</a>, and <a href="https://github.com/pondorasti/glasswave/blob/main/packages/solid/index.ts">Solid</a> entries.</p>
+        <p>The host supports one window per process. See the <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/index.ts">core</a>, <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/react/index.ts">React</a>, and <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/index.ts">Solid</a> entries.</p>
       </article>
 
       <article id="layout">
         <h1>Layout &amp; styling</h1>
         <p>Compose views with SwiftUI stacks. The renderer maps typed JSX props to native layout and appearance modifiers. Measurements use points and colors use RGB numbers.</p>
         <h2 id="stacks">Stacks</h2>
-        <pre data-file="Status.tsx"><code>import { HStack, Spacer, Symbol, Text, VStack } from "@glasswave/react";
+        <pre data-file="Status.tsx"><code>import { HStack, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 
 export function Status() {
   return (
@@ -414,7 +414,7 @@ export function Status() {
         </dl>
         <h2 id="animation-style">Motion &amp; materials</h2>
         <p>Specify two states in TypeScript and let SwiftUI interpolate between them. Keep the same view mounted and supply the property at both ends of the change.</p>
-        <pre data-file="Indicator.tsx"><code>import { HStack } from "@glasswave/react";
+        <pre data-file="Indicator.tsx"><code>import { HStack } from "@foreign-views/react";
 
 export function Indicator({ active }: { active: boolean }) {
   return (
@@ -437,8 +437,8 @@ export function Indicator({ active }: { active: boolean }) {
         <h2 id="text-bindings">Direct text bindings</h2>
         <p>Connect a <code>Text</code> view to a changing value with <code>bind</code>. The shared core subscribes to the source and patches the mounted label directly. Use this for readings that change more often than their surrounding UI.</p>
         <pre data-file="examples/Reading.tsx"><code>import { useMemo } from "react";
-import { signal } from "@glasswave/core";
-import { Button, Text, VStack } from "@glasswave/react";
+import { signal } from "@foreign-views/core";
+import { Button, Text, VStack } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Signal", width: 320, height: 220,
@@ -464,10 +464,10 @@ export default function Reading() {
         <pre><code>bun run dev examples/Reading.tsx</code></pre>
         <p>Click <strong>Change reading</strong>. The label switches from mint to amber. Both React and Solid accept the same binding. Solid can also track a signal read directly in JSX.</p>
         <p>A binding supplies a string, number, or object with <code>text</code> and optional <code>color</code> and <code>opacity</code>. Omit children and any props supplied by the binding. Keep the source and mapped result stable across renders.</p>
-        <p>Use <code>binding(getSnapshot, subscribe)</code> for an external store with immutable snapshots. Updates flush with a renderer commit or on the next microtask. Group synchronous changes in <code>batchBindings</code> to flush when the outermost batch returns. See <a href="https://github.com/pondorasti/glasswave/blob/main/docs/bindings.md">the binding guide</a> or explore <a href="#relay">Relay’s radio readings</a>.</p>
+        <p>Use <code>binding(getSnapshot, subscribe)</code> for an external store with immutable snapshots. Updates flush with a renderer commit or on the next microtask. Group synchronous changes in <code>batchBindings</code> to flush when the outermost batch returns. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/bindings.md">the binding guide</a> or explore <a href="#relay">Relay’s radio readings</a>.</p>
         <h2 id="gradients">Gradients</h2>
         <p><code>LinearGradient</code> draws a strip of <code>colors</code> from leading to trailing, or top to bottom with <code>vertical</code>. <code>MeshGradient</code> accepts a rectangular grid of at least two columns and two rows. Supply one color per point in row order.</p>
-        <pre data-file="Background.tsx"><code>import { MeshGradient } from "@glasswave/react";
+        <pre data-file="Background.tsx"><code>import { MeshGradient } from "@foreign-views/react";
 
 export function Background() {
   return (
@@ -481,11 +481,11 @@ export function Background() {
 
       <article id="controls">
         <h1>Native controls</h1>
-        <p>Import controls from <code>@glasswave/react</code> or <code>@glasswave/solid</code>. SwiftUI handles input and focus. The examples here use React hooks. In Solid, bind the same props to signals and call their setters in the handlers.</p>
+        <p>Import controls from <code>@foreign-views/react</code> or <code>@foreign-views/solid</code>. SwiftUI handles input and focus. The examples here use React hooks. In Solid, bind the same props to signals and call their setters in the handlers.</p>
         <h2 id="buttons">Buttons &amp; actions</h2>
         <p>Give <code>Button</code> text children or a <code>label</code> and an <code>onPress</code> handler. Glass is the default style. Use <code>prominent</code> for the primary action, <code>large</code> for a larger control, or <code>variant="plain"</code> or <code>variant="borderless"</code> for a quieter style.</p>
         <pre data-file="Playback.tsx"><code>import { useState } from "react";
-import { Action, Button, HStack, Symbol, Text } from "@glasswave/react";
+import { Action, Button, HStack, Symbol, Text } from "@foreign-views/react";
 
 export function Playback() {
   const [playing, setPlaying] = useState(false);
@@ -507,7 +507,7 @@ export function Playback() {
         <h2 id="menus">Menus &amp; shortcuts</h2>
         <p>Use <code>Menu</code> to present native commands. Its children can be buttons, dividers, or nested menus. Give every icon-only control a descriptive label. A menu item can show its selection with <code>selected</code>.</p>
         <pre data-file="SortMenu.tsx"><code>import { useState } from "react";
-import { Button, Divider, Menu } from "@glasswave/react";
+import { Button, Divider, Menu } from "@foreign-views/react";
 
 export function SortMenu() {
   const [sort, setSort] = useState("Name");
@@ -526,7 +526,7 @@ export function SortMenu() {
         <h2 id="inputs">Fields, switches &amp; sliders</h2>
         <p>All three take a descriptive <code>label</code>, a controlled <code>value</code>, and an <code>onChange</code> callback. The callback receives the new value directly.</p>
         <pre data-file="Settings.tsx"><code>import { useState } from "react";
-import { Slider, Text, TextField, Toggle, VStack } from "@glasswave/react";
+import { Slider, Text, TextField, Toggle, VStack } from "@foreign-views/react";
 
 export function Settings() {
   const [name, setName] = useState("");
@@ -552,7 +552,7 @@ export function Settings() {
         <h2 id="focus">Focus &amp; multiline text</h2>
         <p>Change <code>focusToken</code> to a positive number to request focus, then set it to zero to blur. Increment it for each new request. With <code>multiline</code>, the field becomes a native text editor and Return inserts a newline. Give the editor a height and provide a separate submit button.</p>
         <h2 id="controlled-input">Handling edits</h2>
-        <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/pondorasti/glasswave/blob/main/packages/core/components.ts">component types</a> for all available props.</p>
+        <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/components.ts">component types</a> for all available props.</p>
       </article>
 
       <article id="lists">
@@ -562,7 +562,7 @@ export function Settings() {
         <p>Children appear in a vertical stack with optional <code>spacing</code> and horizontal <code>align</code>. SwiftUI lays out children lazily by default. Set <code>lazy={false}</code> for eager layout or <code>indicator={false}</code> to hide the scroll indicator. The renderer still mounts every child. Set <code>scrollToEnd</code> to a numeric token to start at the bottom. Change the token to scroll to the end after adding a message.</p>
         <h2 id="windowing">Windowed list</h2>
         <p>Give <code>List</code> the full dataset, a stable key function, and a fixed row height. The renderer mounts the visible range plus extra rows on both sides. SwiftUI reports new ranges as you scroll.</p>
-        <pre data-file="examples/Catalog.tsx"><code>import { Action, List, Text } from "@glasswave/react";
+        <pre data-file="examples/Catalog.tsx"><code>import { Action, List, Text } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Catalog", width: 360, height: 440,
@@ -599,7 +599,7 @@ export default function Catalog() {
         <h2 id="web-messages">Two-way messages</h2>
         <p>Save this file and run <code>bun run dev examples/Hybrid.tsx</code>. The native label and HTML button display the same count. Clicking the web button updates both through React.</p>
         <pre data-file="examples/Hybrid.tsx"><code>import { useState } from "react";
-import { Text, VStack, WebView } from "@glasswave/react";
+import { Text, VStack, WebView } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Hybrid", width: 340, height: 240,
@@ -637,7 +637,7 @@ export default function Hybrid() {
         </dl>
         <h2 id="web-lifecycle">Document lifecycle</h2>
         <p>Keep <code>html</code> stable and use <code>payload</code> to send changing data. Changing the markup or <code>interactive</code> reloads the page. Each view uses a nonpersistent data store, restricts navigation to the local document, and blocks external resources. Inline styles and data images are supported.</p>
-        <p>Inspect the <a href="https://github.com/pondorasti/glasswave/blob/main/native/Sources/GlassNative/LocalWebView.swift">WebKit adapter</a> or see <a href="#lumen">Lumen’s curve editor</a>.</p>
+        <p>Inspect the <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/GlassNative/LocalWebView.swift">WebKit adapter</a> or see <a href="#lumen">Lumen’s curve editor</a>.</p>
       </article>
 
       <article id="metalview">
@@ -646,7 +646,7 @@ export default function Hybrid() {
         <h2 id="fragment">Draw a fragment</h2>
         <p>Save this example and run <code>bun run dev examples/Wash.tsx</code>. Move the slider to shift the blue channel of the animated gradient.</p>
         <pre data-file="examples/Wash.tsx"><code>import { useState } from "react";
-import { MetalView, Slider, VStack } from "@glasswave/react";
+import { MetalView, Slider, VStack } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Wash", width: 520, height: 380,
@@ -678,7 +678,7 @@ export default function Wash() {
           <dt>texture</dt><dd>Fragment texture 0 accepts an object with <code>width</code>, <code>height</code>, and <code>pixels</code>. Supply a <code>Uint8Array</code> with one byte per pixel. Sample the normalized red channel.</dd>
           <dt>particles</dt><dd>Use a <code>Float32Array</code> with four values per point at vertex buffer 1. Define <code>gwPointVertex</code> and <code>gwPointFragment</code> for an alpha-blended point pass.</dd>
         </dl>
-        <p>Keep unchanged arrays stable. Replace them when their contents change. Look at <a href="https://github.com/pondorasti/glasswave/blob/main/apps/relay/orbit.metal">Relay’s shader</a> for an example with a land texture and orbiting points.</p>
+        <p>Keep unchanged arrays stable. Replace them when their contents change. Look at <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/relay/orbit.metal">Relay’s shader</a> for an example with a land texture and orbiting points.</p>
         <h2 id="animation">Playback &amp; events</h2>
         <dl>
           <dt>paused, speed, fps</dt><dd>Pause continuous drawing, scale elapsed time, or request a frame rate. The default request is 60 FPS. The host clamps requests between 1 and 120. Changing <code>reset</code> resets the clock.</dd>
@@ -690,7 +690,7 @@ export default function Wash() {
         <h2 id="metal-input">Native pointer input</h2>
         <p>Read <code>f.pointer</code> directly in the shader. It starts at the center, follows presses and drags, and stays within the normalized view bounds. <a href="#lumen">Lumen</a> uses this path to move the artwork. Without <code>onDrag</code> or <code>onDragEnd</code>, pointer updates stay in the native view.</p>
         <p>Use <code>orbitOffset</code> to control two consecutive yaw and pitch uniforms in radians. For example, <a href="#relay">Relay</a> uses <code>orbitOffset={5}</code> and reads <code>f.params[5]</code> and <code>f.params[6]</code>. Supply both floats and choose a starting index from 0 through 14. The native view updates its frame parameters and leaves the full uniform buffer unchanged.</p>
-        <p>Change <code>interactionReset</code> to recenter the pointer and restore the supplied camera angles. Change <code>reset</code> to restart the clock too. While paused, input and parameter changes redraw the image with zero delta and preserve the frame index. See the <a href="https://github.com/pondorasti/glasswave/blob/main/docs/metal.md">Metal guide</a>.</p>
+        <p>Change <code>interactionReset</code> to recenter the pointer and restore the supplied camera angles. Change <code>reset</code> to restart the clock too. While paused, input and parameter changes redraw the image with zero delta and preserve the frame index. See the <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/metal.md">Metal guide</a>.</p>
         <h2 id="export">Export a PNG</h2>
         <p>Increment a numeric <code>capture</code> token to open a save sheet for one frame. The first render never opens the sheet. <code>onCapture(filename)</code> reports the saved filename. The PNG contains the drawable at its current pixel size, without SwiftUI overlays.</p>
       </article>
@@ -721,14 +721,14 @@ bun run inspect frames
 bun run inspect events --limit 5</code></pre>
         <h2 id="inspect-access">What’s visible</h2>
         <p>The target exposes a local Unix socket for the current user. Inspection is off by default and disabled in standalone and production builds. When enabled, it starts read-only with app strings hidden. Include <code>GLASSWAVE_INSPECT_LABELS=1</code> on the target to reveal control labels and its window title. Field contents, HTML, shader source, and web messages stay hidden.</p>
-        <p>For a local test fixture, the additional <code>GLASSWAVE_INSPECT_ACTIONS=1</code> flag allows the CLI to dispatch input to mounted controls. These actions call real app handlers. Use sample data. The viewer remains read-only. See <a href="https://github.com/pondorasti/glasswave/blob/main/docs/inspector.md">the inspector reference</a> for the commands and limits.</p>
+        <p>For a local test fixture, the additional <code>GLASSWAVE_INSPECT_ACTIONS=1</code> flag allows the CLI to dispatch input to mounted controls. These actions call real app handlers. Use sample data. The viewer remains read-only. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/inspector.md">the inspector reference</a> for the commands and limits.</p>
       </article>
 
       <article id="architecture">
         <h1>Architecture</h1>
         <p>A Bun worker runs React or Solid. The shared core translates view changes into binary commands. AppKit hosts a window on the main thread, and SwiftUI lays out and draws its controls.</p>
         <h2 id="ffi">The FFI boundary</h2>
-        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/pondorasti/glasswave/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libGlassNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
+        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libGlassNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
         <p>The host receives window settings once as JSON. The initial view tree and later changes travel in binary packets. Embedded WebKit pages have a separate string message channel.</p>
         <h2 id="button-event">Follow a button press</h2>
         <ol>
@@ -743,7 +743,7 @@ bun run inspect events --limit 5</code></pre>
         <p>Bun lends Swift the buffer for the duration of <code>ui_apply</code>. Swift copies values that must outlive that call. Packets are limited to 64 MiB and 500,000 commands.</p>
         <h2 id="core-test">Try the core without a window</h2>
         <p>Save this code as <code>examples/Packets.ts</code> to see the core encode a label and then patch it. A callback receives each binary packet. No framework or window is required.</p>
-        <pre data-file="examples/Packets.ts"><code>import { HostTree, Instance } from "@glasswave/core";
+        <pre data-file="examples/Packets.ts"><code>import { HostTree, Instance } from "@foreign-views/core";
 
 const sizes: number[] = [];
 const tree = new HostTree(
@@ -763,7 +763,7 @@ console.log(sizes);</code></pre>
         <p>Heavy JavaScript can delay state updates while native drawing continues. A synchronous commit still requires main-thread work. Opening a window directly on the main thread without the launcher uses a compatibility loop that shares time with Bun.</p>
         <h2 id="extend">Add a native view</h2>
         <p>For a new primitive, add its shared types and kind in <code>packages/core/components.ts</code> and its fields in <code>packages/core/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
-        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/native/Sources/GlassNative/Packet.swift">Reader</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/native/Sources/GlassNative/Renderer.swift">SwiftUI renderer</a></p>
+        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/GlassNative/Packet.swift">Reader</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/GlassNative/Renderer.swift">SwiftUI renderer</a></p>
       </article>
 
       <article id="performance">
@@ -771,7 +771,7 @@ console.log(sizes);</code></pre>
         <p>Measure view updates, the cost of sending them to Swift, and the work of drawing the result separately.</p>
         <h2 id="metrics">Inspect commits</h2>
         <pre><code>GLASSWAVE_TRACE=1 bun run dev relay</code></pre>
-        <p>Each commit that sends a packet logs command, property, byte, and node counts plus encoding and native call times. Import <code>bridgeStats</code> from <code>@glasswave/core</code> to get cumulative <code>commits</code>, <code>bytes</code>, <code>commands</code>, <code>encodeMs</code>, and <code>nativeMs</code>, along with the current <code>nodes</code> count. For a live view, connect the <a href="#inspector">Inspector</a>.</p>
+        <p>Each commit that sends a packet logs command, property, byte, and node counts plus encoding and native call times. Import <code>bridgeStats</code> from <code>@foreign-views/core</code> to get cumulative <code>commits</code>, <code>bytes</code>, <code>commands</code>, <code>encodeMs</code>, and <code>nativeMs</code>, along with the current <code>nodes</code> count. For a live view, connect the <a href="#inspector">Inspector</a>.</p>
         <h2 id="renderer-cost">Compare React and Solid</h2>
         <pre><code>bun run bench:compare</code></pre>
         <p>Replay the same <a href="#pulse">Pulse</a> edits against both production renderers. The benchmark checks that both produce the same native tree. It records JavaScript work through packet encoding in <code>.build/bench/comparison.json</code>. It excludes FFI, SwiftUI, and display work.</p>
@@ -789,7 +789,7 @@ console.log(sizes);</code></pre>
             </tbody>
           </table>
         </div>
-        <p>In this run, Solid checked 4 host nodes on a pad toggle and React checked 108. React spent less time on a full-pattern shift. Both versions mounted 234 nodes. See <a href="https://github.com/pondorasti/glasswave/blob/main/docs/comparison.md">how the two implementations differ</a>.</p>
+        <p>In this run, Solid checked 4 host nodes on a pad toggle and React checked 108. React spent less time on a full-pattern shift. Both versions mounted 234 nodes. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/comparison.md">how the two implementations differ</a>.</p>
         <h2 id="relay-load">Try Burst mode</h2>
         <pre><code>bun run relay</code></pre>
         <p>Set the fleet to <strong>10K</strong> with the search cleared and playback running. Sort the catalog by altitude. Turn on <strong>Burst</strong> and sort again. Watch the node count in the header.</p>
@@ -809,7 +809,7 @@ console.log(sizes);</code></pre>
         <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
         <h2 id="patch-size">What travels across FFI</h2>
         <p>In a separate benchmark, changing one four-byte label in a 10,000-row tree sent 23 bytes. The former whole-tree JSON path sent 3,269,512 bytes. Both incremental delivery and binary encoding contributed to the difference. The first mount still sends the entire tree.</p>
-        <p>Read the <a href="https://github.com/pondorasti/glasswave/blob/main/docs/performance.md">full measurements and methodology</a>.</p>
+        <p>Read the <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a>.</p>
       </article>
       <nav class="pager" aria-label="Adjacent guides" hidden></nav>
     </main>

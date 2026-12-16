@@ -1,12 +1,12 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { EventID, type CommitStats, type Input, type Instance } from "@glasswave/core";
+import { EventID, type CommitStats, type Input, type Instance } from "@foreign-views/core";
 import {
   Button, createComponent, createRoot, List, MetalView, Slider, Text, TextField,
   Toggle, VStack, WebView, type View,
-} from "@glasswave/solid";
-import { batch, createSignal, onCleanup } from "@glasswave/solid/client";
-import { compileSolid } from "@glasswave/solid/compiler";
+} from "@foreign-views/solid";
+import { batch, createSignal, onCleanup } from "@foreign-views/solid/client";
+import { compileSolid } from "@foreign-views/solid/compiler";
 
 const { app: fixture } = await compileSolid<typeof import("./fixtures/solid/Renderer")>(
   resolve(import.meta.dir, "fixtures/solid/Renderer.tsx"),

@@ -1,5 +1,5 @@
 {
-  "name": "@glasswave/react",
+  "name": "@foreign-views/react",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -7,7 +7,7 @@
     ".": "./index.ts"
   },
   "dependencies": {
-    "@glasswave/core": "workspace:*",
+    "@foreign-views/core": "workspace:*",
     "react-reconciler": "0.34.0",
     "scheduler": "0.28.0"
   },

@@ -1,6 +1,6 @@
 import type { Accessor } from "solid-js";
 import type { JSX } from "../jsx-runtime";
-import type { Style } from "@glasswave/core";
+import type { Style } from "@foreign-views/core";
 import { createComponent, createMemo, createRenderEffect, createSignal, mapArray, mergeProps, splitProps } from "../client";
 import { FixedRows } from "./components";
 

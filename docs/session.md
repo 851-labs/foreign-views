@@ -5,7 +5,7 @@ Run `bun run dev` with a React or Solid entry. Compatible edits already preserve
 ## React
 
 ```tsx
-import { TextField, useHotState } from "@glasswave/react";
+import { TextField, useHotState } from "@foreign-views/react";
 
 export default function Draft() {
   const [body, setBody] = useHotState("compose/body", "", 1);
@@ -20,8 +20,8 @@ Save as `examples/Draft.tsx` and run `bun run dev examples/Draft.tsx`. Type a se
 ## Solid
 
 ```tsx
-/** @jsxImportSource @glasswave/solid */
-import { TextField, createHotSignal } from "@glasswave/solid";
+/** @jsxImportSource @foreign-views/solid */
+import { TextField, createHotSignal } from "@foreign-views/solid";
 
 export default function Draft() {
   const [body, setBody] = createHotSignal("compose/body", "", 1);

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { startHotSession, withHotReload } from "@glasswave/core";
+import { startHotSession, withHotReload } from "@foreign-views/core";
 import { mount } from "./harness";
 import Siri from "../apps/siri/App";
 import { filterHistory, initialThreads, mockReply, sendMessage, toggleEvent } from "../apps/siri/model";

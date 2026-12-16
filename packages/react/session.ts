@@ -1,5 +1,5 @@
 import { useLayoutEffect, useState, type Dispatch, type SetStateAction } from "react";
-import { hotSlot } from "@glasswave/core";
+import { hotSlot } from "@foreign-views/core";
 
 /** Restore a committed value by key on development remounts. */
 export function useHotState<T>(

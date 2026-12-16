@@ -3,11 +3,11 @@
   "configVersion": 1,
   "workspaces": {
     "": {
-      "name": "glasswave",
+      "name": "foreign-views",
       "dependencies": {
-        "@glasswave/core": "workspace:*",
-        "@glasswave/react": "workspace:*",
-        "@glasswave/solid": "workspace:*",
+        "@foreign-views/core": "workspace:*",
+        "@foreign-views/react": "workspace:*",
+        "@foreign-views/solid": "workspace:*",
         "react": "19.3.1",
         "react-reconciler": "0.34.0",
         "scheduler": "0.28.0",
@@ -25,14 +25,14 @@
       },
     },
     "packages/core": {
-      "name": "@glasswave/core",
+      "name": "@foreign-views/core",
       "version": "0.2.0",
     },
     "packages/react": {
-      "name": "@glasswave/react",
+      "name": "@foreign-views/react",
       "version": "0.2.0",
       "dependencies": {
-        "@glasswave/core": "workspace:*",
+        "@foreign-views/core": "workspace:*",
         "react-reconciler": "0.34.0",
         "scheduler": "0.28.0",
       },
@@ -41,10 +41,10 @@
       },
     },
     "packages/solid": {
-      "name": "@glasswave/solid",
+      "name": "@foreign-views/solid",
       "version": "0.2.0",
       "dependencies": {
-        "@glasswave/core": "workspace:*",
+        "@foreign-views/core": "workspace:*",
       },
       "devDependencies": {
         "@babel/core": "7.29.19",
@@ -110,11 +110,11 @@
 
     "@babel/types": ["@babel/types@7.29.20", "", { "dependencies": { "@babel/helper-string-parser": "^7.29.20", "@babel/helper-validator-identifier": "^7.29.20" } }, "sha512-Ba/6lOf3owPUZdMZL2e28M8VRCJ9MTC8Kni0sIdTAneihvp+frPRIuVDBMktmpx2Wpk74ZH7OYQ+SZq+KN58Kg=="],
 
-    "@glasswave/core": ["@glasswave/core@workspace:packages/core"],
+    "@foreign-views/core": ["@foreign-views/core@workspace:packages/core"],
 
-    "@glasswave/react": ["@glasswave/react@workspace:packages/react"],
+    "@foreign-views/react": ["@foreign-views/react@workspace:packages/react"],
 
-    "@glasswave/solid": ["@glasswave/solid@workspace:packages/solid"],
+    "@foreign-views/solid": ["@foreign-views/solid@workspace:packages/solid"],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

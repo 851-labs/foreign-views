@@ -1,10 +1,10 @@
-/** @jsxImportSource @glasswave/solid */
+/** @jsxImportSource @foreign-views/solid */
 import {
   createContext, createEffect, createSignal, For, onCleanup, Show, useContext, type Accessor,
 } from "solid-js";
 import { createStore } from "solid-js/store";
-import type { Instance } from "@glasswave/core";
-import { Button, List, ScrollView, Text, VStack } from "@glasswave/solid";
+import type { Instance } from "@foreign-views/core";
+import { Button, List, ScrollView, Text, VStack } from "@foreign-views/solid";
 
 const Prefix = createContext("unprovided");
 

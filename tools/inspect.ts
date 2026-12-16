@@ -2,7 +2,7 @@ import { parseArgs } from "node:util";
 import {
   listInspectors, request, type Info, type Bridge, type Dashboard, type Sample,
   type EventLog, type Row, type Detail,
-} from "@glasswave/core/inspect/client";
+} from "@foreign-views/core/inspect/client";
 
 const help = `Glasswave inspector  •  local development windows
 

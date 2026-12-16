@@ -1,7 +1,7 @@
 // Exercise both live JS workers, the local inspector and real Swift windows.
 // The opt-in commands enter normal dispatch without simulating macOS input.
 import { strict as assert } from "node:assert";
-import { request } from "@glasswave/core/inspect/client";
+import { request } from "@foreign-views/core/inspect/client";
 import { checkWindow } from "./window-check";
 
 for (const [entry, renderer] of [["pulse", "react"], ["pulse-solid", "solid"]]) {

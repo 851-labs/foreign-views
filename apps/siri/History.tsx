@@ -1,7 +1,7 @@
 import { useState } from "react";
 import {
   Action, Button, Divider, HStack, Image, Menu, ScrollView, Spacer, Symbol, Text, TextField, useHotState, VStack,
-} from "@glasswave/react";
+} from "@foreign-views/react";
 import { thumbnails } from "./illustrations";
 import { filterHistory, filters, type Filter, type Thread } from "./model";
 

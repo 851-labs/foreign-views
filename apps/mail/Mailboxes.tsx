@@ -1,5 +1,5 @@
 import { Fragment, useState, type Dispatch } from "react";
-import { Action, Button, Divider, HStack, List, Menu, ScrollView, Spacer, Symbol, Text, VStack } from "@glasswave/react";
+import { Action, Button, Divider, HStack, List, Menu, ScrollView, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 import {
   accounts, belongs, correspondent, flags, folderNames, folders, title, unreadCount,
   type Mailbox, type MailEvent, type MailState, type Message,

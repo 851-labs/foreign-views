@@ -85,10 +85,10 @@ These commands dispatch through the renderer. A successful response confirms dis
 - `GLASSWAVE_INSPECT_LABELS=1` exposes short control labels and the window title. Labels can contain user data. `GLASSWAVE_INSPECT_ACTIONS=1` allows the five input commands. Both flags are read when the app opens.
 - Closing the app stops the listener and removes the socket on normal shutdown. Discovery skips unreachable endpoints.
 
-For a typed client, import `listInspectors` and `request` from `@glasswave/core/inspect/client`. For example, print one bridge summary per active app.
+For a typed client, import `listInspectors` and `request` from `@foreign-views/core/inspect/client`. For example, print one bridge summary per active app.
 
 ```ts
-import { listInspectors, request } from "@glasswave/core/inspect/client";
+import { listInspectors, request } from "@foreign-views/core/inspect/client";
 
 for (const { pid, renderer } of await listInspectors()) {
   const { info, bridge } = await request(pid, { cmd: "watch", limit: 1 });

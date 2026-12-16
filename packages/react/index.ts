@@ -1,11 +1,11 @@
-import { openRuntime, type WindowOptions } from "@glasswave/core";
+import { openRuntime, type WindowOptions } from "@foreign-views/core";
 import type { ReactNode } from "react";
 import { createRoot } from "./reconciler";
 
 export * from "./components";
 export * from "./list";
 export { createRoot };
-export { bridgeStats, type CommitStats } from "@glasswave/core";
+export { bridgeStats, type CommitStats } from "@foreign-views/core";
 
 export function openWindow(options: WindowOptions) {
   return openRuntime(options, createRoot, "react");

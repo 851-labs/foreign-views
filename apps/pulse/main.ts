@@ -1,6 +1,6 @@
-import { launch } from "@glasswave/core";
+import { launch } from "@foreign-views/core";
 import { createElement } from "react";
-import { runApp } from "@glasswave/react";
+import { runApp } from "@foreign-views/react";
 import Pulse, { windowOptions } from "./App";
 
 launch(() => runApp(windowOptions, createElement(Pulse)));

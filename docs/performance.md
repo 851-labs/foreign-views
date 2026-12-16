@@ -61,7 +61,7 @@ The bridge reuses native IDs, but sorting a fully mounted catalog still asks Rea
 3. Sort, scroll, select items, and drag the globe. The FPS indicator counts Metal draw submissions. The host processes camera drags natively. [Metal interaction](metal.md) describes how to avoid a JavaScript round trip for every pointer movement.
 4. To inspect a development session instead, use `GLASSWAVE_INSPECT=1 bun run dev relay` and run `bun run inspector` or `bun run inspect watch` in a second terminal. The [Inspector](inspector.md) measures JavaScript event collection and dispatch, including synchronous commits, separately from reported Metal FPS. `GLASSWAVE_TRACE=1 bun run dev relay` prints per-commit statistics. Development mode and logging add overhead.
 
-`bridgeStats()` from `@glasswave/core` returns cumulative counters and the current mounted node count. `bun run check` also draws offscreen Metal frames and checks PNG encoding. Those GPU measurements exclude readback and the cost of displaying a desktop app.
+`bridgeStats()` from `@foreign-views/core` returns cumulative counters and the current mounted node count. `bun run check` also draws offscreen Metal frames and checks PNG encoding. Those GPU measurements exclude readback and the cost of displaying a desktop app.
 
 ## Data
 

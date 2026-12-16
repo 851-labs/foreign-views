@@ -2,7 +2,7 @@ import { useEffect, useMemo, useState } from "react";
 import {
   Action, Button, Divider, HStack, LinearGradient, MetalView, Slider, Spacer,
   Symbol, Text, VStack, WebView, ZStack,
-} from "@glasswave/react";
+} from "@foreign-views/react";
 import { looks, palettes, readPoint, uniforms } from "./model";
 import shader from "./silk.metal" with { type: "text" };
 import editor from "./curve.html" with { type: "text" };

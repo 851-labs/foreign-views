@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { useState, useEffect, useRef, createContext, useContext, memo } from "react";
-import { Button, Text, Slider, ScrollView, VStack, TextField, Toggle, WebView, MetalView } from "@glasswave/react";
+import { Button, Text, Slider, ScrollView, VStack, TextField, Toggle, WebView, MetalView } from "@foreign-views/react";
 import { mount } from "./harness";
-import { fieldID, version, Packet } from "@glasswave/core";
+import { fieldID, version, Packet } from "@foreign-views/core";
 
 function Mixer() {
   const [name, setName] = useState("");

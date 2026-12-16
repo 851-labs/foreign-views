@@ -11,7 +11,7 @@ const entry = dir + "/App.tsx";
 const child = dir + "/Readout.tsx";
 const component = (label: string) => `
 import { useState, useEffect } from "react";
-import { Text } from "@glasswave/react";
+import { Text } from "@foreign-views/react";
 export function Readout() {
   const [count, setCount] = useState(0);
   useEffect(() => { if (count === 0) setCount(42); }, []);
@@ -64,7 +64,7 @@ try {
   // versioned state slot opts the draft into development restoration.
   const draft = (phase: string, version: number, extra: boolean) => `
     import { useState, useEffect } from "react";
-    import { Text, useHotState } from "@glasswave/react";
+    import { Text, useHotState } from "@foreign-views/react";
     export function Readout() {
       ${extra ? "useState(1);" : ""}
       const [value, set] = useHotState("draft", "empty", ${version});
@@ -100,7 +100,7 @@ try {
   await Bun.write(html, page("alpha"));
   await Bun.write(child, `
     import { useState } from "react";
-    import { MetalView, WebView, HStack } from "@glasswave/react";
+    import { MetalView, WebView, HStack } from "@foreign-views/react";
     import shader from "./test.metal" with { type: "text" };
     import html from "./test.html" with { type: "text" };
     export function Readout() {

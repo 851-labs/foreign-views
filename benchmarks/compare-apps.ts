@@ -1,8 +1,8 @@
 import { createElement } from "react";
-import { EventID, type HostTree, type Input, type Instance, type Submit } from "@glasswave/core";
-import { createRoot as reactRoot } from "@glasswave/react";
-import { createComponent, createRoot as solidRoot } from "@glasswave/solid";
-import { compileSolid } from "@glasswave/solid/compiler";
+import { EventID, type HostTree, type Input, type Instance, type Submit } from "@foreign-views/core";
+import { createRoot as reactRoot } from "@foreign-views/react";
+import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
+import { compileSolid } from "@foreign-views/solid/compiler";
 import Pulse, { windowOptions } from "../apps/pulse/App";
 
 function fail(error: unknown): never { throw error; }

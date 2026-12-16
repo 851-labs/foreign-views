@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { createElement } from "react";
-import { HostTree, Instance } from "@glasswave/core";
-import { MetalView } from "@glasswave/react";
+import { HostTree, Instance } from "@foreign-views/core";
+import { MetalView } from "@foreign-views/react";
 import Lumen from "../apps/lumen/App";
 import { mount } from "./harness";
 

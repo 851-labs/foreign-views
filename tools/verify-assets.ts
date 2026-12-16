@@ -11,7 +11,7 @@ export async function verifyAssets(
   const data = dir + "/data.json";
   await Bun.write(data, '{"name":"Alpha"}');
   await Bun.write(entry, `
-    import { Text } from "@glasswave/${renderer}";
+    import { Text } from "@foreign-views/${renderer}";
     import data from "./data.json";
     export const windowOptions = { title: "Asset Test", width: 310, height: 150 };
     export default function AssetReadout() {

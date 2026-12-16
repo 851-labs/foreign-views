@@ -1,5 +1,5 @@
 import { resolve } from "node:path";
-import { launch, startHotSession } from "@glasswave/core";
+import { launch, startHotSession } from "@foreign-views/core";
 
 await launch(async () => {
   startHotSession();
@@ -11,15 +11,15 @@ await launch(async () => {
   if (name === "inspector") delete process.env.GLASSWAVE_INSPECT;
   else if (args.includes("--inspect")) process.env.GLASSWAVE_INSPECT = "1";
   const solid = args.includes("--solid") || name === "pulse-solid" ||
-    /@jsxImportSource\s+(?:solid-js|@glasswave\/solid)\b/.test(await file.slice(0, 1024).text());
+    /@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)\b/.test(await file.slice(0, 1024).text());
   if (solid) {
-    const { devSolid } = await import("@glasswave/solid/dev");
+    const { devSolid } = await import("@foreign-views/solid/dev");
     return devSolid(entry);
   }
   // Install the Fast Refresh hook before importing the reconciler.
   const { watchApp } = await import("./refresh");
   const { createElement } = await import("react");
-  const { openWindow } = await import("@glasswave/react");
+  const { openWindow } = await import("@foreign-views/react");
   let app: ReturnType<typeof openWindow> | undefined;
   return watchApp(entry, mod => {
     app ??= openWindow(mod.windowOptions);

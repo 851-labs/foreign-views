@@ -2,12 +2,12 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import {
   Action, Button, Divider, HStack, Menu, MetalView, Spacer, Symbol, Text, VStack,
   ZStack, bridgeStats,
-} from "@glasswave/react";
+} from "@foreign-views/react";
 import { Catalog } from "./Catalog";
 import { Segments } from "./Segments";
 import { Telemetry } from "./Telemetry";
 import { SignalFeed } from "./feed";
-import { batchBindings } from "@glasswave/core";
+import { batchBindings } from "@foreign-views/core";
 import { coordinates, counts, createCatalog, initialCamera, parameters, particleBuffer, type Satellite } from "./simulation";
 import { amber, aqua, base, edge, mint, panel, soft } from "./theme";
 import { world } from "./world";

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { startHotSession, withHotReload } from "@glasswave/core";
+import { startHotSession, withHotReload } from "@foreign-views/core";
 import Mail from "../apps/mail/App";
 import { accounts, compose, initialState, reduceMail, unreadCount, visible } from "../apps/mail/model";
 import { mount } from "./harness";

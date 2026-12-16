@@ -1,4 +1,4 @@
-import { openRuntime } from "@glasswave/core";
+import { openRuntime } from "@foreign-views/core";
 import { createComponent, createRoot, openWindow, type View } from "./index";
 import { compileSolid } from "./compiler";
 import { validate, watchSolid } from "./tools/refresh";

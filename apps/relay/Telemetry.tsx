@@ -1,5 +1,5 @@
 import { useMemo, useState } from "react";
-import { Button, HStack, Spacer, Symbol, Text, VStack, WebView } from "@glasswave/react";
+import { Button, HStack, Spacer, Symbol, Text, VStack, WebView } from "@foreign-views/react";
 import { Segments } from "./Segments";
 import { series, type Channel, type Satellite } from "./simulation";
 import { aqua, edge, mint, panel, paper, soft } from "./theme";

@@ -1,8 +1,8 @@
 import { createContext, type ReactNode } from "react";
 import Reconciler from "react-reconciler";
 import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from "react-reconciler/constants";
-import { EventID, type Kind, type Props } from "@glasswave/core";
-import { HostTree, Instance, type Input, type Submit } from "@glasswave/core";
+import { EventID, type Kind, type Props } from "@foreign-views/core";
+import { HostTree, Instance, type Input, type Submit } from "@foreign-views/core";
 
 const noop = () => {};
 const no = () => false;
@@ -16,7 +16,7 @@ const show = (node: Instance, hidden: boolean) => {
 
 const renderer = Reconciler({
   rendererVersion: "0.2.0",
-  rendererPackageName: "@glasswave/react",
+  rendererPackageName: "@foreign-views/react",
   isPrimaryRenderer: true,
   supportsMutation: true,
   supportsPersistence: false,

@@ -19,15 +19,15 @@ A [direct binding](../packages/core/bindings.ts) can also drive a mounted text l
 Call `launch` once from the entry point. The launcher loads [the native library](../packages/core/native.ts) and checks its protocol fingerprint. The main thread starts a Bun worker using the same entry file. Put side effects in the callback because top-level module code can run on both threads.
 
 ```ts
-import { launch } from "@glasswave/core";
+import { launch } from "@foreign-views/core";
 import { createElement } from "react";
-import { runApp } from "@glasswave/react";
+import { runApp } from "@foreign-views/react";
 import App, { windowOptions } from "./App";
 
 launch(() => runApp(windowOptions, createElement(App)));
 ```
 
-For a compiled Solid entry, pass the component function to `runApp` from `@glasswave/solid`. See [the Solid launcher](../apps/pulse-solid/main.ts) and [the compiler plugin](../packages/solid/compiler.ts).
+For a compiled Solid entry, pass the component function to `runApp` from `@foreign-views/solid`. See [the Solid launcher](../apps/pulse-solid/main.ts) and [the compiler plugin](../packages/solid/compiler.ts).
 
 | Where | Responsibilities |
 | --- | --- |

@@ -5,9 +5,9 @@ import refreshPlugin from "react-refresh/babel";
 import { transformSync } from "@babel/core";
 import { dirname, relative, resolve } from "node:path";
 import { createRequire } from "node:module";
-import { watchSources } from "@glasswave/core/watch";
+import { watchSources } from "@foreign-views/core/watch";
 import type { ComponentType } from "react";
-import { withHotReload, type WindowOptions } from "@glasswave/core";
+import { withHotReload, type WindowOptions } from "@foreign-views/core";
 
 Refresh.injectIntoGlobalHook(globalThis);
 
@@ -17,10 +17,10 @@ export async function compile(entry: string, files = new Set<string>()) {
   const result = await Bun.build({
     entrypoints: [resolve(entry)],
     target: "node", format: "cjs",
-    external: ["react", "react/*", "glasswave", "@glasswave/react", "@glasswave/core", "@glasswave/core/*", "scheduler"],
+    external: ["react", "react/*", "foreign-views", "@foreign-views/react", "@foreign-views/core", "@foreign-views/core/*", "scheduler"],
     loader: { ".metal": "text", ".html": "text" },
     plugins: [{
-      name: "glasswave-fast-refresh",
+      name: "foreign-views-fast-refresh",
       setup(builder) {
         builder.onLoad({ filter: /\.(metal|html|txt|json)$/ }, async ({path}) => {
           if (path.includes("/node_modules/")) return;

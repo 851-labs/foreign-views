@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { EventID } from "@glasswave/core";
+import { EventID } from "@foreign-views/core";
 import { createElement } from "react";
 import Relay from "../apps/relay/App";
 import { coordinates, initialCamera, satellite } from "../apps/relay/simulation";

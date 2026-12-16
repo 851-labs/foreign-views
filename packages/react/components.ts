@@ -1,6 +1,6 @@
-import { kindsByName, type ComponentProps } from "@glasswave/core";
+import { kindsByName, type ComponentProps } from "@foreign-views/core";
 import type { ComponentType, ReactNode } from "react";
-export type { Style, Wave, MetalProps, WebProps, WindowOptions } from "@glasswave/core";
+export type { Style, Wave, MetalProps, WebProps, WindowOptions } from "@foreign-views/core";
 
 // Host tags are string values at runtime. This avoids one wrapper fiber per
 // native element while keeping JSX children and callbacks fully typed.

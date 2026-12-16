@@ -1,5 +1,5 @@
 import { useState, type Dispatch } from "react";
-import { Action, Button, Divider, HStack, Menu, Spacer, Symbol, TextField, ZStack } from "@glasswave/react";
+import { Action, Button, Divider, HStack, Menu, Spacer, Symbol, TextField, ZStack } from "@foreign-views/react";
 import { flags, type Flag, type Location, type MailEvent, type MailState, type Message } from "./model";
 
 export const colors = {

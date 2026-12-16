@@ -1,5 +1,5 @@
 import { memo, useCallback, useEffect, useState } from "react";
-import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@glasswave/react";
+import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 import {
   accent, advance, beats, countPads, editPattern, initialPattern, initialTempo, ink,
   muted, pad, type PadProps, stepDuration, stepNumber, tracks, windowSize,

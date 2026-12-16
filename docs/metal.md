@@ -10,7 +10,7 @@ The view starts with `f.pointer` at `(0.5, 0.5)`. A press, drag or release write
 
 ```tsx
 import { useState } from "react";
-import { Button, MetalView, VStack } from "@glasswave/react";
+import { Button, MetalView, VStack } from "@foreign-views/react";
 
 const shader = `
 fragment float4 gwFragment(GWVertex v [[stage_in]], constant GWFrame &f [[buffer(0)]]) {

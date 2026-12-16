@@ -1,5 +1,5 @@
 import { useEffect, useRef, useState } from "react";
-import { listInspectors, request, type Info } from "@glasswave/core/inspect/client";
+import { listInspectors, request, type Info } from "@foreign-views/core/inspect/client";
 
 export const pageSize = 160;
 export const client = {

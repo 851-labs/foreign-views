@@ -1,5 +1,5 @@
 {
-  "name": "@glasswave/solid",
+  "name": "@foreign-views/solid",
   "version": "0.2.0",
   "private": true,
   "type": "module",
@@ -12,7 +12,7 @@
     "./jsx-dev-runtime": "./jsx-runtime.ts"
   },
   "dependencies": {
-    "@glasswave/core": "workspace:*"
+    "@foreign-views/core": "workspace:*"
   },
   "peerDependencies": {
     "solid-js": "^1.9.17"

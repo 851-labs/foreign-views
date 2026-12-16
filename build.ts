@@ -23,7 +23,7 @@ for (const key of selected) {
   // Replace the executable and library by renaming. An open window may still
   // have the previous ones memory mapped.
   if (key === "pulse-solid") {
-    const { buildSolid } = await import("@glasswave/solid/compiler");
+    const { buildSolid } = await import("@foreign-views/solid/compiler");
     await buildSolid(entry, exe + ".new");
   } else {
     await $`bun build --compile --production ${entry} --outfile ${exe}.new`;

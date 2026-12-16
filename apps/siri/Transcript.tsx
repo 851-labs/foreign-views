@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Action, Button, HStack, Image, ScrollView, Spacer, Symbol, Text, VStack } from "@glasswave/react";
+import { Action, Button, HStack, Image, ScrollView, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 import { mapIcon, route, thumbnails } from "./illustrations";
 import { attachments, type Attachment, type EventCard, type Thread, type Turn } from "./model";
 

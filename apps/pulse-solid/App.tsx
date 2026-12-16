@@ -1,7 +1,7 @@
-/** @jsxImportSource @glasswave/solid */
+/** @jsxImportSource @foreign-views/solid */
 import { createEffect, createSelector, createSignal, For, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
-import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@glasswave/solid";
+import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/solid";
 import {
   accent, advance, beats, countPads, editPattern, initialPattern, initialTempo, ink,
   muted, pad, type PadProps, stepDuration, stepNumber, tracks, windowSize,

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Action, Button, Divider, HStack, Menu, Spacer, Symbol, Text, VStack } from "@glasswave/react";
-import type { Dashboard } from "@glasswave/core/inspect/client";
+import { Action, Button, Divider, HStack, Menu, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
+import type { Dashboard } from "@foreign-views/core/inspect/client";
 import { Changes, Events, Metrics } from "./Activity";
 import { Hierarchy, Properties } from "./Hierarchy";
 import { bytes, client, nameOf, pageSize, useReading, type Client, type Refresh } from "./model";

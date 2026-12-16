@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { createElement } from "react";
-import { Button, TextField, VStack, createRoot } from "@glasswave/react";
-import { EventID } from "@glasswave/core";
-import type { Dashboard, Detail, Info, Page } from "@glasswave/core/inspect/client";
+import { Button, TextField, VStack, createRoot } from "@foreign-views/react";
+import { EventID } from "@foreign-views/core";
+import type { Dashboard, Detail, Info, Page } from "@foreign-views/core/inspect/client";
 import { monitor } from "../packages/core/inspect/monitor";
 import Inspector from "../apps/inspector/App";
 import { visibleRows } from "../apps/inspector/Hierarchy";

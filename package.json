@@ -1,5 +1,5 @@
 {
-  "name": "glasswave",
+  "name": "foreign-views",
   "private": true,
   "scripts": {
     "start": "bun run build.ts pulse --open",
@@ -29,9 +29,9 @@
     "react-reconciler": "0.34.0",
     "scheduler": "0.28.0",
     "solid-js": "^1.9.17",
-    "@glasswave/core": "workspace:*",
-    "@glasswave/react": "workspace:*",
-    "@glasswave/solid": "workspace:*"
+    "@foreign-views/core": "workspace:*",
+    "@foreign-views/react": "workspace:*",
+    "@foreign-views/solid": "workspace:*"
   },
   "devDependencies": {
     "@babel/core": "7.29.19",

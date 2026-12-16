@@ -10,8 +10,8 @@ Save this file as `examples/Meter.tsx` and run `bun run dev examples/Meter.tsx`.
 
 ```tsx
 import { useMemo } from "react";
-import { signal } from "@glasswave/core";
-import { Button, Text, VStack } from "@glasswave/react";
+import { signal } from "@foreign-views/core";
+import { Button, Text, VStack } from "@foreign-views/react";
 
 export const windowOptions = { title: "Radio", width: 320, height: 220 };
 
@@ -40,7 +40,7 @@ A binding can yield a string, a number, or an object with a required `text` and 
 The `binding` helper takes a snapshot reader and a function that subscribes a listener and returns its cleanup. In a React row, keep the resulting binding stable until its feed or ID changes.
 
 ```tsx
-import { binding } from "@glasswave/core";
+import { binding } from "@foreign-views/core";
 
 const reading = useMemo(() => binding(
   () => feed.read(id),
@@ -52,7 +52,7 @@ return <Text mono bind={reading} />;
 
 The snapshot should remain identical until its value changes. Return a fresh object after an edit to an object-valued snapshot. The `map` helper caches its result by `Object.is` and runs only when the projected value is read. Keep that function pure. Each mounted label subscribes independently, so an external store should support multiple listeners for one ID.
 
-Solid also accepts the same bindings. A source created with `signal` from `@glasswave/core` works in either renderer. For state already owned by Solid, `<Text>{level()}</Text>` with Solid’s own `createSignal` already tracks the expression.
+Solid also accepts the same bindings. A source created with `signal` from `@foreign-views/core` works in either renderer. For state already owned by Solid, `<Text>{level()}</Text>` with Solid’s own `createSignal` already tracks the expression.
 
 ## Commit timing and cleanup
 

@@ -1,6 +1,6 @@
-import { watchSources } from "@glasswave/core/watch";
+import { watchSources } from "@foreign-views/core/watch";
 import { resolve } from "node:path";
-import { withHotReload } from "@glasswave/core";
+import { withHotReload } from "@foreign-views/core";
 import { batch } from "../client";
 import { compileSolid, type ModuleCache, type SolidApp } from "../compiler";
 

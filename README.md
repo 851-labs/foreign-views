@@ -1,4 +1,4 @@
-# Glasswave
+# Foreign Views
 
 Write native macOS apps in TypeScript with React or Solid. Bun runs your components on a worker. A shared host sends binary changes through `bun:ffi` to SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
@@ -9,6 +9,8 @@ Write native macOS apps in TypeScript with React or Solid. Bun runs your compone
 Use macOS 26 or later, Xcode with Swift 6.2 and the macOS 26 SDK or newer, and Bun. The graphics demos require Metal. Tested on Apple silicon with Bun 1.4.5.
 
 ```sh
+git clone https://github.com/pondorasti/foreign-views.git
+cd foreign-views
 bun install --frozen-lockfile --ignore-scripts
 bun run dev pulse
 ```
@@ -44,12 +46,12 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 
 ## How the packages fit together
 
-- [`@glasswave/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
-- [`@glasswave/react`](packages/react) uses the React reconciler. Start with [Counter.tsx](examples/Counter.tsx) and `bun run dev examples/Counter.tsx`.
-- [`@glasswave/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. Try [SolidCounter.tsx](examples/SolidCounter.tsx) with `bun run dev examples/SolidCounter.tsx`.
+- [`@foreign-views/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
+- [`@foreign-views/react`](packages/react) uses the React reconciler. Start with [Counter.tsx](examples/Counter.tsx) and `bun run dev examples/Counter.tsx`.
+- [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. Try [SolidCounter.tsx](examples/SolidCounter.tsx) with `bun run dev examples/SolidCounter.tsx`.
 - [GlassNative](native/Sources/GlassNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
-All three packages are private Bun workspaces. The original `glasswave` import forwards to the React package. The [constructor example](examples/hybrid.ts) still runs with `bun run hybrid`. Each process hosts one window.
+All three packages resolve locally through Bun workspaces. The root `foreign-views` entry re-exports the React adapter. The [constructor example](examples/hybrid.ts) still runs with `bun run hybrid`. Each process hosts one window.
 
 ## Develop and inspect
 

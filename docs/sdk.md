@@ -4,9 +4,9 @@ Use `open docs/index.html` from the repo root for the searchable, offline versio
 
 | Package | Responsibility |
 | --- | --- |
-| [`@glasswave/core`](../packages/core) | Shared control types, native node model, binary protocol, events, Swift bridge, and diagnostics. The core runs independently of React and Solid. |
-| [`@glasswave/react`](../packages/react) | Typed React components and a custom React reconciler. Import hooks from `react`. |
-| [`@glasswave/solid`](../packages/solid) | Native Solid components, reactive property updates, JSX compiler, and development tools. Import signals and effects from `solid-js` inside compiled entries. |
+| [`@foreign-views/core`](../packages/core) | Shared control types, native node model, binary protocol, events, Swift bridge, and diagnostics. The core runs independently of React and Solid. |
+| [`@foreign-views/react`](../packages/react) | Typed React components and a custom React reconciler. Import hooks from `react`. |
+| [`@foreign-views/solid`](../packages/solid) | Native Solid components, reactive property updates, JSX compiler, and development tools. Import signals and effects from `solid-js` inside compiled entries. |
 
 ## Run the same counter
 
@@ -14,7 +14,7 @@ Run `bun run dev examples/Counter.tsx` for [React](../examples/Counter.tsx), or 
 
 ```tsx
 import { useState } from "react";
-import { Button, Text, VStack } from "@glasswave/react";
+import { Button, Text, VStack } from "@foreign-views/react";
 
 export const windowOptions = { title: "Counter", width: 340, height: 240 };
 
@@ -29,12 +29,12 @@ export default function Counter() {
 }
 ```
 
-The Solid version reads a signal with `count()`. The development runner recognizes the `solid-js` and `@glasswave/solid` JSX import pragmas, the `pulse-solid` target, or an explicit `--solid` flag. Its compiler transforms native JSX and selects Solid’s client runtime. Use uppercase host components.
+The Solid version reads a signal with `count()`. The development runner recognizes the `solid-js` and `@foreign-views/solid` JSX import pragmas, the `pulse-solid` target, or an explicit `--solid` flag. Its compiler transforms native JSX and selects Solid’s client runtime. Use uppercase host components.
 
 ```tsx
-/** @jsxImportSource @glasswave/solid */
+/** @jsxImportSource @foreign-views/solid */
 import { createSignal } from "solid-js";
-import { Button, Text, VStack } from "@glasswave/solid";
+import { Button, Text, VStack } from "@foreign-views/solid";
 
 export const windowOptions = { title: "Counter · Solid", width: 340, height: 240 };
 
@@ -59,10 +59,10 @@ The first argument uniquely identifies the mounted value, the second sets its in
 
 ## Window and lifecycle
 
-Call `launch` from `@glasswave/core` once for standalone entry points. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
+Call `launch` from `@foreign-views/core` once for standalone entry points. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
 
 - [React](../apps/pulse/main.ts) takes `runApp(windowOptions, createElement(App))`.
-- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("examples/SolidCounter.tsx")` from `@glasswave/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
+- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("examples/SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
 - Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The current host supports one window per process. Closing it unmounts the root and ends the app.
 
 Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
@@ -92,8 +92,8 @@ Both adapters share [the component types](../packages/core/components.ts). The f
 For frequent readings, connect a stable source to a mounted `Text` in either renderer. The core subscribes to it and sends changed text, color, and opacity without rerendering the enclosing component.
 
 ```tsx
-import { signal } from "@glasswave/core";
-import { Button, Text, VStack } from "@glasswave/react";
+import { signal } from "@foreign-views/core";
+import { Button, Text, VStack } from "@foreign-views/react";
 
 const level = signal(-82);
 const display = level.map(dbm => ({
@@ -154,7 +154,7 @@ SwiftUI reports the visible range. The renderer mounts a slice with extra rows o
 
 ```tsx
 import { useState } from "react";
-import { WebView } from "@glasswave/react";
+import { WebView } from "@foreign-views/react";
 
 const page = `
   <button id="inc">Increment</button>

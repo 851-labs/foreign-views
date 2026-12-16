@@ -4,7 +4,7 @@ import { transformSync } from "@babel/core";
 import { createRequire } from "node:module";
 import { dirname, extname, resolve } from "node:path";
 import type { Component } from "solid-js";
-import type { WindowOptions } from "@glasswave/core";
+import type { WindowOptions } from "@foreign-views/core";
 
 export type SolidApp = { default: Component; windowOptions: WindowOptions };
 
@@ -41,7 +41,7 @@ function transform(path: string, source: string, refresh: boolean) {
     filename: path, babelrc: false, configFile: false,
     plugins,
     presets: [[require.resolve("babel-preset-solid"), {
-      generate: "universal", moduleName: "@glasswave/solid", contextToCustomElements: false,
+      generate: "universal", moduleName: "@foreign-views/solid", contextToCustomElements: false,
     }]],
   });
   if (result?.code == null) throw Error("Failed to compile " + path);
@@ -52,18 +52,18 @@ function transform(path: string, source: string, refresh: boolean) {
  * including stores and refresh, must resolve the same client-side Solid. */
 export function solidPlugin({ files, refresh = false, standalone = false, dependencies }: CompilerOptions = {}): Bun.BunPlugin {
   return {
-    name: "glasswave-solid",
+    name: "foreign-views-solid",
     setup(builder) {
       const local = (file: string) => resolve(import.meta.dir, file);
-      builder.onResolve({ filter: /^@glasswave\/solid$/ }, () => ({
+      builder.onResolve({ filter: /^@foreign-views\/solid$/ }, () => ({
         path: local("index.ts"), external: !standalone,
       }));
       if (!standalone) {
-        builder.onResolve({ filter: /^@glasswave\/core$/ }, () => ({
-          path: require.resolve("@glasswave/core"), external: true,
+        builder.onResolve({ filter: /^@foreign-views\/core$/ }, () => ({
+          path: require.resolve("@foreign-views/core"), external: true,
         }));
       }
-      builder.onResolve({ filter: /^(solid-js(\/dist\/(solid|dev)\.js)?|@glasswave\/solid\/client)$/ }, () => ({
+      builder.onResolve({ filter: /^(solid-js(\/dist\/(solid|dev)\.js)?|@foreign-views\/solid\/client)$/ }, () => ({
         path: standalone ? require.resolve("solid-js/dist/solid.js") : local("client.ts"),
         external: !standalone,
       }));
@@ -80,7 +80,7 @@ export function solidPlugin({ files, refresh = false, standalone = false, depend
           if (/\.[jt]s$/.test(file)) return shared(file);
         });
       }
-      builder.onResolve({ filter: /^(solid-js|@glasswave\/solid)\/store$/ }, () => {
+      builder.onResolve({ filter: /^(solid-js|@foreign-views\/solid)\/store$/ }, () => {
         if (dependencies) return shared(require.resolve("solid-js/store/dist/dev.js"));
         const production = standalone || process.env.NODE_ENV === "production";
         return { path: require.resolve(production ? "solid-js/store/dist/store.js" : "solid-js/store/dist/dev.js") };

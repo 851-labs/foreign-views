@@ -1,6 +1,6 @@
 import {
   Instance, kindsByName, type ComponentProps, type Props,
-} from "@glasswave/core";
+} from "@foreign-views/core";
 import type { Ref } from "solid-js";
 import type { JSX } from "../jsx-runtime";
 import { $PROXY, children, createRenderEffect, useContext } from "../client";

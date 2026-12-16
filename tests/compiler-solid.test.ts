@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
-import { EventID } from "@glasswave/core";
-import { createComponent, createRoot } from "@glasswave/solid";
-import { compileSolid, type SolidApp } from "@glasswave/solid/compiler";
+import { EventID } from "@foreign-views/core";
+import { createComponent, createRoot } from "@foreign-views/solid";
+import { compileSolid, type SolidApp } from "@foreign-views/solid/compiler";
 import { createSolidReload } from "../packages/solid/tools/refresh";
 
 async function fixture(run: (dir: string) => Promise<void>) {
@@ -26,10 +26,10 @@ test("Solid TSX shares the client graph with stores, reactive props, children an
   await Bun.write(dir + "/fx.metal", "fragment float4 demo()");
   await Bun.write(dir + "/page.html", "<p>Δ</p>");
   await Bun.write(dir + "/App.tsx", `
-    /** @jsxImportSource @glasswave/solid */
+    /** @jsxImportSource @foreign-views/solid */
     import { createSignal, Show } from "solid-js";
     import { createStore } from "solid-js/store";
-    import { Button, VStack, Text, WebView, MetalView } from "@glasswave/solid";
+    import { Button, VStack, Text, WebView, MetalView } from "@foreign-views/solid";
     import shader from "./fx.metal" with { type: "text" };
     import html from "./page.html" with { type: "text" };
     export const windowOptions = { title: "Signals", width: 340, height: 280 };
@@ -71,7 +71,7 @@ test("Solid refresh keeps signal state and handlers across JSX changes and broke
   const component = (label: string) => `
     import { createSignal } from "solid-js";
     import { createStore } from "solid-js/store";
-    import { Button } from "@glasswave/solid";
+    import { Button } from "@foreign-views/solid";
     import { initial } from "./model";
     export function Counter() {
       const [count, set] = createSignal(initial());
@@ -135,7 +135,7 @@ test("Solid refresh keeps signal state and handlers across JSX changes and broke
 test("unregistered Solid roots remount, invalid exports leave the previous view usable", () => fixture(async dir => {
   const entry = dir + "/App.tsx";
   const app = (title: string) => `
-    import { Text } from "@glasswave/solid";
+    import { Text } from "@foreign-views/solid";
     export const windowOptions = { title: "Example", width: 240, height: 180 };
     export default () => {
       const title = "${title}";
@@ -166,7 +166,7 @@ test("a failed Solid setup is never used as the patch target for a later save", 
   });
   const save = async (body: string) => {
     await Bun.write(entry, `
-      import { Text } from "@glasswave/solid";
+      import { Text } from "@foreign-views/solid";
       export const windowOptions = { title: "Recovery", width: 240, height: 180 };
       export default function Demo() { ${body} }
     `);

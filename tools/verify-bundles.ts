@@ -5,7 +5,7 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { $ } from "bun";
-import { request } from "@glasswave/core/inspect/client";
+import { request } from "@foreign-views/core/inspect/client";
 import { targets } from "./targets";
 import { checkWindow } from "./window-check";
 

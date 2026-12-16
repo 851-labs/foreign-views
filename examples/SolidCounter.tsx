@@ -1,6 +1,6 @@
-/** @jsxImportSource @glasswave/solid */
+/** @jsxImportSource @foreign-views/solid */
 import { createSignal } from "solid-js";
-import { Button, Text, VStack } from "@glasswave/solid";
+import { Button, Text, VStack } from "@foreign-views/solid";
 
 export const windowOptions = {
   title: "Counter · Solid", width: 340, height: 240,

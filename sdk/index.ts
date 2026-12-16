@@ -1,1 +1,1 @@
-export * from "@glasswave/react";
+export * from "@foreign-views/react";

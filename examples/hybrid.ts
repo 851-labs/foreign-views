@@ -1,4 +1,4 @@
-import { launch } from "@glasswave/core";
+import { launch } from "@foreign-views/core";
 import { runWindow, VStack, HStack, Text, Spacer, WebView, Button, Toggle } from "../ui";
 
 let cycles = 3;

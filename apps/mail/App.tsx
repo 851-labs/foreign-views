@@ -2,7 +2,7 @@ import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   Action, Button, HStack, Menu, ScrollView, Spacer, Symbol, Text, TextField,
   VStack, ZStack, useHotState, type WindowOptions,
-} from "@glasswave/react";
+} from "@foreign-views/react";
 import { Sidebar, MessageList } from "./Mailboxes";
 import { colors, Toolbar, type StartDraft } from "./controls";
 import {

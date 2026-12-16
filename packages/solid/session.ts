@@ -1,4 +1,4 @@
-import { hotSlot } from "@glasswave/core";
+import { hotSlot } from "@foreign-views/core";
 import { createSignal, getOwner, onCleanup, untrack } from "./client";
 
 /** Restore the last signal value on a development owner replacement. */

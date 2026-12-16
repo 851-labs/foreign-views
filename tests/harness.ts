@@ -1,6 +1,6 @@
 import type { ReactNode } from "react";
-import { createRoot } from "@glasswave/react";
-import { EventID, type Kind, type CommitStats, type Instance } from "@glasswave/core";
+import { createRoot } from "@foreign-views/react";
+import { EventID, type Kind, type CommitStats, type Instance } from "@foreign-views/core";
 
 export function mount(element: ReactNode) {
   const commits: CommitStats[] = [];

@@ -1,6 +1,6 @@
 import { useEffect, useState } from "react";
-import { Action, Button, HStack, List, ScrollView, Spacer, Symbol, Text, TextField, VStack } from "@glasswave/react";
-import type { Detail, Page, Row } from "@glasswave/core/inspect/client";
+import { Action, Button, HStack, List, ScrollView, Spacer, Symbol, Text, TextField, VStack } from "@foreign-views/react";
+import type { Detail, Page, Row } from "@foreign-views/core/inspect/client";
 import { kindName, pageSize, swatch } from "./model";
 import { active, blue, canvas, dim, gold, Heading, Icon, Message, mint, pane, paper, raised, Rule, soft, violet } from "./theme";
 

@@ -1,7 +1,7 @@
 // Launch a real window in an isolated process. Always reap it, even when a
 // native startup failure or a failed assertion prevents ordinary shutdown.
 import { strict as assert } from "node:assert";
-import type { CommitStats } from "@glasswave/core";
+import type { CommitStats } from "@foreign-views/core";
 
 export async function checkWindow(
   command: string[],

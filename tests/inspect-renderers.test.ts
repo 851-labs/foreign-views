@@ -1,8 +1,8 @@
 import { test, expect } from "bun:test";
 import { createElement, useState } from "react";
-import { TextField as ReactField, createRoot as reactRoot } from "@glasswave/react";
-import { TextField as SolidField, createComponent, createRoot as solidRoot } from "@glasswave/solid";
-import { createSignal } from "@glasswave/solid/client";
+import { TextField as ReactField, createRoot as reactRoot } from "@foreign-views/react";
+import { TextField as SolidField, createComponent, createRoot as solidRoot } from "@foreign-views/solid";
+import { createSignal } from "@foreign-views/solid/client";
 import { monitor } from "../packages/core/inspect/monitor";
 import { changes } from "../packages/core/inspect/changes";
 

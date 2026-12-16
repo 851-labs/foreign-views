@@ -1,6 +1,6 @@
 import {
   EventID, HostTree, Instance, type Input, type Submit,
-} from "@glasswave/core";
+} from "@foreign-views/core";
 import {
   batch, catchError, children, createComponent, createContext, createEffect,
   createRenderEffect, createRoot as solidRoot, createSignal, untrack,

@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
 import { Fragment } from "react";
-import { Button, List, Text, VStack, createRoot } from "@glasswave/react";
-import { Text as SolidText, createRoot as solidRoot } from "@glasswave/solid";
+import { Button, List, Text, VStack, createRoot } from "@foreign-views/react";
+import { Text as SolidText, createRoot as solidRoot } from "@foreign-views/solid";
 import {
   batchBindings, binding, EventID, HostTree, Instance, fieldID, signal, type BoundText,
-} from "@glasswave/core";
+} from "@foreign-views/core";
 import { mount } from "./harness";
 
 function store<T>(initial: T) {
