@@ -15,7 +15,7 @@ import Testing
         return e
     }
     let stack = try native(1,"appkit.stack@1", #"{"vertical":true}"#)
-    let field = try native(3,"appkit.search@1", #"{"placeholder":"Find"}"#)
+    let field = try native(3,"appkit.search@2", #"{"placeholder":"Find"}"#)
     let swift = Element(id: 2, kind: .vstack, props: Props(height: 60, fill: true, opacity: 0.8),
                         children: [field], sink: sink)
     let msl = """

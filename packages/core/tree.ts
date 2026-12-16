@@ -1,5 +1,5 @@
 import { EventID, fieldID, kinds, type Kind, type Props } from "./schema";
-import { encodeModule, dispatchModule } from "./modules";
+import { encodeModule, dispatchModule, type NativeDefinition } from "./modules";
 import { Packet } from "./wire";
 import type { Wave } from "./components";
 import type { Binding, BoundText } from "./bindings";
@@ -26,8 +26,8 @@ function label(value: unknown): string {
   return String(value);
 }
 
-function nativeProps(kind: Kind, props: Props) {
-  if (kind === "native") return encodeModule(props);
+function nativeProps(kind: Kind, props: Props, editSequence = 0) {
+  if (kind === "native") return encodeModule(props, editSequence);
   validate?.(kind, props);
   const result: Props = {};
   for (const name in props) {
@@ -93,6 +93,7 @@ export class Instance {
   private prev?: Instance;
   private next?: Instance;
   private order?: Instance[];
+  private editSequence = 0;
   private pointer?: { x: number; y: number };
   get children() {
     if (!this.order) {
@@ -115,7 +116,7 @@ export class Instance {
     this.readers = readers(kind, input);
   }
   update(input: Props) {
-    const next = nativeProps(this.kind, input);
+    const next = nativeProps(this.kind, input, this.editSequence);
     if (this.kind === "native" && this.props.nativeType !== next.nativeType)
       throw Error("Remount to change native component type");
     this.readers = readers(this.kind, input);
@@ -173,6 +174,20 @@ export class Instance {
     switch (event) {
       case EventID.native:
         if (this.kind === "native") {
+          if ((this.input.definition as NativeDefinition).textInput) {
+            return dispatchModule(this.input, text, () => {
+              if (!Number.isSafeInteger(second) || second <= this.editSequence) return;
+              this.editSequence = second;
+              const reset = this.input.reset;
+              return { revision: second, isCurrent: () => {
+                if (second !== this.editSequence || reset !== this.input.reset ||
+                    this.tree.mounted.get(this.id) !== this) return false;
+                let root: Instance = this;
+                while (root.parent) root = root.parent;
+                return root === this.tree.root;
+              } };
+            });
+          }
           if (second && this.input.revision !== second) return;
           return dispatchModule(this.input, text);
         }

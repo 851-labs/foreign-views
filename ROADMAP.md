@@ -4,15 +4,14 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-22"></a>**FV-22 · Preserve native edits while the worker catches up** (medium) · **In progress**\
-  Simulate delayed search and editor responses. Protect the current text, selection and marked text. Check that an intentional programmatic replacement still works.
-- [ ] <a name="fv-23"></a>**FV-23 · Give native modules named content slots** (large)\
+- [ ] <a name="fv-23"></a>**FV-23 · Give native modules named content slots** (large) · **In progress**\
   Generate typed slots for a SwiftUI component with separately placed content. Exercise the same extension from TypeScript, React and Solid and reject missing, duplicate and unknown slots.
 - [ ] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery** (medium)\
   Update offline docs, check navigation, links and code examples, and verify all app signatures and launches in isolation.
 
 ## Shipped
 
+- [x] <a name="fv-22"></a>**FV-22 · Preserve native edits while the worker catches up**. [Native text edits](docs/appkit.md#native-text-edits) carry a revision through [all three adapters](packages/appkit/tests/text.test.tsx). [AppKit tests](native/Tests/ForeignViewsNativeTests/TextSessionTests.swift) simulate delayed writes, selection across emoji and Japanese marked text.
 - [x] <a name="fv-21"></a>**FV-21 · Reload plain TypeScript in the same AppKit window**. [AppKit hot reload](docs/session.md#plain-typescript-and-appkit) keeps the window alive. [Live tests](tools/verify-appkit-refresh.ts) cover code, assets, errors, cleanup and Scope’s Metal shader. [Logbook](apps/logbook/tests/App.test.ts) retains a mock log and discards late file reads.
 - [x] <a name="fv-20"></a>**FV-20 · Edit AppKit rows by stable key**. [Keyed updates](docs/appkit.md#edit-by-key) have [identical packets](packages/appkit/tests/adapters.test.tsx) in all three adapters. The [native benchmark](benchmarks/edits.swift) checked selection, rollback and an untouched cell. Edits stayed at or below 291 bytes at 100,000 rows.
 - [x] <a name="fv-08"></a>**FV-08 · Evaluate native row recycling**. [Ten native runs](docs/recycling.md) measured keyboard input, layout and cell reuse. The table follows a visible selection through a reorder. Mail keeps its current list pending hands-on VoiceOver and Switch Control checks.

@@ -11,6 +11,8 @@ export interface NativeDefinition {
   events: Readonly<Record<string, EventType>>;
   children?: boolean;
   binary?: boolean;
+  /** A revisioned native text delegate emits onChange with its own edit number. */
+  textInput?: boolean;
   /** A generated interface fingerprint for explicitly linked extensions. */
   contract?: string;
 }
@@ -38,16 +40,23 @@ type Value<T> = T extends `${infer K}?` ? Value<K> :
   T extends "string" ? string : T extends "boolean" ? boolean : T extends "void" ? void : number;
 type Options<T> = { [K in keyof T as T[K] extends `${string}?` ? never : K]: Value<T[K]> } &
   { [K in keyof T as T[K] extends `${string}?` ? K : never]?: Value<T[K]> };
-type Handlers<T> = { [K in keyof T]?: (value: Value<T[K]>) => void };
+export interface TextEdit {
+  readonly revision: number;
+  /** False after another edit, an explicit reset or unmount. */
+  isCurrent(): boolean;
+}
+type Handlers<D extends NativeDefinition> = { [K in keyof D["events"]]?: D extends { textInput: true }
+  ? K extends "onChange" ? (value: string, edit: TextEdit) => void : (value: Value<D["events"][K]>) => void
+  : (value: Value<D["events"][K]>) => void };
 export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHeight" | "maxWidth" |
   "maxHeight" | "grow" | "fill" | "opacity" | "disabled" | "accessible" | "help" | "bindProps">;
 export type NativeProps<D extends NativeDefinition, Child = never> =
-  Options<D["props"]> & Handlers<D["events"]> & { layout?: NativeLayout } &
+  Options<D["props"]> & Handlers<D> & { layout?: NativeLayout } &
   (D extends { binary: true } ? { data?: Uint8Array } : {}) &
   (D extends { children: true } ? { children?: Child } : {});
 
 const reserved = new Set(["children", "key", "ref", "definition", "data", "layout", "bind", "sourceLocation",
-  "prototype", "constructor", "__proto__"]);
+  "prototype", "constructor", "__proto__", "editSequence"]);
 const sizes = new Set(["width","height","minWidth","minHeight","maxWidth","maxHeight"]);
 
 /** Describe compiled functionality. Definitions have no process-global side effects. */
@@ -57,6 +66,8 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
   if (!/^[a-zA-Z][\w.-]{0,119}@[1-9][0-9]{0,5}$/.test(spec.name)) {
     throw TypeError("Use a versioned native component ID, for example app.table@1");
   }
+  if (spec.textInput && (spec.events.onChange !== "string" || "revision" in spec.props))
+    throw TypeError("Revisioned text inputs require a string onChange and manage their own revision");
   for (const [key, value] of Object.entries(spec.props)) {
     if (!/^[a-zA-Z]\w*$/.test(key) || reserved.has(key) || /^on[A-Z]/.test(key) ||
         !/^(string|boolean|integer|number)\??$/.test(value)) throw TypeError("Invalid native property " + key);
@@ -91,11 +102,12 @@ export function nativeLayout(layout: NativeLayout = {}): Props {
 
 /** Small configuration records and large typed buffers travel in separate fields.
  * A selection or layout patch must never resend an unchanged dataset. */
-export function encodeModule(input: Props): Props {
+export function encodeModule(input: Props, editSequence = 0): Props {
   const spec = input.definition as NativeDefinition;
   if (!spec?.name) throw TypeError("Missing native component definition");
   const config: Props = Object.create(null);
   if (spec.contract) config.$contract = spec.contract;
+  if (spec.textInput && editSequence) config.editSequence = editSequence;
   for (const [key, type] of Object.entries(spec.props)) {
     const value = input[key], optional = type.endsWith("?");
     if (optional && value === undefined) continue;
@@ -122,7 +134,7 @@ export function encodeModule(input: Props): Props {
 }
 
 /** The native emitter cannot call an arbitrary JavaScript method by name. */
-export function dispatchModule(input: Props, payload: string) {
+export function dispatchModule(input: Props, payload: string, acceptEdit?: () => TextEdit | undefined) {
   const spec = input.definition as NativeDefinition;
   const event: unknown = JSON.parse(payload);
   if (typeof event !== "object" || !event || !("name" in event) || typeof event.name !== "string" ||
@@ -130,9 +142,14 @@ export function dispatchModule(input: Props, payload: string) {
   const value = "value" in event ? event.value : undefined;
   const type = spec.events[event.name];
   if (!matches(type, value)) throw TypeError("Invalid " + spec.name + " event value for " + event.name);
+  // Validate before advancing any revision. onSubmit never advances an edit.
+  const editing = spec.textInput && event.name === "onChange";
+  const edit = editing ? acceptEdit?.() : undefined;
+  if (editing && !edit) return;
   const handler = input[event.name];
   if (typeof handler === "function") {
-    if (type === "void") handler();
+    if (edit) handler(value, edit);
+    else if (type === "void") handler();
     else handler(value);
   }
 }

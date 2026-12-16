@@ -144,15 +144,69 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     func dismantle() { sheet?.cancel(nil); sheet = nil; button.action = nil; button.target = nil }
 }
 
+// Native input can advance between ui_step and the worker's next ui_apply.
+// Only accept a write based on the latest delivered edit. While an input
+// method owns marked text it also owns the selection and typing attributes.
+@MainActor final class TextSession {
+    private let context: NativeContext
+    private var revision = 0
+    private var last: String?
+    private var reset: Int?
+    private var applying = false
+    private var composing = false
+
+    init(_ context: NativeContext) { self.context = context }
+
+    func changed(_ text: String, in editor: NSTextView?) {
+        guard !applying else { return }
+        composing = editor?.hasMarkedText() == true
+        if composing { return }
+        revision += 1
+        context.emit("onChange", text, revision: revision)
+    }
+
+    func finish(_ text: String) {
+        if composing { changed(text, in: nil) }
+    }
+
+    func accepts(_ sequence: Int?, in editor: NSTextView?) -> Bool {
+        (sequence ?? 0) == revision && !composing && editor?.hasMarkedText() != true
+    }
+
+    func update(_ value: String?, sequence: Int?, reset token: Int?, current: String,
+                editor: NSTextView?, write: (String) -> Void) {
+        guard accepts(sequence, in: editor) else { return }
+        let force = token != reset && token != nil
+        defer { last = value; reset = token }
+        guard let value, (force || last != value), value != current else { return }
+        let selection = editor?.selectedRange()
+        applying = true
+        defer { applying = false }
+        write(value)
+        if let editor, let selection, selection.location != NSNotFound {
+            let string = value as NSString
+            // Preserve the UTF-16 range without splitting a composed character.
+            func boundary(_ offset: Int) -> Int {
+                if offset >= string.length { return string.length }
+                return string.rangeOfComposedCharacterSequence(at: offset).location
+            }
+            let start = force ? 0 : boundary(selection.location)
+            let end = force ? 0 : boundary(NSMaxRange(selection))
+            editor.setSelectedRange(NSRange(location: start, length: end - start))
+        }
+    }
+}
+
 @MainActor final class SearchControl: NSObject, NativeComponent, NSSearchFieldDelegate {
-    struct Options: Decodable { let placeholder, value: String?; let focusToken: Int? }
+    struct Options: Decodable { let placeholder, value: String?; let focusToken, editSequence, reset: Int? }
     let field = NSSearchField()
     var view: NSView { field }
     private let context: NativeContext
     private var token: Int?
-    private var last: String?
+    private let session: TextSession
     init(context: NativeContext) {
         self.context = context
+        session = TextSession(context)
         super.init()
         field.delegate = self
         field.target = self
@@ -161,9 +215,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         field.sendsWholeSearchString = true
     }
     func update(_ options: Options) {
-        field.placeholderString = options.placeholder
-        if let text = options.value, text != last && field.stringValue != text { field.stringValue = text }
-        last = options.value
+        if field.placeholderString != options.placeholder { field.placeholderString = options.placeholder }
+        session.update(options.value, sequence: options.editSequence, reset: options.reset,
+                       current: field.stringValue, editor: field.currentEditor() as? NSTextView) { field.stringValue = $0 }
         if let t = options.focusToken, token != t {
             token = t
             DispatchQueue.main.async { [weak self] in
@@ -172,7 +226,10 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
             }
         }
     }
-    func controlTextDidChange(_ notification: Notification) { context.emit("onChange", field.stringValue) }
+    func controlTextDidChange(_ notification: Notification) {
+        session.changed(field.stringValue, in: field.currentEditor() as? NSTextView)
+    }
+    func controlTextDidEndEditing(_ notification: Notification) { session.finish(field.stringValue) }
     @objc private func submit() { context.emit("onSubmit", field.stringValue) }
     func dismantle() { field.action = nil; field.target = nil; field.delegate = nil }
 }
@@ -182,16 +239,17 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         let text: String
         let editable, mono: Bool?
         let size, padding: CGFloat?
-        let background, reset: Int?
+        let background, reset, editSequence: Int?
     }
     private let scroll = NSScrollView()
     private let editor = NSTextView()
     var view: NSView { scroll }
     let context: NativeContext
     private var reset: Int?
-    private var last: String?
+    private let session: TextSession
     init(context: NativeContext) {
         self.context = context
+        session = TextSession(context)
         super.init()
         editor.isRichText = false
         editor.isHorizontallyResizable = false
@@ -206,6 +264,7 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         scroll.documentView = editor
     }
     func update(_ options: Options) {
+        guard session.accepts(options.editSequence, in: editor) else { return }
         let inset = max(0, options.padding ?? 8)
         editor.textContainerInset = NSSize(width: inset, height: inset)
         editor.isEditable = options.editable == true
@@ -217,15 +276,14 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         let fill = options.background.map(NSColor.init(fvRGB:)) ?? .textBackgroundColor
         editor.backgroundColor = fill
         scroll.backgroundColor = fill
-        if last != options.text && editor.string != options.text {
-            editor.string = options.text
-        }
-        last = options.text
+        session.update(options.text, sequence: options.editSequence, reset: options.reset,
+                       current: editor.string, editor: editor) { editor.string = $0 }
         if reset != options.reset {
             reset = options.reset
             editor.scrollRangeToVisible(NSRange(location: 0, length: 0))
         }
     }
-    func textDidChange(_ notification: Notification) { context.emit("onChange", editor.string) }
+    func textDidChange(_ notification: Notification) { session.changed(editor.string, in: editor) }
+    func textDidEndEditing(_ notification: Notification) { session.finish(editor.string) }
     func dismantle() { editor.delegate = nil }
 }

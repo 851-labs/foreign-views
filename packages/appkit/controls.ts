@@ -68,20 +68,23 @@ export class OpenFileButton extends ModuleView<typeof openButton> {
 }
 
 export const search = defineNativeView({
-  name: "appkit.search@1", props: { placeholder: "string?", value: "string?", focusToken: "integer?" },
+  name: "appkit.search@2", textInput: true,
+  props: { placeholder: "string?", value: "string?", focusToken: "integer?", reset: "integer?" },
   events: { onChange: "string", onSubmit: "string" },
 });
 export class NSSearchField extends ModuleView<typeof search> {
   constructor(options: NativeProps<typeof search> = {}) { super(search, options); }
+  replace(value: string) { return this.set({ value, reset: (this.props.reset ?? 0) + 1 }); }
 }
 
 export const editor = defineNativeView({
-  name: "appkit.editor@1", props: { text: "string", editable: "boolean?", mono: "boolean?",
+  name: "appkit.editor@2", textInput: true, props: { text: "string", editable: "boolean?", mono: "boolean?",
     size: "number?", padding: "number?", background: "integer?", reset: "integer?" },
   events: { onChange: "string" },
 });
 export class NSTextView extends ModuleView<typeof editor> {
   constructor(options: NativeProps<typeof editor>) { super(editor, options); }
+  replace(text: string) { return this.set({ text, reset: (this.props.reset ?? 0) + 1 }); }
   get string() { return this.props.text; }
   set string(text: string) { this.set({ text }); }
 }

@@ -44,12 +44,13 @@ test("100,000 entries use a bounded view tree. Search, filtering and selection s
   try {
     const views = { table, search, segments, editor };
     const control = (name: keyof typeof views) => app.nodes().find(n => n.props.nativeType === views[name].name)!;
-    const send = (id: keyof typeof views, name: string, value: unknown) => app.send(control(id), "native", JSON.stringify({ name, value }));
+    const send = (id: keyof typeof views, name: string, value: unknown, revision?: number) =>
+      app.send(control(id), "native", JSON.stringify({ name, value }), revision);
     expect(app.nodes().length).toBeLessThan(60);
     expect(app.nodes().slice(1).every(n => n.kind === "native")).toBe(true);
     const data = control("table").props.nativeData as Uint8Array;
     expect(new DataView(data.buffer).getUint32(0, true)).toBe(100_000);
-    send("search","onChange","queue");
+    send("search","onChange","queue",1);
     send("segments","onChange",1);
     expect(JSON.parse(String(control("table").props.nativeConfig))).toMatchObject({ query: "queue", filterValue: "Error" });
     send("table","onSelect","7");

@@ -55,7 +55,7 @@ export default function App(initial = sample(), load = readLog) {
     time.stringValue = stamp;
     title.stringValue = message;
     source.stringValue = service;
-    reader.set({ text: record ? detail(record) : "", reset: (reader.props.reset ?? 0) + 1 });
+    reader.replace(record ? detail(record) : "");
     selection.stringValue = record ? "Line " + count.format(Number(id)) : "";
     table.set({ selection: record?.id });
   }
@@ -81,7 +81,7 @@ export default function App(initial = sample(), load = readLog) {
       log = next;
       index = new Map(log.rows.map(row => [row.id, row]));
       name.stringValue = log.name;
-      query.set({ value: "" });
+      query.replace("");
       filters.set({ selected: 0 });
       table.set({ query: "", filterValue: undefined });
       show(next.rows[0].id);

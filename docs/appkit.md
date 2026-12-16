@@ -33,6 +33,27 @@ runApp({ title: "Counter", width: 320, height: 180 }, () => {
 - `row` and `column` use NSStackView. The long axis follows the arranged subviews’ intrinsic sizes, spacing, and hugging priorities. The cross axis defaults to center in rows and fill in columns. Sizes are in points. Set `layout: { grow: true }` on the flexible view, or add an `NSSpacer`. An `NSSplitView` lets the user drag the divider. Its `position` is the initial distance to the first divider.
 - [Controls](../packages/appkit/controls.ts) include labels, symbols, buttons, a segmented control, search, a plain text editor, and a file picker. `OpenFileButton` opens a sheet only on user action. Bun code can read files with the permissions of the current process.
 
+## Native text edits
+
+`NSSearchField` and editable `NSTextView` keep typing, selection and input method composition in AppKit. Every committed change has a revision. A write carries the latest revision delivered to that control on the worker. An older reply cannot overwrite keystrokes still on their way to the worker. React and Solid use the same protocol through `nativeComponent(search)` and `nativeComponent(editor)`.
+
+```ts
+import { NSSearchField, NSTextField } from "@foreign-views/appkit";
+
+const result = new NSTextField({ text: "" });
+const files = ["Build log", "Crash log", "Release notes"];
+const query = new NSSearchField({
+  placeholder: "Filter files",
+  async onChange(value, edit) {
+    query.set({ value });
+    const matches = await Promise.resolve(files.filter(name => name.includes(value)));
+    if (edit.isCurrent()) result.stringValue = matches.join(", ");
+  },
+});
+```
+
+Check `edit.isCurrent()` after awaiting other work. It becomes false when the worker receives a newer edit, you explicitly reset the value, or the view detaches. Each new mount has its own sequence. Use `query.replace("")` or `editor.replace(text)` to deliberately reset a field even if the last value sent from TypeScript was identical. In JSX change the integer `reset` prop along with the value. A reset still respects an active composition and newer typing. Ordinary updates preserve the selection and clamp it to complete characters.
+
 ## Keep scrolling local
 
 ```ts
