@@ -4,11 +4,6 @@
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
-## In progress
-
-- [ ] <a name="fv-09"></a>**FV-09 · Colocate package and app tests** (small) · **In progress**\
-  Put each integration check next to its feature. Run each suite independently and confirm that the full test run discovers the same cases.
-
 ## Up next
 
 **P0** · Trace a native interaction back to its source in React or Solid.
@@ -42,6 +37,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 - [x] <a name="fv-12"></a>**FV-12 · License Foreign Views under MIT**. All workspace manifests declare [MIT](LICENSE). The [bundle check](tools/verify-bundles.ts) verifies the license in each signed app.
 - [x] <a name="fv-11"></a>**FV-11 · Keep runnable demos in apps and snippets in the guides**. The [React and Solid counters](docs/sdk.md#run-the-same-counter) live in the docs. [Waveform](apps/waveform) has its own [tests](apps/waveform/tests/App.test.tsx) and standalone build.
 - [x] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points**. Use the [scoped packages](README.md#how-the-packages-fit-together) directly. [Waveform](apps/waveform/App.tsx) uses the React adapter directly.
+- [x] <a name="fv-09"></a>**FV-09 · Colocate package and app tests**. [Core checks](packages/core/tests), [session tests](docs/session.md) and [Pulse parity tests](apps/pulse/tests/parity.test.ts) run with their owners. See [test commands](README.md#verify-and-package).
 - [x] [Shared core and binary updates](docs/architecture.md) with React and Solid adapters, event-driven scheduling and a SwiftUI host.
 - [x] [Pulse in both renderers](docs/comparison.md) with parity tests and a comparison benchmark.
 - [x] [Direct text bindings](docs/bindings.md), [native animations and Metal interactions](docs/metal.md), and [hybrid SwiftUI and WebKit views](apps/waveform/App.tsx).
