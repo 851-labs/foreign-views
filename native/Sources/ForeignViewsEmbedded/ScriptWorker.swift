@@ -1,0 +1,154 @@
+import Foundation
+import JavaScriptCore
+
+/// Serial ownership is intentional. JSContext, JSValue, and the timer table
+/// never leave this queue. The main actor never waits on the worker.
+final class ScriptWorker: @unchecked Sendable {
+    private let queue = DispatchQueue(label: "org.foreign-views.panel", qos: .userInitiated)
+    typealias Accept = @MainActor @Sendable (Data) -> String
+    typealias Output = @MainActor @Sendable (String) -> Void
+    private let accept: Accept
+    private let output, failure: Output
+    private var context: JSContext?
+    private var panel: JSValue?
+    private var timers: [Int32: DispatchSourceTimer] = [:]
+    private var stopped = false
+    private var failed = false
+
+    init(accept: @escaping Accept, output: @escaping Output, failure: @escaping Output) {
+        self.accept = accept
+        self.output = output
+        self.failure = failure
+    }
+
+    func start(url: URL, version: UInt32, capabilities: String, input: String) {
+        queue.async { [self] in
+            autoreleasepool {
+                do {
+                    try load(url, version: version, capabilities: capabilities)
+                    call("update", [input])
+                } catch { fail(error.localizedDescription) }
+            }
+        }
+    }
+
+    func update(_ input: String) {
+        queue.async { [self] in call("update", [input]) }
+    }
+
+    func event(id: UInt32, kind: UInt32, first: Double, second: Double, text: String) {
+        queue.async { [self] in call("event", [id, kind, first, second, text]) }
+    }
+
+    func close() {
+        queue.async { [self] in
+            guard !stopped else { return }
+            stopped = true
+            // Disposers may release references or clear timers. Their events
+            // and commits belong to a surface which has already closed.
+            panel?.invokeMethod("dispose", withArguments: [])
+            for timer in timers.values { timer.cancel() }
+            timers.removeAll()
+            panel = nil
+            context?.exceptionHandler = nil
+            context = nil
+        }
+    }
+
+    private func call(_ method: String, _ arguments: [Any]) {
+        dispatchPrecondition(condition: .onQueue(queue))
+        guard !stopped, !failed else { return }
+        autoreleasepool { _ = panel?.invokeMethod(method, withArguments: arguments) }
+    }
+
+    private func fail(_ message: String) {
+        guard !failed, !stopped else { return }
+        failed = true
+        let description = String(message.prefix(4096))
+        DispatchQueue.main.async { [failure] in failure(description) }
+    }
+
+    private func schedule(_ id: Int32, milliseconds: Double, repeats: Bool) -> Bool {
+        guard !stopped, !failed, id > 0, timers[id] == nil, timers.count < 2048,
+              milliseconds.isFinite, (0...2_147_483_647).contains(milliseconds) else { return false }
+        let timer = DispatchSource.makeTimerSource(queue: queue)
+        let delay = DispatchTimeInterval.milliseconds(max(1, Int(milliseconds)))
+        timer.schedule(deadline: .now() + delay, repeating: repeats ? delay : .never)
+        timer.setEventHandler { [weak self] in
+            guard let self, self.timers[id] != nil else { return }
+            if !repeats { self.timers.removeValue(forKey: id)?.cancel() }
+            self.call("fire", [id])
+        }
+        timers[id] = timer
+        timer.resume()
+        return true
+    }
+
+    /// Read all bounds before borrowing the pointer. JavaScriptCore can move
+    /// the buffer on the next API call. Copy only the occupied subarray.
+    private func submit(_ packet: JSValue) -> String {
+        guard !stopped, !failed else { return "The panel is closed" }
+        guard let context = context?.jsGlobalContextRef, let view = packet.jsValueRef,
+              JSValueGetTypedArrayType(context, view, nil) == kJSTypedArrayTypeUint8Array,
+              let buffer = JSObjectGetTypedArrayBuffer(context, view, nil)
+        else { return "Expected a Uint8Array commit" }
+        let length = JSObjectGetTypedArrayByteLength(context, view, nil)
+        let offset = JSObjectGetTypedArrayByteOffset(context, view, nil)
+        let capacity = JSObjectGetArrayBufferByteLength(context, buffer, nil)
+        guard (8...64*1024*1024).contains(length), offset >= 0, offset <= capacity, length <= capacity - offset,
+              let bytes = JSObjectGetArrayBufferBytesPtr(context, buffer, nil)
+        else { return "Invalid embedded buffer range" }
+        let value = Data(bytes: bytes.advanced(by: offset), count: length)
+        // HostTree retains its last committed state until Swift accepts this batch.
+        return DispatchQueue.main.sync { [accept] in accept(value) }
+    }
+
+    private func load(_ url: URL, version: UInt32, capabilities: String) throws {
+        guard !stopped, context == nil, url.isFileURL, url.pathExtension == "js"
+        else { throw ForeignViewError("Expected one local .js program") }
+        let info = try url.resourceValues(forKeys: [.isRegularFileKey, .fileSizeKey])
+        guard info.isRegularFile == true, let size = info.fileSize, (1...16*1024*1024).contains(size)
+        else { throw ForeignViewError("Expected a script up to 16 MiB") }
+        let source = try String(contentsOf: url, encoding: .utf8)
+        guard let js = JSContext(), let host = JSValue(newObjectIn: js)
+        else { throw ForeignViewError("Could not create a JavaScript context") }
+        context = js
+        js.name = url.lastPathComponent
+        js.exceptionHandler = { [weak self] _, exception in
+            self?.fail(exception?.toString() ?? "Unknown script error")
+        }
+        func set(_ name: String, _ value: Any) { host.setObject(value, forKeyedSubscript: name as NSString) }
+        set("protocol", 1)
+        set("schema", version)
+        set("capabilities", capabilities)
+        let now: @convention(block) () -> Double = { Double(DispatchTime.now().uptimeNanoseconds) / 1e6 }
+        let submit: @convention(block) (JSValue) -> String = { [weak self] bytes in
+            self?.submit(bytes) ?? "The panel is closed"
+        }
+        let send: @convention(block) (String) -> Void = { [weak self] json in
+            guard let self, !self.stopped, !self.failed else { return }
+            guard json.utf8.count <= 4 * 1024 * 1024 else { return self.fail("Panel message exceeds 4 MiB") }
+            DispatchQueue.main.async { [output = self.output] in output(json) }
+        }
+        let fail: @convention(block) (String) -> Void = { [weak self] in self?.fail($0) }
+        let timer: @convention(block) (Int32, Double, Bool) -> Bool = { [weak self] in
+            self?.schedule($0, milliseconds: $1, repeats: $2) ?? false
+        }
+        let clear: @convention(block) (Int32) -> Void = { [weak self] id in self?.timers.removeValue(forKey: id)?.cancel() }
+        let log: @convention(block) (String) -> Void = { text in
+            FileHandle.standardError.write(Data((String(text.prefix(4096)) + "\n").utf8))
+        }
+        set("now", now)
+        set("submit", submit)
+        set("send", send)
+        set("fail", fail)
+        set("timer", timer)
+        set("clear", clear)
+        set("log", log)
+        js.setObject(host, forKeyedSubscript: "__foreignHost" as NSString)
+        js.evaluateScript(source, withSourceURL: url)
+        guard let value = js.objectForKeyedSubscript("__foreignPanel"), value.isObject, !failed
+        else { throw ForeignViewError("Missing embedded view. Call embed() once at the top level.") }
+        panel = value
+    }
+}

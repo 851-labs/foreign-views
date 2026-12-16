@@ -15,6 +15,7 @@
     "dev": "swift build --package-path native && bun run tools/dev.ts",
     "test": "bun test ./packages ./apps ./tools/tests",
     "modules": "bun tools/modules.ts",
+    "embed": "bun tools/embed.ts",
     "create-app": "bun tools/create-app.ts",
     "catalog": "bun tools/catalog.ts",
     "describe": "bun tools/describe.ts",

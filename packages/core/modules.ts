@@ -162,7 +162,7 @@ export function encodeCommand(spec: NativeDefinition, name: string, args: readon
   if (args.length !== (type === "void" ? 0 : 1))
     throw TypeError(spec.name + " expected " + type + " for " + name);
   const payload = JSON.stringify({ name, value: checkedValue(spec.records, type, args[0], spec.name + "." + name) });
-  if (payload.length > 65536 || Buffer.byteLength(payload) > 65536)
+  if (payload.length > 65536 || new TextEncoder().encode(payload).length > 65536)
     throw RangeError("Native commands are limited to 64 KiB");
   return payload;
 }
@@ -206,7 +206,7 @@ export function encodeModule(input: Props, editSequence = 0, editSequences?: Rec
     } else throw TypeError("Unknown " + spec.name + " property " + key);
   }
   const nativeConfig = JSON.stringify(config);
-  if (nativeConfig.length > 1_048_576 && Buffer.byteLength(nativeConfig) > 4 * 1024 * 1024)
+  if (nativeConfig.length > 1_048_576 && new TextEncoder().encode(nativeConfig).length > 4 * 1024 * 1024)
     throw RangeError("Native configuration exceeds 4 MiB. Use a binary payload for bulk data.");
   const properties: Props = { ...nativeLayout(input.layout as NativeLayout), nativeType: spec.name, nativeConfig };
   if (input.data !== undefined) {
@@ -219,7 +219,7 @@ export function encodeModule(input: Props, editSequence = 0, editSequences?: Rec
 /** The native emitter cannot call an arbitrary JavaScript method by name. */
 export function dispatchModule(input: Props, payload: string, acceptEdit?: (binding?: string) => NativeEdit | undefined) {
   const spec = input.definition as NativeDefinition;
-  if (payload.length > 1_048_576 && Buffer.byteLength(payload) > 4 * 1024 * 1024)
+  if (payload.length > 1_048_576 && new TextEncoder().encode(payload).length > 4 * 1024 * 1024)
     throw RangeError("Native event exceeds 4 MiB");
   const event: unknown = JSON.parse(payload);
   if (typeof event !== "object" || !event || !("name" in event) || typeof event.name !== "string" ||

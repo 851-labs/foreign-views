@@ -25,6 +25,11 @@ try {
       assert.doesNotMatch(lock, /"(?:react|solid-js|react-reconciler|@babel\/core)"/);
     }
     await $`bun run check`.cwd(project);
+    const panel = ({appkit:"AppKit.ts",react:"React.tsx",solid:"Solid.tsx"})[adapter];
+    for (const file of ["shared.ts",panel])
+      await Bun.write(join(project,file), Bun.file(join("packages/core/tests/fixtures/embedded",file)));
+    await $`bun run embed ${panel} Panel.js`.cwd(project);
+    assert((await Bun.file(join(project,"Panel.js")).text()).includes("__foreignPanel"));
     await $`swift build --package-path ${sdk}/native`.cwd(project).quiet();
     const entry = adapter === "appkit" ? "App.ts" : "App.tsx";
     const file = join(project, entry);

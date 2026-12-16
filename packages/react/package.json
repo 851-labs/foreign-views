@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./index.ts",
+    "./embedded": "./embedded.ts",
     "./testing": "./testing.ts"
   },
   "dependencies": {

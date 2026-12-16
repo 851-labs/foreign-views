@@ -82,7 +82,7 @@ export class MenuOwner {
     const spec = JSON.stringify(input.map(m => group(m, 0)));
     const generation = this.accepted?.spec === spec ? this.accepted.generation : ++this.generation;
     const encoded = '{"generation":' + generation + ',"menus":' + spec + '}';
-    if (Buffer.byteLength(encoded) > 128 * 1024) throw RangeError("Menu bar exceeds 128 KiB");
+    if (new TextEncoder().encode(encoded).length > 128 * 1024) throw RangeError("Menu bar exceeds 128 KiB");
     this.pending = { spec, generation, encoded, handlers };
     return encoded;
   }

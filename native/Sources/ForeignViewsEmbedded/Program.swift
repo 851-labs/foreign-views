@@ -3,7 +3,7 @@ import Foundation
 
 /// A bundled TypeScript component with a Swift input and message type.
 /// Use bun run embed to compile the referenced resource.
-public struct ForeignProgram<Input: Encodable & Equatable, Message: Decodable> {
+public struct ForeignProgram<Input: Encodable & Equatable & Sendable, Message: Decodable & Sendable> {
     let script: URL
     let install: @MainActor (any NativeRegistrar) throws -> Void
 

@@ -1,6 +1,5 @@
 import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
-import { packageSource } from "./modules";
 import { starter, type Adapter } from "./starter";
 
 const sdk = resolve(import.meta.dir, "..");
@@ -30,6 +29,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[]) {
     scripts: {
       dev: "swift build --package-path " + vendor + "/native && bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
       modules: "bun " + vendor + "/tools/modules.ts ./",
+      embed: "bun " + vendor + "/tools/embed.ts",
       check: "tsc --noEmit && bun test ./tests",
       build: "bun " + vendor + "/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
     },
@@ -72,9 +72,12 @@ async function collect(adapter: Adapter, name: string) {
   }
   for (const p of packages) await sources("packages/" + p, /^(?:package\.json|.+\.tsx?)$/);
   await sources("native/Sources", /\.swift$/);
-  files.set(vendor + "/native/Package.swift", packageSource([]));
+  // The standalone project ships the same library products. Tests and
+  // their fixture-only dependencies stay in the SDK repository.
+  const manifestSource = await readFile(join(sdk, "native/Package.swift"), "utf8");
+  files.set(vendor + "/native/Package.swift", manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
   for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/dev.ts", "tools/Icons.swift",
-                      "tools/schema.ts", "tools/modules.ts", "tools/targets.ts"]) await include(path);
+                      "tools/schema.ts", "tools/modules.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
   if (adapter === "react") await include("tools/refresh.ts");
   return files;
 }
