@@ -4,6 +4,7 @@ import SwiftUI
 struct EmbeddedImage: View {
     let source: String
     let fill: Bool
+    let label: String?
 
     // The wire carries local image data. Never interpret a source as a path
     // or URL. Cache the decoded first frame across lazy row remounts.
@@ -38,9 +39,9 @@ struct EmbeddedImage: View {
 
     var body: some View {
         if let image = Self.decode(source) {
-            Image(decorative: image, scale: 1)
-                .resizable()
-                .aspectRatio(contentMode: fill ? .fill : .fit)
+            let picture = label.map { Image(image, scale: 1, label: Text(verbatim: $0)) }
+                ?? Image(decorative: image, scale: 1)
+            picture.resizable().aspectRatio(contentMode: fill ? .fill : .fit)
         } else {
             Image(systemName: "photo").foregroundStyle(.secondary)
         }

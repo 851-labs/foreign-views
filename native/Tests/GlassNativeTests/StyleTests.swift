@@ -88,6 +88,18 @@ struct StyleTests {
         }
     }
 
+    @Test @MainActor func multilineEditorKeepsItsViewportAsTextGrows() {
+        let props = Props(width: 240, height: 100, size: 14, label: "Body", multiline: true)
+        let field = Element(id: 1, kind: .field, props: props) { _, _, _, _, _, _ in }
+        let host = NSHostingView(rootView: NativeView(element: field))
+        let size = CGSize(width: 240, height: 100)
+        #expect(host.fittingSize == size)
+        let value = String(repeating: "Sample text\n", count: 25)
+        field.binding(\.text, fallback: "").wrappedValue = value
+        #expect(field.props.text == value)
+        #expect(host.fittingSize == size)
+    }
+
     @Test @MainActor func toolbarAndContextMenuLayout() {
         let sink: EventSink = { _, _, _, _, _, _ in }
         let item = Element(id: 1, kind: .button, props: Props(label: "Unread", selected: true), sink: sink)

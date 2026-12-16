@@ -80,7 +80,7 @@ struct NativeView: View {
         case .symbol:
             Image(systemName: p.icon ?? "").font(.system(size: p.symbolSize ?? 13, weight: p.fontWeight))
         case .image:
-            EmbeddedImage(source: p.source ?? "", fill: p.fit == "fill")
+            EmbeddedImage(source: p.source ?? "", fill: p.fit == "fill", label: p.accessible)
         case .menu:
             NativeMenu(element: element)
         case .button:
