@@ -62,7 +62,6 @@ private struct Sample: Encodable {
 private struct Result: Encodable {
     let info: WindowInfo
     var samples: [Sample] = []
-    var firstMatch: Int?
     var footprintMiB: Double?
     var idle: Usage?
 }
@@ -98,7 +97,10 @@ private struct Result: Encodable {
         try await Task.sleep(for: .milliseconds(5))
     }
     guard let filter else { fail("No current-process window") }
-    for _ in 0..<60 {
+    // Three consecutive requests can sample the same intermediate frame.
+    // Observe past the initial animation and let the parent find the first
+    // sample of the final, uninterrupted glyph mask.
+    for _ in 0..<100 {
         let request = mach_absolute_time()
         let image = try await SCScreenshotManager.captureImage(contentFilter: filter, configuration: config)
         let returned = mach_absolute_time()
@@ -106,8 +108,8 @@ private struct Result: Encodable {
         let ink = Ink(image, Int(info.scale))
         result.samples.append(Sample(requestedAt: request, returnedAt: returned, ink: ink))
         let index = result.samples.count - 3
-        if index >= 0, let ink, result.samples[index].ink == ink, result.samples[index+1].ink == ink {
-            result.firstMatch = index
+        if Double(returned - info.keyAt) * info.tickMs >= 400, index >= 0, let ink,
+           result.samples[index].ink == ink, result.samples[index+1].ink == ink {
             send(result)
         }
         try await Task.sleep(for: .milliseconds(8))
