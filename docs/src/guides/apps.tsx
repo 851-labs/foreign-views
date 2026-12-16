@@ -58,7 +58,7 @@ bun run check:folio`}</Snippet>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/App.tsx">React view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid view</a> · <GuideLink id="compare">Compare updates</GuideLink></p>
 
       <h2 id="mail">Mail</h2>
-      <p>Explore a sample inbox with native menus, keyboard shortcuts, and a multiline editor. Mail uses local demo messages. Sending a message updates the mock inbox without connecting to an account.</p>
+      <p>Mail builds a native three-column window in React. <code>SplitView</code> hosts a <code>Sidebar</code> and two resizable panes. <code>Toolbar</code> puts grouped actions and search in the window’s title bar. AppKit manages the glass, overflow and row selection. The demo uses local messages and contains no Swift code.</p>
       <Screenshot name="Mail" file="mail-window.jpg" width={1680} height={1054}
         alt="Mailboxes, message list, and reading pane in the native Mail demo" />
       <Snippet>{`bun run mail`}</Snippet>
@@ -70,7 +70,7 @@ bun run check:folio`}</Snippet>
       <p>The SDK’s AppKit summary list owns row reuse and keyboard selection. React supplies the messages and menu actions. Selecting a row updates a small configuration record. Scrolling stays in AppKit.</p>
       <Snippet>{`FOREIGN_VIEWS_MAIL_TABLE=1 bun run dev mail
 bun run check:mail`}</Snippet>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-table.md">Summary list walkthrough</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <GuideLink id="menus">Native menus</GuideLink> · <GuideLink id="inputs">Text fields</GuideLink></p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/navigation.md">Toolbars and sidebars</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-table.md">Summary list walkthrough</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <GuideLink id="menus">Native menus</GuideLink> · <GuideLink id="inputs">Text fields</GuideLink></p>
 
       <h2 id="siri">Siri</h2>
       <p>Search conversation history and explore a local assistant mockup. Replies, attachments, routes, and calendar cards use built-in samples. The demo has no access to the microphone, your calendar, or location data.</p>

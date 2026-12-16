@@ -24,15 +24,15 @@ await checkWindow([process.execPath, "tools/dev.ts", "mail", "--inspect"], { env
   }
   const rows = async (kind: string) => (await request(pid, { cmd: "tree", kind })).nodes;
   assert.equal((await rows("list")).length, 1);
-  const sidebar = await find("Hide Sidebar");
-  assert(sidebar);
-  const bounds = async () => (await request(pid, { cmd: "node", id: sidebar.id })).bounds;
-  let toggle = await bounds();
-  for (let i = 0; !toggle && i < 80; i++) {
-    await Bun.sleep(25);
-    toggle = await bounds();
-  }
-  assert(toggle && Math.abs(toggle.x + toggle.width - 204) < 1, "Inspector changed the sidebar's flexible spacing");
+  assert.equal((await rows("splitView")).length, 1);
+  assert.equal((await rows("splitPane")).length, 2);
+  const [toolbar] = await rows("toolbar");
+  const [sidebar] = await rows("sidebar");
+  const search = await find("Search");
+  assert(toolbar && sidebar && search?.parent === toolbar.id);
+  await send("Hide Sidebar");
+  await send("Show Sidebar");
+  assert.equal((await rows("sidebar"))[0]?.id, sidebar.id);
   await send("Finish downloading messages");
   await send(first.subject);
   assert(await find("Mark as Unread"), "Reader did not open");
@@ -62,8 +62,15 @@ await checkWindow([process.execPath, "tools/dev.ts", "mail", "--inspect"], { env
   assert.equal((await rows("native"))[0].id, table.id);
   await send("Search", "no matches for this message");
   assert.equal((await rows("native")).length, 0);
-  await send("Clear Search");
+  await send("Search", "");
   assert.notEqual((await rows("native"))[0].id, table.id);
+  assert.equal((await find("Search"))?.id, search.id);
+  await send("New Message");
+  assert(await find("Save Draft"));
+  await send("To", "reader@example.com");
+  await send("Subject", "Typed in TypeScript");
+  await send("Cancel");
+  assert(await find("Search"));
   await send("All Junk");
   await send("Oldest");
   await send("Use AppKit List");

@@ -32,26 +32,31 @@ test("Mail filters, searches, sorts and pages large mailboxes natively", () => {
   const app = mount(<Mail />);
   try {
     expect(app.nodes("web")).toHaveLength(0);
-    expect(app.labels()).toContain("2 messages, 4 unread");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("2 messages, 4 unread");
     expect(app.labels()).toContain("No Message Selected");
     app.send("Hide Sidebar", "press");
-    expect(app.labels()).not.toContain("Favorites");
+    const sidebar = app.nodes("sidebar")[0];
+    expect(sidebar.props.collapsed).toBeTrue();
+    expect(app.control("Favorites").kind).toBe("sidebarSection");
     app.send("Show Sidebar", "press");
-    app.send("Work", "press");
+    expect(sidebar.props.collapsed).toBeFalse();
+    app.send(sidebar, "toggle", true);
+    expect(app.control("Show Sidebar").kind).toBe("button");
+    app.send(sidebar, "toggle", false);
+    expect(app.control("Work").props.defaultExpanded).toBeFalse();
     app.send("Inbox - Work", "press");
     app.send("Oldest", "press");
     expect(app.labels().indexOf(second.name)).toBeLessThan(app.labels().indexOf(first.name));
     app.send("Filter", "press");
     expect(app.labels()).not.toContain(second.name);
     app.send("Filter", "press");
-    app.send("Focus Search", "press");
-    expect(app.control("Search").props.focusToken).toBe(1);
+    expect(app.control("Search").parent?.kind).toBe("toolbar");
     app.send("Search", "text", "MILLER");
     expect(app.labels()).not.toContain(first.name);
     expect(app.labels()).toContain(second.name);
     app.send("Search", "text", "not present");
     expect(app.labels()).toContain("No Results");
-    app.send("Clear Search", "press");
+    app.send("Search", "text", "");
     app.send("All Junk", "press");
     const list = app.nodes("list")[0];
     expect(list.props.itemCount).toBe(468);
@@ -59,7 +64,7 @@ test("Mail filters, searches, sorts and pages large mailboxes natively", () => {
     app.send(list, "range", 404, 64);
     expect(list.props.first).toBe(404);
     expect(list.children).toHaveLength(64);
-    app.send("Expand All Inboxes", "press");
+    expect(app.control("Inbox - iCloud").parent).toBe(app.control("All Inboxes"));
     app.send("Inbox - iCloud", "press");
     expect(app.labels()).toContain("No Messages");
     expect(app.errors).toEqual([]);
@@ -69,20 +74,20 @@ test("Mail filters, searches, sorts and pages large mailboxes natively", () => {
 test("Mailbox menus open the clicked folder and mark a different inbox without changing the reader", () => {
   const app = mount(<Mail />);
   try {
-    app.send("Personal", "press");
+    expect(app.control("Personal").kind).toBe("sidebarSection");
     const archive = app.control("Actions for Archive - Personal");
     expect(archive.props.variant).toBe("context");
     expect(app.control("Archive - Personal").children).toContain(archive);
     expect(menuItem(archive, "Mark All as Read").props.disabled).toBeTrue();
     app.send(menuItem(archive, "Open Mailbox"), "press");
     expect(app.control("Archive - Personal").props.selected).toBeTrue();
-    expect(app.labels()).toContain("31 messages");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("31 messages");
 
     const message = visible({ ...initialState(), box: { folder: "Archive", account: "Personal" } })[0];
     app.send("Search", "text", message.name);
     app.send(message.subject, "press");
     expect(app.labels()).toContain(message.body);
-    app.send("Expand All Inboxes", "press");
+    expect(app.control("Inbox - iCloud").parent).toBe(app.control("All Inboxes"));
     const nested = app.control("Actions for Inbox - Work");
     const all = app.control("Actions for All Inboxes");
     const mark = menuItem(nested, "Mark All as Read");
@@ -97,11 +102,11 @@ test("Mailbox menus open the clicked folder and mark a different inbox without c
     expect(mark.props.disabled).toBeFalse();
     expect(app.labels()).toContain(message.body);
     app.send(menuItem(all, "Open Mailbox"), "press");
-    expect(app.labels()).toContain("2 messages, 4 unread");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("2 messages, 4 unread");
     app.send(menuItem(all, "Mark All as Read"), "press");
-    expect(app.labels()).toContain("2 messages");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("2 messages");
     app.send("Finish downloading messages", "press");
-    expect(app.labels()).toContain("145 messages");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("145 messages");
     expect(app.errors).toEqual([]);
   } finally { app.unmount(); }
 });
@@ -129,8 +134,8 @@ test("The toolbar marks search results while the mailbox menu also covers pendin
     app.send(mailbox, "press");
     expect(mailbox.props.disabled).toBeTrue();
     expect(app.control("Search").props.text).toBe(first.from);
-    app.send("Clear Search", "press");
-    expect(app.labels()).toContain("2 messages");
+    app.send("Search", "text", "");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("2 messages");
     expect(app.errors).toEqual([]);
   } finally { app.unmount(); }
 });
@@ -140,9 +145,9 @@ test("Mail reads, flags, moves, restores and undoes without changing external st
   try {
     app.send(first.subject, "press");
     expect(app.labels()).toContain(first.body);
-    expect(app.labels()).toContain("2 messages, 3 unread");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("2 messages, 3 unread");
     app.send("Mark as Unread", "press");
-    expect(app.labels()).toContain("2 messages, 4 unread");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("2 messages, 4 unread");
     app.send("Blue", "press");
     app.send("Flagged", "press");
     expect(app.labels()).toContain(first.subject);
@@ -180,12 +185,12 @@ test("Mail editor saves, reopens and sends a draft to local Sent only", () => {
     app.send("Message", "text", "Hi!\n\nIs Saturday good for you?");
     app.send("Save Draft", "press");
     app.send("All Drafts", "press");
-    expect(app.labels()).toContain("3 messages");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("3 messages");
     app.send("Next weekend", "press");
     expect(app.control("Message").props.text).toContain("Saturday");
     expect(app.control("To").props.text).toBe("friend@example.com");
     app.send("Send", "press");
-    expect(app.labels()).toContain("2 messages");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("2 messages");
     expect(app.labels()).not.toContain("Next weekend");
     app.send("All Sent", "press");
     app.send("Next weekend", "press");
@@ -233,7 +238,7 @@ test("Finishing the local download keeps pending header counts consistent with t
   const app = mount(<Mail />);
   try {
     app.send("Finish downloading messages", "press");
-    expect(app.labels()).toContain("145 messages, 4 unread");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("145 messages, 4 unread");
     expect(app.labels()).not.toContain("Downloading Messages");
     app.send("Filter", "press");
     expect(app.nodes("list")[0].props.itemCount).toBe(4);
@@ -262,7 +267,7 @@ test.skipIf(process.env.NODE_ENV === "production")("Mail preserves an unsaved ed
     expect(app.control("Message").props.text).toBe("Do you have the new reading list?");
     expect(app.control("To").props.text).toBe("friend@example.com");
     app.send("Save Draft", "press");
-    expect(app.labels()).toContain("3 messages");
+    expect(app.nodes("toolbar")[0].props.subtitle).toBe("3 messages");
     app.send("Book club", "press");
     expect(app.control("Message").props.text).toBe("Do you have the new reading list?");
     app.render(<Mail key="fresh" />);

@@ -1,6 +1,6 @@
 # A native summary list from TypeScript
 
-Mail can swap just its middle column between a SwiftUI list and an AppKit table. The [React app](../apps/mail) supplies the data, context actions and selection for both. The SDK ships a reusable two-line summary list backed by NSTableView. A project can import it directly, with no Swift files, module manifest or generated bindings.
+Mail declares its [native toolbar, sidebar and split panes](navigation.md) in TSX. The window keeps the same controls while Mail swaps its middle column between a SwiftUI list and an AppKit table. The [React app](../apps/mail) supplies the data, context actions and selection for both. The SDK ships a reusable two-line summary list backed by NSTableView. A project can import it directly, with no Swift files, module manifest or generated bindings.
 
 ![Mail with the AppKit list, its first message highlighted and the SwiftUI reader beside it](media/mail-appkit-window.jpg)
 

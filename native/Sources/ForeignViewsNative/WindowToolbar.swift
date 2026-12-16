@@ -163,7 +163,8 @@ import SwiftUI
             if child.kind == .menu {
                 let button = items[key] as? NSMenuToolbarItem ?? NSMenuToolbarItem(itemIdentifier: key)
                 button.menu = WindowCommands.menu(child, parents: parents)
-                button.showsIndicator = true
+                // A grouped menu is already a distinct toolbar segment.
+                button.showsIndicator = parents.count == 1
                 collectShortcuts(child, path: path)
                 item = button
             } else {

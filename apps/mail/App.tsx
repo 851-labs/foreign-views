@@ -1,12 +1,12 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
 import {
-  Action, Button, HStack, Menu, ScrollView, Spacer, Symbol, Text, TextField,
+  Action, Button, HStack, Menu, ScrollView, Spacer, SplitPane, SplitView, Symbol, Text, TextField,
   VStack, ZStack, useHotState, type WindowOptions,
 } from "@foreign-views/react";
 import type { NativeHandle } from "@foreign-views/core";
 import { summaryList } from "@foreign-views/appkit";
-import { Sidebar, MessageList } from "./Mailboxes";
-import { colors, Toolbar, type StartDraft } from "./controls";
+import { Mailboxes, MessageList } from "./Mailboxes";
+import { colors, MailToolbar, type StartDraft } from "./controls";
 import {
   accounts, address, compose, flags, initialState, reduceMail, visible,
   type Draft, type MailEvent, type Message,
@@ -14,7 +14,7 @@ import {
 
 export const windowOptions = {
   title: "Mail", width: 1512, height: 949, minWidth: 1160, minHeight: 540,
-  appearance: "dark", background: colors.content, trafficLights: "inset", requires: [summaryList],
+  appearance: "dark", background: colors.content, host: "appkit", requires: [summaryList],
 } satisfies WindowOptions;
 
 function Reader({ message: m, dispatch }: { message: Message; dispatch: Dispatch<MailEvent> }) {
@@ -51,53 +51,38 @@ function save(draft: Draft, folder: "Drafts" | "Sent"): MailEvent {
   return { type: "save", draft, folder, date };
 }
 
-function Editor({ draft, change, close, dispatch }: {
-  draft: Draft; change: Dispatch<SetStateAction<Draft | undefined>>; close: () => void; dispatch: Dispatch<MailEvent>;
+function Editor({ draft, change }: {
+  draft: Draft; change: Dispatch<SetStateAction<Draft | undefined>>;
 }) {
   const [focus, setFocus] = useState<"to" | "subject" | "body">(draft.to ? "body" : "to");
   function update(fields: Partial<Draft>) {
     change(old => old && { ...old, ...fields });
   }
-  function finish(folder: "Drafts" | "Sent") {
-    dispatch(save(draft, folder));
-    close();
-  }
-  return <VStack fill grow spacing={0}>
-    <HStack height={52} fill insetX={12} spacing={12} background={colors.toolbar}>
-      <Button label="Cancel" variant="glass" shortcut="escape" onPress={close} />
+  return <VStack fill grow spacing={0} insetX={20} background={colors.content}>
+    <HStack fill height={38} spacing={6}>
+      <Text size={13} color={colors.muted}>From:</Text>
+      <Menu label={address(draft.account)} variant="borderless">
+        {accounts.map(account => <Button key={account} label={address(account)}
+          selected={account === draft.account} onPress={() => update({ account })} />)}
+      </Menu>
       <Spacer />
-      <Text size={13} weight="semibold" singleLine>{draft.id ? "Draft" : "New Message"}</Text>
-      <Spacer />
-      <Button label="Save Draft" variant="glass" shortcut="cmd+s" onPress={() => finish("Drafts")} />
-      <Button label="Send" prominent variant="glass" shortcut="cmd+shift+d"
-        disabled={!draft.to.trim()} onPress={() => finish("Sent")} />
     </HStack>
-    <VStack fill grow insetX={20} spacing={0}>
-      <HStack fill height={38} spacing={6}>
-        <Text size={13} color={colors.muted}>From:</Text>
-        <Menu label={address(draft.account)} variant="borderless">
-          {accounts.map(account => <Button key={account} label={address(account)}
-            selected={account === draft.account} onPress={() => update({ account })} />)}
-        </Menu>
-        <Spacer />
-      </HStack>
-      {(["to", "subject"] as const).map(field => {
-        const label = field === "to" ? "To" : "Subject";
-        return <VStack spacing={0} key={field}>
-          <HStack fill height={1} background={colors.rule} />
-          <HStack fill height={38} spacing={8}>
-            <Text size={13} color={colors.muted}>{label}:</Text>
-            <TextField label={label} value={draft[field]} fill focusToken={focus === field ? 1 : 0}
-              onSubmit={() => setFocus(field === "to" ? "subject" : "body")}
-              onChange={text => update({ [field]: text })} />
-          </HStack>
-        </VStack>;
-      })}
-      <HStack fill height={1} background={colors.rule} />
-      <TextField label="Message" value={draft.body} size={14} focusToken={focus === "body" ? 1 : 0}
-        multiline fill grow top={14} onChange={body => update({ body })} />
-      <Text size={11} color={colors.muted} top={10} bottom={14}>Demo mailbox · Messages stay on this device</Text>
-    </VStack>
+    {(["to", "subject"] as const).map(field => {
+      const label = field === "to" ? "To" : "Subject";
+      return <VStack spacing={0} key={field}>
+        <HStack fill height={1} background={colors.rule} />
+        <HStack fill height={38} spacing={8}>
+          <Text size={13} color={colors.muted}>{label}:</Text>
+          <TextField label={label} value={draft[field]} fill focusToken={focus === field ? 1 : 0}
+            onSubmit={() => setFocus(field === "to" ? "subject" : "body")}
+            onChange={text => update({ [field]: text })} />
+        </HStack>
+      </VStack>;
+    })}
+    <HStack fill height={1} background={colors.rule} />
+    <TextField label="Message" value={draft.body} size={14} focusToken={focus === "body" ? 1 : 0}
+      multiline fill grow top={14} onChange={body => update({ body })} />
+    <Text size={11} color={colors.muted} top={10} bottom={14}>Demo mailbox · Messages stay on this device</Text>
   </VStack>;
 }
 
@@ -114,7 +99,7 @@ export default function Mail() {
   }
   const message = state.messages.find(m => m.id === state.selected);
   const rows = visible(state);
-  const shared = { state, dispatch, toggleSidebar: () => showSidebar(s => !s) };
+  const shared = { state, dispatch, rows, table, native };
   const start: StartDraft = mode => editDraft(compose(state.box.account ?? "Work", mode ? message : undefined, mode));
   function select(m: Message) {
     if (draft?.id === m.id) return;
@@ -122,32 +107,35 @@ export default function Mail() {
     editDraft(m.folder === "Drafts" ? compose(m.account, m) : undefined);
     if (m.folder !== "Drafts") dispatch({ type: "select", id: m.id });
   }
-  return <HStack fill grow spacing={0} color={0xffffff}>
-    {sidebar && <Sidebar {...shared} />}
-    {sidebar && <VStack width={0.5} grow background={colors.sidebarRule} />}
-    <MessageList {...shared} sidebar={sidebar} rows={rows} select={select} table={table}
-      selection={draft?.id ?? state.selected} native={native} toggleNative={() => setNative(v => !v)} />
-    <VStack width={1} grow background={colors.rule} />
-    {draft
-      ? <Editor key={draft.id ?? "new"} draft={draft} change={editDraft} close={() => editDraft(undefined)} dispatch={dispatch} />
-      : <ZStack fill grow alignY="bottom" background={colors.content}>
-          <VStack fill grow spacing={0}>
-            <Toolbar state={state} dispatch={dispatch} message={message} start={start}
-              focusList={() => table.current?.command("focus")} />
-            <HStack fill height={0.5} background={colors.toolbarRule} />
+  function close() { editDraft(undefined); }
+  function finish(folder: "Drafts" | "Sent") {
+    if (draft) dispatch(save(draft, folder));
+    close();
+  }
+  return <SplitView fill grow>
+    <MailToolbar {...shared} message={message} start={start} sidebar={sidebar} toggleSidebar={() => showSidebar(s => !s)}
+      toggleNative={() => setNative(v => !v)} draft={draft} close={close} finish={finish} />
+    <Mailboxes state={state} dispatch={dispatch} collapsed={!sidebar} onCollapsedChange={hidden => showSidebar(!hidden)} />
+    <SplitPane width={400} minWidth={280} maxWidth={560}>
+      <MessageList {...shared} select={select} selection={draft?.id ?? state.selected} />
+    </SplitPane>
+    <SplitPane minWidth={360}>
+      {draft
+        ? <Editor key={draft.id ?? "new"} draft={draft} change={editDraft} />
+        : <ZStack fill grow alignY="bottom" background={colors.content}>
             {message
               ? <Reader message={message} dispatch={dispatch} />
               : <Text fill grow size={28} weight="light" tracking={0.6}
-                  color={colors.empty} bottom={52.5}>No Message Selected</Text>}
-          </VStack>
-          {state.undo && <HStack bottom={18}>
-            <HStack glass="capsule" insetX={16} height={36} spacing={14}>
-              <Text size={12}>{state.undo.label}</Text>
-              <Action label="Undo" shortcut="cmd+z" onPress={() => dispatch({ type: "undo" })}>
-                <Text size={12} weight="semibold" color={colors.icon}>Undo</Text>
-              </Action>
-            </HStack>
-          </HStack>}
-        </ZStack>}
-  </HStack>;
+                  color={colors.empty} bottom={52}>No Message Selected</Text>}
+            {state.undo && <HStack bottom={18}>
+              <HStack glass="capsule" insetX={16} height={36} spacing={14}>
+                <Text size={12}>{state.undo.label}</Text>
+                <Action label="Undo" shortcut="cmd+z" onPress={() => dispatch({ type: "undo" })}>
+                  <Text size={12} weight="semibold" color={colors.icon}>Undo</Text>
+                </Action>
+              </HStack>
+            </HStack>}
+          </ZStack>}
+    </SplitPane>
+  </SplitView>;
 }

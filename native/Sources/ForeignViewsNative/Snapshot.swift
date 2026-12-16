@@ -14,19 +14,22 @@ func coversWindow(_ bitmap: NSBitmapImageRep) -> Bool {
         .allSatisfy { (bitmap.colorAt(x: $0.0, y: $0.1)?.alphaComponent ?? 0) > 0 }
 }
 
-/// Draw only the content view. This path never asks the window server for a
-/// capture and never orders the window in, even when rendering fails.
+/// Draw this host's window, including any native toolbar outside its content
+/// view. Never ask the window server for a capture or order the window in.
 @MainActor
 func offscreenBitmap(_ window: NSWindow) async throws -> NSBitmapImageRep {
     guard !window.isVisible, !window.isKeyWindow, !NSApp.isActive,
           let view = window.contentView else { throw WireError.invalid("expected a hidden window") }
-    view.layoutSubtreeIfNeeded()
-    // GPU, web and tiled PDF content live outside the view's normal drawing pass.
+    window.layoutIfNeeded()
+    let capture = window.toolbar?.items.isEmpty == false ? (view.superview ?? view) : view
+    capture.layoutSubtreeIfNeeded()
+    // GPU, web, source list and tiled PDF content can live outside the view's normal drawing pass.
     // Temporarily put their pixels in place in the actual hierarchy, so
     // clipping, scroll offsets and SwiftUI overlays retain their order.
     func surfaces(_ v: NSView) -> [NSView] {
         if v.isHiddenOrHasHiddenAncestor || v.visibleRect.isEmpty { return [] }
         if v is Canvas || v is WKWebView || v is PDFView { return [v] }
+        if let outline = v as? NSOutlineView, outline.style == .sourceList { return [outline] }
         return v.subviews.flatMap { surfaces($0) }
     }
     let layers = surfaces(view)
@@ -61,6 +64,17 @@ func offscreenBitmap(_ window: NSWindow) async throws -> NSBitmapImageRep {
             frames.append((pdf, rect, page.thumbnail(of: pixels, for: box)))
         }
     }
+    // A source list inside the system sidebar glass draws in a separate
+    // compositing layer. Capture the visible rows at their real scroll offset.
+    for case let outline as NSOutlineView in layers {
+        let rect = outline.visibleRect.intersection(outline.bounds)
+        guard !rect.isEmpty, let scroll = outline.enclosingScrollView, let parent = scroll.superview,
+              let image = outline.bitmapImageRepForCachingDisplay(in: rect) else { continue }
+        outline.cacheDisplay(in: rect, to: image)
+        let rows = NSImage(size: rect.size)
+        rows.addRepresentation(image)
+        frames.append((parent, outline.convert(rect, to: parent), rows))
+    }
     var inserts: [NSImageView] = []
     defer { for overlay in inserts { overlay.removeFromSuperview() } }
     for (target, rect, image) in frames {
@@ -71,11 +85,11 @@ func offscreenBitmap(_ window: NSWindow) async throws -> NSBitmapImageRep {
         target.addSubview(overlay)
         inserts.append(overlay)
     }
-    let rect = view.bounds
+    let rect = capture.bounds
     guard rect.width > 0, rect.height > 0,
-          let bitmap = view.bitmapImageRepForCachingDisplay(in: rect)
+          let bitmap = capture.bitmapImageRepForCachingDisplay(in: rect)
     else { throw WireError.invalid("no drawable content") }
-    view.cacheDisplay(in: rect, to: bitmap)
+    capture.cacheDisplay(in: rect, to: bitmap)
     guard let context = NSGraphicsContext(bitmapImageRep: bitmap) else { throw WireError.invalid("Preview background") }
     NSGraphicsContext.saveGraphicsState()
     NSGraphicsContext.current = context

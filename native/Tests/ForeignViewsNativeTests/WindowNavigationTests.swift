@@ -91,6 +91,26 @@ import Testing
         let outline = try #require(findOutline(source.view))
         #expect(outline.style == .sourceList && outline.numberOfRows == 3)
         #expect(outline.selectedRow == 2)
+        #if DEBUG
+        // The window server does not composite the sidebar glass for hidden
+        // windows. Ensure both its rows and the separate titlebar get drawn.
+        let before = source.view.subviews.count
+        let bitmap = try await offscreenBitmap(window)
+        let scale = CGFloat(bitmap.pixelsWide) / window.frame.width
+        func ink(in rect: NSRect) -> Bool {
+            var colors: Set<NSColor> = []
+            for y in Int(rect.minY * scale)..<Int(rect.maxY * scale) {
+                for x in Int(rect.minX * scale)..<Int(rect.maxX * scale) {
+                    if let pixel = bitmap.colorAt(x: x, y: y) { colors.insert(pixel) }
+                    if colors.count > 16 { return true }
+                }
+            }
+            return false
+        }
+        #expect(ink(in: NSRect(x: 12, y: 8, width: 90, height: 36)))
+        #expect(ink(in: NSRect(x: 10, y: 60, width: 140, height: 90)))
+        #expect(source.view.subviews.count == before)
+        #endif
         let first = try #require(outline.item(atRow: 1))
         outline.expandItem(first)
         #expect(outline.numberOfRows == 4)
