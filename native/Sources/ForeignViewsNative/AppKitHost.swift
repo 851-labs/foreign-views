@@ -63,6 +63,7 @@ import SwiftUI
     private var metal: MetalSurface.Driver?
     private var expanded: Bool?
     private var hadLabel = false
+    private var hadVisibility = false
 
     init(_ element: Element, appKitParent: Bool) {
         self.appKitParent = appKitParent
@@ -103,6 +104,10 @@ import SwiftUI
         if p.accessible != nil || hadLabel {
             view.setAccessibilityLabel(p.accessible)
             hadLabel = p.accessible != nil
+        }
+        if p.accessibilityHidden != nil || hadVisibility {
+            view.setAccessibilityHidden(p.accessibilityHidden == true)
+            hadVisibility = p.accessibilityHidden != nil
         }
         let grow = p.grow == true || p.fill == true
         if expanded != grow {

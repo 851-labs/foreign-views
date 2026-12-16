@@ -31,6 +31,7 @@ export const style = {
   disabled: {"type":"boolean","required":false},
   help: {"type":"string","required":false},
   accessible: {"type":"string","required":false},
+  accessibilityHidden: {"type":"boolean","required":false,"doc":"Hide purely decorative content from assistive technology without changing its layout."},
   offsetX: {"type":"number","required":false},
   offsetY: {"type":"number","required":false},
   scaleEffect: {"type":"number","required":false},
@@ -41,24 +42,28 @@ export const style = {
 };
 export const components = {
   VStack: {
+    accessibilityGroup: {"type":"boolean","required":false,"doc":"Keep related controls in a named group with individual actions."},
     children: {"type":"Child","required":false},
     spacing: {"type":"number","required":false},
     align: {"type":"\"leading\" | \"trailing\" | \"center\"","required":false,"choices":["leading","trailing","center"]},
     alignY: {"type":"\"center\" | \"top\" | \"bottom\"","required":false,"choices":["center","top","bottom"]},
   },
   HStack: {
+    accessibilityGroup: {"type":"boolean","required":false,"doc":"Keep related controls in a named group with individual actions."},
     children: {"type":"Child","required":false},
     spacing: {"type":"number","required":false},
     align: {"type":"\"leading\" | \"trailing\" | \"center\"","required":false,"choices":["leading","trailing","center"]},
     alignY: {"type":"\"center\" | \"top\" | \"bottom\"","required":false,"choices":["center","top","bottom"]},
   },
   ZStack: {
+    accessibilityGroup: {"type":"boolean","required":false,"doc":"Keep related controls in a named group with individual actions."},
     children: {"type":"Child","required":false},
     spacing: {"type":"number","required":false},
     align: {"type":"\"leading\" | \"trailing\" | \"center\"","required":false,"choices":["leading","trailing","center"]},
     alignY: {"type":"\"center\" | \"top\" | \"bottom\"","required":false,"choices":["center","top","bottom"]},
   },
   FixedRows: {
+    accessibilityGroup: {"type":"boolean","required":false,"doc":"Keep related controls in a named group with individual actions."},
     children: {"type":"Child","required":false},
     spacing: {"type":"number","required":false},
     align: {"type":"\"leading\" | \"trailing\" | \"center\"","required":false,"choices":["leading","trailing","center"]},
@@ -70,6 +75,7 @@ export const components = {
     onRange: {"type":"(range: { first: number; count: number; }) => void","required":true},
   },
   ScrollView: {
+    accessibilityGroup: {"type":"boolean","required":false,"doc":"Keep related controls in a named group with individual actions."},
     children: {"type":"Child","required":false},
     spacing: {"type":"number","required":false},
     align: {"type":"\"leading\" | \"trailing\" | \"center\"","required":false,"choices":["leading","trailing","center"]},
@@ -80,6 +86,7 @@ export const components = {
   },
   Action: {
     bindProps: {"type":"StyleBindings & ControlBindings","required":false,"doc":"Direct bindings for disabled and opacity. Button and Action also accept selected."},
+    accessibilityGroup: {"type":"boolean","required":false,"doc":"Keep related controls in a named group with individual actions."},
     children: {"type":"Child","required":false},
     spacing: {"type":"number","required":false},
     align: {"type":"\"leading\" | \"trailing\" | \"center\"","required":false,"choices":["leading","trailing","center"]},

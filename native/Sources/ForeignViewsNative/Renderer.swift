@@ -226,9 +226,11 @@ private struct Style: ViewModifier {
             .modifier(NativeMotion(p: p))
             .transition(p.transition == true ? .scale(scale: 0.6, anchor: .leading).combined(with: .opacity) : .identity)
         let labelled = Group {
-            if let label = p.accessible { finished.accessibilityLabel(label) }
+            if p.accessibilityGroup == true { finished.accessibilityElement(children: .contain) }
             else { finished }
         }
+        .accessibilityLabel(Text(verbatim: p.accessible ?? ""), isEnabled: p.accessible != nil)
+        .accessibilityHidden(p.accessibilityHidden == true, isEnabled: p.accessibilityHidden != nil)
         if let help = p.help, kind != .button { labelled.help(help) }
         else { labelled }
     }

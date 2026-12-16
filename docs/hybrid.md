@@ -37,6 +37,12 @@ The outer column is AppKit, the horizontal stack is SwiftUI, and the button is A
 
 `@foreign-views/swiftui` exposes the built-in SwiftUI components as typed constructors. Use `modifier(style)`, `padding(n)`, `background(rgb, radius?)`, `opacity(value)` and `glass(shape?)` for ordered style layers. Each call wraps its child in one SwiftUI stack. `text.padding(8).background(0x124777)` paints the padding too. Reversing the calls leaves the padding outside the painted area. This mapping covers the SDK’s styles and does not attempt to reproduce arbitrary Swift generics or every SwiftUI modifier.
 
+## Accessibility across hosts
+
+To name a group without losing the actions of individual controls, use `accessibilityGroup: true` and `accessible: "Start color"` on a SwiftUI stack. Use `accessibilityHidden: true` on a decorative shape or a second copy of a value that a slider already announces. The view still participates in layout. Keep labels on the controls themselves and leave interactive descendants visible to assistive technology.
+
+[Swatchbook](embedded.md) implements the same two groups in [React](../apps/swatchbook/panels/React.tsx), [Solid](../apps/swatchbook/panels/Solid.tsx) and [plain TypeScript](../apps/swatchbook/panels/AppKit.ts). Each group exposes one hex value, a rotate button and three editable sliders. [AppKit stacks](appkit.md#lifetime-and-layout) take accessibility labels through `layout`.
+
 ## Native frame ownership
 
 [Scope’s TypeScript model](../apps/scope/model.ts) makes one immutable particle buffer. A preset change updates a small uniform array. The [Metal wrapper](../packages/metal/index.ts) provides `play()`, `pause()`, `center()`, `reset()` and `savePNG()`. Only subscribed events cross back. Scope listens to `onDragEnd` and lets the native delegate handle intermediate positions. See [Metal interaction](metal.md) for the shader layout.

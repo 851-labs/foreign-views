@@ -104,3 +104,17 @@ test("binary data is stable across selection and filters, stale record events ar
     expect(host.errors).toEqual([]);
   } finally { host.unmount(); }
 });
+
+test("native accessibility visibility is independent of layout and module configuration", () => {
+  const label = new NSTextField({text: "Hue", layout: {accessibilityHidden:true}});
+  const controls = column([label], { accessibilityGroup: true, layout: {accessible:"Start color"} });
+  const tree = mount(controls);
+  try {
+    const group = tree.tree.mounted.get(controls.handle!)!;
+    expect(group.sent.accessible).toBe("Start color");
+    expect(JSON.parse(group.sent.nativeConfig as string).accessibilityGroup).toBe(true);
+    batch(() => label.set({ layout:{} }));
+    expect(changes(tree.packets[1])).toEqual([{id:label.handle!,op:"patch",keys:["accessibilityHidden"]}]);
+    expect(() => label.set({layout: {accessibilityHidden: 1 as any}})).toThrow("Invalid native layout");
+  } finally { tree.unmount(); }
+});

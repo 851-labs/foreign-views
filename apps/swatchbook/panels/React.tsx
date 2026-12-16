@@ -7,9 +7,9 @@ const Rotate = nativeComponent(button);
 const Code = nativeComponent(textField);
 
 embed<Input, Message>(({ input, send }) => (
-  <VStack spacing={12} fill>
+  <VStack spacing={12} fill accessibilityGroup accessible={input.title + " color"}>
     <HStack spacing={9} bottom={6}>
-      <Symbol icon="circle.fill" color={input.rgb} symbolSize={21}/>
+      <Symbol icon="circle.fill" color={input.rgb} symbolSize={21} accessibilityHidden/>
       <Text size={16} weight="semibold">{input.title}</Text>
       <Code text={hex(input)} size={13} secondary mono selectable layout={{ width: 66 }}/>
       <Spacer/>
@@ -17,10 +17,10 @@ embed<Input, Message>(({ input, send }) => (
     </HStack>
     {channels.map(channel => (
       <HStack key={channel} spacing={10}>
-        <HStack spacing={0} width={74}><Text>{label(channel)}</Text><Spacer/></HStack>
+        <HStack spacing={0} width={74}><Text accessibilityHidden>{label(channel)}</Text><Spacer/></HStack>
         <Slider label={input.title + " " + channel} max={maximum(channel)} value={input[channel]}
                 tint={input.rgb} onChange={n => send(change(channel, n))}/>
-        <HStack spacing={0} width={38}><Spacer/><Text digits>{value(input, channel)}</Text></HStack>
+        <HStack spacing={0} width={38}><Spacer/><Text digits accessibilityHidden>{value(input, channel)}</Text></HStack>
       </HStack>
     ))}
   </VStack>

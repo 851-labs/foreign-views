@@ -514,3 +514,46 @@ private enum BoundControl: NativeSwiftComponent {
     #expect(log.count == 3 && log.last == "right #1 3 three")
     b.dispose()
 }
+
+@Test @MainActor func nativeAccessibilityDoesNotHidePixelsOrMoveFocus() throws {
+    _ = NSApplication.shared
+    let tree = Tree(registry: try NativeRegistry.installed()) { _,_,_,_,_,_ in }
+    let window = NSWindow(contentRect: NSRect(x: 0, y: 0, width: 300, height: 120),
+                          styleMask: [.titled], backing: .buffered, defer: false)
+    window.isReleasedWhenClosed = false
+    let content = WindowContent()
+    window.contentView = content
+    tree.content = content
+    defer { tree.dispose(); window.close() }
+
+    let label = create(1, .native, [
+        field(.nativeType, "appkit.label@1"),
+        field(.nativeConfig, #"{"text":"Repeated label"}"#), [FieldID.accessibilityHidden.rawValue,1],
+    ])
+    let search = create(2, .native, [
+        field(.nativeType, "appkit.search@2"),
+        field(.nativeConfig, #"{"value":"","editSequence":0}"#),
+        field(.accessible, "Search messages"),
+    ])
+    let stack = create(3, .native, [
+        field(.nativeType, "appkit.stack@1"),
+        field(.nativeConfig, #"{"vertical":true,"accessibilityGroup":true}"#),
+        field(.accessible, "Messages"),
+    ], [1,2])
+    try apply(packet(label, search, stack, splice(0,0,0,[3])), to: tree)
+    content.layoutSubtreeIfNeeded()
+    let text = try #require(tree.elements[1]?.projection?.view as? NSTextField)
+    let input = try #require(tree.elements[2]?.projection?.view as? NSSearchField)
+    let group = try #require(tree.elements[3]?.projection?.view as? NSStackView)
+    #expect(group.isAccessibilityElement())
+    #expect(group.accessibilityRole() == .group && group.accessibilityLabel() == "Messages")
+    #expect(!text.isHidden && text.isAccessibilityHidden())
+    #expect(input.accessibilityLabel() == "Search messages" && !input.isAccessibilityHidden())
+    #expect(window.makeFirstResponder(input))
+    let responder = window.firstResponder
+    try apply(packet(patch(1, [[FieldID.accessibilityHidden.rawValue | 128]]),
+                     patch(3, [field(.accessible, "All messages")])), to: tree)
+    #expect(!text.isHidden && !text.isAccessibilityHidden())
+    #expect(group.accessibilityLabel() == "All messages")
+    #expect(responder === window.firstResponder && input === tree.elements[2]?.projection?.view)
+}

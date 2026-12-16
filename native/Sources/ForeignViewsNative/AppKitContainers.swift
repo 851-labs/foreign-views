@@ -10,7 +10,7 @@ extension NSColor {
 
 @MainActor final class StackControl: NativeComponent {
     struct Options: Decodable {
-        let vertical: Bool?
+        let vertical, accessibilityGroup: Bool?
         let spacing, padding, horizontalInset, verticalInset, radius: CGFloat?
         let align: String?
         let background: Int?
@@ -27,6 +27,7 @@ extension NSColor {
     let stack = NSStackView()
     var view: NSView { stack }
     private var fill = false
+    private var grouped = false
     private var cross: [NSLayoutConstraint] = []
 
     init(context: NativeContext) {
@@ -37,6 +38,11 @@ extension NSColor {
 
     func update(_ options: Options) {
         let vertical = options.vertical == true
+        if grouped != (options.accessibilityGroup == true) {
+            grouped = options.accessibilityGroup == true
+            stack.setAccessibilityRole(.group)
+            stack.setAccessibilityElement(grouped)
+        }
         stack.orientation = vertical ? .vertical : .horizontal
         stack.spacing = options.spacing ?? 0
         let x = options.horizontalInset ?? options.padding ?? 0

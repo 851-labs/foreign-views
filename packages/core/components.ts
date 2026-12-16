@@ -15,12 +15,16 @@ export interface Style {
   tail?: "leading" | "trailing";
   opacity?: number; fade?: number; transition?: boolean; disabled?: boolean;
   help?: string; accessible?: string;
+  /** Hide purely decorative content from assistive technology without changing its layout. */
+  accessibilityHidden?: boolean;
   offsetX?: number; offsetY?: number; scaleEffect?: number; rotation?: number;
   animation?: "spring" | "easeInOut" | "easeIn" | "easeOut" | "linear" | "snappy";
   duration?: number; bounceAmount?: number;
 }
 
 type Stack<Child> = Style & {
+  /** Keep related controls in a named group with individual actions. */
+  accessibilityGroup?: boolean;
   children?: Child; spacing?: number;
   align?: "leading" | "center" | "trailing";
   alignY?: "top" | "center" | "bottom";

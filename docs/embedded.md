@@ -51,12 +51,12 @@ embed<number, number>((count, send) => {
 bun run embed Panel.ts Resources/Panel.js
 ```
 
-Add the generated script to your app target’s **Copy Bundle Resources**. In Xcode, add [the repository](https://github.com/851-labs/foreign-views) as a Swift package and select **ForeignViewsEmbedded** for your app target. Pin the same Git revision as your TypeScript checkout. Run `git rev-parse HEAD` there to obtain the full hash. For SwiftPM the package and target dependency entries look like this using the first published commit that supports both.
+Add the generated script to your app target’s **Copy Bundle Resources**. In Xcode, add [the repository](https://github.com/851-labs/foreign-views) as a Swift package and select **ForeignViewsEmbedded** for your app target. Pin the same Git revision as your TypeScript checkout. Run `git rev-parse HEAD` there to obtain the full hash. For SwiftPM, replace `YOUR_SDK_COMMIT` below with that hash.
 
 ```swift
 // In Package.dependencies
 .package(url: "https://github.com/851-labs/foreign-views.git",
-         revision: "623cd731b8eada0c939fce4b059515451195e9d7")
+         revision: "YOUR_SDK_COMMIT")
 
 // In your target's dependencies
 .product(name: "ForeignViewsEmbedded", package: "foreign-views")

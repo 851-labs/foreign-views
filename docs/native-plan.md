@@ -75,3 +75,14 @@ Keep the FFI host as the default for a Bun application. Add a separate SwiftPM p
 The [host comparison](embedded.md#compare-the-hosts) measured overlapping startup ranges. The bundled Swift app required much less space. Its earliest visible response varied more during launch. A separate run with a longer startup delay narrowed the difference. Keep both entry points and choose based on app ownership and required runtime APIs.
 
 Checking the real macOS accessibility tree revealed redundant labels next to Swatchbook’s sliders. FV-36 covers native groups and how to hide purely decorative children in TypeScript while preserving the editable value and keyboard focus.
+
+## Extending an app without changing core
+
+Four checks cover the remaining gaps in the extension design. Track [FV-38 through FV-41](../ROADMAP.md#native-apis) together.
+
+1. A controller must participate in native lifecycle and keyboard handling. Give a controller module a typed registration and let its owner establish real parentage. Exercise the same instance under both frameworks. Verify ordinary property edits preserve identity and rejected commits cause no lifecycle transitions.
+2. A Swift service must be callable without adding a view. Declare method names and request and response shapes at build time. Use the existing registry for compatibility checks. Route promises back to the requesting surface, cap outstanding calls, and cancel work on disposal. Verify malformed requests and late results with independent hosts.
+3. Combine both in an app that owns its toolbar and navigation in TypeScript. Keep document layout and selection native. Use local sample data, check a fast-changing search and confirm the packaged app still works outside the checkout.
+4. Expose selected SwiftUI initializers by generating ordinary Swift from declarations. Use the compiler to check the initializer, type constraints and availability. Measure success by whether a new Apple control can be added outside the SDK with working state, actions and labels. Keep handwritten Swift available for specialized APIs.
+
+These are local, compiled extensions. The scope still excludes downloaded code, a runtime Objective-C message bridge and a claim of automatic coverage of every SwiftUI overload.

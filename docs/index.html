@@ -826,7 +826,7 @@ export function Status() {
           <dt>Color</dt><dd>Use <code>color</code> for the foreground, <code>secondary</code> for subdued text, and <code>tint</code> for the accent on prominent buttons, switches, and sliders. Use <code>background</code> and <code>border</code> with values like <code>0x60e0f9</code>.</dd>
           <dt>Shape</dt><dd><code>radius</code> clips the content to rounded corners. For Liquid Glass, set <code>glass="capsule"</code> or a corner radius such as <code>glass={18}</code>.</dd>
           <dt>Motion</dt><dd>Use <code>opacity</code> between 0 and 1, <code>fade</code> in seconds for opacity changes, and <code>transition</code> for insertion and removal.</dd>
-          <dt>Interaction</dt><dd>Use <code>disabled</code> to disable a view subtree. Provide <code>help</code> for tooltips and <code>accessible</code> for an accessibility label.</dd>
+          <dt>Interaction</dt><dd>Use <code>disabled</code> to disable a view subtree. Provide <code>help</code> for tooltips and <code>accessible</code> for an accessibility label. Use <code>accessibilityGroup</code> on a stack to keep related controls together and <code>accessibilityHidden</code> on decoration or duplicate readouts. AppKit views take labels and visibility in <code>layout</code>.</dd>
         </dl>
         <h2 id="animation-style">Motion &amp; materials</h2>
         <p>Specify two states in TypeScript and let SwiftUI interpolate between them. Keep the same view mounted and supply the property at both ends of the change.</p>

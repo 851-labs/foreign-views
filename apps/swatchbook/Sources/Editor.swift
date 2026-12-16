@@ -28,8 +28,6 @@ struct Editor: View {
             }
         }
         .id(attempt)
-        .accessibilityElement(children: .contain)
-        .accessibilityLabel(title + " color")
         .padding(.horizontal, 20)
         .frame(maxWidth: .infinity, minHeight: 184, maxHeight: 184)
         .background(Color(nsColor: .controlBackgroundColor), in: .rect(cornerRadius: 21))

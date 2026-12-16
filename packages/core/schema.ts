@@ -32,6 +32,7 @@ export const schema = {
   animation: "string", duration: "double", bounceAmount: "double",
   nativeType: "string", nativeConfig: "string", nativeData: "bytes",
   source: "string", fit: "string", lineHeight: "scalar", menuBar: "string",
+  accessibilityHidden: "bool", accessibilityGroup: "bool",
 } as const;
 
 export const fields = Object.keys(schema) as (keyof typeof schema)[];

@@ -4,7 +4,7 @@ export const stack = defineNativeView({
   name: "appkit.stack@1", children: true,
   props: {
     vertical: "boolean?", spacing: "number?", padding: "number?", horizontalInset: "number?",
-    verticalInset: "number?", align: "string?", background: "integer?", radius: "number?",
+    verticalInset: "number?", accessibilityGroup: "boolean?", align: "string?", background: "integer?", radius: "number?",
   }, events: {},
 });
 export type StackOptions = Omit<NativeProps<typeof stack>, "align"> & { align?: "fill" | "leading" | "center" | "trailing" };

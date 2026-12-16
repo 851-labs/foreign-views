@@ -4,11 +4,21 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-36"></a>**FV-36 · Keep decorative content out of native accessibility labels** (small) · **In progress**\
-  The Swatchbook accessibility tree combines the previous slider’s value with the next label. Let app authors group children and hide redundant labels from assistive technology. Inspect the live groups and editable values with all three renderers and check focus and input.
+- [ ] <a name="fv-38"></a>**FV-38 · Embed an app-owned NSViewController** (medium) · **In progress**\
+  Give a controller a real parent under both AppKit and SwiftUI. Test appearance, focus, commands, removal and reuse of a sibling, including a controller under an AppKit stack inside SwiftUI.
+
+- [ ] <a name="fv-39"></a>**FV-39 · Call a Swift service directly from TypeScript** (large)\
+  Generate typed asynchronous calls with cancellation for both Bun and embedded panels. Verify concurrent and delayed calls, errors, teardown, compatibility checks and isolation between panels. Require no invisible views.
+
+- [ ] <a name="fv-40"></a>**FV-40 · Use controllers and services in one document app** (medium)\
+  Exercise an Apple framework in an independent TypeScript app using fictional local content. Verify native navigation, async search, keyboard focus and release packaging.
+
+- [ ] <a name="fv-41"></a>**FV-41 · Generate a SwiftUI initializer without a handwritten adapter** (large)\
+  Define a limited, typed mapping for labels, actions and bindings. Compile with Swift, verify deployment availability, and exercise it from all three adapters. Document when to supply a Swift factory.
 
 ## Shipped
 
+- [x] <a name="fv-36"></a>**FV-36 · Keep decorative content out of native accessibility labels**. [Native groups and decorative content](docs/hybrid.md#accessibility-across-hosts) keep Swatchbook’s two groups and six adjustable sliders distinct with [all three renderers](packages/core/tests/accessibility.test.tsx). [AppKit tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) verify visibility and keyboard focus through updates.
 - [x] <a name="fv-37"></a>**FV-37 · Make the Swift package usable from a separate repository**. [SwiftPM](Package.swift) exposes the embedded and module products. [Generated bindings](docs/embedded.md#link-a-custom-native-control) let an independent [Swift app](tools/verify-swift-consumer.ts) use the same custom control from a Git revision or a vendored SDK. Both recorded 61 native actions and 4,892 bytes after source removal.
 - [x] <a name="fv-35"></a>**FV-35 · Put a TypeScript subtree inside a Swift-owned scene**. [Swatchbook](apps/swatchbook) embeds two independent panels. [Tests](native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) cover input, failure, retry, current handlers and disposal. [The comparison](docs/embedded.md#compare-the-hosts) measures both release hosts and distinguishes native updates from visible frames.
 - [x] <a name="fv-34"></a>**FV-34 · Generate typed records and arrays for module authors**. [Tidepool](apps/tidepool/App.ts) sends 97 samples to Swift Charts. [Generated records](docs/modules.md#records-and-arrays) work in options, events and commands. [Three real windows](tools/verify-modules.ts) returned the same nested result. [All quarter-hour changes](apps/tidepool/tests/App.test.ts) leave the series untouched.
