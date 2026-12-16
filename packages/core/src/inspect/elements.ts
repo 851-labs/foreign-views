@@ -17,6 +17,8 @@ function label(node: Instance) {
     case "native":
       if (node.sent.nativeType === "appkit.button@1") return shortLabel(node.input.title);
       break;
+    case "toolbar": return shortLabel(node.sent.title);
+    case "sidebarItem": case "sidebarSection":
     case "button": case "action": case "field": case "toggle": case "slider": case "menu":
       return shortLabel(node.sent.label);
   }
@@ -29,6 +31,13 @@ function actions(node: Instance): Action[] {
       // Only the built-in button has a synthetic press. Never accept an
       // arbitrary event name or expose an app-owned module's configuration.
       return node.sent.nativeType === "appkit.button@1" && typeof input.onPress === "function" ? ["press"] : [];
+    case "sidebar": return typeof input.onCollapsedChange === "function" ? ["toggle"] : [];
+    case "sidebarItem": case "sidebarSection": {
+      const result: Action[] = [];
+      if (typeof input.onPress === "function") result.push("press");
+      if (typeof input.onExpandedChange === "function") result.push("toggle");
+      return result;
+    }
     case "button": case "action": return typeof input.onPress === "function" ? ["press"] : [];
     case "slider": case "toggle": return typeof input.onChange === "function" ? [node.kind] : [];
     case "field": {

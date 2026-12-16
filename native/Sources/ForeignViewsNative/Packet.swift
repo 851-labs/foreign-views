@@ -105,6 +105,9 @@ final class Tree {
         var menu: (owner: Element, spec: MenuSpec)?
         var clearedMenu: Element?
         var nextRoots: [Element]?
+        #if !FV_OMIT_NAVIGATION
+        var navigationEdits: [UInt32: [Element]] = [:]
+        #endif
         func stageMenu(_ el: Element, _ value: String?) throws {
             if let value {
                 guard allowsMenus else { throw WireError.invalid("Swift owns the menus for an embedded view") }
@@ -137,6 +140,9 @@ final class Tree {
                     }
                     children.append(el)
                 }
+                #if !FV_OMIT_NAVIGATION
+                try validateWindowChildren(kind, children)
+                #endif
                 let element = Element(id: id, kind: kind, props: props, children: children, sink: root.sink)
                 #if DEBUG
                 element.inspecting = root.inspecting
@@ -184,6 +190,14 @@ final class Tree {
                     else if moved.remove(child) != nil, let el = elements[child] { additions.append(el) }
                     else { throw WireError.invalid("invalid child reference") }
                 }
+                #if !FV_OMIT_NAVIGATION
+                if parent === root || parent.kind.isWindowDeclaration || parent.kind == .menu || additions.contains(where: { $0.kind.isWindowDeclaration }) {
+                    var proposed = parent.children
+                    proposed.replaceSubrange(range, with: additions)
+                    try validateWindowChildren(parent.kind, proposed)
+                    navigationEdits[id] = proposed
+                }
+                #endif
                 if let recipe = parent.recipe, !recipe.slotNames.isEmpty {
                     guard newCount == recipe.slotNames.count else { throw WireError.invalid("native slot count") }
                     var proposed = parent.children
@@ -239,6 +253,11 @@ final class Tree {
         if let menu, roots.count != 1 || roots.first !== menu.owner {
             throw WireError.invalid("menu must belong to the single window root")
         }
+        #if !FV_OMIT_NAVIGATION
+        if let window = roots.first, window.kind == .splitView, !navigationEdits.isEmpty || nextRoots != nil {
+            try validateWindowCommands(window, edits: navigationEdits)
+        }
+        #endif
         let oldOwner = root.children.first
         let wasOwner = oldOwner?.props.menuBar != nil
         if wasOwner, clearedMenu == nil, roots.count > 1, roots.contains(where: { $0 === oldOwner }) {
@@ -262,6 +281,13 @@ final class Tree {
             if el === root { content?.install(root.children.first?.project(owner: content?.owner).view) }
             else { el.projection?.updateChildren(el) }
         }
+        #if !FV_OMIT_NAVIGATION
+        // Reconcile once, after the entire packet. Typing in a pane or
+        // ticking an animation doesn't walk the toolbar or the outline.
+        if let window = roots.first, window === oldOwner, let navigation = window.projection?.navigation {
+            navigation.refresh(window, patched: patched, edited: edited)
+        }
+        #endif
         if let menu { menus?.install(menu.spec, for: menu.owner) }
         else if uninstall { menus?.install(nil, for: nil) }
         for (element, perform) in operations where element.live {
@@ -284,6 +310,18 @@ final class Tree {
     }
 
     private func validate(_ kind: Kind, _ p: Props) throws {
+        if kind.isWindowDeclaration {
+            #if FV_OMIT_NAVIGATION
+            throw WireError.invalid("window controls unavailable, rebuild with --all-native")
+            #else
+            guard allowsMenus else { throw WireError.invalid("the embedding app owns its window") }
+            let dimensions = [p.width, p.minWidth, p.maxWidth, p.height]
+            guard dimensions.allSatisfy({ (0...1_000_000).contains($0 ?? 0) }),
+                  (p.minWidth ?? 0) <= (p.maxWidth ?? 1_000_000) else {
+                throw WireError.invalid("invalid window control dimensions")
+            }
+            #endif
+        }
         if kind != .native && (p.nativeType != nil || p.nativeConfig != nil || p.nativeData != nil) {
             throw WireError.invalid("module data on a non-module")
         }

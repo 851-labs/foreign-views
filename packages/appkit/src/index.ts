@@ -4,6 +4,7 @@ export { View, ModuleView, SlottedView, batch, launch, bridgeStats, defineNative
 export { nativeCapabilities, supportsNativeView, type NativeCapability } from "@foreign-views/core";
 export type { NativeProps, NativeLayout, NativeDefinition, NativeSlots, NativeCommand, NativeHandle, TextEdit, WindowOptions } from "@foreign-views/core";
 export * from "./controls";
+export * from "./navigation";
 export * from "./table";
 export * from "./paged";
 export { createHotState, onHotDispose } from "./session";

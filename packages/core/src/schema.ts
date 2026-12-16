@@ -3,6 +3,7 @@
 export const kinds = [
   "root", "vstack", "hstack", "zstack", "spacer", "text", "symbol", "button",
   "field", "toggle", "slider", "mesh", "web", "metal", "scroll", "action", "divider", "gradient", "list", "image", "menu", "native",
+  "splitView", "splitPane", "toolbar", "toolbarGroup", "sidebar", "sidebarSection", "sidebarItem", "sidebarFooter",
 ] as const;
 export type Kind = typeof kinds[number];
 export const schema = {
@@ -33,6 +34,8 @@ export const schema = {
   nativeType: "string", nativeConfig: "string", nativeData: "bytes",
   source: "string", fit: "string", lineHeight: "scalar", menuBar: "string",
   accessibilityHidden: "bool", accessibilityGroup: "bool",
+  title: "string", subtitle: "string", badge: "string", collapsed: "bool",
+  expanded: "bool", defaultExpanded: "bool",
 } as const;
 
 export const fields = Object.keys(schema) as (keyof typeof schema)[];

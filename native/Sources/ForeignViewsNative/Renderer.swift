@@ -126,6 +126,12 @@ struct NativeView: View {
                            endPoint: p.vertical == true ? .bottom : .trailing)
         case .mesh:
             AnimatedMesh(props: p).onTapGesture { NSApp.keyWindow?.makeFirstResponder(nil) }
+        case .splitView:
+            ControllerIsland(element: element).id(element.id)
+        // The window controller consumes these declarations. Only pane
+        // content crosses back into the ordinary view renderer.
+        case .splitPane, .sidebar, .sidebarSection, .sidebarItem, .sidebarFooter, .toolbar, .toolbarGroup:
+            EmptyView()
         case .native:
             if case let .swiftUI(render) = element.recipe?.implementation {
                 render(NativeContext(element), NativeChildren(items: element.children.map { child in

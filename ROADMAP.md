@@ -8,11 +8,12 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 ## In progress
 
-- [ ] <a name="fv-70"></a>**FV-70 · Native window toolbars and sidebars**. Expose AppKit toolbars, searchable actions, split panes and source lists through the SDK. Check React, Solid and TypeScript against the same native controls, including resize, menu targeting, focus and teardown.
 - [ ] <a name="fv-71"></a>**FV-71 · Run Mail with only TypeScript and TSX**. Use the public toolbar and sidebar. Generalize the optional native row renderer and keep search, keyboard navigation, context menus and composition working in both list modes. Verify the demo offscreen and in both packaged runtimes.
+- [ ] <a name="fv-72"></a>**FV-72 · Omit unused native window controls from releases**. Check the JavaScript bundle graph and signed Bun and JavaScriptCore artifacts for a one-label app and Mail. Keep development builds complete and allow a full host for dynamic components.
 
 ## Shipped
 
+- [x] <a name="fv-70"></a>**FV-70 · Native window toolbars and sidebars**. [Window navigation](docs/navigation.md) covers React, Solid and plain TypeScript. [Offscreen tests](native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift) verify split widths, menu targeting, keyboard focus, teardown and atomic validation in the native host.
 - [x] <a name="fv-69"></a>**FV-69 · Right-click a mailbox in the Mail demo**. [Mailbox actions](docs/mail-table.md#try-it) open the clicked folder or mark it read. The [Mail tests](apps/mail/tests/App.test.tsx) cover aggregate and account folders, pending headers, search scope, selection, disabled actions and undo.
 - [x] <a name="fv-68"></a>**FV-68 · Adopt the Fold project icon**. The [README](README.md), [docs header](docs/src/components/Manual.tsx) and [favicons](docs/src/routes/__root.tsx) use the rounded artwork. Verified at 96, 32, 28 and 16 pixels on light and dark backgrounds. The demo apps keep their own icons.
 

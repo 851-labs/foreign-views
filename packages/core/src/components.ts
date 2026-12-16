@@ -75,6 +75,30 @@ export interface WindowOptions {
 
 /** Child is the renderer's own JSX element type. The wire has no JSX dependency. */
 export interface ComponentProps<Child> {
+  /** The window root. Add a Toolbar, an optional Sidebar, and one or more SplitPanes. */
+  SplitView: Style & { children?: Child };
+  /** One child. Width is the starting size, minWidth and maxWidth constrain resizing. */
+  SplitPane: Style & { children?: Child };
+  /** Native window commands. A Divider tracks a split boundary, a TextField becomes search. */
+  Toolbar: Style & { children?: Child; title?: string; subtitle?: string };
+  /** Keep related buttons and menus together in the window toolbar. */
+  ToolbarGroup: Style & { children?: Child };
+  /** Native source list. Omit collapsed to let AppKit manage visibility. */
+  Sidebar: Style & {
+    children?: Child; collapsed?: boolean; onCollapsedChange?: (collapsed: boolean) => void;
+  };
+  /** Sections open by default. Use expanded for controlled disclosure. */
+  SidebarSection: Style & {
+    children?: Child; label: string; badge?: string; defaultExpanded?: boolean;
+    expanded?: boolean; onExpandedChange?: (expanded: boolean) => void;
+  };
+  /** Nest items for disclosure and a Menu for actions on the right-clicked row. */
+  SidebarItem: Style & {
+    children?: Child; label: string; title?: string; icon?: string; badge?: string; selected?: boolean;
+    onPress: () => void; defaultExpanded?: boolean; expanded?: boolean; onExpandedChange?: (expanded: boolean) => void;
+  };
+  /** One child pinned below the scrolling rows. Set height in points. */
+  SidebarFooter: Style & { children?: Child };
   VStack: Stack<Child>;
   HStack: Stack<Child>;
   ZStack: Stack<Child>;
@@ -117,6 +141,8 @@ export interface ComponentProps<Child> {
 }
 
 export const kindsByName = {
+  SplitView: "splitView", SplitPane: "splitPane", Toolbar: "toolbar", ToolbarGroup: "toolbarGroup",
+  Sidebar: "sidebar", SidebarSection: "sidebarSection", SidebarItem: "sidebarItem", SidebarFooter: "sidebarFooter",
   VStack: "vstack", HStack: "hstack", ZStack: "zstack", FixedRows: "list",
   ScrollView: "scroll", Action: "action", Spacer: "spacer", Divider: "divider",
   Text: "text", Symbol: "symbol", Image: "image", Button: "button", Menu: "menu",

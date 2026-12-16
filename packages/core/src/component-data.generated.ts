@@ -42,6 +42,48 @@ export const style = {
   bounceAmount: {"type":"number","required":false},
 };
 export const components = {
+  SplitView: {
+    children: {"type":"Child","required":false},
+  },
+  SplitPane: {
+    children: {"type":"Child","required":false},
+  },
+  Toolbar: {
+    children: {"type":"Child","required":false},
+    title: {"type":"string","required":false},
+    subtitle: {"type":"string","required":false},
+  },
+  ToolbarGroup: {
+    children: {"type":"Child","required":false},
+  },
+  Sidebar: {
+    children: {"type":"Child","required":false},
+    collapsed: {"type":"boolean","required":false},
+    onCollapsedChange: {"type":"(collapsed: boolean) => void","required":false},
+  },
+  SidebarSection: {
+    children: {"type":"Child","required":false},
+    label: {"type":"string","required":true},
+    badge: {"type":"string","required":false},
+    defaultExpanded: {"type":"boolean","required":false},
+    expanded: {"type":"boolean","required":false},
+    onExpandedChange: {"type":"(expanded: boolean) => void","required":false},
+  },
+  SidebarItem: {
+    children: {"type":"Child","required":false},
+    label: {"type":"string","required":true},
+    title: {"type":"string","required":false},
+    icon: {"type":"string","required":false},
+    badge: {"type":"string","required":false},
+    selected: {"type":"boolean","required":false},
+    onPress: {"type":"() => void","required":true},
+    defaultExpanded: {"type":"boolean","required":false},
+    expanded: {"type":"boolean","required":false},
+    onExpandedChange: {"type":"(expanded: boolean) => void","required":false},
+  },
+  SidebarFooter: {
+    children: {"type":"Child","required":false},
+  },
   VStack: {
     accessibilityGroup: {"type":"boolean","required":false,"doc":"Keep related controls in a named group with individual actions."},
     children: {"type":"Child","required":false},

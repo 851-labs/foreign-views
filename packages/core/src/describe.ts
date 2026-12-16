@@ -39,6 +39,7 @@ function fields(name: ComponentName, key: string): Field[] {
 }
 
 function events(name: ComponentName, key: string): Event[] {
+  if (key === "onExpandedChange" || key === "onCollapsedChange") return ["toggle"];
   if (key === "onChange") return [name === "TextField" ? "text" : name === "Toggle" ? "toggle" : "slider"];
   if (key === "onDrag") return ["dragStart", "drag"];
   const event = key[2].toLowerCase() + key.slice(3);
@@ -47,6 +48,14 @@ function events(name: ComponentName, key: string): Event[] {
 }
 
 const examples: Record<ComponentName, string> = {
+  SplitView: '<SplitView><Sidebar><SidebarItem label="Inbox" onPress={() => {}}/></Sidebar><SplitPane><Text>Inbox</Text></SplitPane></SplitView>',
+  SplitPane: '<SplitPane minWidth={240}><Text>Details</Text></SplitPane>',
+  Toolbar: '<Toolbar title="Inbox" subtitle="2 messages"><Spacer/><Button icon="plus" label="New" onPress={() => {}}/></Toolbar>',
+  ToolbarGroup: '<ToolbarGroup><Button icon="chevron.left" label="Back" onPress={() => {}}/><Button icon="chevron.right" label="Forward" onPress={() => {}}/></ToolbarGroup>',
+  Sidebar: '<Sidebar width={220}><SidebarItem label="Library" icon="books.vertical" selected onPress={() => {}}/></Sidebar>',
+  SidebarSection: '<SidebarSection label="Favorites"><SidebarItem label="All" onPress={() => {}}/></SidebarSection>',
+  SidebarItem: '<SidebarItem label="Pinned" icon="pin" badge="3" onPress={() => {}}/>',
+  SidebarFooter: '<SidebarFooter height={40}><Text>Synced</Text></SidebarFooter>',
   VStack: '<VStack spacing={8}><Text>Overview</Text><Text>Today</Text></VStack>',
   HStack: '<HStack spacing={8}><Symbol icon="star"/><Text>Favorites</Text></HStack>',
   ZStack: '<ZStack><Symbol icon="circle" symbolSize={42}/><Text>1</Text></ZStack>',
@@ -70,6 +79,14 @@ const examples: Record<ComponentName, string> = {
 };
 
 const notes: Partial<Record<ComponentName, string[]>> = {
+  SplitView: ["Use as the window root. Place the optional Toolbar and Sidebar before the content panes."],
+  SplitPane: ["Wrap one view. Set width for the starting size and minWidth or maxWidth for resize limits."],
+  Toolbar: ["Use inside SplitView. Add Button, Menu, ToolbarGroup, Spacer, Divider and at most one search TextField."],
+  ToolbarGroup: ["Use inside Toolbar with Button and Menu children."],
+  Sidebar: ["Use inside SplitView. Add sections, items and an optional fixed footer."],
+  SidebarSection: ["Use inside Sidebar. Sections start expanded unless defaultExpanded is false."],
+  SidebarItem: ["Use inside Sidebar, SidebarSection or SidebarItem. Nest items for disclosure and a Menu for context actions."],
+  SidebarFooter: ["Use inside Sidebar with one view. Defaults to 48 points high."],
   Text: ["Provide either children or bind. A binding can also supply color and opacity."],
   Button: ["If label is omitted, text children supply the label."],
   TextField: ["Controlled value. Update it from onChange to accept edits."],

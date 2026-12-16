@@ -8,7 +8,7 @@ import { bindChildren, Native } from "./renderer";
 
 type Views = ComponentProps<JSX.Element>;
 
-function component<Name extends keyof Views>(name: Name) {
+export function component<Name extends keyof Views>(name: Name) {
   return makeComponent<Views[Name]>(name, kindsByName[name]);
 }
 

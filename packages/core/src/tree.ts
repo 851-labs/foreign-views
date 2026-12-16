@@ -194,12 +194,12 @@ export class Instance {
       const handler = this.input[key];
       if (typeof handler === "function") handler(...args);
     };
-    const change = (key: string, value: unknown) => {
-      if (!synthetic) {
+    const change = (key: string, value: unknown, handler = "onChange") => {
+      if (!synthetic && (handler === "onChange" || this.props[key] !== undefined)) {
         this.sent = { ...this.sent, [key]: value };
         this.tree.changed.add(this);
       }
-      invoke("onChange", value);
+      invoke(handler, value);
     };
     switch (event) {
       case EventID.menuCommand:
@@ -236,7 +236,11 @@ export class Instance {
       case EventID.press: return invoke("onPress");
       case EventID.submit: return invoke("onSubmit");
       case EventID.text: return change("text", text);
-      case EventID.toggle: return change("checked", !!number);
+      case EventID.toggle:
+        if (this.kind === "sidebar") return change("collapsed", !!number, "onCollapsedChange");
+        if (this.kind === "sidebarItem" || this.kind === "sidebarSection")
+          return change("expanded", !!number, "onExpandedChange");
+        return change("checked", !!number);
       case EventID.slider: return change("value", number);
       case EventID.message: return invoke("onMessage", text);
       case EventID.dragStart:

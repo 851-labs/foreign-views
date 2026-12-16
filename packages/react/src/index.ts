@@ -4,6 +4,7 @@ import { createRoot } from "./reconciler";
 
 export * from "./components";
 export * from "./list";
+export * from "./navigation";
 export { createRoot };
 export { bridgeStats, type CommitStats } from "@foreign-views/core";
 

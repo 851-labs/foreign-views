@@ -68,6 +68,9 @@ import SwiftUI
     let appKitParent: Bool
     private var constraints: [NSLayoutConstraint] = []
     private var dimensions: [CGFloat?] = []
+    #if !FV_OMIT_NAVIGATION
+    private(set) var navigation: WindowNavigation?
+    #endif
     private var metal: MetalSurface.Driver?
     private var expanded: Bool?
     private var hadLabel = false
@@ -82,6 +85,21 @@ import SwiftUI
     init(_ element: Element, appKitParent: Bool, owner: NSViewController?) {
         self.appKitParent = appKitParent
         self.owner = owner
+        #if !FV_OMIT_NAVIGATION
+        if element.kind == .splitView {
+            let controller = WindowNavigation()
+            navigation = controller
+            control = nil
+            view = controller.view
+            if appKitParent {
+                owner?.addChild(controller)
+                childController = controller
+            } else { island = controller }
+            controller.update(element)
+            update(element)
+            return
+        }
+        #endif
         if case let .appKit(create, _) = element.recipe?.implementation {
             let object = create(NativeContext(element))
             control = object
@@ -175,6 +193,10 @@ import SwiftUI
     }
 
     func dispose() {
+        #if !FV_OMIT_NAVIGATION
+        navigation?.dismantle()
+        navigation = nil
+        #endif
         if let surface = view as? Canvas {
             surface.isPaused = true
             surface.input = nil
