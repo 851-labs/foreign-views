@@ -17,9 +17,11 @@ function MailboxRow({ box, state, dispatch, expanded, toggle, nested = false }: 
 }) {
   const { folder, account } = box;
   const selected = state.box.folder === folder && state.box.account === account;
-  const count = folder === "Inbox" ? unreadCount(state, box) : folder === "Sent" ? 0
+  const unread = unreadCount(state, box);
+  const count = folder === "Inbox" ? unread : folder === "Sent" ? 0
     : state.messages.filter(m => belongs(m, box)).length;
   const label = title(box);
+  const open = () => dispatch({ type: "open", box });
   return <HStack height={32} spacing={0} radius={8} background={selected ? colors.sidebarSelection : undefined}>
     {toggle
       ? <Action label={`${expanded ? "Collapse" : "Expand"} ${label}`} width={16} height={32} onPress={toggle}>
@@ -28,7 +30,7 @@ function MailboxRow({ box, state, dispatch, expanded, toggle, nested = false }: 
         </Action>
       : <VStack width={nested ? 30 : 16} />}
     <Action label={label} selected={selected} fill height={32} spacing={0} trailing={9.5}
-      onPress={() => dispatch({ type: "open", box })}>
+      onPress={open}>
       <Symbol icon={account && folder === "Inbox" ? "tray" : folders[folder].icon} symbolSize={17}
         color={selected ? 0x00c0ff : colors.icon} width={24} offsetY={-0.5} />
       <Text leading={6} size={13} singleLine weight={selected ? "semibold" : undefined}>
@@ -36,6 +38,11 @@ function MailboxRow({ box, state, dispatch, expanded, toggle, nested = false }: 
       </Text>
       <Spacer />
       {count > 0 && <Text size={11} weight="bold" color={selected ? 0x90909e : colors.section}>{count}</Text>}
+      <Menu variant="context" label={`Actions for ${label}`}>
+        <Button label="Open Mailbox" icon="folder" onPress={open} />
+        <Button label="Mark All as Read" icon="envelope.open" disabled={!unread}
+          onPress={() => dispatch({ type: "markRead", box })} />
+      </Menu>
     </Action>
   </HStack>;
 }

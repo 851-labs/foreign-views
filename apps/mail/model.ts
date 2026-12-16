@@ -149,7 +149,8 @@ export type MailEvent =
   | { type: "search"; query: string }
   | { type: "sort"; sort: Sort }
   | { type: "select"; id: number }
-  | { type: "filter" | "undo" | "markRead" | "finishSync" }
+  | { type: "filter" | "undo" | "finishSync" }
+  | { type: "markRead"; box?: Mailbox }
   | { type: "edit"; id: number; changes: Partial<Pick<Message, "folder" | "unread" | "flag">>; label: string }
   | { type: "save"; draft: Draft; folder: "Drafts" | "Sent"; date: string };
 
@@ -168,11 +169,17 @@ export function reduceMail(state: MailState, event: MailEvent): MailState {
       return { ...state, selected: event.id, messages: messages.map(m =>
         m.id === event.id && m.unread ? { ...m, unread: false } : m) };
     case "markRead": {
-      const ids = new Set(visible(state).map(m => m.id));
+      // A sidebar command targets the entire clicked mailbox. The toolbar follows the current search.
+      const box = event.box ?? state.box;
+      const targets = event.box ? messages.filter(m => belongs(m, box)) : visible(state);
+      const ids = new Set(targets.filter(m => m.unread).map(m => m.id));
+      const clearPending = (event.box !== undefined || !state.query) && receivesPendingMail(box);
+      const pendingUnread = clearPending ? 0 : state.pendingUnread;
+      if (!ids.size && pendingUnread === state.pendingUnread) return state;
       return commit("Marked as read", {
         messages: messages.map(m => ids.has(m.id) ? { ...m, unread: false } : m),
-        pendingUnread: !state.query && receivesPendingMail(state.box) ? 0 : state.pendingUnread,
-        selected: state.unreadOnly ? undefined : state.selected,
+        pendingUnread,
+        selected: !event.box && state.unreadOnly ? undefined : state.selected,
       });
     }
     case "edit": {

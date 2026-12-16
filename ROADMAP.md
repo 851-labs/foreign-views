@@ -8,6 +8,7 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 ## Shipped
 
+- [x] <a name="fv-69"></a>**FV-69 · Right-click a mailbox in the Mail demo**. [Mailbox actions](docs/mail-table.md#try-it) open the clicked folder or mark it read. The [Mail tests](apps/mail/tests/App.test.tsx) cover aggregate and account folders, pending headers, search scope, selection, disabled actions and undo.
 - [x] <a name="fv-68"></a>**FV-68 · Adopt the Fold project icon**. The [README](README.md), [docs header](docs/src/components/Manual.tsx) and [favicons](docs/src/routes/__root.tsx) use the rounded artwork. Verified at 96, 32, 28 and 16 pixels on light and dark backgrounds. The demo apps keep their own icons.
 
 - [x] <a name="fv-67"></a>**FV-67 · Standardize SDK package layouts**. All six [packages](packages) keep source and declarations in `src/`, with `tests/` alongside. [Starter tests](tools/tests/create-app.test.ts) verify the exported paths. The three basic starters and three SwiftUI variants passed live edits and signed Bun and JavaScriptCore launches outside the checkout.

@@ -12,7 +12,8 @@ Run `bun run dev mail` from the repository root. To open directly in AppKit mode
 2. In the column above the messages, open **… → Use AppKit List**. The current message stays open. Click the same item to switch back.
 3. In AppKit mode search for `miller` and press Return to focus the results. Arrow keys move the native selection. **… → Focus Message List** also transfers keyboard focus.
 4. Scroll away from the selection, then use **… → Show Selected Message**. The table handles this request by ID. Try it again after sorting.
-5. Right-click a row to flag it, mark it read, archive it or move it to the trash. Try Undo. Use All Junk for a longer list with 468 messages.
+5. Right-click a message to flag it, mark it read, archive it or move it to the trash. Try Undo. Use All Junk for a longer list with 468 messages.
+6. Right-click a mailbox in the sidebar. **Open Mailbox** switches folders. **Mark All as Read** applies to the entire mailbox and leaves the current search and reader in place. Use **… → Mark All as Read** above the list to limit the command to search results.
 
 This is a local demo. It uses synthetic accounts and never opens a system mailbox. The original SwiftUI list remains the default while hands-on VoiceOver and Switch Control testing is pending.
 
