@@ -1,6 +1,14 @@
 # From a native event to a view update
 
-Foreign Views has two framework adapters and a shared host. [React](../packages/react) reconciles JSX with a custom renderer. [Solid](../packages/solid) compiles JSX into reactive expressions. Both hand changes to [the core](../packages/core), which has no dependency on either framework. AppKit creates the macOS window. SwiftUI handles layout, drawing, keyboard focus, and accessibility.
+Foreign Views has three ways to build a window. [Plain TypeScript](../packages/core/imperative.ts) owns view objects, [React](../packages/react) reconciles JSX and [Solid](../packages/solid) compiles JSX into reactive expressions. All three share [the host tree](../packages/core/tree.ts), packet encoder and Swift runtime. AppKit owns the window. Each framework handles layout, drawing, keyboard focus and accessibility for its controls.
+
+## Follow an AppKit update
+
+[Logbook](../apps/logbook/App.ts) creates an AppKit split view with a table and an editor. TypeScript owns handles. The Swift [projection](../native/Sources/ForeignViewsNative/AppKitHost.swift) retains native objects and connects children when their parent changes. The worker supplies the initial table bytes and can [edit rows by key](appkit.md#edit-by-key). AppKit supplies cells synchronously from its own data, reuses rows as the user scrolls and reports selection by key. [Text controls](appkit.md#native-text-edits) number committed edits so an older response cannot overwrite newer input.
+
+A [registry](../native/Sources/ForeignViewsNative/Registry.swift) creates both built-in AppKit controls and [app-defined components](modules.md). The same extension kind carries a versioned type ID, a small JSON configuration and optional binary data. Generated interfaces carry a fingerprint checked before native updates. A factory prepares an update during packet validation. A rejected packet cannot change the live controls. After acceptance, Swift applies updates, adjusts children and disconnects removed objects.
+
+[Scope](hybrid.md) shows both hosting directions. When AppKit owns the parent it embeds a SwiftUI subtree with one `NSHostingView`. SwiftUI embeds an AppKit child with `NSViewRepresentable`. A SwiftUI component added from an app module shares its SwiftUI parent’s environment. [Named slots](modules.md#named-swiftui-slots) preserve separate identities for content in different parts of a native view.
 
 ## Follow a counter increment
 
@@ -10,13 +18,13 @@ Foreign Views has two framework adapters and a shared host. [React](../packages/
 4. [The shared host tree](../packages/core/tree.ts) tracks native instances by numeric ID. At flush time [the writer](../packages/core/wire.ts) packs changed properties and child ranges. Changing a JavaScript closure alone sends zero bytes.
 5. The worker calls `ui_apply`. The [Swift reader](../native/Sources/ForeignViewsNative/Packet.swift) validates the packet and stages its changes before updating observable [elements](../native/Sources/ForeignViewsNative/Model.swift) on the main thread. The [SwiftUI renderer](../native/Sources/ForeignViewsNative/Renderer.swift) updates the label.
 
-The first count change, from `0` to `1`, takes 20 bytes of packet data. Native text fields, switches, and sliders reflect input immediately. Accepting their new values in application state avoids an echo. Clamping or rejecting an edit produces a corrective patch. Removed targets ignore stale events.
+In these JSX counters the first change, from `0` to `1`, takes 20 bytes of packet data. Native text fields, switches, and sliders reflect input immediately. Accepting their new values in application state avoids an echo. Clamping or rejecting an edit produces a corrective patch. Removed targets ignore stale events.
 
 A [direct binding](../packages/core/bindings.ts) can also drive a mounted text label. The core subscribes to the bound source, projects its current value, and patches just the changed fields. The renderer can flush this work at its next commit. A microtask drains pending updates from external sources that change independently of a render. A synchronous `batchBindings` flushes when its outermost call returns. The host releases the subscription when the binding changes or the label unmounts.
 
 ## The application and its worker
 
-Call `launch` once from the entry point. The launcher loads [the native library](../packages/core/native.ts) and checks its protocol fingerprint. The main thread starts a Bun worker using the same entry file. Put side effects in the callback because top-level module code can run on both threads.
+The [AppKit entry point](../packages/appkit/index.ts) calls `launch` for you in `runApp`. For JSX apps, call `launch` once from the entry point. The launcher loads [the native library](../packages/core/native.ts) and checks its protocol fingerprint. The main thread starts a Bun worker using the same entry file. Put side effects in the callback because top-level module code can run on both threads.
 
 ```ts
 import { launch } from "@foreign-views/core";
@@ -31,7 +39,7 @@ For a compiled Solid entry, pass the component function to `runApp` from `@forei
 
 | Where | Responsibilities |
 | --- | --- |
-| Main thread | Owns the AppKit window and menus, mounts an `NSHostingView`, applies native updates, processes input, and services display links, WebKit, and main-queue work. |
+| Main thread | Owns the AppKit window and menus, mounts AppKit or SwiftUI content, applies native updates, processes input, and services display links, WebKit, and main-queue work. |
 | Bun worker | Runs components, effects, timers, development watchers, event handlers, and packet encoding in the same process. |
 | Shared interface | Window options cross once as JSON. The initial mount and later changes use typed packets. Events return through a C callback. |
 
@@ -61,8 +69,9 @@ A four-byte text patch takes 23 bytes. The header takes eight, opcode and ID tak
 
 ## Development reload
 
-[The development runner](../tools/dev.ts) selects the renderer from the target or TSX entry. Both paths keep the native window, runtime, and FFI callback alive across compatible edits.
+[The development runner](../tools/dev.ts) selects an adapter from the target or entry file. All three keep the native window, runtime, and FFI callback alive across compatible edits.
 
+- **Plain TypeScript** rebuilds the window contents on each save. `createHotState` transfers selected cloneable values and `onHotDispose` releases subscriptions. A failed candidate leaves the previously installed root active. See the [development guide](session.md#plain-typescript-and-appkit).
 - **React** uses [the Refresh transform](../tools/refresh.ts). Compatible component edits can preserve hook state. Changing a key, hook order, or component structure can remount views. Effects can rerun, so clean up subscriptions and timers.
 - **Solid** uses [the Solid compiler](../packages/solid/compiler.ts) and [Solid Refresh](../packages/solid/tools/refresh.ts). Compatible JSX edits in named components can preserve signal state. Changing component logic, dependencies, or root identity can require a remount.
 - **Selected values** can survive a development remount through `useHotState` or `createHotSignal`. The [session](../packages/core/session.ts) briefly captures live values by renderer, unique key, and version while applying a refresh. Ordinary unmounts release their registrations. [Try restoring a draft](session.md).

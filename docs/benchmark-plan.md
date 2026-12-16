@@ -32,6 +32,9 @@ From the checkout, run each command with inspection and tracing disabled. Save t
 | --- | --- | --- |
 | `bun run bench:compare` | Pulse event dispatch through React or Solid and binary encoding, with a separate tree parity check | `.build/bench/comparison.json` |
 | `bun run bench` | React encoding, separate Swift model updates and Relay list operations | `.build/bench/results.json` |
+| `bun run bench:edits` | Keyed edits in an AppKit table, Swift application and layout through submission | `.build/bench/edits.json` |
+| `bun run bench:recycling` | [Native cell reuse](recycling.md) during scrolling and keyboard navigation | `.build/bench/recycling.json` |
+| `bun run bench:static` | [Paired static JSX experiment](static-jsx.md) with the same Pulse inputs | `.build/bench/static.json` |
 
 The following sample comes from [`4c6912f`](https://github.com/851-labs/foreign-views/tree/4c6912ff6add4e4e26b6b4b943882449c187fef6/benchmarks) on an Apple M4 Max with macOS 27.2.1, Bun 1.4.5, React 19.3.1 and Solid 1.9.21. Each cell is the median of five run medians. Each Pulse run used 64 warmups and 256 timed samples per renderer and action.
 

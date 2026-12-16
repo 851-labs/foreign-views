@@ -20,3 +20,16 @@ Build the first app with just TypeScript and AppKit. The same components should 
 ## Scope
 
 Use the existing single-window Bun process model. Support public, compiled native functionality with a typed interface. Complete automatic translation of arbitrary Swift code, arbitrary Objective-C messaging, a second display loop, and over-the-air delivery are outside this plan.
+
+## What the first pass established
+
+- [Logbook](appkit.md) runs plain TypeScript over AppKit. [Keyed changes](appkit.md#edit-by-key) avoid replacing a six-figure dataset for a single edit. [Text revisions](appkit.md#native-text-edits) protect in-flight typing.
+- [Scope](hybrid.md) uses both hosting directions, a native Metal surface and two [app-owned components](modules.md). Generated SwiftUI slots carry distinct parts of the tree. All three adapters use the same registry.
+- The [Inspector](inspector.md) ties input to the changed nodes. The [counter examples](sdk.md#run-the-same-counter) and [hot reload guide](session.md) demonstrate development with each adapter.
+- [Static JSX](static-jsx.md) stays experimental. The [recycling trial](recycling.md) supports AppKit reuse, with a separate decision needed before changing Mail’s default list. Reproduce the test runs with the [verification commands](../README.md#verify-and-package).
+
+## Second pass
+
+1. **FV-25** covers one-shot operations. A prop describes current state. A request to reveal an item or advance a control can legitimately repeat with the same argument. Generate a typed command surface, validate every operation before applying a batch and tie each request to one live instance. Exercise ordering, rollback, disposal and mixed updates in real windows.
+2. **FV-26** puts the extension boundary under load. Keep Mail’s default SwiftUI list and add an opt-in native implementation as an app module. Use one native data source for scrolling and keyboard input. Return stable message keys to the existing search and reading interface. Keep all data local and synthetic.
+3. **FV-27** runs the component with both AppKit and SwiftUI parents, checks the visible cells and selected message and records latency, memory and idle activity. Document where each timer stops. Keep physical display and assistive-device claims separate from programmatic checks.

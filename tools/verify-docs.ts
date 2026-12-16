@@ -1,0 +1,109 @@
+// Exercise the exact source offered by the offline guide's copy buttons.
+// No browser or network access is needed. --windows also checks the live apps.
+import { strict as assert } from "node:assert";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { dirname, join, relative, resolve } from "node:path";
+import { $ } from "bun";
+import { request } from "@foreign-views/core/inspect/client";
+import { bindings } from "./modules";
+import { checkWindow } from "./window-check";
+
+const root = resolve(import.meta.dir, "..");
+const html = await readFile(join(root, "docs/index.html"), "utf8");
+const ids = new Set<string>();
+const links: string[] = [];
+const snippets = new Map<string, string>();
+const articles: string[] = [], topics: string[] = [];
+const rewriter = new HTMLRewriter()
+  .on("[id]", { element(e) {
+    const id = e.getAttribute("id")!;
+    assert(!ids.has(id), "Duplicate HTML ID " + id);
+    ids.add(id);
+  } })
+  .on("article", { element(e) { articles.push(e.getAttribute("id")!); } })
+  .on("#topics a", { element(e) { topics.push(e.getAttribute("href")!.slice(1)); } })
+  .on("[href], [src], [aria-controls]", { element(e) {
+    for (const name of ["href","src","aria-controls"]) {
+      const value = e.getAttribute(name);
+      if (value) links.push(name === "aria-controls" ? "#" + value : value);
+    }
+  } });
+await rewriter.transform(new Response(html)).text();
+assert.deepEqual(topics, articles, "Sidebar and article order must match");
+for (const [,name,source] of html.matchAll(/<pre data-file="([^"]+)"><code>([\s\S]+?)<\/code><\/pre>/g)) {
+  if (!/\.(tsx?|swift|json)$/.test(name)) continue;
+  assert(/^(native\/)?[\w.-]+$/.test(name) && !snippets.has(name), "Invalid or duplicate snippet " + name);
+  const code = source.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&#96;", "`").replaceAll("&amp;", "&");
+  assert(!/&(?:[a-z]+|#\d+);/.test(code), "Unrecognized escape in " + name);
+  snippets.set(name, code + "\n");
+}
+
+const guides = new Map<string, string>();
+for (const file of ["README.md","ROADMAP.md", ...(await readdir(join(root,"docs"))).filter(f => f.endsWith(".md")).map(f => "docs/" + f)]) {
+  guides.set(resolve(root, file), await readFile(resolve(root,file), "utf8"));
+}
+
+let checked = 0;
+async function link(from: string, url: string) {
+  const remote = /^https:\/\/github\.com\/851-labs\/foreign-views\/(?:blob|tree)\/main\/(.+)$/.exec(url);
+  if (!remote && /^(https?:|mailto:)/.test(url)) return;
+  const [path, fragment] = decodeURIComponent(remote?.[1] ?? url).split("#");
+  const target = path ? resolve(remote ? root : dirname(from), path) : from;
+  assert(await stat(target).catch(() => false), "Broken link in " + relative(root,from) + " to " + url);
+  if (fragment && target.endsWith(".html")) assert(ids.has(fragment), "Missing #" + fragment);
+  if (fragment && guides.has(target)) {
+    const guide = guides.get(target)!;
+    const headings = [...guide.matchAll(/^#{1,6} +(.+)$/gm)].map(m =>
+      m[1].toLowerCase().replace(/[^\p{L}\p{N} _-]/gu, "").replaceAll(" ","-"));
+    assert(headings.includes(fragment) || guide.includes('name="' + fragment + '"'), "Missing anchor " + url);
+  }
+  checked++;
+}
+const index = resolve(root,"docs/index.html");
+for (const url of links) await link(index, url);
+for (const [file, source] of guides) {
+  for (const [,url] of source.replace(/```[\s\S]*?```/g,"").matchAll(/\]\(([^)\s]+)\)/g)) await link(file,url);
+}
+console.log(articles.length, "articles ·", checked, "links and control targets");
+
+await mkdir(join(root, ".build"), { recursive: true });
+const dir = await mkdtemp(join(root, ".build/docs-"));
+try {
+  const demo = join(dir, "BadgeLab");
+  const demoFiles = new Set(["foreign-views.json","native/module.json","native/Badge.swift","App.ts","main.ts"]);
+  await mkdir(join(demo, "native"), { recursive: true });
+  for (const [name, source] of snippets) {
+    await writeFile(join(demoFiles.has(name) ? demo : dir, name), source);
+  }
+  await bindings(demo, false);
+  const config = join(dir, "tsconfig.json");
+  await writeFile(config, JSON.stringify({
+    extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx","../../packages/react/external.d.ts"],
+  }));
+  await $`bun --no-install tsc --project ${config}`;
+  const sizes = await $`${process.execPath} ${join(dir,"Packets.ts")}`.text();
+  assert.deepEqual(JSON.parse(sizes), [46,20]);
+  console.log(snippets.size, "files · TypeScript and module generation passed · counter packets", sizes.trim());
+
+  if (process.argv.includes("--windows")) {
+    const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
+    for (const name of ["AppKitCounter.ts", "Counter.tsx", "SolidCounter.tsx", "Draft.ts", "Draft.tsx",
+                        "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Mixed.ts", "BadgeLab/App.ts"]) {
+      assert(snippets.has(name.split("/").at(-1)!));
+      await checkWindow([process.execPath, "tools/dev.ts", join(dir,name), "--inspect"], { env },
+        async ({ pid, commits, until }) => {
+          const label = name.includes("Counter") ? "Add one" : name === "Mixed.ts" ? "Confirm" : undefined;
+          if (label) {
+            const tree = await request(pid, { cmd: "tree", search: label });
+            const button = tree.nodes.find(n => n.label === label);
+            assert(button, "Missing " + label);
+            await request(pid, { cmd: "press", id: button.id });
+            await until(() => commits.length > 1, "button update in " + name);
+            assert.equal(commits[1].commands, 1);
+            if (/Counter\.tsx$/.test(name)) assert.equal(commits[1].bytes, 20);
+          }
+          console.log(name, "·", commits[0].nodes, "nodes", label ? "· button updated" : "");
+        });
+    }
+  }
+} finally { await rm(dir, { recursive: true, force: true }); }

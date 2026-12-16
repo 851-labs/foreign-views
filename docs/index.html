@@ -4,7 +4,7 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Build native macOS apps in TypeScript using React or Solid. Learn how Foreign Views supports SwiftUI controls, Fast Refresh, Metal shaders and embedded WebKit views.">
+  <meta name="description" content="Build native macOS apps in TypeScript with AppKit, SwiftUI and Metal. Learn how to add Swift modules, use React or Solid, reload a window and inspect native updates.">
   <title>Foreign Views Docs</title>
   <link rel="icon" href="media/foreign-views-icon.png">
   <link rel="stylesheet" href="styles.css">
@@ -59,12 +59,15 @@
       <h2>Get started</h2>
       <a href="#overview"><svg aria-hidden="true"><use href="#i-book"/></svg>Overview</a>
       <a href="#quickstart"><svg aria-hidden="true"><use href="#i-terminal"/></svg>Quickstart</a>
+      <a href="#appkit"><svg aria-hidden="true"><use href="#i-window"/></svg>AppKit in TypeScript</a>
       <a href="#frameworks"><svg aria-hidden="true"><use href="#i-frameworks"/></svg>React &amp; Solid</a>
       <a href="#refresh"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Fast Refresh</a>
       <a href="#apps"><svg aria-hidden="true"><use href="#i-apps"/></svg>Apps</a>
 
       <h2>API reference</h2>
       <a href="#windows"><svg aria-hidden="true"><use href="#i-window"/></svg>Windows</a>
+      <a href="#hybrid"><svg aria-hidden="true"><use href="#i-stack"/></svg>Mix native views</a>
+      <a href="#native-modules"><svg aria-hidden="true"><use href="#i-code"/></svg>Native modules</a>
       <a href="#layout"><svg aria-hidden="true"><use href="#i-stack"/></svg>Layout &amp; styling</a>
       <a href="#controls"><svg aria-hidden="true"><use href="#i-controls"/></svg>Native controls</a>
       <a href="#lists"><svg aria-hidden="true"><use href="#i-list"/></svg>Lists &amp; scrolling</a>
@@ -81,16 +84,42 @@
       <article id="overview">
         <div class="hero">
           <h1>Foreign Views</h1>
-          <p>Build native macOS apps in TypeScript with React or Solid.</p>
+          <p>Build native macOS apps in TypeScript with AppKit, React or Solid.</p>
           <div class="actions"><a href="#quickstart">Quickstart</a><a href="#apps">Apps</a></div>
         </div>
 
         <h2 id="counter">Your first window</h2>
-        <p>Write a counter with React hooks or Solid signals. SwiftUI renders the same controls in both versions. After <a href="#setup">setting up the repo</a>, choose a renderer, save the code in the repository root and run the command below it.</p>
+        <p>Start with a native AppKit button, or use JSX and let SwiftUI draw the controls. After <a href="#setup">setup</a>, save one version in the repository root and run the command below it.</p>
         <div class="variants" data-section="counter">
           <div class="choice" role="group" aria-label="Counter renderer" hidden>
-            <button type="button" data-renderer="react" aria-controls="counter-react" aria-pressed="true">React</button>
+            <button type="button" data-renderer="appkit" aria-controls="counter-appkit" aria-pressed="true">AppKit</button>
+            <button type="button" data-renderer="react" aria-controls="counter-react" aria-pressed="false">React</button>
             <button type="button" data-renderer="solid" aria-controls="counter-solid" aria-pressed="false">Solid</button>
+          </div>
+          <div id="counter-appkit">
+            <p>Save as <code>AppKitCounter.ts</code>.</p>
+            <pre data-file="AppKitCounter.ts"><code>import {
+  column, createHotState, NSButton, NSTextField,
+} from "@foreign-views/appkit";
+
+export const windowOptions = {
+  title: "Counter", width: 340, height: 240,
+};
+
+export default function Counter() {
+  const count = createHotState("count", 0);
+  const label = new NSTextField({
+    text: String(count.value), size: 40, weight: "bold",
+  });
+  const add = new NSButton({
+    title: "Add one",
+    onPress() { label.stringValue = String(++count.value); },
+  });
+  return column([label, add], {
+    align: "center", spacing: 18, padding: 48,
+  });
+}</code></pre>
+            <pre><code>bun run dev AppKitCounter.ts</code></pre>
           </div>
           <div id="counter-react">
             <p>Save as <code>Counter.tsx</code>.</p>
@@ -141,11 +170,11 @@ export default function Counter() {
         <p>Click <strong>Add one</strong> a few times. Change the button label in the file and save. <a href="#refresh">Fast Refresh</a> updates compatible edits in the same window.</p>
 
         <h2 id="native-rendering">How it renders</h2>
-        <p>Bun runs your TypeScript in a worker. Both renderers use <a href="#shared-core">@foreign-views/core</a> to send changed properties and child ranges to Swift through <code>bun:ffi</code>, Bun’s foreign function interface. AppKit creates the window. SwiftUI handles layout, focus, accessibility, and drawing.</p>
-        <p>The counter uses no DOM. The native button sends its event to your <code>onPress</code> handler in Bun. Changing the count from 0 to 1 sends a 20-byte update to Swift for the label. <a href="#button-event">Follow the event through the bridge</a>.</p>
+        <p>Bun runs your TypeScript in a worker. All three versions use <a href="#shared-core">@foreign-views/core</a> to send changed properties and child ranges to Swift through <code>bun:ffi</code>, Bun’s foreign function interface. AppKit creates the window. AppKit and SwiftUI handle layout, focus, accessibility and drawing for their respective controls.</p>
+        <p>The counter uses no DOM. The native button sends its event to your <code>onPress</code> handler in Bun. The AppKit version updates an <code>NSTextField</code>. The React and Solid versions send a 20-byte patch to change a SwiftUI label from 0 to 1. <a href="#button-event">Follow the event through the bridge</a>.</p>
 
         <h2 id="mixing-views">Mixing views</h2>
-        <p>Put a <a href="#metalview">MetalView</a> behind SwiftUI controls for GPU graphics, or add a <a href="#webview">WebView</a> for a local HTML editor. Your app can share state among all three kinds of view. <a href="#lumen">Lumen</a> uses all three to turn an editable curve into the artwork at the top of this page.</p>
+        <p>Put a <a href="#metalview">MetalView</a> behind SwiftUI controls for GPU graphics, or add a <a href="#webview">WebView</a> for a local HTML editor. Your app can share state among all three kinds of view. <a href="#lumen">Lumen</a> uses all three to turn an editable curve into the artwork at the top of this page. <a href="#scope">Scope</a> hosts SwiftUI and Metal in an AppKit split view, with a <a href="#native-modules">custom popover</a> compiled from the app’s Swift files.</p>
         <p>See the <a href="https://github.com/851-labs/foreign-views/blob/main/ROADMAP.md">Foreign Views roadmap</a> for current priorities, proposed experiments and shipped features.</p>
       </article>
 
@@ -154,17 +183,21 @@ export default function Counter() {
         <p>Run a native macOS app from the Foreign Views checkout, edit a view, and build the bundled demos.</p>
         <h2 id="requirements">What you need</h2>
         <ul>
-          <li>macOS 26 or later and Xcode with the macOS 26 SDK or newer.</li>
+          <li>macOS 26 or later and Xcode with Swift 6.2 and the macOS 26 SDK or newer.</li>
           <li>Bun. The examples were tested with Bun 1.4.5 on Apple silicon.</li>
-          <li>A Metal-capable Mac for Lumen, Relay, and the graphics checks.</li>
+          <li>A Metal-capable Mac for Scope, Lumen, Relay and the graphics checks.</li>
         </ul>
-        <p>The SDK supports one native window per process. Bun resolves <code>@foreign-views/core</code>, <code>@foreign-views/react</code>, and <code>@foreign-views/solid</code> as local workspaces in this repository.</p>
+        <p>The SDK supports one native window per process. Bun resolves all six <code>@foreign-views</code> packages from the local workspaces in this checkout.</p>
         <h2 id="setup">Set up the repo</h2>
         <p>Clone <a href="https://github.com/851-labs/foreign-views">the repository</a> in Terminal or open your existing checkout.</p>
         <pre><code>git clone https://github.com/851-labs/foreign-views.git
 cd foreign-views</code></pre>
         <p>From the repo root, install the pinned dependencies once.</p>
         <pre><code>bun install --frozen-lockfile --ignore-scripts</code></pre>
+        <h2 id="run-native">Run an AppKit app</h2>
+        <pre><code>bun run dev logbook</code></pre>
+        <p>Type <strong>queue</strong> into <a href="#logbook">Logbook</a> and choose Errors. Search and selection run against 100,000 local sample records. Open <a href="#scope">Scope</a> in a second Terminal window to try SwiftUI and Metal.</p>
+        <pre><code>bun run dev scope</code></pre>
         <h2 id="run-pulse">Run Pulse</h2>
         <p>Open the React version of <a href="#pulse">Pulse</a> from the checkout.</p>
         <pre><code>bun run dev pulse</code></pre>
@@ -190,7 +223,7 @@ export default function Hello() {
         <pre><code>bun run dev Hello.tsx</code></pre>
         <p>Keep the entry inside this checkout so it can resolve the package. See <a href="#windows">Windows</a> for a direct launch without the watcher.</p>
         <h2 id="build">Build the apps</h2>
-        <p>This command builds Pulse React, Pulse Solid, Mail Demo, Siri Demo, Lumen, Relay, Waveform, and Foreign Views Inspector. Each produces a standalone <code>.app</code> bundle in the project root. To package another app, add its target and configure its compiler and icon in <a href="https://github.com/851-labs/foreign-views/blob/main/build.ts">build.ts</a>.</p>
+        <p>Build all ten <a href="#apps">apps</a> in the project root. For your own app with a <code>main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <a href="#module-build">module build</a> for an example.</p>
         <pre><code>bun run build:all</code></pre>
         <p>Each bundle includes Bun, the JavaScript dependencies, the Swift dynamic library, and the <a href="https://github.com/851-labs/foreign-views/blob/main/LICENSE">Foreign Views MIT license</a>. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
@@ -202,7 +235,76 @@ export default function Hello() {
         <h2 id="checks">Check your setup</h2>
         <p>Run <code>bun run test</code> for all package and app tests. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>.</p>
         <p>Run <code>bun test ./apps/pulse/tests</code> to check the Pulse score and compare the two renderers. Import <code>mount</code> from <code>@foreign-views/react/testing</code> or <code>@foreign-views/solid/testing</code> to test a view without a window. Both use <code>@foreign-views/core/testing</code> to capture packets and commits. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/sdk.md#test-a-view-without-a-window">counter tests</a>.</p>
-        <p><code>bun run check</code> verifies generated types, TypeScript, Bun tests, Swift tests, and offscreen GPU frames. <code>bun run check:refresh</code> and <code>bun run check:solid-refresh</code> verify reload and recovery in temporary windows.</p>
+        <p><code>bun run check</code> verifies generated types, TypeScript, Bun tests, Swift tests and offscreen GPU frames. Use <code>check:appkit-refresh</code>, <code>check:refresh</code> or <code>check:solid-refresh</code> with <code>bun run</code> to test a live edit. <code>bun run check:bundles</code> checks signatures, licenses and launches outside the checkout.</p>
+      </article>
+
+      <article id="appkit">
+        <h1>AppKit in TypeScript</h1>
+        <p>Use <code>@foreign-views/appkit</code> to create a window, arrange native controls and keep references to the views you want to update. No JSX or app-specific Swift file is required.</p>
+
+        <h2 id="view-lifetime">Own a view</h2>
+        <p>In the <a href="#counter-appkit">AppKit counter</a>, the builder runs once when the window opens. It returns a column backed by an <code>NSStackView</code>. Clicking the button runs <code>onPress</code> on the Bun worker. Assigning <code>label.stringValue</code> sends the changed configuration to the existing <code>NSTextField</code> on the main thread.</p>
+        <dl>
+          <dt>Construction</dt><dd>Create controls with <code>new</code>. The worker holds typed values. Native objects are created when the tree mounts.</dd>
+          <dt>Updates</dt><dd>Use <code>view.set(patch)</code> for partial updates. Writes in one input batch share a commit. Wrap other synchronous edits in <code>batch</code> to group them.</dd>
+          <dt>Identity</dt><dd>Reordering the same children with <code>setChildren</code> preserves their handles. Removing a subtree detaches its handlers. Attaching it again creates fresh native instances.</dd>
+          <dt>Layout</dt><dd>Use <code>row</code>, <code>column</code> and <code>NSSplitView</code>. Set <code>layout: { grow: true }</code> on flexible views. Dimensions use points. Drag a split divider to resize either pane.</dd>
+        </dl>
+        <p>Try <a href="#draft-appkit">the editor</a> to preserve typed text across a development reload. The window stays open while the builder replaces its contents.</p>
+
+        <h2 id="native-table">NSTableView</h2>
+        <p>Save this as <code>Inbox.ts</code> in the checkout. Filter messages by sender or status. Click a row or move with the arrow keys. The button updates a record by its stable key.</p>
+        <pre data-file="Inbox.ts"><code>import {
+  batch, column, NSButton, NSSearchField, NSTableView, NSTextField,
+} from "@foreign-views/appkit";
+
+export const windowOptions = {
+  title: "Inbox", width: 440, height: 320,
+};
+
+export default function Inbox() {
+  const people = new Map([["m1", "Nina"], ["m2", "Max"]]);
+  const status = new NSTextField({ text: "Select a message" });
+  let key = "";
+  const table = new NSTableView({
+    columns: [
+      { title: "Sender", width: 180 },
+      { title: "Status", width: 140 },
+    ],
+    rows: [...people].map(([id, name]) =&gt; ({
+      id, cells: [name, "Unread"],
+    })),
+    layout: { grow: true },
+    onSelect(id) {
+      key = id;
+      status.stringValue = people.get(id) ?? "Select a message";
+    },
+  });
+  const search = new NSSearchField({
+    placeholder: "Search messages",
+    onChange(query) { table.set({ query }); },
+  });
+  const read = new NSButton({
+    title: "Mark read",
+    onPress() {
+      const sender = people.get(key);
+      if (!sender) return;
+      batch(() =&gt; {
+        table.updateRows([{ id: key, cells: [sender, "Read"] }]);
+        status.stringValue = sender + " · Read";
+      });
+    },
+  });
+  return column([search, table, status, read], { spacing: 8, padding: 34 });
+}</code></pre>
+        <pre><code>bun run dev Inbox.ts</code></pre>
+        <p>A binary snapshot supplies the native data source. Scrolling, cell reuse and keyboard navigation all stay in AppKit. Use <code>query</code> for native search, <code>reveal(key)</code> to scroll to a match, <code>updateRows</code> for edits and <code>replaceRows</code> for a new set or order. Keys must be unique, stable NFC strings.</p>
+        <p>In JSX use <code>nativeComponent(table)</code> and the same AppKit data format. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/appkit/tests/adapters.test.tsx">three-renderer test</a> or explore <a href="#logbook">Logbook</a>.</p>
+
+        <h2 id="text-edits">Text edits &amp; selection</h2>
+        <p><code>NSSearchField</code> and <code>NSTextView</code> keep input method composition and selection on the Mac. The worker receives <code>onChange(value, edit)</code> after a committed change. If more typing arrives before a reply, the control ignores that older revision.</p>
+        <p>After asynchronous work, check <code>edit.isCurrent()</code> before applying results. A later edit, explicit reset or unmount makes the result stale. Use <code>field.replace("")</code> for a deliberate reset, or change the integer <code>reset</code> prop in JSX.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/appkit.md">AppKit guide</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/appkit/controls.ts">Control types</a> · <a href="#native-metrics">Table measurements</a></p>
       </article>
 
       <article id="frameworks">
@@ -232,16 +334,41 @@ export default function Hello() {
         <p>Turn off a pad and change the tempo. In <code>apps/pulse/App.tsx</code>, change “Light sequencer” and save. Compare with <code>bun run dev pulse-solid</code> and the matching view in <code>apps/pulse-solid/App.tsx</code>.</p>
         <h2 id="refresh-state">What keeps state</h2>
         <dl>
+          <dt>AppKit</dt><dd>The window stays open while a new builder creates its content. Save data in <code>createHotState</code> and release old subscriptions with <code>onHotDispose</code>. A failed build leaves the previous views and handlers available.</dd>
           <dt>React</dt><dd>Compatible edits preserve hook state. Changing hook order, a key, or the shape of the component tree can remount views. Effects can run again. Clean up timers and subscriptions.</dd>
           <dt>Solid</dt><dd>Named components can keep compatible signal state across JSX-only edits. Changing component logic, dependencies, or root identity can remount a component and reset its state.</dd>
         </dl>
         <p>Imported <code>.metal</code> changes rebuild the GPU pipeline. Editing a <code>WebView</code>’s HTML reloads its document. Changing only the <code>payload</code> keeps the page alive.</p>
         <h2 id="hot-state">Restore a draft after a remount</h2>
-        <p>Use <code>useHotState</code> or <code>createHotSignal</code> to keep a particular value even when an edit remounts its component. Save the file below in the repository root and run it.</p>
+        <p>Use <code>createHotState</code>, <code>useHotState</code> or <code>createHotSignal</code> to keep a particular value even when an edit remounts its component. Save the file below in the repository root and run it.</p>
         <div class="variants" data-section="hot-state">
           <div class="choice" role="group" aria-label="Draft renderer" hidden>
-            <button type="button" data-renderer="react" aria-controls="draft-react" aria-pressed="true">React</button>
+            <button type="button" data-renderer="appkit" aria-controls="draft-appkit" aria-pressed="true">AppKit</button>
+            <button type="button" data-renderer="react" aria-controls="draft-react" aria-pressed="false">React</button>
             <button type="button" data-renderer="solid" aria-controls="draft-solid" aria-pressed="false">Solid</button>
+          </div>
+          <div id="draft-appkit">
+            <pre data-file="Draft.ts"><code>import {
+  column, createHotState, NSTextView,
+} from "@foreign-views/appkit";
+
+export const windowOptions = {
+  title: "Draft", width: 420, height: 220,
+};
+
+export default function Draft() {
+  const body = createHotState("compose/body", "", 1);
+  const editor = new NSTextView({
+    text: body.value, editable: true, layout: { grow: true },
+    onChange(text) {
+      body.value = text;
+      editor.set({ text });
+    },
+  });
+  return column([editor], { padding: 38 });
+}</code></pre>
+            <pre><code>bun run dev Draft.ts</code></pre>
+            <p>Type a sentence. Change the padding to 46 and save. The new editor starts with your sentence. AppKit hot state uses a structured clone, so keep the draft as data and recreate the controls on each edit.</p>
           </div>
           <div id="draft-react">
             <pre data-file="Draft.tsx"><code>import { TextField, useHotState } from "@foreign-views/react";
@@ -291,6 +418,17 @@ export default function Draft() {
       <article id="apps">
         <h1>Apps</h1>
         <p>After <a href="#setup">setup</a>, launch any app from the repository root. Use <code>bun run dev</code> followed by the app name to edit a running demo.</p>
+
+        <h2 id="logbook">Logbook</h2>
+        <p>Explore 100,000 synthetic records in a window built entirely with AppKit. Filter by level, type a query and move through the results with the arrow keys. Press <kbd>⌘ O</kbd> to open your own UTF-8 log or JSON Lines file. The app reads it locally.</p>
+        <figure data-app="Logbook"><img src="media/logbook-window.jpg" alt="AppKit toolbar, filtered log table and a selected record in the detail reader" width="1800" height="1086" loading="lazy"></figure>
+        <pre><code>bun run logbook</code></pre>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/logbook/App.ts">TypeScript view</a> · <a href="#native-table">Table example</a> · <a href="#text-edits">Native editing</a></p>
+        <h2 id="scope">Scope</h2>
+        <p>Rotate the Metal knot, choose a preset and change the ribbon width. Press Space to pause. Click the speedometer for a SwiftUI popover and the swatch for an AppKit color well. Press <kbd>⌘ 0</kbd> to center the camera or <kbd>⇧ ⌘ S</kbd> to save a PNG.</p>
+        <figure data-app="Scope"><img src="media/scope-window.jpg" alt="A trefoil drawn in Metal, with an AppKit preset list and SwiftUI playback bar" width="1800" height="1213" loading="lazy"></figure>
+        <pre><code>bun run scope</code></pre>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/App.ts">TypeScript view</a> · <a href="#hybrid">Hosting</a> · <a href="#module-slots">Named slots</a></p>
 
         <h2 id="pulse">Pulse</h2>
         <p>React and Solid both implement this silent light sequencer. Each version starts paused with 24 of 64 pads lit and the tempo set to 108 BPM. Both versions produced the same window snapshot.</p>
@@ -343,7 +481,7 @@ export default function Draft() {
 
       <article id="windows">
         <h1>Windows</h1>
-        <p>An AppKit window hosts the SwiftUI tree. Use the development runner while editing an app, or call <code>runApp</code> directly to start it from TypeScript.</p>
+        <p>An AppKit window hosts either an AppKit or SwiftUI root. Use the development runner while editing an app, or call <code>runApp</code> directly to start it from TypeScript.</p>
         <h2 id="window-options">Window options</h2>
         <p>The development runner expects your entry to export a default component and a named <code>windowOptions</code> object. The host reads these options once at startup.</p>
         <pre data-file="Window options"><code>import type { WindowOptions } from "@foreign-views/react";
@@ -361,6 +499,8 @@ export const windowOptions: WindowOptions = {
           <dt>minWidth, minHeight</dt><dd>Minimum content dimensions in points. Each defaults to its initial dimension.</dd>
           <dt>appearance</dt><dd>Use <code>"light"</code> or <code>"dark"</code>. The default is light.</dd>
           <dt>background</dt><dd>Optional RGB number painted behind the view tree.</dd>
+          <dt>host</dt><dd>Use <code>"appkit"</code> or <code>"swiftui"</code>. Plain TypeScript defaults to AppKit. React and Solid default to SwiftUI.</dd>
+          <dt>requires</dt><dd>List required <a href="#native-modules">native components</a> to check compiled capabilities at startup.</dd>
           <dt>trafficLights</dt><dd>Set <code>"inset"</code> to reposition the native window controls in a taller header.</dd>
         </dl>
         <p>The content extends under the title bar. Reserve room for the window controls at the top left when laying out headers.</p>
@@ -390,6 +530,109 @@ bun LaunchSolid.ts</code></pre>
           <dt>close()</dt><dd>Stop native event delivery, unmount the view, release the callback, and end the app.</dd>
         </dl>
         <p>The host supports one window per process. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/index.ts">core</a>, <a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/index.ts">React</a>, and <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/index.ts">Solid</a> entries.</p>
+      </article>
+
+      <article id="hybrid">
+        <h1>Mix native views</h1>
+        <p>Choose a root for the window, then add each control where it belongs. One view tree can contain AppKit controls, SwiftUI stacks, Metal surfaces and local WebKit content.</p>
+        <h2 id="hosting">Cross a framework boundary</h2>
+        <p>Save this as <code>Mixed.ts</code>. The outer column is an AppKit stack. It hosts a SwiftUI glass panel, which contains an AppKit button.</p>
+        <pre data-file="Mixed.ts"><code>import { column, NSButton } from "@foreign-views/appkit";
+import { HStack, Text } from "@foreign-views/swiftui";
+
+export const windowOptions = {
+  title: "Mixed", width: 380, height: 220,
+};
+
+export default function Mixed() {
+  const message = new Text("Ready");
+  const button = new NSButton({
+    title: "Confirm",
+    onPress() { message.setText("Confirmed"); },
+  });
+  const bar = new HStack([message, button], { spacing: 12 });
+  return column([bar.padding(12).glass()], { padding: 40 });
+}</code></pre>
+        <pre><code>bun run dev Mixed.ts</code></pre>
+        <p>An <code>NSHostingView</code> hosts each continuous SwiftUI subtree under AppKit. An <code>NSViewRepresentable</code> wraps an AppKit child under SwiftUI. The parent decides the available bounds. Each child owns drawing, input and cleanup. Give a scrollable child a size or flexible layout.</p>
+        <h2 id="ordered-modifiers">Order modifiers</h2>
+        <p>Each modifier wraps the preceding SwiftUI view. In <code>message.padding(8).background(0x124777)</code>, the background covers the padding. Reverse those calls to leave the padding outside. The <code>modifier(style)</code> method accepts the <a href="#modifiers">shared style fields</a>.</p>
+        <h2 id="drawing-local">Keep drawing native</h2>
+        <p><a href="#scope">Scope</a> uses <code>new MetalView(...)</code> from <code>@foreign-views/metal</code> in an AppKit pane. A retained <code>MTKView</code> handles rotation locally. The worker updates settings and receives the end of a drag. A nearby SwiftUI panel can host real AppKit controls without sending pixels through TypeScript.</p>
+        <p>Only <a href="#webview">WebView</a> creates a WebKit document. In <a href="#lumen">Lumen</a> that document is a small editor. The animated artwork is a Metal view.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/hybrid.md">Hosting guide</a> · <a href="#metal-input">Pointer interaction</a> · <a href="#native-modules">Custom SwiftUI views</a></p>
+      </article>
+
+      <article id="native-modules">
+        <h1>Native modules</h1>
+        <p>When you need an Apple API the SDK doesn’t expose, write the missing part in Swift. A manifest generates typed properties, event methods and constructors for TypeScript, React and Solid.</p>
+        <h2 id="module-manifest">Declare a component</h2>
+        <p>Create <code>apps/BadgeLab</code> and a <code>native</code> directory inside it. Save these files relative to <code>apps/BadgeLab</code>. The app lists local source directories explicitly. Use trusted sources because they compile into the app.</p>
+        <pre data-file="foreign-views.json"><code>{ "modules": ["./native"] }</code></pre>
+        <pre data-file="native/module.json"><code>{
+  "module": "BadgeControls",
+  "sources": ["Badge.swift"],
+  "views": [{
+    "name": "studio.badge@1",
+    "type": "Badge",
+    "kind": "swiftui",
+    "props": { "title": "string" },
+    "events": { "onClear": "void" },
+    "children": true
+  }]
+}</code></pre>
+        <p>The name ends in a major version. Properties accept <code>string</code>, <code>boolean</code>, finite <code>number</code> and safe <code>integer</code>. Append <code>?</code> for an optional property. Events can also use <code>void</code>.</p>
+        <h2 id="module-swift">Write the SwiftUI view</h2>
+        <p>The generator supplies <code>BadgeOptions</code> and <code>BadgeEvents</code> in the same Swift target. The button can call back into TypeScript. SwiftUI owns layout and focus.</p>
+        <pre data-file="native/Badge.swift"><code>import ForeignViewsModules
+import SwiftUI
+
+struct Badge: View {
+    let options: BadgeOptions
+    let events: BadgeEvents
+    let children: NativeChildren
+
+    var body: some View {
+        GroupBox(options.title) {
+            HStack {
+                children
+                Button("Clear") { events.onClear() }
+            }.padding()
+        }
+    }
+}</code></pre>
+        <h2 id="module-build">Build and launch</h2>
+        <p>The development runner uses <code>App.ts</code>. A standalone build also needs <code>main.ts</code>. The required view list checks that the native host supports these specific interfaces before a window opens.</p>
+        <pre data-file="App.ts"><code>import { column } from "@foreign-views/appkit";
+import { Text } from "@foreign-views/swiftui";
+import { BadgeView, requiredViews } from "./foreign-views.generated";
+
+export const windowOptions = {
+  title: "BadgeLab", width: 360, height: 200, requires: requiredViews,
+};
+
+export default function App() {
+  const label = new Text("12 items");
+  const badge = new BadgeView({
+    title: "Inbox", onClear: () =&gt; label.setText("Empty"),
+  }, [label]);
+  return column([badge], { padding: 38 });
+}</code></pre>
+        <pre data-file="main.ts"><code>import { runApp } from "@foreign-views/appkit";
+import App, { windowOptions } from "./App";
+runApp(windowOptions, App);</code></pre>
+        <p>Run these commands from the repository root.</p>
+        <pre><code>bun run modules BadgeLab
+bun run dev BadgeLab</code></pre>
+        <p>Click <strong>Clear</strong>. The count changes to “Empty”. Close the window, then build a standalone version.</p>
+        <pre><code>bun run build --project apps/BadgeLab --open</code></pre>
+        <p>Commit the generated <code>foreign-views.generated.ts</code> alongside your sources. Regenerate after manifest changes. Restart after a Swift edit. Run <code>bun run modules --check</code> to find stale bindings.</p>
+        <h2 id="module-slots">Named slots</h2>
+        <p>Use <code>"slots": ["label", "heading"]</code> in place of <code>"children": true</code> to put content in separate parts of a SwiftUI view. In <a href="#scope">Scope</a>, the button uses <code>slots.label</code>. The popover uses <code>slots.heading</code>. Their native groups keep separate identities even if one contains several views.</p>
+        <p>Pass a keyed object as the constructor’s second argument in plain TypeScript. In JSX, wrap the definition with <code>nativeComponent</code> and pass a <code>slots</code> prop. The order of the object’s keys doesn’t matter. Adding or reordering names in the manifest changes the compiled interface.</p>
+        <h2 id="module-appkit">Bring an NSView</h2>
+        <p>Use <code>kind: "appkit"</code> and implement <code>NativeComponent</code> to retain a native object. Validate input in <code>prepare</code>, apply accepted changes in <code>update</code> and remove delegates in <code>dismantle</code>. A binary property can carry a separate <code>Uint8Array</code> for larger datasets.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#named-swiftui-slots">Typed examples</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/PlaybackRate.swift">SwiftUI popover</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/GridInk.swift">AppKit color well</a></p>
       </article>
 
       <article id="layout">
@@ -496,6 +739,12 @@ export function Background() {
       <article id="controls">
         <h1>Native controls</h1>
         <p>Import controls from <code>@foreign-views/react</code> or <code>@foreign-views/solid</code>. SwiftUI handles input and focus. The examples here use React hooks. In Solid, bind the same props to signals and call their setters in the handlers.</p>
+        <h2 id="component-lookup">Look up a component</h2>
+        <p>List built-in components or look up an individual control. The terminal report includes property types, callbacks and a JSX example. Add <code>--json</code> for tooling. For plain TypeScript controls see <a href="#appkit">AppKit</a>.</p>
+        <pre><code>bun run describe
+bun run describe Button
+bun run describe Slider --json</code></pre>
+        <p>Use <code>bindProps</code> to drive <code>disabled</code>, <code>opacity</code> or <code>selected</code> on supported controls from a source. Give each property one writer. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/bindings.md#bind-a-control">control bindings</a>.</p>
         <h2 id="buttons">Buttons &amp; actions</h2>
         <p>Give <code>Button</code> text children or a <code>label</code> and an <code>onPress</code> handler. Glass is the default style. Use <code>prominent</code> for the primary action, <code>large</code> for a larger control, or <code>variant="plain"</code> or <code>variant="borderless"</code> for a quieter style.</p>
         <pre data-file="Playback.tsx"><code>import { useState } from "react";
@@ -571,7 +820,7 @@ export function Settings() {
 
       <article id="lists">
         <h1>Lists &amp; scrolling</h1>
-        <p>Use <code>ScrollView</code> for flexible content and <code>List</code> for a long collection of equal-height rows. Both delegate scrolling to SwiftUI.</p>
+        <p>Use <code>ScrollView</code> for flexible content and <code>List</code> for a long collection of equal-height rows. Both delegate scrolling to SwiftUI. If you need a native data source with reusable cells, see <a href="#native-table">NSTableView</a>.</p>
         <h2 id="scrollview">ScrollView</h2>
         <p>Children appear in a vertical stack with optional <code>spacing</code> and horizontal <code>align</code>. SwiftUI lays out children lazily by default. Set <code>lazy={false}</code> for eager layout or <code>indicator={false}</code> to hide the scroll indicator. The renderer still mounts every child. Set <code>scrollToEnd</code> to a numeric token to start at the bottom. Change the token to scroll to the end after adding a message.</p>
         <h2 id="windowing">Windowed list</h2>
@@ -712,7 +961,7 @@ export default function Wash() {
 
       <article id="inspector">
         <h1>Inspector</h1>
-        <p>Inspect the native control hierarchy and the updates that reach Swift. Use the read-only macOS viewer or query the same running app from Terminal. Development builds of both React and Solid apps support inspection.</p>
+        <p>Inspect the native control hierarchy and the updates that reach Swift. Use the read-only macOS viewer or query the same running app from Terminal. Development builds support AppKit, React and Solid targets.</p>
         <h2 id="inspect-launch">Connect to an app</h2>
         <p>Opt in when starting a development target. Start with Pulse to trace a pad edit or a change to the tempo.</p>
         <pre><code>bun run dev pulse --inspect</code></pre>
@@ -734,6 +983,12 @@ bun run inspect tree --kind slider --limit 10</code></pre>
         <pre><code>bun run inspect bridge --json
 bun run inspect frames
 bun run inspect events --limit 5</code></pre>
+        <h2 id="inspect-trace">Trace a change</h2>
+        <p>Start Pulse with <code>bun run dev pulse --inspect-sources</code> to include local TSX locations. From a second terminal, look up a point in the window. Click a pad in Pulse, then request an explanation.</p>
+        <pre><code>bun run inspect hit 150 170
+bun run inspect explain</code></pre>
+        <figure data-app="Update trace"><img src="media/inspector-trace-window.jpg" alt="The native Inspector tracing a Pulse event to the changed nodes and update bytes" width="1800" height="1174" loading="lazy"></figure>
+        <p>The trace pairs an input batch with its synchronous commits. Compare the bytes, IDs, changed properties and mount or removal counts. Later asynchronous work has its own timing.</p>
         <h2 id="inspect-access">What’s visible</h2>
         <p>The target exposes a local Unix socket for the current user. Inspection is off by default and disabled in standalone and production builds. When enabled, it starts read-only with app strings hidden. Include <code>FOREIGN_VIEWS_INSPECT_LABELS=1</code> on the target to reveal control labels and its window title. Field contents, HTML, shader source, and web messages stay hidden.</p>
         <p>For a local test fixture, the additional <code>FOREIGN_VIEWS_INSPECT_ACTIONS=1</code> flag allows the CLI to dispatch input to mounted controls. These actions call real app handlers. Use sample data. The viewer remains read-only. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/inspector.md">the inspector reference</a> for the commands and limits.</p>
@@ -741,16 +996,16 @@ bun run inspect events --limit 5</code></pre>
 
       <article id="architecture">
         <h1>Architecture</h1>
-        <p>A Bun worker runs React or Solid. The shared core translates view changes into binary commands. AppKit hosts a window on the main thread, and SwiftUI lays out and draws its controls.</p>
+        <p>A Bun worker runs the TypeScript builder, React reconciler or Solid computations. The shared core translates view changes into binary commands. On the main thread AppKit hosts the window and the native frameworks render their views.</p>
         <h2 id="ffi">The FFI boundary</h2>
         <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libForeignViewsNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
-        <p>The host receives window settings once as JSON. The initial view tree and later changes travel in binary packets. Embedded WebKit pages have a separate string message channel.</p>
+        <p>The host receives window settings once as JSON. The initial view tree and later changes travel in binary packets. A native module can include a small JSON configuration and a separate binary buffer within that packet. Embedded WebKit pages have a separate string message channel.</p>
         <h2 id="button-event">Follow a button press</h2>
         <ol>
-          <li>A SwiftUI button emits an event with its native node ID. The main thread queues the event and wakes the worker.</li>
+          <li>A native button emits an event with its native node ID. The main thread queues the event and wakes the worker.</li>
           <li>The worker takes a batch of pending events. The renderer finds the current <code>onPress</code> handler and calls it after the native call returns.</li>
-          <li>The handler updates React state or a Solid signal. The core compares affected properties and child ranges with their last accepted values.</li>
-          <li>The writer sends a patch for the changed label. Swift validates the packet and updates the observable model on the main thread. SwiftUI redraws the label.</li>
+          <li>The handler writes a view property, updates React state or sets a Solid signal. The core compares affected properties and child ranges with their last accepted values.</li>
+          <li>The writer sends a patch for the changed label. Swift validates the packet and updates the observable model on the main thread. The relevant AppKit or SwiftUI view redraws the label.</li>
         </ol>
         <p>Changing a handler alone sends no view data. Stable keys let rows retain their identities when they move.</p>
         <h2 id="packets">Binary packets</h2>
@@ -777,7 +1032,7 @@ console.log(sizes);</code></pre>
         <p><code>launch</code> lets the main thread wait for AppKit events and handle display updates. A Bun worker runs application code, timers, and file watchers. When native input arrives, a byte on a private socket wakes the worker. Event data stays in memory and the worker drains it in batches.</p>
         <p>Heavy JavaScript can delay state updates while native drawing continues. A synchronous commit still requires main-thread work. Opening a window directly on the main thread without the launcher uses a compatibility loop that shares time with Bun.</p>
         <h2 id="extend">Add a native view</h2>
-        <p>For a new primitive, add its shared types and kind in <code>packages/core/components.ts</code> and its fields in <code>packages/core/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
+        <p>Use a <a href="#native-modules">native module</a> for an app-owned API. For a new built-in primitive, add its shared types and kind in <code>packages/core/components.ts</code> and its fields in <code>packages/core/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Packet.swift">Reader</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Renderer.swift">SwiftUI renderer</a></p>
       </article>
 
@@ -822,6 +1077,11 @@ console.log(sizes);</code></pre>
           </table>
         </div>
         <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
+        <h2 id="native-metrics">Native table measurements</h2>
+        <pre><code>bun run bench:edits
+bun run bench:recycling</code></pre>
+        <p>Measure a one-row change in a table of up to 100,000 records. In the recorded run the largest edit was 291 bytes, compared with about 7 MB for the full dataset. The second benchmark replays the same Mail inbox with and without AppKit cell reuse. It checks visible rows, selection, keyboard input and accessible labels. Display submission time is separate from physical screen presentation.</p>
+        <p>See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/recycling.md">recycling experiment</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/static-jsx.md">static JSX experiment</a> for the adoption decisions.</p>
         <h2 id="patch-size">What travels across FFI</h2>
         <p>In a separate benchmark, changing one four-byte label in a 10,000-row tree sent 23 bytes. The former whole-tree JSON path sent 3,269,512 bytes. Both incremental delivery and binary encoding contributed to the difference. The first mount still sends the entire tree.</p>
         <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a> or the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/benchmark-plan.md">plan for comparing Foreign Views with handwritten SwiftUI</a>.</p>

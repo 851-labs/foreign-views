@@ -2,7 +2,13 @@
 
 For the proposed comparison with handwritten SwiftUI and other desktop frameworks, see the [macOS benchmark plan](benchmark-plan.md).
 
-The two headless benchmarks answer different questions. Run them in the checkout with inspection and debug tracing disabled. These samples were collected on an Apple M4 Max running macOS 27.2.1, Bun 1.4.5, and Swift 6.4.4. Hardware, workload, and system activity affect timings.
+Choose a benchmark for the stage you want to measure. Run them in the checkout with inspection and debug tracing disabled. These samples were collected on an Apple M4 Max running macOS 27.2.1, Bun 1.4.5, and Swift 6.4.4. Hardware, workload, and system activity affect timings.
+
+## AppKit tables and compiler experiments
+
+- `bun run bench:edits` changes one visible four-column row in [Logbook](appkit.md#edit-by-key) at 100 to 100,000 records. The largest table needed 7,062,863 bytes to mount. The largest edit took 291 bytes. In one run the median Swift apply at 100,000 rows took about 0.09 ms and the following layout and display submission about 0.14 ms. The [driver](../benchmarks/edits.ts) checks that another cell stays mounted and the selection survives.
+- `bun run bench:recycling` compares cell reuse against fresh cell construction in a real AppKit table. The [experiment](recycling.md) covers large jumps, small steps, input, selection and accessible row values. Submission to the window server cannot tell when the panel displayed a pixel.
+- `bun run bench:static` compares the [static JSX experiment](static-jsx.md) with the stock renderers. The React savings were small and the Solid measurements were mixed. The SDK keeps the original compilation paths.
 
 ## React and Solid on the same UI
 

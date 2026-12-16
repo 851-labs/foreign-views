@@ -34,6 +34,8 @@
     "check:solid-refresh": "swift build --package-path native && bun tools/verify-solid-refresh.ts",
     "snapshot": "swift build --package-path native && bun tools/snapshot.ts",
     "check:modules": "swift build --package-path native && bun tools/verify-modules.ts",
+    "docs:export": "bun tools/export-docs.ts",
+    "check:docs": "swift build --package-path native && bun tools/verify-docs.ts --windows",
     "check:native": "swift build --package-path native && bun tools/verify-native.ts",
     "check:bundles": "bun run build:all && bun tools/verify-bundles.ts",
     "check:inspector": "swift build --package-path native && bun tools/verify-inspector.ts"

@@ -69,7 +69,7 @@
   }
 
   function highlight(code, source) {
-    const tokens = /"[^"\n]*"|\b(?:import|export|function|default|const|from|return|type|if)\b|\b(?:0x[\da-f]+|\d[\d_]*(?:\.\d+)?)\b|\b[A-Z][a-zA-Z]*\b/g;
+    const tokens = /"[^"\n]*"|\b(?:import|export|function|default|const|from|return|type|if|new|let|async|await|class|struct|var|some)\b|\b(?:0x[\da-f]+|\d[\d_]*(?:\.\d+)?)\b|\b[A-Z][a-zA-Z]*\b/g;
     let offset = 0;
     code.replaceChildren();
     for (const match of source.matchAll(tokens)) {
@@ -148,7 +148,7 @@
     try { history.replaceState(null, "", "#" + id); } catch {}
   };
   for (const choice of all(".choice")) choice.hidden = false;
-  chooseRenderer("react");
+  chooseRenderer("appkit");
 
   const menu = $(".menu"), shade = $(".scrim"), mobile = matchMedia("(max-width: 900px)");
   const menuOpen = () => document.body.classList.contains("nav-open");

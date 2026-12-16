@@ -34,7 +34,7 @@ The development renderer points out unsupported keys like `Button.onClick` and s
 
 ## Run the same counter
 
-Both versions render a SwiftUI button. Choose a renderer, save its snippet in the repository root and run the command below it. The development runner reads `windowOptions` and renders the default component.
+For plain TypeScript, use [the AppKit counter](appkit.md#a-complete-counter) or the [editable version](session.md#plain-typescript-and-appkit). The two JSX examples here render a SwiftUI button. Choose a renderer, save its snippet in the repository root and run the command below it. The development runner reads `windowOptions` and renders the default component.
 
 ### React counter
 
@@ -97,11 +97,13 @@ The first argument uniquely identifies the mounted value, the second sets its in
 
 ## Window and lifecycle
 
-Call `launch` from `@foreign-views/core` once for standalone entry points. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
+For a plain TypeScript app, pass a view builder to `runApp` from `@foreign-views/appkit`. It calls `launch` for you. [Logbook’s entry](../apps/logbook/main.ts) shows the complete call. For a standalone JSX entry point, call `launch` from `@foreign-views/core` once. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
 
 - [React](../apps/pulse/main.ts) takes `runApp(windowOptions, createElement(App))`.
 - [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
 - Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The current host supports one window per process. Closing it unmounts the root and ends the app.
+
+Use `host: "appkit"` or `host: "swiftui"` to select [the root hosting mode](hybrid.md). The defaults are AppKit for plain TypeScript and SwiftUI for JSX. `requires` lists the [compiled modules](modules.md) the app needs before startup.
 
 Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
 

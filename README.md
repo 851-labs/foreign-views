@@ -4,7 +4,7 @@ Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or S
 
 [SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
 
-## Run Pulse
+## Open a native window
 
 Use macOS 26 or later, Xcode with Swift 6.2 and the macOS 26 SDK or newer, and Bun. The graphics demos require Metal. Tested on Apple silicon with Bun 1.4.5.
 
@@ -12,10 +12,19 @@ Use macOS 26 or later, Xcode with Swift 6.2 and the macOS 26 SDK or newer, and B
 git clone https://github.com/851-labs/foreign-views.git
 cd foreign-views
 bun install --frozen-lockfile --ignore-scripts
-bun run dev pulse
+bun run dev logbook
 ```
 
-Open a second terminal in this checkout and run `bun run dev pulse-solid`. The two windows use the same [score](apps/pulse/model.ts) and keep independent state.
+[Logbook](apps/logbook/App.ts) builds a native AppKit window in plain TypeScript. Find a log entry by typing **queue**, change the level and use the arrow keys to inspect matching records. The sample contains 100,000 rows. Try [the counter](docs/appkit.md#a-complete-counter) to build a first window of your own.
+
+| Pure AppKit | AppKit with SwiftUI and Metal |
+| --- | --- |
+| ![Logbook with sample records and an AppKit text reader](docs/media/logbook-window.jpg) | ![Scope with a Metal knot, AppKit preset table and SwiftUI controls](docs/media/scope-window.jpg) |
+| `bun run dev logbook` | `bun run dev scope` |
+
+## Compare React and Solid
+
+Run `bun run dev pulse` in one terminal and `bun run dev pulse-solid` in a second. The two windows use the same [score](apps/pulse/model.ts) and keep independent state.
 
 ![Pulse showing four colored tracks and a 16-step light sequencer](docs/media/pulse-window.jpg)
 
@@ -68,7 +77,7 @@ Inspection is local, opt-in and read-only by default. Use `--inspect` to omit so
 
 Plain TypeScript edits replace the contents of the same AppKit window. Compatible React and Solid edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
 
-Run `bun run describe Button` for accepted props, callbacks and a JSX example. Add `--json` for the [machine-readable reference](docs/sdk.md#look-up-a-component). Open `docs/index.html` for searchable offline documentation. See the [performance guide](docs/performance.md) for measurement scope and workload details.
+Run `bun run describe Button` for accepted props, callbacks and a JSX example. Add `--json` for the [machine-readable reference](docs/sdk.md#look-up-a-component). Open `docs/index.html` for searchable offline documentation or use `bun run docs:export` to generate one self-contained HTML file under `.build/`. See the [performance guide](docs/performance.md) for measurement scope and workload details.
 
 ## Verify and package
 
@@ -83,7 +92,8 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:appkit-refresh` | Edit TypeScript and Metal in real windows, reject a bad build and verify handler replacement and cleanup. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
-| `bun run check:modules` | Compile two local Swift modules and test real callbacks from React and Solid. |
+| `bun run check:modules` | Compile two local Swift modules and test named content and callbacks from TypeScript, React and Solid. |
+| `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |
 | `bun run bench:edits` | Measure [keyed table updates](docs/appkit.md#edit-by-key) at 100 to 100,000 rows. |
