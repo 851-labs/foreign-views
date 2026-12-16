@@ -1,5 +1,7 @@
 # Measure the renderers and the bridge
 
+For the proposed comparison with handwritten SwiftUI and other desktop frameworks, see the [macOS benchmark plan](benchmark-plan.md).
+
 The two headless benchmarks answer different questions. Run them in the checkout with inspection and debug tracing disabled. These samples were collected on an Apple M4 Max running macOS 27.2.1, Bun 1.4.5, and Swift 6.4.4. Hardware, workload, and system activity affect timings.
 
 ## React and Solid on the same UI

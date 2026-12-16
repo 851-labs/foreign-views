@@ -810,7 +810,7 @@ console.log(sizes);</code></pre>
         <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
         <h2 id="patch-size">What travels across FFI</h2>
         <p>In a separate benchmark, changing one four-byte label in a 10,000-row tree sent 23 bytes. The former whole-tree JSON path sent 3,269,512 bytes. Both incremental delivery and binary encoding contributed to the difference. The first mount still sends the entire tree.</p>
-        <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a>.</p>
+        <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a> or the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/benchmark-plan.md">plan for comparing Foreign Views with handwritten SwiftUI</a>.</p>
       </article>
       <nav class="pager" aria-label="Adjacent guides" hidden></nav>
     </main>

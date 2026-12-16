@@ -1,6 +1,6 @@
 # Foreign Views roadmap
 
-[Up next](#up-next) · [Planned](#planned) · [Experiments](#experiments) · [Shipped](#shipped)
+[Up next](#up-next) · [Planned](#planned) · [Experiments](#experiments) · [Shipped](#shipped) · [Benchmark plan](docs/benchmark-plan.md)
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
