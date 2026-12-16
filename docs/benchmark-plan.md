@@ -1,6 +1,6 @@
 # Benchmarking Foreign Views on macOS
 
-**Status** · The [live Mail measurements](mail-performance.md) compare hosting the same AppKit control in two hierarchies. The three-way comparison with a handwritten SwiftUI app is a proposed extension.
+**Status** · The [live Mail measurements](mail-performance.md) compare hosting the same AppKit control in two hierarchies. The [window benchmarks](window-benchmarks.md) compare handwritten Swift with TypeScript at launch and during Pulse edits.
 
 **How much time and memory does a TypeScript app add over a handwritten SwiftUI app with the same behavior?** Compare SwiftUI, Foreign Views with React, and Foreign Views with Solid on the same Mac. Start with one window, then test an interaction. A timing difference between apps measures the whole implementation. To attribute it to the bridge, measure the bridge separately.
 
@@ -32,6 +32,7 @@ From the checkout, run each command with inspection and tracing disabled. Save t
 
 | Command | Scope | Output |
 | --- | --- | --- |
+| `bun run bench:pulse` and `bun run bench:pulse:frames` | Live Pulse CPU and sampled edits against handwritten SwiftUI | `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` |
 | `bun run bench:launch` | Six matched release windows, activation, glyph verification and process memory | `.build/bench/launch.json` |
 | `bun run bench:compare` | Pulse event dispatch through React or Solid and binary encoding, with a separate tree parity check | `.build/bench/comparison.json` |
 | `bun run bench` | React encoding, separate Swift model updates and Relay list operations | `.build/bench/results.json` |

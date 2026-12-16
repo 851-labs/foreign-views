@@ -50,3 +50,28 @@ Across 84 capture launches including warmups, all 252 samples showed the same 32
 The other 84 processes ran without capture. The TypeScript implementations added roughly 10–11 MiB of physical footprint. Median idle CPU was 0.4–0.5% of one core for this one-second sample, versus 0.02% for the two references. The 86–87 MiB difference in file size includes the standalone Bun runtime. For an app that can run with JavaScriptCore, see the [smaller Swift-hosted alternative](embedded.md#compare-the-hosts).
 
 The first launch of each newly built app was substantially slower. Its text sample landed at 365–367 ms for the references and 903–927 ms for Bun. Those are single warmup observations. The second launches were close to the ranges above. This experiment did not control the OS caches or isolate the cause.
+
+## Pulse
+
+`bun run bench:pulse` measures updates, CPU use and packet sizes. `bun run bench:pulse:frames` repeats the workload with per-window ScreenCaptureKit samples. Each takes around eight minutes on this Mac. Add `--smoke` to either command for a short correctness pass. The [runner](../benchmarks/pulse/run.ts) keeps the two modes in separate `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` files, with a `-smoke` suffix for short runs.
+
+The two JSX entries run the apps’ [React](../apps/pulse/App.tsx) and [Solid](../apps/pulse-solid/App.tsx) sources. The [handwritten reference](../benchmarks/pulse/Reference.swift) uses SwiftUI state, the same score, matched colors and dimensions, a native slider, the same shortcuts and the same animation targets. All three display the 826 × 446 point window on the same screen. The Swift version uses a main-run-loop Timer for playback. Each Bun version uses its worker timer.
+
+### A trial
+
+The [driver](../benchmarks/pulse/Measure.swift) posts mouse-up to the local AppKit queue and sends mouse-down directly to its own window. There is no cursor movement or synthesized global input. Allow 190 ms after each edit for animations. Three rounds put each app first once.
+
+1. Toggle the first Coral pad 101 times. Reset the score.
+2. Shift the pattern 101 times. Reset the score again.
+3. Set the slider to 120 BPM. Play for just over six seconds, targeting 48 ticks at 125 ms. Pause, let the animation finish and check for another second with no updates.
+
+The first edit of each kind is separate from the following 100 per trial. The first shift occurs after the pad workload. For subsequent inputs the summary pools all 300 observations per action and implementation. A failed assertion stops the run and preserves completed trials. Retain the JSON to compare machines or commits.
+
+### Where the clocks stop
+
+- **Write** starts before dispatching mouse input. Swift reports after assigning state. The two TypeScript implementations [report](../benchmarks/pulse/record.ts) after the synchronous Swift model update returns. These are distinct milestones. Both precede the complete redraw. Only the TypeScript apps report packet bytes, changed properties and encoding and native submission times.
+- **Main CPU** covers CPU time on the main thread across the edit and wait interval, including layout and animation. The raw interval records any wakeup delay. **Playing CPU** and **idle CPU** cover the entire process as a percentage of one logical core. Use the uncaptured run for resource comparisons.
+- **Motion** uses the first sampled frame where every changed pad has moved at least 10/255 of the way toward its new color. **Matched** requires all 64 within 20/255 of the expected state. [The sampler](../benchmarks/pulse/Frames.swift) projects four pixels per pad onto the dark-to-lit color ramp. It checks the selected step separately. During playback it checks that the score stays unchanged and records every new cursor position.
+- **Display time** is the window server’s timestamp on a complete app-window sample. The interval starts at dispatch, so hardware input delay and physical scan-out are outside the test. A gap in a static view does not imply a dropped frame. The playback summary counts unobserved steps and step intervals longer than 1.5 times the intended period. Treat differences of less than one sample interval as unresolved.
+
+The sampler requests this process’s Pulse window only. It discards pixels after extracting the state. Both modes check the number of updates, the [score](../apps/pulse/model.ts), the final commit sequence and parity of packet sizes for deterministic edits. Only the sampled run verifies the pixels. System settings such as Reduce Motion remain untouched.

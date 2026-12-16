@@ -36,6 +36,8 @@
     "siri": "bun run build.ts siri --open",
     "inspector": "bun run build.ts inspector --open",
     "inspect": "bun tools/inspect.ts",
+    "bench:pulse": "NODE_ENV=production bun benchmarks/pulse/run.ts",
+    "bench:pulse:frames": "NODE_ENV=production bun benchmarks/pulse/run.ts --frames",
     "bench:launch": "NODE_ENV=production bun benchmarks/launch/run.ts",
     "bench:embedded": "NODE_ENV=production bun benchmarks/embedded/run.ts",
     "bench:embedded:frames": "NODE_ENV=production bun benchmarks/embedded/run.ts --frames",
