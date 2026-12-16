@@ -77,3 +77,28 @@ The first edit of each kind is separate from the following 100 per trial. The fi
 - **Display time** is the window server’s timestamp on a complete app-window sample. The interval starts at dispatch, so hardware input delay and physical scan-out are outside the test. A gap in a static view does not imply a dropped frame. The playback summary counts unobserved steps and step intervals longer than 1.5 times the intended period. Treat differences of less than one sample interval as unresolved.
 
 The sampler requests this process’s Pulse window only. It discards pixels after extracting the state. Both modes check the number of updates, the [score](../apps/pulse/model.ts), the final commit sequence and parity of packet sizes for deterministic edits. Only the sampled run verifies the pixels. System settings such as Reduce Motion remain untouched.
+
+### Pulse baseline
+
+The [baseline at `eff9c55`](https://github.com/851-labs/foreign-views/tree/eff9c55b073aef41061fd895c865811cfcb080d1/benchmarks/pulse) ran on the same Mac as the label experiment. All 18 processes passed. Each mode covered 1,818 measured edits and 27 setup actions. The captured pass processed 48,500 complete window samples. No sample failed the image checks. In a separate visual check, React and Solid matched pixel for pixel below the title bar. The SwiftUI reference differed by one device pixel in the positioning of some step headings. The pad grid matched.
+
+These times describe a single edit. Each cell gives first-action median / later median / later p95 in milliseconds. The first median has just three observations. Write and main CPU use the uncaptured processes. Motion and matched use a separate set of captured processes.
+
+| Action | Implementation | Write | Main CPU | Motion | Matched |
+| --- | --- | ---: | ---: | ---: | ---: |
+| Toggle | SwiftUI | 0.07 / 0.06 / 0.14 | 26.7 / 34.7 / 40.1 | 31.5 / 15.5 / 20.7 | 74.8 / 61.9 / 68.0 |
+| Toggle | React | 1.88 / 0.61 / 0.98 | 196.3 / 197.2 / 202.7 | 59.8 / 52.2 / 56.6 | 112.3 / 61.4 / 66.7 |
+| Toggle | Solid | 1.21 / 0.54 / 0.93 | 198.8 / 196.2 / 202.7 | 60.7 / 52.3 / 56.8 | 113.8 / 61.9 / 66.6 |
+| Shift | SwiftUI | 0.08 / 0.05 / 0.07 | 63.6 / 65.0 / 70.1 | 31.1 / 28.7 / 34.4 | 76.5 / 79.0 / 85.0 |
+| Shift | React | 0.97 / 1.57 / 2.08 | 191.1 / 198.1 / 203.0 | 59.3 / 63.6 / 68.0 | 114.7 / 116.9 / 120.9 |
+| Shift | Solid | 1.25 / 1.61 / 2.07 | 195.1 / 197.0 / 202.8 | 63.8 / 65.0 / 68.9 | 118.1 / 117.7 / 121.8 |
+
+The React and Solid packets matched in size for every deterministic action. The median toggle sent 76 bytes and the median shift sent 1,229 bytes. Their median native submit times stayed below 0.1 ms and 0.5 ms respectively. Main thread CPU occupied almost the whole measurement interval. This includes animation and work that may overlap the start of the next edit. A sample of the React process showed repeated size and alignment queries through SwiftUI padding and frame modifiers.
+
+| Implementation | Steps written, each pass | Steps seen | Step interval p95, ms | Sample interval p95, ms | Playing CPU | Idle CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 144 | 144 | 125.3 | 132.4 | 39.1% | 0.02% |
+| React | 141 | 141 | 131.2 | 134.1 | 95.7% | 0.07% |
+| Solid | 141 | 141 | 129.6 | 135.2 | 96.0% | 0.09% |
+
+Each app targeted 144 steps across three trials. The captured cursor showed every step the app wrote. React and Solid each wrote one fewer step per trial. By step 32 their captured write times were 53–61 ms later than the ideal four-second mark. The Swift reference was 9–10 ms late at the same point. Intervals, playing CPU and idle CPU come from uncaptured runs except the sample interval column, which measures the gaps between observed cursor changes.

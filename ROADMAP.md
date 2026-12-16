@@ -4,19 +4,20 @@
 
 ## Native APIs
 
+- [ ] <a name="fv-54"></a>**FV-54 · Keep repeating timers on tempo** (small)\
+  Pulse fell behind by about 50 ms at step 32 in the first measured runs. Test deadlines, late callbacks, pauses and cancellation with a manual clock. Check the actual beat times and visible cursor under both renderers.
+
 - [ ] <a name="fv-52"></a>**FV-52 · Find and reduce sustained SwiftUI rendering work** (large) · **In progress**\
   Pulse’s first live comparison showed heavy main-thread work during edits with either JSX renderer. Profile a private benchmark process, isolate a cause, and compare capture and CPU runs before adopting a fix. Preserve layout, timing, state, focus, accessibility and the wire protocol.
 
-- [ ] <a name="fv-53"></a>**FV-53 · Measure a smaller standalone runtime for local UI** (medium)\
+- [ ] <a name="fv-53"></a>**FV-53 · Measure a smaller standalone runtime for local UI** (medium) · **In progress**\
   The label benchmark measured an 88 MiB bundle with Bun. Try the same application source with a generated Swift host and system JavaScriptCore. Verify all three adapters and report compatibility limits, memory and file sizes before selecting a default.
-
-- [ ] <a name="fv-51"></a>**FV-51 · Compare Pulse against a handwritten SwiftUI implementation** (large) · **In progress**\
-  Match the score, controls, layout, timing and interactions. Verify single edits, shifts and playback with window samples, record the first event separately and check idle CPU after pausing. Publish commands, raw data format and limitations.
 
 The first [implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
 ## Shipped
 
+- [x] <a name="fv-51"></a>**FV-51 · Compare Pulse against a handwritten SwiftUI implementation**. [All 18 Pulse trials](docs/window-benchmarks.md#pulse-baseline) passed. The two adapters sent matching edits. The sampler observed all 426 steps written during the recorded pass.
 - [x] <a name="fv-50"></a>**FV-50 · Measure startup and memory against native windows**. [Six matching release apps](docs/window-benchmarks.md#a-measured-run) passed 168 launches. The 252 samples matched the SwiftUI label pixel mask. Uncaptured processes measured activation, footprint and idle CPU separately. [Runner](benchmarks/launch/run.ts) and [builds](benchmarks/windows/build.ts).
 - [x] <a name="fv-48"></a>**FV-48 · Discover and exercise native date and color bindings**. [Picker declarations](docs/modules.md#bind-dates-and-colors) map native dates to Unix milliseconds and colors to packed sRGB. [Live checks](tools/verify-pickers.ts) verified edits both ways in three windows. SDKs 27.2 and 27.3 each accepted 151 SwiftUI calls across 64 view structs and 479 AppKit class and property pairs.
 - [x] <a name="fv-47"></a>**FV-47 · Let projects map TypeScript fields to framework types**. A [Swift value adapter](docs/modules.md#convert-a-field-to-a-native-type) maps a scalar to a platform type in generated controls. The [percentage example](packages/core/tests/fixtures/adapters) compiles under SwiftUI and AppKit. [Native tests](native/Tests/ForeignViewsNativeTests/NativeValueTests.swift) cover rejection, correction, stale edits and disposal.
