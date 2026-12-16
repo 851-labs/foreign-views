@@ -2,7 +2,24 @@
 
 Build the first app with just TypeScript and AppKit. The same components should also work in React and Solid. [Roadmap](../ROADMAP.md) tracks acceptance and links to verification.
 
-## Vertical slices
+## Where to start
+
+Choose who owns the window, then choose how to describe the views. TypeScript can own an AppKit application without JSX. React and Solid can mount the same native components. Swift can also own the scene and give TypeScript just one part of it.
+
+| Goal | API or guide | Working application |
+| --- | --- | --- |
+| Build a direct AppKit interface | [AppKit](appkit.md), [menus](appkit.md#application-menus) and [paged tables](appkit.md#paging-on-demand) | [Logbook](../apps/logbook/App.ts) |
+| Mix controls and a GPU surface | [Embedding in both directions](hybrid.md) | [Scope](../apps/scope/App.ts) |
+| Use JSX with native views | [React and Solid](comparison.md) | [Pulse in React](../apps/pulse/App.tsx) and [Solid](../apps/pulse-solid/App.tsx) |
+| Reach an Apple API outside the SDK | [Generate a control or link a native module](modules.md) | [Tidepool](../apps/tidepool/App.ts) and [the reading tracker](sdk.md#try-generated-swiftui-controls) |
+| Integrate a controller or asynchronous service | [Native controllers](modules.md#bring-an-nsviewcontroller) and [Swift services](modules.md#call-a-swift-service) | [Folio](folio.md) |
+| Extend an existing SwiftUI app | [Swift package and local script](embedded.md) | [Swatchbook](../apps/swatchbook/Sources/Editor.swift) |
+
+The common contract is a retained [host tree](../packages/core/tree.ts). TypeScript sends compact [updates](architecture.md#a-button-press-in-bytes). Swift checks each batch before applying it. AppKit and SwiftUI own layout and input. Work such as table scrolling, input method composition and frame drawing can continue while JavaScript is busy.
+
+See [the implementation steps](#core-implementation), [the measurement decisions](#what-changed-after-measurement) and [the final checks](#check-the-handoff). To run a screen, follow [setup](../README.md#open-a-native-window).
+
+## Core implementation
 
 1. **FV-14 · Give the bridge an extension point.** A component ID such as `appkit.table@2` identifies a factory installed in the host. A numeric handle identifies one mounted view. Keep the wire schema compact with one extension kind, validated metadata, an optional binary payload and routed events. Validate the entire packet before changing any live view. Reject unknown components, incompatible payloads, invalid child relationships and attempts to change a mounted type in place. Release delegates, subscriptions and stale event targets on removal.
 2. **FV-15 · Put the imperative client in `@foreign-views/appkit`.** Reuse the core tree, scheduler and binary encoder. Keep AppKit objects on the main actor and JavaScript object references on the worker. Make unmounted construction cheap. Batch commands and retain view identity across property updates. Test edits and removals headlessly, then exercise real controls in the native host. A table should answer its data source synchronously without entering JavaScript. Identify a record by its key, including after reordering.
@@ -137,3 +154,15 @@ The [benchmark plan](benchmark-plan.md) asks what a TypeScript app adds to a nat
 - **FV-54** changes the [clock](../packages/core/clock.ts) to schedule each tick relative to the previous deadline. Check fractional periods and delayed callbacks in deterministic tests. Measure actual writes against Play and check when each cursor step becomes visible. Separate the timer change from any layout change.
 - **FV-55** takes the local [AppKit scan](modules.md#discover-appkit-controls) into an offline editor. Keep one selection validator for the CLI and the browser. Require a local Swift check for multi-property combinations. Compare the page with CLI output, compile the code shown in every tab, then use four exported controls in a separate app.
 - **FV-56** extends the runtime comparison beyond one label. Run the same Pulse screens under JavaScriptCore, verify the application model and visible results, and measure sustained activity with recording off. Keep instrumentation opt-in. Use the visible and CPU measurements to compare the runtimes.
+
+## What changed after measurement
+
+- The [deadline-based clock](window-benchmarks.md#keeping-time) restored the missing last beat in each TypeScript trial. [Letting AppKit schedule display work](window-benchmarks.md#let-appkit-schedule-the-display) and grouping SwiftUI insets cut typical main-thread CPU time per pad edit by 72% in both adapters. The [window tests](../tools/verify-loop.ts) cover the new loop and Quit under both runtimes.
+- The [standalone builder](standalone.md) can omit Bun at runtime. That saved about 84 MiB per app in the [small label comparison](window-benchmarks.md#the-same-source-on-bun-and-javascriptcore). The [larger Pulse study](window-benchmarks.md#sustained-interaction-on-both-runtimes) could not distinguish the runtimes on visible response. The handwritten SwiftUI app still showed earlier motion. Bun remains the default for apps that rely on Bun or Node APIs. Choose JavaScriptCore for a local app whose native capabilities and resources are linked at build time.
+- The [AppKit editor](modules.md#discover-appkit-controls) and [SwiftUI catalog](modules.md#discover-swiftui-controls) generate TypeScript and JSX. Both use the SDK on the developer’s Mac. The catalog counts describe tested API forms. Use [compiled modules](modules.md#build-a-new-module) to add missing behavior.
+
+## Check the handoff
+
+FV-57 covers a [separate Swift consumer](../tools/verify-swift-consumer.ts) using vendored source outside a Git checkout. The optional network check verifies a specific public revision. FV-58 covers [system Quit](architecture.md#what-happens-on-quit) as well as a window close. FV-59 uses the same [segmented control](appkit.md#change-a-segmented-control) from every adapter and checks that a queued click is discarded when its labels change.
+
+The [counter test](architecture.md#a-button-press-in-bytes) follows all ten presses in native windows for the three TypeScript adapters. Use [the verification commands](../README.md#verify-and-package) for the project checks, [runtime compatibility](standalone.md#choose-a-runtime) for release requirements and [the roadmap](../ROADMAP.md#shipped) for tests tied to each step.

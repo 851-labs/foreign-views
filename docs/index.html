@@ -301,6 +301,9 @@ export default function App() {
 }</code></pre>
         <pre><code>bun run dev Search.ts</code></pre>
         <p>Press <kbd>⌘ F</kbd> or open <strong>View → Find</strong>. A shortcut always includes Command. Use <code>shift+s</code> for ⇧⌘S. System editing commands follow the first responder. React and Solid accept the same property on their root view. Try the checked <strong>View → Filter by Level</strong> submenu in <a href="#logbook">Logbook</a>.</p>
+        <h2 id="segments">NSSegmentedControl</h2>
+        <p>Create the control with an array of labels using <code>const control = new NSSegmentedControl({ labels: ["Day", "Week"] })</code>. To change the options, call <code>control.set({ labels: ["Week", "Month"], selected: 1 })</code>. The same native object receives the update. Replacing the labels increments a revision so a delayed click cannot select the wrong item.</p>
+        <p>For JSX, wrap <code>segments</code> with <code>nativeComponent</code>. Supply a positive <code>revision</code> and increment it when you change the labels or reorder them. Selection alone keeps the current revision. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/appkit.md#change-a-segmented-control">the AppKit example</a>.</p>
         <h2 id="native-table">NSTableView</h2>
         <p>Save this as <code>Inbox.ts</code> in the checkout. Filter messages by sender or status. Click a row or move with the arrow keys. The button updates a record by its stable key.</p>
         <pre data-file="Inbox.ts"><code>import {

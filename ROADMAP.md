@@ -7,13 +7,11 @@
 - [ ] <a name="fv-57"></a>**FV-57 · Verify the vendored SDK from a source archive** (small) · **In progress**\
   Run the local Swift consumer without Git metadata. Keep the remote check pinned to the current repository, including when the extracted files sit inside another checkout. Run the same checks on the source archive and verify signed bundles after extraction.
 
-- [ ] <a name="fv-53"></a>**FV-53 · Measure a smaller standalone runtime for local UI** (medium) · **In progress**\
-  The label benchmark measured an 88 MiB bundle with Bun. Try the same application source with a generated Swift host and system JavaScriptCore. Verify all three adapters and report compatibility limits, memory and file sizes before selecting a default.
-
 The first [implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
 ## Shipped
 
+- [x] <a name="fv-53"></a>**FV-53 · Measure a smaller standalone runtime for local UI**. The [optional JavaScriptCore build](docs/standalone.md) uses the same entry as Bun. Six [relocated starters](tools/verify-projects.ts) and a [Swift library project](tools/verify-swiftpm.ts) ran under both runtimes after removing their sources. The [440-launch study](docs/window-benchmarks.md#the-same-source-on-bun-and-javascriptcore) measured about 84 MiB less disk use per test app. Bun remains the default.
 - [x] <a name="fv-60"></a>**FV-60 · Follow a numbered counter update across all three adapters**. The [counter packet breakdown](docs/architecture.md#a-button-press-in-bytes) explains the 19 bytes around a string value. The [examples check](tools/verify-docs.ts) verified all 30 edits in live windows. The tenth click adds one byte in each version.
 - [x] <a name="fv-59"></a>**FV-59 · Use typed labels for segmented controls**. [Segmented controls](docs/appkit.md#change-a-segmented-control) now take typed arrays at creation and during edits. [Three-way packet tests](packages/appkit/tests/adapters.test.tsx) reject stale clicks, and a [native test](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) verifies target cleanup and retained identity.
 - [x] <a name="fv-56"></a>**FV-56 · Compare sustained interaction under both standalone runtimes**. The [five-way Pulse comparison](docs/window-benchmarks.md#sustained-interaction-on-both-runtimes) passed 50 trials across two passes. The window sampler saw all 1,200 steps. Both runtimes sent matching update sizes. The difference in median motion was below one sample interval.
