@@ -57,14 +57,16 @@ export async function environment(files: string[]) {
 // Identical observer, metadata template and icon for all local release apps.
 // Keep the bundles in a fresh directory, away from the user's projects.
 export async function withApps<P extends Programs>(project:string,programs:P,
-    run:(built:Record<keyof P,Build>)=>Promise<void>, extraProbe:string[] = []) {
+    run:(built:Record<keyof P,Build>)=>Promise<void>, options: { files?:string[]; accessibility?:boolean } = {}) {
   const scratch = await mkdtemp(join(tmpdir(),"fv-windows-"));
   try {
-    await $`swift build --package-path native -c release`.cwd(root).quiet();
-    const release = (await $`swift build --package-path native -c release --show-bin-path`.cwd(root).quiet()).text().trim();
+    const swiftOptions = options.accessibility ? ["--scratch-path",join(root,".build","accessibility"),
+      "-Xswiftc","-DFOREIGN_VIEWS_ACCESSIBILITY_TESTING"] : [];
+    await $`swift build --package-path native -c release ${swiftOptions}`.cwd(root).quiet();
+    const release = (await $`swift build --package-path native -c release ${swiftOptions} --show-bin-path`.cwd(root).quiet()).text().trim();
     const library = join(release,"libForeignViewsNative.dylib");
     const probe = join(scratch,observer);
-    const sources = [join(shared,"WindowProbe.swift"),join(project,"Measure.swift"),...extraProbe.map(s=>join(project,s))];
+    const sources = [join(shared,"WindowProbe.swift"),join(project,"Measure.swift"),...(options.files ?? []).map(s=>join(project,s))];
     await $`xcrun --sdk macosx swiftc ${flags} -emit-library -module-name WindowProbe ${sources} -o ${probe}`;
     await $`codesign -fs - ${probe}`.quiet();
     await $`swift tools/Icons.swift waveform`.cwd(root).quiet();
@@ -110,8 +112,14 @@ export function launch<T extends {info:WindowInfo}>(app:Build,mode:string,timeou
   const env = {...process.env,NODE_ENV:"production",FV_BENCH_MODE:mode,
     FOREIGN_VIEWS_TRACE:"", FOREIGN_VIEWS_INSPECT:"0", FOREIGN_VIEWS_SNAPSHOT:""};
   const start = Number(clock.symbols.mach_absolute_time());
-  const result = Bun.spawnSync([app.executable],{env,timeout,stderr:"inherit"});
-  assert(result.success,basename(app.executable) + " timed out or failed with status " + result.exitCode);
+  const result = Bun.spawnSync([app.executable],{env,timeout,stderr:"pipe"});
+  if (!result.success) {
+    const stderr = result.stderr.toString();
+    const detail = stderr.split("\n").find(line=>line.startsWith("Window benchmark failed."));
+    if (!detail) console.error(stderr);
+    throw Error(basename(app.executable) + " " + mode + " " + (detail ??
+      "timed out or failed with status " + result.exitCode));
+  }
   const trial = JSON.parse(result.stdout.toString().trim()) as T;
   const {keyAt,tickMs,scale,maxHz} = trial.info;
   assert(Number.isSafeInteger(start) && Number.isSafeInteger(keyAt) && keyAt > start && tickMs > 0);

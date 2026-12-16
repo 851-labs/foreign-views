@@ -15,6 +15,9 @@ struct SceneHost: View {
     let notice: Notice
     var body: some View {
         NativeView(element: root)
+            #if FOREIGN_VIEWS_ACCESSIBILITY_TESTING
+            .environment(\.accessibilityEnabled, true)
+            #endif
             .frame(maxWidth: .infinity, maxHeight: .infinity)
             .overlay(alignment: .bottom) {
                 if !notice.message.isEmpty {

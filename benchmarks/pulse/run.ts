@@ -8,6 +8,8 @@ const variants = Object.keys(programs) as Host[];
 const env = await environment([
   ...["run.ts","results.ts","record.ts","react.ts","solid.ts","Commit.swift","Frames.swift","Measure.swift",
     "Reference.swift"].map(f=>"benchmarks/pulse/"+f),
+  "native/Sources/ForeignViewsNative/Renderer.swift", "native/Sources/ForeignViewsNative/Controls.swift",
+  "native/Sources/ForeignViewsNative/Bridge.swift",
   "apps/pulse/model.ts","apps/pulse/App.tsx","apps/pulse-solid/App.tsx",
 ]);
 const smoke = process.argv.includes("--smoke");
@@ -22,7 +24,7 @@ await withApps(import.meta.dir,programs,async apps=>{
     const {executable,...meta} = apps[name];
     return [name,meta];
   }));
-  const report = {env,started:new Date().toISOString(),mode,rounds,bundles,trials};
+  const report = {env,input:"accessibility",started:new Date().toISOString(),mode,rounds,bundles,trials};
   try {
     for (let round=0;round<rounds;round++) {
       for (const name of order(variants,round)) {
@@ -49,4 +51,4 @@ await withApps(import.meta.dir,programs,async apps=>{
     await Bun.write(output,JSON.stringify({...report,ok:false,error:String(error)},null,2)+"\n");
     throw error;
   }
-},["Commit.swift","Frames.swift"]);
+},{files:["Commit.swift","Frames.swift"],accessibility:true});

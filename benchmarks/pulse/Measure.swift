@@ -31,11 +31,11 @@ private struct Trial: Encodable {
 }
 
 private let opening = Pattern()
-private let slider = (522.0,71.0)
 
 @MainActor private final class Driver {
     let window: NSWindow
     let frames: Frames?
+    lazy var controls = PulseControls(in: window)
     var pattern = opening
     let smoke: Bool
     init(_ window: NSWindow, observe: Bool, smoke: Bool) {
@@ -53,25 +53,28 @@ private let slider = (522.0,71.0)
         fail("No complete initial score. Last sample \(String(describing: frames?.last))")
     }
 
-    func edit(_ position: (Double,Double), _ next: Pattern, tempo: Bool = false) async throws -> Edit {
+    func edit(_ action: PulseControls.Action, _ next: Pattern) async throws -> Edit {
+        let tempo = action == .tempo
         let index = frames?.count ?? 0
         let before = commits.withLock { $0.count }
         let cpu = mainCPU()
-        let start = click(window, position.0, position.1)
+        let start = controls.perform(action)
         // Leave room for the 100 ms snappy pad and 130 ms level meter.
-        try await Task.sleep(for: .milliseconds(190))
+        // The separate tempo setup also waits for the system slider's
+        // thumb animation. Only pad and shift intervals enter the summary.
+        try await Task.sleep(for: .milliseconds(tempo ? 550 : 190))
         let mainMs = mainCPU() - cpu
         let elapsed = Double(mach_absolute_time() - start) * msPerTick
         let writes = commits.withLock { Array($0[before...]) }
         guard writes.count == 1, let write = writes.first, write.at > start else {
-            fail("Expected one update after \(position), got \(writes)")
+            fail("Expected one update at #\(before) key=\(window.isKeyWindow) front=\(NSApp.isActive) after \(action), got \(writes)")
         }
         let samples = frames?.since(index, start) ?? []
         var motion, matched: UInt64?
         if frames != nil {
             guard let end = samples.last, end.step == 0, end.matches(next), end.tempo120 == tempo,
                   let visible = samples.first(where: { $0.step == 0 && $0.matches(next) && $0.tempo120 == tempo }) else {
-                fail("Score or slider mismatch at \(position) for \(next). Last sample \(String(describing: samples.last))")
+                fail("Score or slider mismatch at #\(before) \(action) for \(next), frames=\(samples.count), tempo matches=\(samples.filter { $0.tempo120 }.count). Last sample \(String(describing: samples.last))")
             }
             matched = visible.time
             if tempo { motion = matched }
@@ -91,10 +94,10 @@ private let slider = (522.0,71.0)
         let index = frames?.count ?? 0
         let before = commits.withLock { $0.count }
         let cpu = Work()
-        let play = click(window, 744, 71)
+        let play = controls.perform(.playback)
         try await Task.sleep(for: .milliseconds((smoke ? 8 : 48)*125 + 65))
         let playing = Usage(since: cpu)
-        let pause = click(window, 744, 71)
+        let pause = controls.perform(.playback)
         try await Task.sleep(for: .milliseconds(340))
         let writes = commits.withLock { Array($0[before...]) }
         guard writes.count >= 3, writes[0].at >= play, writes.last!.at >= pause,
@@ -125,21 +128,22 @@ private let slider = (522.0,71.0)
         let stream = try await frames?.start(window, info.maxHz)
         try await ready()
         guard let mount = commits.withLock({ $0.count == 1 ? $0.first : nil }) else { fail("Wrong mount count") }
+        _ = controls
         var toggles: [Edit] = [], shifts: [Edit] = [], setup: [Edit] = []
         let count = smoke ? 3 : 101
         for _ in 0..<count {
             var next = pattern
             next.rows[0] ^= 1
-            toggles.append(try await edit((152,172),next))
+            toggles.append(try await edit(.toggle,next))
         }
-        setup.append(try await edit((751,397),opening))
+        setup.append(try await edit(.reset,opening))
         for _ in 0..<count {
             var next = pattern
             next.shift()
-            shifts.append(try await edit((603,395),next))
+            shifts.append(try await edit(.shift,next))
         }
-        setup.append(try await edit((751,397),opening))
-        setup.append(try await edit(slider,opening,tempo:true))
+        setup.append(try await edit(.reset,opening))
+        setup.append(try await edit(.tempo,opening))
         let playback = try await playback()
         try await stream?.stopCapture()
         guard window.isVisible && window.backingScaleFactor == info.scale else { fail("Window changed") }

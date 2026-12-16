@@ -23,20 +23,47 @@ public func recordWrite() {
     commits.withLock { $0.append(entry) }
 }
 
-@MainActor func click(_ window: NSWindow, _ x: CGFloat, _ y: CGFloat) -> UInt64 {
-    let whereInWindow = NSPoint(x: x, y: window.frame.height - y)
-    let time = ProcessInfo.processInfo.systemUptime
-    func mouse(_ kind: NSEvent.EventType) -> NSEvent {
-        NSEvent.mouseEvent(with: kind, location: whereInWindow, modifierFlags: [], timestamp: time,
-            windowNumber: window.windowNumber, context: nil, eventNumber: 0, clickCount: 1, pressure: 1)!
+// Resolve controls once, outside the timed section. Use the controls' public
+// in-process accessibility actions without changing system accessibility
+// settings, injecting mouse events or moving the user's pointer.
+@MainActor struct PulseControls {
+    enum Action: String {
+        case toggle = "Coral step 1", shift = "Shift", reset = "Reset", playback = "Play", tempo = "Tempo"
     }
-    let down = mouse(.leftMouseDown), up = mouse(.leftMouseUp)
-    // A tracking loop may wait inside mouseDown for mouseUp. This queue
-    // is local to the benchmark process. Never synthesize system input.
-    let at = mach_absolute_time()
-    NSApp.postEvent(up, atStart: true)
-    window.sendEvent(down)
-    return at
+    private let targets: [Action: AnyObject]
+
+    init(in window: NSWindow) {
+        guard let root = window.contentView else { fail("Missing content view") }
+        var targets: [Action: AnyObject] = [:]
+        var total = 0
+        func collect(_ node: AnyObject, depth: Int) {
+            total += 1
+            guard total < 512, depth < 32 else { fail("Unexpected accessibility tree") }
+            let label = node.accessibilityLabel?() ?? ""
+            let title = node.accessibilityTitle?() ?? ""
+            let role = node.accessibilityRole?()
+            if role == .slider {
+                targets[.tempo] = node
+            } else if role == .button, let action = Action(rawValue: label.isEmpty ? title : label) {
+                targets[action] = node
+            }
+            for child in node.accessibilityChildren?() ?? [] { collect(child as AnyObject, depth: depth+1) }
+        }
+        collect(root, depth: 0)
+        guard targets.count == 5 else { fail("Missing controls among \(total) elements. Found \(targets.keys)") }
+        self.targets = targets
+    }
+
+    func perform(_ action: Action) -> UInt64 {
+        guard let target = targets[action] else { fail("No target for \(action)") }
+        let at = mach_absolute_time()
+        if action == .tempo {
+            target.setAccessibilityValue?(NSNumber(value: 120))
+        } else if target.accessibilityPerformPress?() != true {
+            fail("Failed to press \(action.rawValue)")
+        }
+        return at
+    }
 }
 
 @MainActor func mainCPU() -> Double {

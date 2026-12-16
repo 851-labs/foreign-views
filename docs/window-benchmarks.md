@@ -59,7 +59,9 @@ The two JSX entries run the apps’ [React](../apps/pulse/App.tsx) and [Solid](.
 
 ### A trial
 
-The [driver](../benchmarks/pulse/Measure.swift) posts mouse-up to the local AppKit queue and sends mouse-down directly to its own window. There is no cursor movement or synthesized global input. Allow 190 ms after each edit for animations. Three rounds put each app first once.
+Each app enables the accessibility environment on its own SwiftUI root. The benchmark builds the Foreign Views host with `FOREIGN_VIEWS_ACCESSIBILITY_TESTING` in a separate SwiftPM scratch directory. This leaves normal builds and system settings alone. The [driver](../benchmarks/pulse/Measure.swift) finds the [real buttons and slider](../benchmarks/pulse/Commit.swift) once and invokes their in-process accessibility actions. It waits at least 190 ms after each edit for animation and 550 ms after setting the slider. Three rounds put each app first once.
+
+Early trials with locally synthesized mouse events occasionally failed to produce a button action, even in a key window. Those trials failed validation. The accessibility protocol avoids the synthetic event queue and measures from the action call, excluding pointer hit testing and gesture recognition.
 
 1. Toggle the first Coral pad 101 times. Reset the score.
 2. Shift the pattern 101 times. Reset the score again.
@@ -69,7 +71,7 @@ The first edit of each kind is separate from the following 100 per trial. The fi
 
 ### Where the clocks stop
 
-- **Write** starts before dispatching mouse input. Swift reports after assigning state. The two TypeScript implementations [report](../benchmarks/pulse/record.ts) after the synchronous Swift model update returns. These are distinct milestones. Both precede the complete redraw. Only the TypeScript apps report packet bytes, changed properties and encoding and native submission times.
+- **Write** starts just before invoking the control. Swift reports after assigning state. The two TypeScript implementations [report](../benchmarks/pulse/record.ts) after the synchronous Swift model update returns. These are distinct milestones. Both precede the complete redraw. Only the TypeScript apps report packet bytes, changed properties and encoding and native submission times.
 - **Main CPU** covers CPU time on the main thread across the edit and wait interval, including layout and animation. The raw interval records any wakeup delay. **Playing CPU** and **idle CPU** cover the entire process as a percentage of one logical core. Use the uncaptured run for resource comparisons.
 - **Motion** uses the first sampled frame where every changed pad has moved at least 10/255 of the way toward its new color. **Matched** requires all 64 within 20/255 of the expected state. [The sampler](../benchmarks/pulse/Frames.swift) projects four pixels per pad onto the dark-to-lit color ramp. It checks the selected step separately. During playback it checks that the score stays unchanged and records every new cursor position.
 - **Display time** is the window server’s timestamp on a complete app-window sample. The interval starts at dispatch, so hardware input delay and physical scan-out are outside the test. A gap in a static view does not imply a dropped frame. The playback summary counts unobserved steps and step intervals longer than 1.5 times the intended period. Treat differences of less than one sample interval as unresolved.

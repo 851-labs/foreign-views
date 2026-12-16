@@ -7,7 +7,8 @@ let appearance = NSAppearance.Name.darkAqua
 @MainActor let background = NSColor(rgb(0x131417))
 
 @MainActor func content(_ bounds: NSRect) -> NSView {
-    let host = NSHostingView(rootView: Pulse().frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea())
+    let host = NSHostingView(rootView: Pulse().environment(\.accessibilityEnabled, true)
+        .frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea())
     host.safeAreaRegions = []
     return host
 }
