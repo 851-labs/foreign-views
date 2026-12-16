@@ -55,6 +55,16 @@ public extension NativeObject {
     func perform(_ command: Command)
 }
 
+/// A leaf that owns one stable controller. The host manages containment and
+/// outer layout. Children internal to this controller remain app-owned.
+@MainActor public protocol NativeControllerComponent: NativeComponent {
+    var controller: NSViewController { get }
+}
+
+public extension NativeControllerComponent {
+    var view: NSView { controller.view }
+}
+
 public enum NoNativeCommand: Decodable, Sendable {
     public init(from decoder: Decoder) throws { throw NativeModuleError.invalidCommand }
 }
@@ -133,5 +143,6 @@ public extension NativeSwiftComponent {
 /// element tree, transactions and native scheduler are private to the host.
 @MainActor public protocol NativeRegistrar {
     func register<C: NativeComponent>(_ name: String, _ type: C.Type, contract: String?, acceptsChildren: Bool?) throws
+    func registerController<C: NativeControllerComponent>(_ name: String, _ type: C.Type, contract: String?) throws
     func registerSwiftUI<C: NativeSwiftComponent>(_ name: String, _ type: C.Type, contract: String?) throws
 }

@@ -20,6 +20,7 @@ extension NativeContext {
     let state: Any
     let implementation: Implementation
     let acceptsChildren: Bool
+    var isController = false
     var slotNames: [String] = []
     var bindings: NativeBindingBatch?
     typealias Operation = @MainActor (any NativeObject) -> Void
@@ -62,16 +63,29 @@ struct NativeCapability: Encodable {
 
     func register<C: NativeComponent>(_ name: String, _ type: C.Type, contract: String? = nil,
                                       acceptsChildren: Bool? = nil) throws {
+        guard !(C.self is any NativeControllerComponent.Type) else {
+            throw WireError.invalid("use registerController for " + name)
+        }
+        try registerAppKit(name, type, contract: contract, acceptsChildren: acceptsChildren, controller: false)
+    }
+
+    func registerController<C: NativeControllerComponent>(_ name: String, _ type: C.Type, contract: String? = nil) throws {
+        try registerAppKit(name, type, contract: contract, acceptsChildren: false, controller: true)
+    }
+
+    private func registerAppKit<C: NativeComponent>(_ name: String, _ type: C.Type, contract: String?,
+                                                    acceptsChildren: Bool?, controller: Bool) throws {
         if let acceptsChildren, acceptsChildren != C.acceptsChildren {
             throw WireError.invalid("child support differs for " + name)
         }
-        try add(name, "appkit", C.acceptsChildren, contract) { config, data, previous in
+        try add(name, controller ? "controller" : "appkit", C.acceptsChildren, contract) { config, data, previous in
             let options = try JSONDecoder().decode(C.Options.self, from: config)
             try checkNativeValue(options)
             let state = try C.prepare(options, data: data, previous: previous?.state as? C.State)
             let implementation = NativeRecipe.Implementation.appKit(
                 create: { C(context: $0) }, update: { ($0 as! C).update(state) })
             var recipe = NativeRecipe(state: state, implementation: implementation, acceptsChildren: C.acceptsChildren)
+            recipe.isController = controller
             if C.Command.self != NoNativeCommand.self {
                 recipe.prepareCommand = { data in
                     let command = try JSONDecoder().decode(C.Command.self, from: data)

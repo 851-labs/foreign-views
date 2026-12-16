@@ -6,7 +6,7 @@
     "props": { "seed": "integer", "prefix": "string?" },
     "events": { "onReady": "integer" }
   }, {
-    "name": "test.probe-meter@1", "kind": "appkit", "type": "ProbeMeter",
+    "name": "test.probe-meter@2", "kind": "controller", "type": "ProbeMeter",
     "records": {
       "Scale": { "gain": "number", "label": "string?", "ticks": "integer[]" },
       "Request": { "index": "integer", "tags": "string[]?" },

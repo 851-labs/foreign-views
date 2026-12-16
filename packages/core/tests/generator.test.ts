@@ -119,3 +119,16 @@ test("local libraries are explicit build inputs independent of the view interfac
   for (const path of ["", " ", "/Library/test", "~/.local", "https://example.org/Foo", "file:///tmp", "a\nb", "a\\(b)"])
     expect(() => parse([{...product, path}])).toThrow();
 });
+
+test("controller components must own their view and can take typed commands", () => {
+  const config = { ...view, kind:"controller", children:false, commands:{center:"void"} };
+  const parse = (changes = {}) => parseModule({ ...input, views: [{ ...config, ...changes }] });
+  const mod = parse(), swift = generateSwift(mod);
+  expect(swift).toContain('registry.registerController("studio.map@1", MapPanel.self');
+  expect(swift).toContain("MapPanelOptions.Type = MapPanel.Options.self");
+  expect(swift).toContain("MapPanelCommand.Type = MapPanel.Command.self");
+  expect(mod.views[0].contract).not.toBe(parse({kind:"appkit"}).views[0].contract);
+  expect(() => parse({ children: true })).toThrow("owns");
+  expect(() => parse({ slots: ["heading"] })).toThrow();
+  expect(() => parse({ bindings: { zoom: "onPlace" } })).toThrow();
+});

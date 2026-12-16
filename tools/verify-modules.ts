@@ -113,7 +113,7 @@ try {
         assert.equal(commits[1].properties, 0);
         assert.equal(commits[2].commands, 1);
         assert.equal(commits[2].properties, 1);
-        console.log(renderer, "· ⌘G → NSLevelIndicator reported 3, 6, 0, 7 · nested records returned 8.75 dB ·", commits[1].bytes, "bytes");
+        console.log(renderer, "· NSViewController appeared with parent · ⌘G → NSLevelIndicator reported 3, 6, 0, 7 · nested records returned 8.75 dB ·", commits[1].bytes, "bytes");
       });
   }
   const controls = [

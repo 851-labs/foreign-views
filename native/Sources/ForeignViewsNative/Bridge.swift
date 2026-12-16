@@ -50,9 +50,9 @@ private final class Host: NSObject, NSWindowDelegate {
             panel.backgroundColor = NSColor(Color(rgb: background))
         }
         if spec.host == "appkit" {
-            let content = WindowContent()
+            let content = WindowContent(frame: rect)
             mounted.content = content
-            panel.contentView = content
+            panel.contentViewController = content.makeController()
         } else {
             let hosting = NSHostingView(rootView: SceneHost(root: mounted.root, notice: notice))
             hosting.safeAreaRegions = []
@@ -193,6 +193,7 @@ public func uiClose() {
             let host = Host.shared
             Scheduler.shared.stop()
             host.window?.close()
+            host.window?.contentViewController = nil
             host.window?.contentView = nil
             host.window = nil
             host.tree?.dispose()

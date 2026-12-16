@@ -2,7 +2,7 @@ import { defineNativeView, type EventType, type NativeDefinition, type PropType 
 import { createHash } from "node:crypto";
 
 export interface Extension extends NativeDefinition {
-  kind: "appkit" | "swiftui";
+  kind: "appkit" | "controller" | "swiftui";
   type: string;
   contract: string;
 }
@@ -16,7 +16,7 @@ function swiftType(t: PropType | EventType, prefix: string) {
   return (t.includes("[]") ? "[" + name + "]" : name) + (t.endsWith("?") ? "?" : "");
 }
 const reserved = new Set(["ForeignViewsModules", "ForeignViewsNative", "SwiftUI", "AppKit", "Swift", "Foundation",
-  "NativeContext","NativeBindingUpdate","Binding","NativeRegistrar","NativeChildren","NativeComponent","NativeSwiftComponent","ForeignViewsBindings",
+  "NativeContext","NativeBindingUpdate","Binding","NativeRegistrar","NativeChildren","NativeComponent","NativeControllerComponent","NativeSwiftComponent","ForeignViewsBindings",
   "NativeRecord","NativeFieldValue","NativeBudget","Codable","Sendable","Equatable","Encodable","Decodable",
   "String","Int","Double","Bool","Optional","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
 
@@ -76,13 +76,15 @@ export function parseModule(raw: unknown): NativeModule {
     const v = object(item, "view");
     keys(v, ["type","kind","name","props","events","children","binary","slots","commands","bindings","records"]);
     const type = identifier(v.type);
-    if (v.kind !== "appkit" && v.kind !== "swiftui") throw Error("Expected appkit or swiftui for " + type);
+    if (v.kind !== "appkit" && v.kind !== "controller" && v.kind !== "swiftui")
+      throw Error("Expected appkit, controller or swiftui for " + type);
+    if (v.kind === "controller" && v.children) throw Error("A controller owns its native content and cannot take children");
     if ((v.children !== undefined && typeof v.children !== "boolean") ||
         (v.binary !== undefined && typeof v.binary !== "boolean") || (v.kind === "swiftui" && v.binary))
       throw Error("Invalid child or binary options for " + type);
     if (v.bindings !== undefined && v.kind !== "swiftui")
       throw Error("Bindings require a SwiftUI view");
-    if (v.commands !== undefined && v.kind !== "appkit")
+    if (v.commands !== undefined && v.kind === "swiftui")
       throw Error("Commands require a retained AppKit component");
     if (v.slots !== undefined && (v.kind !== "swiftui" || !Array.isArray(v.slots) || v.children !== undefined))
       throw Error("Use either slots or children on a SwiftUI container");
@@ -222,8 +224,8 @@ export function generateSwift(m: NativeModule) {
   }
   lines.push("", "@MainActor public enum ForeignViewsBindings {", "    public static func install(in registry: any NativeRegistrar) throws {");
   for (const {name, type, kind, contract, children, commands} of m.views) {
-    const fn = kind === "swiftui" ? "registerSwiftUI" : "register";
-    if (kind === "appkit") lines.push("        let _: " + type + "Options.Type = " + type + ".Options.self");
+    const fn = kind === "swiftui" ? "registerSwiftUI" : kind === "controller" ? "registerController" : "register";
+    if (kind !== "swiftui") lines.push("        let _: " + type + "Options.Type = " + type + ".Options.self");
     if (commands) lines.push("        let _: " + type + "Command.Type = " + type + ".Command.self");
     lines.push("        try registry." + fn + "(" + JSON.stringify(name) + ", " + type + (kind === "swiftui" ? "Factory" : "") +
       ".self, contract: " + JSON.stringify(contract) + (kind === "appkit" ? ", acceptsChildren: " + !!children : "") + ")");

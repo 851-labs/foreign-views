@@ -26,7 +26,7 @@ export interface NativeDefinition {
 
 export interface NativeCapability {
   name: string;
-  kind: "appkit" | "swiftui";
+  kind: "appkit" | "controller" | "swiftui";
   children: boolean;
   contract?: string;
 }

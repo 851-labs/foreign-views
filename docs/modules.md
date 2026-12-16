@@ -214,6 +214,30 @@ For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViews
 3. Native code answers synchronous layout, drawing and data-source requests. Events queue work for Bun. A context becomes inactive on removal. A removed control cannot dispatch to its replacement.
 4. `dismantle()` should disconnect delegates, cancel tasks and stop any timers. Native object addresses never enter the TypeScript tree.
 
+## Bring an NSViewController
+
+Use `"kind": "controller"` for a leaf that needs AppKit controller lifecycle, its own responder or an existing document viewer. Implement `NativeControllerComponent`. Return the same controller for the life of the component. Implement `loadView()` on the controller or supply its view in the initializer. The generated options, events, binary input and [commands](#native-commands) work exactly as for an AppKit view.
+
+For example, a manifest with type `SearchPanel`, string prop `hint` and no events can use this file.
+
+```swift
+import AppKit
+import ForeignViewsModules
+
+@MainActor final class SearchPanel: NativeControllerComponent {
+    typealias Options = SearchPanelOptions
+    let controller = NSViewController()
+    private let field = NSSearchField()
+
+    init(context: NativeContext) { controller.view = field }
+    func update(_ options: Options) { field.placeholderString = options.hint }
+}
+```
+
+The window or a SwiftUI island adds the child before installing its view. An AppKit stack inherits that owner, even when the controller arrives later. SwiftUI controls the [outer frame of a representable](https://developer.apple.com/documentation/swiftui/nsviewcontrollerrepresentable). Leave the outer layout to the host and manage internal children in the controller. There are no TypeScript child slots on this kind of leaf. A parent may temporarily hide a view. Use appearance callbacks for visible work and `dismantle()` for final cleanup after removal.
+
+The [meter](../packages/core/tests/fixtures/native/ProbeMeter.swift) waits until `viewDidAppear` to invoke a native shortcut. [Tests](../native/Tests/ForeignViewsNativeTests/ControllerTests.swift) exercise insertion, responder order and removal under four host arrangements.
+
 ## Tie an event to a snapshot
 
 When a native data source can outlive a search, send stable item IDs back to TypeScript. Add a required `revision` property of type `integer`. The generated Swift event methods then accept a `revision:` argument. Start at 1 and advance the revision when the set or order of items changes. Call `events.onSelect(id, revision: options.revision)` with the revision of the source the user interacted with. The worker ignores the event if a newer snapshot has replaced it. Omitting the argument uses 0 and skips the comparison.

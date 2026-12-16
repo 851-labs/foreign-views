@@ -238,7 +238,7 @@ final class Tree {
         }
         for (el, _, _) in patches where el.live { el.projection?.update(el) }
         for (el, _, _) in edits where el.live {
-            if el === root { content?.install(root.children.first?.project().view) }
+            if el === root { content?.install(root.children.first?.project(owner: content?.owner).view) }
             else { el.projection?.updateChildren(el) }
         }
         if let menu { menus?.install(menu.spec, for: menu.owner) }

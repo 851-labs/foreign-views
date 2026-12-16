@@ -128,6 +128,8 @@ struct NativeView: View {
                 render(NativeContext(element), NativeChildren(items: element.children.map { child in
                     .init(id: child.id, content: AnyView(NativeView(element: child)))
                 }))
+            } else if element.recipe?.isController == true || element.recipe?.acceptsChildren == true {
+                ControllerIsland(element: element).id(element.id)
             } else {
                 NativeIsland(element: element).id(element.id)
             }

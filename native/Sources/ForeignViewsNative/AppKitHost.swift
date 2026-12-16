@@ -7,6 +7,14 @@ import SwiftUI
 /// created unless a SwiftUI child is actually mounted.
 @MainActor final class WindowContent: NSView {
     private weak var current: NSView?
+    private(set) weak var owner: NSViewController?
+
+    func makeController() -> NSViewController {
+        let result = NSViewController()
+        result.view = self
+        owner = result
+        return result
+    }
 
     #if DEBUG
     private var banner: NSView?
@@ -65,12 +73,37 @@ import SwiftUI
     private var hadLabel = false
     private var hadVisibility = false
 
-    init(_ element: Element, appKitParent: Bool) {
+    // SwiftUI provides the lifetime of an island. The window provides it for
+    // direct AppKit roots. Stacks inherit a weak owner, including later inserts.
+    private(set) var island: NSViewController?
+    private weak var owner: NSViewController?
+    private var childController: NSViewController?
+
+    init(_ element: Element, appKitParent: Bool, owner: NSViewController?) {
         self.appKitParent = appKitParent
+        self.owner = owner
         if case let .appKit(create, _) = element.recipe?.implementation {
             let object = create(NativeContext(element))
             control = object
-            view = object.view
+            if let component = object as? any NativeControllerComponent {
+                let controller = component.controller
+                if !appKitParent {
+                    let root = WindowContent()
+                    island = root.makeController()
+                    self.owner = island
+                }
+                childController = controller
+                self.owner?.addChild(controller)
+                view = controller.view
+            } else {
+                view = object.view
+                if !appKitParent && element.recipe?.acceptsChildren == true {
+                    let container = NSViewController()
+                    container.view = view
+                    island = container
+                    self.owner = container
+                }
+            }
         } else if element.kind == .metal {
             let driver = MetalSurface.Driver()
             let surface = Canvas(frame: .zero, device: MTLCreateSystemDefaultDevice())
@@ -88,6 +121,7 @@ import SwiftUI
         }
         update(element)
         updateChildren(element)
+        if let host = island?.view as? WindowContent { host.install(view) }
     }
 
     func update(_ element: Element) {
@@ -137,7 +171,7 @@ import SwiftUI
 
     func updateChildren(_ element: Element) {
         guard let control, element.recipe?.acceptsChildren == true else { return }
-        control.setChildren(element.children.map { $0.project().view })
+        control.setChildren(element.children.map { $0.project(owner: owner).view })
     }
 
     func dispose() {
@@ -146,15 +180,20 @@ import SwiftUI
             surface.input = nil
             surface.delegate = nil
         }
+        if let childController {
+            childController.view.removeFromSuperview()
+            childController.removeFromParent()
+            self.childController = nil
+        }
         control?.dismantle()
         NSLayoutConstraint.deactivate(constraints)
     }
 }
 
 extension Element {
-    func project(appKitParent: Bool = true) -> Projection {
+    func project(appKitParent: Bool = true, owner: NSViewController? = nil) -> Projection {
         if let projection { return projection }
-        let result = Projection(self, appKitParent: appKitParent)
+        let result = Projection(self, appKitParent: appKitParent, owner: owner)
         projection = result
         if let pending = pendingCommands, let control = result.control {
             pendingCommands = nil
@@ -170,6 +209,17 @@ extension Element {
         projection = nil
         recipe = nil
     }
+}
+
+/// Even a stack created empty needs a parent for future controller inserts.
+/// SwiftUI controls the outer frame and the tree owns each retained component.
+struct ControllerIsland: NSViewControllerRepresentable {
+    let element: Element
+    func makeNSViewController(context: Context) -> NSViewController {
+        if element.live, let owner = element.project(appKitParent: false).island { return owner }
+        return WindowContent().makeController()
+    }
+    func updateNSViewController(_ controller: NSViewController, context: Context) {}
 }
 
 struct NativeIsland: NSViewRepresentable {

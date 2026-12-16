@@ -1,23 +1,36 @@
 import ForeignViewsModules
 import AppKit
 
-@MainActor final class ProbeMeter: NativeComponent {
+@MainActor final class ProbeMeter: NativeControllerComponent {
+    private final class Panel: NSViewController {
+        var appeared: (() -> Void)?
+        override func viewDidAppear() {
+            super.viewDidAppear()
+            if parent != nil && view.window != nil { appeared?() }
+        }
+    }
+    private let panel = Panel()
+    var controller: NSViewController { panel }
     typealias Options = ProbeMeterOptions
     typealias Command = ProbeMeterCommand
     private let meter = NSLevelIndicator()
     private let events: ProbeMeterEvents
     private var ready = false
     private var scales: [ProbeMeterScale] = []
-    var view: NSView { meter }
 
     init(context: NativeContext) {
         events = ProbeMeterEvents(context: context)
         meter.levelIndicatorStyle = .continuousCapacity
+        panel.view = meter
+        panel.appeared = { [weak self] in self?.becameVisible() }
     }
 
     func update(_ options: Options) {
         scales = options.scales
         meter.maxValue = Double(options.limit)
+    }
+
+    private func becameVisible() {
         if !ready {
             ready = true
             events.onReady()
