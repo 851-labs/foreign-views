@@ -3,7 +3,7 @@
 import AppKit
 
 enum Mark: String {
-    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay
+    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform
 }
 
 func color(_ rgb: Int, _ alpha: CGFloat = 1) -> CGColor {
@@ -229,6 +229,23 @@ func draw(_ g: CGContext, _ mark: Mark) {
     case .siri: siri(g)
     case .pulse, .pulseSolid: pulse(g,solid:mark == .pulseSolid)
     case .inspector: inspector(g)
+    case .waveform:
+        wash(g, [0x202a50, 0x0b0d1b, 0x211735], from: a, to: b)
+        halo(g, CGPoint(x: 320, y: 670), 385, 0x00cfff, 0.28)
+        halo(g, CGPoint(x: 700, y: 350), 380, 0x9e42ff, 0.4)
+        let colors = [0x62fff6, 0x4bdaff, 0x6c9fff, 0xad88ff, 0xf29aff]
+        for (index, rgb) in colors.enumerated() {
+            let path = CGMutablePath()
+            let phase = CGFloat(index - 2) * 0.43
+            for step in 0...200 {
+                let t = CGFloat(step) / 200
+                let wave = sin(3 * .pi * (t - 0.5) + phase)
+                let point = CGPoint(x: 180 + t * 664, y: 512 - 273 * sin(.pi * t) * wave)
+                if step == 0 { path.move(to: point) } else { path.addLine(to: point) }
+            }
+            stroke(g, path, width: 52, tint: color(rgb, 0.12))
+            stroke(g, path, width: 26, tint: color(rgb))
+        }
     case .lumen:
         wash(g,[0x331149,0x130f28,0x300a28],from:a,to:b)
         for i in 0...34 {

@@ -40,10 +40,10 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
-- [x] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points**. Use the [scoped packages](README.md#how-the-packages-fit-together) directly. [Waveform](examples/Waveform.tsx) now runs as React TSX with `bun run hybrid`.
+- [x] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points**. Use the [scoped packages](README.md#how-the-packages-fit-together) directly. [Waveform](apps/waveform/App.tsx) uses the React adapter directly.
 - [x] <a name="fv-09"></a>**FV-09 · Colocate package and app tests**. Each suite runs independently. [Shared integration tests](tests/integration) and [helpers](tests/helpers) stay at the root. See [test commands](README.md#verify-and-package).
 - [x] [Shared core and binary updates](docs/architecture.md) with React and Solid adapters, event-driven scheduling and a SwiftUI host.
 - [x] [Pulse in both renderers](docs/comparison.md) with parity tests and a comparison benchmark.
-- [x] [Direct text bindings](docs/bindings.md), [native animations and Metal interactions](docs/metal.md), and [hybrid SwiftUI and WebKit views](examples/Waveform.tsx).
+- [x] [Direct text bindings](docs/bindings.md), [native animations and Metal interactions](docs/metal.md), and [hybrid SwiftUI and WebKit views](apps/waveform/App.tsx).
 - [x] [Hot reload with opt-in state restoration](docs/session.md) and a [live Inspector](docs/inspector.md).
-- [x] [Mail, Siri, Lumen, Relay, Pulse and Inspector demos](README.md#try-the-apps), [SDK guides](docs/sdk.md) and [standalone app builds](README.md#verify-and-package).
+- [x] [Mail, Siri, Lumen, Relay, Pulse, Waveform and Inspector demos](README.md#try-the-apps), [SDK guides](docs/sdk.md) and [standalone app builds](README.md#verify-and-package).

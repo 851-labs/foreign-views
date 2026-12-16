@@ -6,7 +6,7 @@ Foreign Views has two framework adapters and a shared host. [React](../packages/
 
 1. A SwiftUI button emits its node ID and an event ID. The [native scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) copies any borrowed text and appends the event to a queue on the main thread.
 2. The first pending event wakes the JavaScript worker. The worker calls `ui_step` to take a batch of events. Its FFI callback copies borrowed strings into JavaScript. The framework dispatches handlers after the native call returns, so it never reenters a Swift control setter.
-3. The current `onPress` updates [React state](../examples/Counter.tsx) or a [Solid signal](../examples/SolidCounter.tsx). React reconciles the affected view tree. Solid reevaluates the expressions that read the signal.
+3. The current `onPress` updates [React state](sdk.md#react-counter) or a [Solid signal](sdk.md#solid-counter). React reconciles the affected view tree. Solid reevaluates the expressions that read the signal.
 4. [The shared host tree](../packages/core/tree.ts) tracks native instances by numeric ID. At flush time [the writer](../packages/core/wire.ts) packs changed properties and child ranges. Changing a JavaScript closure alone sends zero bytes.
 5. The worker calls `ui_apply`. The [Swift reader](../native/Sources/ForeignViewsNative/Packet.swift) validates the packet and stages its changes before updating observable [elements](../native/Sources/ForeignViewsNative/Model.swift) on the main thread. The [SwiftUI renderer](../native/Sources/ForeignViewsNative/Renderer.swift) updates the label.
 

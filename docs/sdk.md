@@ -10,7 +10,11 @@ Use `open docs/index.html` from the repo root for the searchable, offline versio
 
 ## Run the same counter
 
-Run `bun run dev examples/Counter.tsx` for [React](../examples/Counter.tsx), or `bun run dev --solid examples/SolidCounter.tsx` for [Solid](../examples/SolidCounter.tsx). Both render a real SwiftUI button. Each entry exports `windowOptions` and a default component.
+Both versions render a SwiftUI button. Choose a renderer, save its snippet in the repository root and run the command below it. The development runner reads `windowOptions` and renders the default component.
+
+### React counter
+
+Save as `Counter.tsx`.
 
 ```tsx
 import { useState } from "react";
@@ -29,7 +33,13 @@ export default function Counter() {
 }
 ```
 
-The Solid version reads a signal with `count()`. The development runner recognizes the `solid-js` and `@foreign-views/solid` JSX import pragmas, the `pulse-solid` target, or an explicit `--solid` flag. Its compiler transforms native JSX and selects Solid’s client runtime. Use uppercase host components.
+```sh
+bun run dev Counter.tsx
+```
+
+### Solid counter
+
+Save as `SolidCounter.tsx`. The Solid version reads a signal with `count()`. The development runner recognizes the `solid-js` and `@foreign-views/solid` JSX import pragmas, the `pulse-solid` target, or an explicit `--solid` flag. Its compiler transforms native JSX and selects Solid’s client runtime. Use uppercase host components.
 
 ```tsx
 /** @jsxImportSource @foreign-views/solid */
@@ -49,6 +59,10 @@ export default function Counter() {
 }
 ```
 
+```sh
+bun run dev --solid SolidCounter.tsx
+```
+
 Click the button, edit its text, and save. Compatible edits preserve hook or signal state. Restart after changing the window options, the SDK, or the native package. For a larger side-by-side example, run `bun run dev pulse` and `bun run dev pulse-solid` in separate terminals. [Pulse](pulse.md) shares one score and implements the same interactions using hooks or a Solid store.
 
 ### Preserve selected state during a development remount
@@ -62,7 +76,7 @@ The first argument uniquely identifies the mounted value, the second sets its in
 Call `launch` from `@foreign-views/core` once for standalone entry points. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
 
 - [React](../apps/pulse/main.ts) takes `runApp(windowOptions, createElement(App))`.
-- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("examples/SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
+- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
 - Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The current host supports one window per process. Closing it unmounts the root and ends the app.
 
 Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
@@ -150,7 +164,7 @@ SwiftUI reports the visible range. The renderer mounts a slice with extra rows o
 
 ## Interactive web views
 
-`bun run hybrid` opens [Waveform](../examples/Waveform.tsx). SwiftUI renders the controls, React holds the cycle count and harmonic setting, and WebKit draws the SVG that Bun generates. The chart runs with page scripts disabled.
+Run `bun run dev waveform` to edit [Waveform](../apps/waveform/App.tsx) or `bun run waveform` to build and open its standalone app. SwiftUI renders the controls, React holds the cycle count and harmonic setting, and WebKit draws the SVG that Bun generates. The chart runs with page scripts disabled.
 
 `WebView` embeds one local `WKWebView` in SwiftUI. Static markup is the default. Set `interactive` for trusted inline scripts. A string `payload` arrives as the detail of a `foreignViews` event. Send a string back using the page’s message handler.
 

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { mount } from "../../tests/helpers/harness";
-import Waveform from "../Waveform";
+import { mount } from "../../../tests/helpers/harness";
+import Waveform from "../App";
 
 test("native controls update just the hybrid chart and its label", () => {
   const app = mount(<Waveform />);

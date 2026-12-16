@@ -3,6 +3,7 @@ export const targets = {
   "pulse-solid": "Pulse Solid",
   lumen: "Lumen",
   relay: "Relay",
+  waveform: "Waveform",
   inspector: "Foreign Views Inspector",
   mail: "Mail Demo",
   siri: "Siri Demo",

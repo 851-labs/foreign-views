@@ -32,9 +32,10 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 | [Siri Demo](apps/siri/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
 | [Lumen](apps/lumen/App.tsx) | `bun run lumen` | Pause with Space, drag the Metal artwork, edit its WebKit curve and export a PNG with ⇧⌘S. |
 | [Relay](apps/relay/App.tsx) | `bun run relay` | Rotate the globe, sort the synthetic catalog or enable **10K** and **Burst** to mount every matching row. |
+| [Waveform](apps/waveform/App.tsx) | `bun run waveform` | Toggle harmonics or change the number of cycles to redraw the SVG chart. |
 | [Inspector](apps/inspector/App.tsx) | `bun run inspector` | Connect to a development window, expand a view, inspect a property and follow its changes. |
 
-Mail and Siri are offline UI studies with mock data. They never access your accounts, send messages, record audio, contact an AI service or change the calendar. Lumen and Relay use WebKit for specific interactive graphics. The other demos run entirely through native views.
+Mail and Siri are offline UI studies with mock data. They never access your accounts, send messages, record audio, contact an AI service or change the calendar. Lumen, Relay and Waveform use WebKit for individual graphics. The surrounding controls are native.
 
 | Mail Demo | Siri Demo |
 | --- | --- |
@@ -47,13 +48,11 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 ## How the packages fit together
 
 - [`@foreign-views/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
-- [`@foreign-views/react`](packages/react) uses the React reconciler. Start with [Counter.tsx](examples/Counter.tsx) and `bun run dev examples/Counter.tsx`.
-- [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. Try [SolidCounter.tsx](examples/SolidCounter.tsx) with `bun run dev examples/SolidCounter.tsx`.
+- [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).
+- [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
 - [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
 Import the scoped packages directly. Bun resolves them through local workspaces. Each process hosts one window.
-
-Run `bun run hybrid` to open [Waveform](examples/Waveform.tsx). Its native toggle and buttons update an SVG chart in a single WebKit view.
 
 ## Develop and inspect
 
@@ -69,20 +68,20 @@ Open `docs/index.html` for searchable offline documentation. See the [performanc
 
 ## Verify and package
 
-Packages, apps and examples keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. [Test helpers](tests/helpers) support multiple suites.
+Packages and apps keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. [Test helpers](tests/helpers) support multiple suites.
 
 | Command | What it does |
 | --- | --- |
-| `bun run test` | Run all Bun tests across packages, apps, examples and integrations. |
+| `bun run test` | Run all Bun tests across packages, apps and integrations. |
 | `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
 | `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
-| `bun run build:all` | Build all seven standalone apps in the checkout. |
-| `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and launch each app outside the repo. |
+| `bun run build:all` | Build all eight standalone apps in the checkout. |
+| `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |
 
-Standalone apps bundle Bun, dependencies and the Swift library. They use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
+Standalone apps include Bun, dependencies, the Swift library and the Foreign Views license. They use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
 
 ## License
 

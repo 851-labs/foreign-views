@@ -6,7 +6,7 @@ For an ordinary counter, React state or a Solid signal is usually enough. A dire
 
 ## A React example
 
-Save this file as `examples/Meter.tsx` and run `bun run dev examples/Meter.tsx`.
+Save this file as `Meter.tsx` in the repository root and run `bun run dev Meter.tsx`.
 
 ```tsx
 import { useMemo } from "react";

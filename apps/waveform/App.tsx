@@ -5,7 +5,7 @@ export const windowOptions = {
   title: "Waveform", width: 548, height: 396, appearance: "dark",
 } satisfies WindowOptions;
 
-// This is the only web content in the example. Bun calculates the path and
+// This is the only web content in the app. Bun calculates the path and
 // WebKit renders a local SVG. No JavaScript runs inside the page.
 function chart(cycles: number, harmonics: boolean) {
   const lines = Array.from({ length: 15 }, (_, line) => {

@@ -1,6 +1,6 @@
 # Keep a draft through a development remount
 
-Run `bun run dev` with a React or Solid entry. Compatible edits already preserve framework state. When an edit changes React’s hook order or replaces a Solid component owner, opt in to restoring individual data values.
+Save either snippet in the repository root and run it with `bun run dev`. Compatible edits already preserve framework state. When an edit changes React’s hook order or replaces a Solid component owner, opt in to restoring individual data values.
 
 ## React
 
@@ -15,7 +15,7 @@ export default function Draft() {
 export const windowOptions = { title: "Draft", width: 420, height: 220 };
 ```
 
-Save as `examples/Draft.tsx` and run `bun run dev examples/Draft.tsx`. Type a sentence. Import `useState` from React, insert `useState(0)` above the draft hook and save. React remounts the component, and the marked body comes back. Change the last argument from `1` to `2` and save again to start with an empty body.
+Save as `Draft.tsx` and run `bun run dev Draft.tsx`. Type a sentence. Import `useState` from React, insert `useState(0)` above the draft hook and save. React remounts the component, and the marked body comes back. Change the last argument from `1` to `2` and save again to start with an empty body.
 
 ## Solid
 
@@ -31,7 +31,7 @@ export default function Draft() {
 export const windowOptions = { title: "Draft", width: 420, height: 220 };
 ```
 
-Save as `examples/SolidDraft.tsx`, run `bun run dev examples/SolidDraft.tsx`, and type a sentence. Rename the function and save. The new owner restores the draft under the same key and version.
+Save as `SolidDraft.tsx`, run `bun run dev SolidDraft.tsx`, and type a sentence. Rename the function and save. The new owner restores the draft under the same key and version.
 
 ## Lifetime and resets
 
