@@ -4,9 +4,17 @@ import ForeignViewsNative
 /// Entry point for a local .app built with --jsc. A SwiftUI panel never
 /// instantiates this delegate or acquires access to application menus.
 @MainActor package enum Standalone {
-    package static func run() {
+    // An executable may take the same bounded commit log as the CLI
+    // without routing it through stdout. The sink runs on the script queue.
+    package static func run(trace: (@Sendable (String) -> Void)? = nil) {
         let app = NSApplication.shared
         let delegate = WindowDelegate()
+        delegate.trace = trace
+        if trace == nil, !(ProcessInfo.processInfo.environment["FOREIGN_VIEWS_TRACE"] ?? "").isEmpty {
+            delegate.trace = { record in
+                FileHandle.standardOutput.write(Data(("commit " + record + "\n").utf8))
+            }
+        }
         app.setActivationPolicy(.regular)
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }
@@ -14,6 +22,7 @@ import ForeignViewsNative
 }
 
 @MainActor private final class WindowDelegate: NSObject, NSApplicationDelegate, NSWindowDelegate {
+    var trace: (@Sendable (String) -> Void)?
     private var worker: ScriptWorker?
     private var surface: EmbeddedSurface?
     private var window: NSWindow?
@@ -40,8 +49,7 @@ import ForeignViewsNative
             }
             let hooks = ScriptWorker.WindowHooks(open: { [weak self] json in
                 self?.open(json) ?? "Application closed"
-            }, close: { [weak self] in self?.quit() },
-               trace: !(ProcessInfo.processInfo.environment["FOREIGN_VIEWS_TRACE"] ?? "").isEmpty)
+            }, close: { [weak self] in self?.quit() }, trace: trace)
             let runtime = ScriptWorker(window: hooks, accept: { [weak self] data in
                 guard let self, let surface, window != nil else { return "No active window" }
                 do { try surface.apply(data); return "" }

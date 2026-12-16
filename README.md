@@ -145,8 +145,8 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |
-| `bun run bench:pulse` and `bun run bench:pulse:frames` | Drive [matching Pulse windows](docs/window-benchmarks.md#pulse) in handwritten SwiftUI, React and Solid. |
-| `bun run bench:launch` | Compare [six matching release windows](docs/window-benchmarks.md), their glyphs and their memory use. Use `--smoke` for a quick check. |
+| `bun run bench:pulse` and `bun run bench:pulse:frames` | Drive [matching Pulse windows](docs/window-benchmarks.md#pulse) in handwritten SwiftUI, React and Solid. Include both runtimes with `--jsc`. |
+| `bun run bench:launch` | Compare [six matching release windows](docs/window-benchmarks.md), their glyphs and their memory use. Add `--jsc` for four more windows. Use `--smoke` for a quick check. |
 | `bun run bench:embedded` | Compare the [same control](docs/embedded.md#compare-the-hosts) in two release apps. Use `bench:embedded:frames` for the first visible change in each app’s own window. |
 | `bun run bench:paging` | Compare the native table’s full snapshot with on-demand reads at 100,000 and 1,000,000 rows. |
 | `bun run bench:edits` | Measure [keyed table updates](docs/appkit.md#edit-by-key) at 100 to 100,000 rows. |

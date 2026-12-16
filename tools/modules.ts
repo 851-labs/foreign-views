@@ -129,11 +129,13 @@ export async function buildModules(app: string, configuration: "debug" | "releas
 
 /** The Swift executable links the same generated module registry as the
  * Bun library. Plain apps with no custom modules share one cached host. */
-export async function buildWindowHost(app: string, main?: URL) {
-  return buildHost(await bindings(app, true), "release", true, main);
+export async function buildWindowHost(app: string, main?: URL, accessibilityTesting = false) {
+  if (accessibilityTesting && !main) throw Error("Test builds require a separate observer executable");
+  return buildHost(await bindings(app, true), "release", true, main, accessibilityTesting);
 }
 
-async function buildHost(sources: Source[], configuration: "debug" | "release", jsc: boolean, main?: URL) {
+async function buildHost(sources: Source[], configuration: "debug" | "release", jsc: boolean,
+    main?: URL, accessibilityTesting = false) {
   const names = sources.map(s => s.definition.module);
   const files = new Map<string, string>();
   files.set("Package.swift", packageSource(names, sources.flatMap(s => s.links), jsc));
@@ -156,7 +158,8 @@ async function buildHost(sources: Source[], configuration: "debug" | "release", 
     files.set(join(target, "Bindings.swift"), generateSwift(definition));
     for (const file of definition.sources) files.set(join(target, file), await readFile(join(dir,file), "utf8"));
   }
-  const hash = createHash("sha256").update(JSON.stringify([...files])).digest("hex").slice(0,24);
+  const flags = accessibilityTesting ? ["-Xswiftc","-DFOREIGN_VIEWS_ACCESSIBILITY_TESTING"] : [];
+  const hash = createHash("sha256").update(flags.join(" ")).update(JSON.stringify([...files])).digest("hex").slice(0,24);
   const stage = resolve(root, ".build/modules", hash);
   for (const [file, text] of files) {
     const output = join(stage, file);
@@ -166,7 +169,7 @@ async function buildHost(sources: Source[], configuration: "debug" | "release", 
     await writeFile(temporary, text);
     await rename(temporary, output);
   }
-  await $`swift build --package-path ${stage} -c ${configuration}`;
+  await $`swift build --package-path ${stage} -c ${configuration} ${flags}`;
   return resolve(stage, ".build", configuration, jsc ? "ForeignViewsWindow" : "libForeignViewsNative.dylib");
 }
 

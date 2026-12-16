@@ -10,7 +10,7 @@ final class ScriptWorker: @unchecked Sendable {
     struct WindowHooks: Sendable {
         let open: @MainActor @Sendable (String) -> String
         let close: @MainActor @Sendable () -> Void
-        let trace: Bool
+        let trace: (@Sendable (String) -> Void)?
     }
     private let window: WindowHooks?
     private var opened = false
@@ -164,10 +164,8 @@ final class ScriptWorker: @unchecked Sendable {
             }
             set("open", open)
             set("close", close)
-            if window.trace {
-                let trace: @convention(block) (String) -> Void = { stats in
-                    FileHandle.standardOutput.write(Data(("commit " + String(stats.prefix(4096)) + "\n").utf8))
-                }
+            if let receive = window.trace {
+                let trace: @convention(block) (String) -> Void = { receive(String($0.prefix(4096))) }
                 set("trace", trace)
             }
         }

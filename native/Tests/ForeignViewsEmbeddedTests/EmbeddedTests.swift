@@ -2,6 +2,7 @@ import AppKit
 import Combine
 import ForeignViewsModules
 import Foundation
+import os
 import SwiftUI
 import Testing
 @testable import ForeignViewsNative
@@ -253,7 +254,7 @@ private enum EchoService: NativeService {
     defer { try? FileManager.default.removeItem(at: file) }
     var log = [String]()
     let hooks = ScriptWorker.WindowHooks(open: { log.append($0); return "" },
-        close: { log.append("close") }, trace: false)
+        close: { log.append("close") }, trace: nil)
     let worker = ScriptWorker(window: hooks, accept: { packet in
         log.append("end \(packet.count)")
         return ""
@@ -280,11 +281,31 @@ private enum EchoService: NativeService {
     #expect(session.problem == nil)
 }
 
+@MainActor @Test func standaloneTraceUsesAnOptInBoundedSink() async throws {
+    let file = try script("""
+        __foreignHost.open("trace");
+        __foreignHost.trace('{"bytes":123}');
+        __foreignHost.trace("x".repeat(8192));
+        globalThis.__foreignPanel = { dispose() { __foreignHost.trace("disposed") } };
+        """)
+    defer { try? FileManager.default.removeItem(at: file) }
+    let messages = OSAllocatedUnfairLock(initialState: [String]())
+    let hooks = ScriptWorker.WindowHooks(open: { _ in "" }, close: {},
+        trace: { text in messages.withLock { $0.append(text) } })
+    var done = false
+    let worker = ScriptWorker(window: hooks, accept: { _ in "" }, output: { _ in },
+                              failure: { Issue.record("\($0)") })
+    worker.start(url: file, version: 1, capabilities: "[]", input: "")
+    worker.close { done = true }
+    try await until { done }
+    #expect(messages.withLock { $0 } == [#"{"bytes":123}"#, String(repeating: "x", count: 4096), "disposed"])
+}
+
 @MainActor @Test func standaloneRejectsPanelOnlyProgramsAndBadOptions() async throws {
     let file = try script("globalThis.__foreignPanel = { dispose() {} };")
     defer { try? FileManager.default.removeItem(at: file) }
     var issue: String?
-    let hooks = ScriptWorker.WindowHooks(open: { _ in "" }, close: {}, trace: false)
+    let hooks = ScriptWorker.WindowHooks(open: { _ in "" }, close: {}, trace: nil)
     let worker = ScriptWorker(window: hooks, accept: { _ in "" }, output: { _ in }, failure: { issue = $0 })
     defer { worker.close() }
     worker.start(url: file, version: 1, capabilities: "[]", input: "")

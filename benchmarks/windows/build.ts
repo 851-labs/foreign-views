@@ -96,7 +96,7 @@ export async function withApps<P extends Programs>(project:string,programs:P,
         const kind = program === "AppKit" ? ["-D","APPKIT"] : [];
         await $`xcrun --sdk macosx swiftc ${flags} -module-name WindowReference ${kind} ${files} -o ${executable}`;
       } else if (program.jsc) {
-        jsHost ??= await buildWindowHost(project,new URL("./ObserverMain.swift",import.meta.url));
+        jsHost ??= await buildWindowHost(project,new URL("./ObserverMain.swift",import.meta.url),options.accessibility);
         const script = await bundleWindow(join(project,program.entry),!!program.solid);
         await stageWindow(jsHost,executable,contents,script);
         scriptHash = await digest(resource("Main.js"));

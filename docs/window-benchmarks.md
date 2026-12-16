@@ -64,9 +64,15 @@ The first launch of each newly built app was substantially slower. Its text samp
 
 The two JSX entries run the apps’ [React](../apps/pulse/App.tsx) and [Solid](../apps/pulse-solid/App.tsx) sources. The [handwritten reference](../benchmarks/pulse/Reference.swift) uses SwiftUI state, the same score, matched colors and dimensions, a native slider, the same shortcuts and the same animation targets. All three display the 826 × 446 point window on the same screen. The Swift version uses a main-run-loop Timer for playback. Each Bun version uses its worker timer.
 
+### Compare Pulse on two runtimes
+
+Add `--jsc` to both Pulse commands to include the [React](../benchmarks/pulse/jsc-react.ts) and [Solid](../benchmarks/pulse/jsc-solid.ts) variants under JavaScriptCore. Each pass takes about 21 minutes and writes `.build/bench/pulse-jsc-cpu.json` or `.build/bench/pulse-jsc-frames.json`. The five variants rotate through all launch positions. This gives 25 launches and 5,050 measured edits per pass. A smoke run uses five launches and 30 edits.
+
+All four TypeScript apps use the same Pulse components and the same update protocol. Under Bun the observer gets numbers via FFI. Under JavaScriptCore a [test executable](../benchmarks/windows/ObserverMain.swift) receives a bounded JSON record on the script queue. It timestamps the record before decoding it. Constructing that record counts toward write latency. Decoding it can contribute to process CPU. Neither operation counts toward the native submission timer. Use the visual and resource comparisons to compare whole apps. A write-time difference can include the observation method.
+
 ### A trial
 
-Each app enables the accessibility environment on its own SwiftUI root. The benchmark builds the Foreign Views host with `FOREIGN_VIEWS_ACCESSIBILITY_TESTING` in a separate SwiftPM scratch directory. This leaves normal builds and system settings alone. The [driver](../benchmarks/pulse/Measure.swift) finds the [real buttons and slider](../benchmarks/pulse/Commit.swift) once and invokes their in-process accessibility actions. It waits at least 190 ms after each edit for animation and 550 ms after setting the slider. Three rounds put each app first once.
+Each app enables the accessibility environment on its own SwiftUI root. The benchmark builds the Foreign Views host with `FOREIGN_VIEWS_ACCESSIBILITY_TESTING` in a separate SwiftPM scratch directory. This leaves normal builds and system settings alone. The [driver](../benchmarks/pulse/Measure.swift) finds the [real buttons and slider](../benchmarks/pulse/Commit.swift) once and invokes their in-process accessibility actions. It waits at least 190 ms after each edit for animation and 550 ms after setting the slider. Three rounds (five with `--jsc`) put each app first once.
 
 Early trials with locally synthesized mouse events occasionally failed to produce a button action, even in a key window. Those trials failed validation. The accessibility protocol avoids the synthetic event queue and measures from the action call, excluding pointer hit testing and gesture recognition.
 
@@ -74,11 +80,11 @@ Early trials with locally synthesized mouse events occasionally failed to produc
 2. Shift the pattern 101 times. Reset the score again.
 3. Set the slider to 120 BPM. Play for just over six seconds, targeting 48 ticks at 125 ms. Pause, let the animation finish and check for another second with no updates.
 
-The first edit of each kind is separate from the following 100 per trial. The first shift occurs after the pad workload. For subsequent inputs the summary pools all 300 observations per action and implementation. A failed assertion stops the run and preserves completed trials. Retain the JSON to compare machines or commits.
+The first edit of each kind is separate from the following 100 per trial. The first shift occurs after the pad workload. For subsequent inputs the summary pools all 300 observations per action and implementation (500 with `--jsc`). A failed assertion stops the run and preserves completed trials. Retain the JSON to compare machines or commits.
 
 ### Where the clocks stop
 
-- **Write** starts just before invoking the control. Swift reports after assigning state. The two TypeScript implementations [report](../benchmarks/pulse/record.ts) after the synchronous Swift model update returns. These are distinct milestones. Both precede the complete redraw. Only the TypeScript apps report packet bytes, changed properties and encoding and native submission times.
+- **Write** starts just before invoking the control. Swift reports after assigning state. The TypeScript implementations [report](../benchmarks/pulse/record.ts) after the synchronous Swift model update returns. These are distinct milestones. Both precede the complete redraw. Only the TypeScript apps report packet bytes, changed properties and encoding and native submission times.
 - **Main CPU** covers CPU time on the main thread across the edit and wait interval, including layout and animation. The raw interval records any wakeup delay. **Playing CPU** and **idle CPU** cover the entire process as a percentage of one logical core. Use the uncaptured run for resource comparisons.
 - **Motion** uses the first sampled frame where every changed pad has moved at least 10/255 of the way toward its new color. **Matched** requires all 64 within 20/255 of the expected state. [The sampler](../benchmarks/pulse/Frames.swift) projects four pixels per pad onto the dark-to-lit color ramp. It checks the selected step separately. During playback it checks that the score stays unchanged and records every new cursor position.
 - **Display time** is the window server’s timestamp on a complete app-window sample. The interval starts at dispatch, so hardware input delay and physical scan-out are outside the test. A gap in a static view does not imply a dropped frame. The playback summary counts unobserved steps and step intervals longer than 1.5 times the intended period. Treat differences of less than one sample interval as unresolved.

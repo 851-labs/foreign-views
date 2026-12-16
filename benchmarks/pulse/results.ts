@@ -3,7 +3,7 @@ import { editPattern, initialPattern, stepDuration, windowSize } from "../../app
 import type { Usage, WindowInfo } from "../windows/build";
 import { distribution } from "../windows/stats";
 
-export type Host = "SwiftUI" | "React" | "Solid";
+export type Host = "SwiftUI" | "React" | "Solid" | "JSCReact" | "JSCSolid";
 type Commit = {
   at:number; bytes?:number; commands?:number; nodes?:number; properties?:number;
   encodeMs?:number; nativeMs?:number;

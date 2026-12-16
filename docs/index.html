@@ -1349,10 +1349,10 @@ console.log(sizes);</code></pre>
         <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
         <h2 id="live-metrics">Measure a live Mac window</h2>
         <pre><code>bun run bench:launch --jsc --smoke
-bun run bench:pulse --smoke
-bun run bench:pulse:frames --smoke</code></pre>
+bun run bench:pulse --jsc --smoke
+bun run bench:pulse:frames --jsc --smoke</code></pre>
         <p>The first command builds ten variants of the same label. Compare plain AppKit and SwiftUI with the equivalent TypeScript views, then switch between Bun and JavaScriptCore. The runner measures app launch, the first plausible text, a stable glyph match and memory usage. Capture setup is included in the pixel timings.</p>
-        <p>Pulse compares a handwritten SwiftUI screen with React and Solid. One pass measures main-thread CPU during pad edits. The other samples just the benchmark window to check when a changed pad or cursor first appears. A model write and a visible change are separate events.</p>
+        <p>Pulse compares a handwritten SwiftUI screen with React and Solid on both runtimes. One pass measures main-thread CPU during pad edits. The other samples just the benchmark window to check when a changed pad or cursor first appears. A model write and a visible change are separate events.</p>
         <p>Use an active display and leave the machine free of other builds. The short runs check behavior. Omit <code>--smoke</code> for repeated trials and distributions under <code>.build/bench/</code>. These tests bring many windows to the front.</p>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/window-benchmarks.md">Window results and timing boundaries</a></p>
         <h2 id="native-metrics">Native table measurements</h2>

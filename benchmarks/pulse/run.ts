@@ -3,7 +3,13 @@ import { environment, launch, withApps } from "../windows/build";
 import { order } from "../windows/stats";
 import { packetSequence, summarize, validate, type Host, type Result, type Trial } from "./results";
 
-const programs = { SwiftUI:"SwiftUI", React:{entry:"react.ts"}, Solid:{entry:"solid.ts",solid:true} } as const;
+const jsc = process.argv.includes("--jsc");
+const programs = {
+  SwiftUI:"SwiftUI", React:{entry:"react.ts"}, Solid:{entry:"solid.ts",solid:true},
+  ...(jsc && {
+    JSCReact:{entry:"jsc-react.ts",jsc:true}, JSCSolid:{entry:"jsc-solid.ts",solid:true,jsc:true},
+  }),
+} as const;
 const variants = Object.keys(programs) as Host[];
 const env = await environment([
   ...["run.ts","results.ts","record.ts","react.ts","solid.ts","Commit.swift","Frames.swift","Measure.swift",
@@ -12,21 +18,28 @@ const env = await environment([
   "native/Sources/ForeignViewsNative/Scheduler.swift", "native/Sources/ForeignViewsNative/Effects.swift",
   "native/Sources/ForeignViewsNative/Bridge.swift", "native/Sources/ForeignViewsNative/WindowPresentation.swift",
   "packages/core/clock.ts", "packages/core/interval.ts",
+  ...(jsc ? [
+    "benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
+    "benchmarks/pulse/jsc-react.ts","benchmarks/pulse/jsc-solid.ts",
+    "native/Sources/ForeignViewsEmbedded/Standalone.swift","native/Sources/ForeignViewsEmbedded/ScriptWorker.swift",
+    "packages/core/embedded/connect.ts","packages/core/embedded/window.ts",
+  ] : []),
   "apps/pulse/model.ts","apps/pulse/App.tsx","apps/pulse-solid/App.tsx",
 ]);
 const smoke = process.argv.includes("--smoke");
 const frames = process.argv.includes("--frames");
-const rounds = smoke ? 1 : 3;
+const rounds = smoke ? 1 : variants.length;
 const mode = (frames ? "frames" : "cpu") + (smoke ? "-smoke" : "");
 const trials: Trial[] = [];
-const output = ".build/bench/pulse-" + mode + ".json";
+const output = ".build/bench/pulse-" + (jsc ? "jsc-" : "") + mode + ".json";
 
 await withApps(import.meta.dir,programs,async apps=>{
   const bundles = Object.fromEntries(variants.map(name=>{
     const {executable,...meta} = apps[name];
     return [name,meta];
   }));
-  const report = {env,input:"accessibility",started:new Date().toISOString(),mode,rounds,bundles,trials};
+  const report = {env,input:"accessibility",observer:{Bun:"ffi",SwiftUI:"state",...(jsc && {JavaScriptCore:"trace"})},
+    started:new Date().toISOString(),mode,rounds,bundles,trials};
   try {
     for (let round=0;round<rounds;round++) {
       for (const name of order(variants,round)) {
