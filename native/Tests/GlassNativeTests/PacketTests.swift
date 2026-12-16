@@ -1,0 +1,127 @@
+import Foundation
+import Testing
+@testable import GlassNative
+
+private func le(_ value: UInt32) -> [UInt8] { withUnsafeBytes(of: value.littleEndian, Array.init) }
+private func number(_ x: Double) -> [UInt8] { withUnsafeBytes(of: x.bitPattern.littleEndian, Array.init) }
+
+private func text(_ s: String) -> [UInt8] {
+    [FieldID.text.rawValue] + le(UInt32(s.utf8.count)) + Array(s.utf8)
+}
+private func ids(_ values: [UInt32]) -> [UInt8] {
+    le(UInt32(values.count)) + values.flatMap(le)
+}
+private func fields(_ list: [[UInt8]]) -> [UInt8] { [UInt8(list.count)] + list.flatMap { $0 } }
+private func create(_ id: UInt32, _ kind: Kind, _ properties: [[UInt8]] = [], _ children: [UInt32] = []) -> [UInt8] {
+    var op = [UInt8(1)] + le(id) + [kind.rawValue]
+    op += fields(properties)
+    return op + ids(children)
+}
+private func patch(_ id: UInt32, _ properties: [[UInt8]]) -> [UInt8] {
+    [2] + le(id) + fields(properties)
+}
+private func splice(_ parent: UInt32, _ first: UInt32, _ remove: UInt32, _ children: [UInt32]) -> [UInt8] {
+    var op = [UInt8(3)] + le(parent)
+    op += le(first) + le(remove)
+    return op + ids(children)
+}
+private func packet(_ ops: [UInt8]...) -> [UInt8] {
+    le(schemaVersion) + le(UInt32(ops.count)) + ops.flatMap { $0 }
+}
+@MainActor private func apply(_ input: [UInt8], to tree: Tree) throws {
+    try input.withUnsafeBytes { try tree.apply($0) }
+}
+@MainActor private func mounted() throws -> Tree {
+    let tree = Tree { _,_,_,_,_,_ in }
+    try apply(packet(
+        create(1,.text,[text("Joël\0🌊"), [FieldID.size.rawValue] + number(15)]),
+        create(2,.button),
+        create(3,.vstack,[],[1,2]),
+        splice(0,0,0,[3])
+    ), to: tree)
+    return tree
+}
+
+@Test @MainActor func nativeIdentityAndLifetime() throws {
+    #expect(uiVersion() == schemaVersion)
+    let tree = try mounted()
+    let label = try #require(tree.elements[1])
+    let group = try #require(tree.elements[3])
+    #expect(label.props.text == "Joël\0🌊")
+    #expect(label.props.size == 15)
+    let packet1 = packet(
+        create(4,.symbol),
+        splice(3,0,2,[2,4,1]),
+        patch(1, [text("Updated"),[FieldID.size.rawValue | 128]])
+    )
+    try apply(packet1, to: tree)
+    #expect(group.children.map(\.id) == [2,4,1])
+    #expect(group.children.last === label)
+    #expect(label.props.text == "Updated")
+    #expect(label.props.size == nil)
+    try apply(packet(splice(0,0,1,[])), to: tree)
+    #expect(tree.elements.count == 1)
+    #expect(!group.live)
+    #expect(!label.live)
+}
+
+@Test @MainActor func allTruncatedPrefixesFailAtomically() throws {
+    let tree = try mounted()
+    let bytes = packet(patch(1, [text("new")]), create(5,.text), splice(3,0,2,[1,5]))
+    for length in 0..<bytes.count {
+        let truncated = Array(bytes.prefix(length))
+        #expect(throws: WireError.self) { try apply(truncated, to: tree) }
+    }
+    #expect(tree.elements.count == 4)
+    #expect(tree.elements[1]?.props.text == "Joël\0🌊")
+    #expect(tree.elements[3]?.children.map(\.id) == [1,2])
+    try apply(bytes, to: tree)
+    #expect(tree.elements[1]?.props.text == "new")
+    #expect(tree.elements[2] == nil)
+}
+
+@Test @MainActor func invalidEdgesFieldsAndFloatsAreRejected() throws {
+    let tree = try mounted()
+    let malformed = [
+        le(schemaVersion ^ 1) + le(0), packet() + [7],
+        packet(create(1,.text)), packet(create(12,.text)), packet(create(5,.root)),
+        packet(patch(0,[text("root")])), packet(patch(12,[text("unknown")])),
+        packet(patch(1,[[127]])), packet(patch(1,[[FieldID.hidden.rawValue,2]])),
+        packet(patch(1,[[FieldID.size.rawValue] + number(.nan)])),
+        packet(patch(1,[[FieldID.text.rawValue] + le(1) + [255]])),
+        packet(patch(1,[text("a")]),patch(1,[text("b")])),
+        packet(splice(3,0,0,[1])), packet(splice(3,0,2,[1,1])),
+        packet(splice(0,0,1,[1])), packet(splice(3,100,0,[])),
+        packet(create(12,.mesh),splice(3,0,0,[12])),
+        packet(create(12,.slider,[[FieldID.max.rawValue] + number(0)]),splice(3,0,0,[12])),
+        packet(create(10,.metal,[[FieldID.pixels.rawValue] + le(1) + [42]]),splice(0,0,0,[10])),
+        packet(create(11,.metal,[[FieldID.particles.rawValue] + le(1) + le(0)]),splice(0,0,0,[11])),
+    ]
+    for bytes in malformed {
+        #expect(throws: WireError.self) { try apply(bytes, to: tree) }
+    }
+    #expect(tree.elements.count == 4)
+    #expect(tree.elements[3]?.children.map(\.id) == [1,2])
+}
+
+@Test func listGeometry() {
+    #expect(Page(top: -400, height: 530, stride: 39) == Page())
+    #expect(Page(top: 39*100, height: 530, stride: 39) == Page(first: 80, count: 64))
+    #expect(Page(top: 39*9990, height: 3900, stride: 39).count == 148)
+}
+
+@Test func unalignedNumericArrays() throws {
+    var bytes: [UInt8] = [123]
+    bytes += le(2)
+    bytes += le(Float(1.125).bitPattern) + le(Float(-0.5).bitPattern)
+    bytes += le(2) + [0,255]
+    try bytes.withUnsafeBytes { pointer in
+        var reader = Reader(data: pointer)
+        _ = try reader.byte()
+        let values = try reader.floats()
+        let raw = try reader.bytes()
+        #expect(values == [1.125,-0.5])
+        #expect(raw == Data([0,255]))
+        #expect(reader.remaining == 0)
+    }
+}

@@ -1,57 +1,73 @@
 # Glasswave
 
-A small TypeScript API for building a native SwiftUI window with Bun. The default demo defines its entire screen in [main.ts](main.ts), including the animated mesh, Liquid Glass styles, controls, state, and actions. It creates no web views.
+Build a native macOS window in React and TypeScript. Bun runs the components and hooks. A custom React renderer sends incremental binary updates through `bun:ffi` to SwiftUI. An app can also put a Metal canvas and an isolated WebKit page anywhere in the same tree.
+
+| [Lumen](apps/lumen/App.tsx) · Metal art studio | [Relay](apps/relay/App.tsx) · Orbit simulator |
+| --- | --- |
+| ![Silk drift rendered by Lumen](docs/media/lumen.jpg) | ![Relay rendering 10,000 simulated satellites](docs/media/relay.jpg) |
+| Edit a curve in WebKit, adjust native controls, drag the artwork and export a PNG. | Search and sort a catalog, star a satellite, rotate the globe and inspect a live chart. |
+
+The previews are frames from the demos’ Metal shaders. [The original Glasswave demo](apps/glasswave/App.tsx) uses SwiftUI throughout, including its animated gradient and Liquid Glass controls.
 
 ## Run
 
-Use macOS 26 or later with Bun and Xcode 26 or later. There are no third-party packages to install.
+Use macOS 26 or later, a Metal-capable Mac for the graphics demos, Xcode with the macOS 26 SDK or newer, and Bun. Tested on Apple silicon with Bun 1.4.5. From a fresh checkout, install the pinned project dependencies once.
 
 ```sh
-git clone https://github.com/pondorasti/glasswave.git
-cd glasswave
-bun run start
+bun install --frozen-lockfile --ignore-scripts
+bun run dev lumen
 ```
 
 | Command | Result |
 | --- | --- |
-| `bun run start` | Build and open the standalone, locally signed Glasswave.app |
-| `bun run dev` | Run main.ts against a debug build of the native library |
-| `bun run hybrid` | Launch a separate example with a local web chart and native controls |
-| `bun run build` | Build the app without launching it |
-| `bun test` | Test the TypeScript view tree, bindings and event dispatch |
+| `bun run dev` | Open Glasswave with Fast Refresh |
+| `bun run dev lumen` or `bun run dev relay` | Edit a demo while its window stays open |
+| `bun run start`, `bun run lumen`, `bun run relay` | Build and open a standalone local app |
+| `bun run build:all` | Build Glasswave.app, Lumen.app and Relay.app in this directory |
+| `bun run hybrid` | Open the earlier constructor-based SVG example |
+| `bun run check` | Check generated code, TypeScript, renderer tests, Swift tests and offscreen Metal frames |
+| `bun run check:refresh` | Open a temporary test window, edit its sources, check recovery and quit |
+| `bun run bench` | Measure the old JSON path, current binary bridge and Relay workloads |
 
-Try typing a name and pressing Return, clicking the sparkles, changing the count, and switching the backdrop. The slider changes the demo percentage only. The clock at the bottom comes from a Bun timer.
+The standalone apps bundle Bun, the JS dependencies and the native library. The build uses local ad hoc signing. Distribution and notarization are separate steps.
 
-## Write your own screen
+## See the pieces work together
 
-Save this beside main.ts as `counter.ts`. Run `swift build --package-path native && bun counter.ts` from the project root.
+- **Glasswave** — Type your name and press Return. Increment the counter. In `apps/glasswave/App.tsx`, change the heading and save. The counter and the native window survive compatible edits.
+- **Lumen** — Pause the scene and drag one of the five curve points. The web editor sends a value to React, which updates the Metal uniforms. Switch palettes to see React update the curve without reloading its document. The arrows cycle through four compositions. Export PNG saves the drawable at its current pixel dimensions, without the control overlay.
+- **Relay** — Choose 10K, search for `Orion-1250`, press Return, star it and clear the search. Use the scope button to center the globe on it. Try Power and hover over the chart. The simulation uses synthetic satellites and telemetry. **Burst** keeps all matching React rows mounted and samples up to 512 rows every 125 ms. Clear any filters first for maximum load. Expect a brief pause when mounting all 10,000 rows. Turn Burst off to return to the windowed list.
 
-```ts
-import { runWindow, VStack, Text, Button } from "./ui";
+## Write a native view
 
-let count = 0;
-runWindow({ title: "Counter", width: 320, height: 240 }, () =>
-  VStack([
-    Text(String(count), { size: 42, weight: "bold", numeric: true }),
-    Button("Increment", () => count++, { prominent: true }),
-  ], { spacing: 14 })
-);
+Run `bun run dev examples/Counter.tsx` and edit [this component](examples/Counter.tsx) while its window is running.
+
+```tsx
+import { useState } from "react";
+import { Button, Text, VStack } from "glasswave";
+
+export const windowOptions = {
+  title: "Counter", width: 340, height: 240,
+};
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    <VStack spacing={18}>
+      <Text size={48} weight="bold" digits numeric>{count}</Text>
+      <Button prominent onPress={() => setCount(n => n + 1)}>
+        Add one
+      </Button>
+    </VStack>
+  );
+}
 ```
 
-Event handlers automatically request a fresh render. For a change from a timer or async task, call `refresh()` on the object returned by `runWindow`. Native input bindings update immediately while the next TypeScript render is pending.
+The app entry exports a default component and window options. For a direct launch, see [main.ts](main.ts). There is no DOM in this counter. Its button is a SwiftUI button, and React owns the number.
 
-## Where the rendering happens
+## Learn more
 
-1. [ui/views.ts](ui/views.ts) builds a tree of typed constructors. Each node gets an ID based on its position. Bun keeps event handlers in a map and sends only serializable values to Swift.
-2. [ui/index.ts](ui/index.ts) loads a Swift dynamic library with `bun:ffi`. It passes UTF-8 JSON through a C-compatible interface and registers one callback for all native events.
-3. [Bridge.swift](native/Sources/GlassNative/Bridge.swift) creates an AppKit window, handles the standard macOS menus and hosts SwiftUI. Bun processes batches of AppKit events on the main thread, leaving time for its own timers.
-4. [Renderer.swift](native/Sources/GlassNative/Renderer.swift) maps each node kind to a SwiftUI view. SwiftUI animates the mesh locally using the motion parameters from TypeScript.
-5. When a control emits an event, Bun calls the matching TypeScript handler. After the event batch, Bun sends the next tree. [Model.swift](native/Sources/GlassNative/Model.swift) reuses matching elements and only changes their observed properties or children when necessary.
+- [How the renderer, refresh loop and FFI protocol work](docs/architecture.md)
+- [Components, events, web messages and shader bindings](docs/sdk.md)
+- [Measurements, methodology and limits](docs/performance.md)
 
-## Mixing SwiftUI and WebKit
-
-In [examples/hybrid.ts](examples/hybrid.ts), a SwiftUI vertical stack contains a native heading, a `WebView` and native controls. The chart is SVG in a local HTML document. Change the harmonics or cycle count and Bun generates a new SVG. The [WebKit adapter](native/Sources/GlassNative/LocalWebView.swift) keeps the same WKWebView and reloads its document only when the HTML changes. Page scripts are disabled. The page has no access to the native callback.
-
-## Scope
-
-This is a single-window prototype. Keep the root kind stable. Child identity follows position and kind, so reordering dynamic lists can move focus or local state. Updates send the whole description, which suits small screens. Composing existing primitives only requires TypeScript. Adding a new native primitive requires a matching Swift implementation. The hybrid example demonstrates native-to-web updates with trusted local markup, without a web-to-native event channel.
+This is a single-window macOS prototype. The SDK lives in [sdk/](sdk/) and the Swift package in [native/](native/). The private package name `glasswave` resolves locally in this checkout. React and its reconciler are pinned together because the host interface is version-sensitive.

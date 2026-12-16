@@ -1,0 +1,84 @@
+<style>
+  :root { color-scheme: dark }
+  body { margin:0; background:#101014; overflow:hidden; -webkit-user-select:none }
+  svg { display:block; width:100%; height:100%; touch-action:none; cursor:ns-resize }
+  circle { fill:#15151a; stroke:#faf9ff; stroke-width:2; transition:r .1s }
+  circle:focus-visible, circle:hover, .active { r:6; fill:white; outline:none }
+</style>
+<svg viewBox="0 0 260 124" preserveAspectRatio="none" role="group" aria-label="Ribbon envelope">
+  <defs>
+    <linearGradient id="fade" x1="0" y1="0" x2="0" y2="1">
+      <stop offset="0" stop-opacity=".46"/><stop offset="1" stop-opacity=".02"/>
+    </linearGradient>
+    <linearGradient id="line"><stop/><stop offset=".5"/><stop offset="1"/></linearGradient>
+  </defs>
+  <path d="M14 12V112 M72 12V112 M130 12V112 M188 12V112 M246 12V112 M14 12H246 M14 37H246 M14 62H246 M14 87H246 M14 112H246"
+    stroke="#33333b" stroke-width=".7" stroke-dasharray="2 3"/>
+  <path id="area" fill="url(#fade)"/>
+  <path id="spline" fill="none" stroke="url(#line)" stroke-width="2.3"/>
+</svg>
+<script>
+const svg = document.querySelector("svg");
+const spline = document.getElementById("spline");
+const area = document.getElementById("area");
+let levels = [.5,.5,.5,.5,.5], active = -1;
+const points = levels.map((_,i) => {
+  const c = document.createElementNS(svg.namespaceURI,"circle");
+  c.setAttribute("cx",14+i*58);
+  c.setAttribute("r",4.2);
+  c.setAttribute("role","slider");
+  c.setAttribute("aria-label","Control point " + (i+1));
+  c.setAttribute("aria-valuemin",0);
+  c.setAttribute("aria-valuemax",100);
+  c.setAttribute("tabindex",0);
+  c.onkeydown = e => {
+    if (e.key === "ArrowUp" || e.key === "ArrowDown") {
+      e.preventDefault();
+      change(i, levels[i] + (e.key === "ArrowUp" ? .03 : -.03));
+    }
+  };
+  svg.append(c);
+  return c;
+});
+function draw() {
+  const ys = levels.map(v => 112-100*v);
+  let path = "M14 " + ys[0];
+  for (let i=0; i<4; i++) {
+    const x = 14+58*i, a = ys[i-1] ?? ys[i], b = ys[i], c = ys[i+1], d = ys[i+2] ?? c;
+    path += "C" + [x+58/3, b+(c-a)/6, x+116/3, c-(d-b)/6, x+58, c].join(" ");
+  }
+  area.setAttribute("d",path+" V124 H14Z");
+  spline.setAttribute("d",path);
+  points.forEach((p,i) => {
+    p.setAttribute("cy",ys[i]);
+    p.setAttribute("aria-valuenow", Math.round(levels[i]*100));
+  });
+}
+function change(i,v) {
+  levels[i] = Math.min(1, Math.max(0,v));
+  draw();
+  window.webkit.messageHandlers.glasswave.postMessage(i + "," + levels[i]);
+}
+function drag(e) {
+  if (active !== -1) change(active, (112-e.clientY/svg.clientHeight*124)/100);
+}
+svg.onpointerdown = e => {
+  svg.setPointerCapture(e.pointerId);
+  active = Math.min(4, Math.max(0, Math.round((e.clientX/svg.clientWidth*260-14)/58)));
+  points[active].classList.add("active");
+  drag(e);
+};
+svg.onpointermove = drag;
+svg.onlostpointercapture = () => {
+  if (active !== -1) points[active].classList.remove("active");
+  active = -1;
+};
+window.addEventListener("glasswave", e => {
+  const state = JSON.parse(e.detail);
+  if (active === -1) levels = state.curve;
+  document.querySelectorAll("#fade stop").forEach(s => s.setAttribute("stop-color", state.colors[1]));
+  document.querySelectorAll("#line stop").forEach((s,i) => s.setAttribute("stop-color", state.colors[i]));
+  draw();
+});
+draw();
+</script>

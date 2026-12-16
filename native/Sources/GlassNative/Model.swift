@@ -1,98 +1,58 @@
 import SwiftUI
 
-public typealias EventSink = @convention(c) (UnsafePointer<CChar>) -> Void
+// IDs, event kinds and numbers cross the C ABI by value. Text is borrowed
+// only for the duration of the callback, including UTF-8 with embedded NULs.
+public typealias EventSink = @convention(c) (UInt32, UInt32, Double, Double, UnsafeRawPointer?, UInt32) -> Void
 
 struct WindowSpec: Decodable {
     let title: String
     let width, height: CGFloat
     let appearance: String?
-    let root: Node
-}
-enum Kind: String, Decodable {
-    case vstack, hstack, zstack, spacer, text, symbol, button, field, toggle, slider, mesh, web
-}
-struct Node: Decodable, Identifiable {
-    let id: String
-    let kind: Kind
-    let props: Props
-    let children: [Node]
-}
-enum GlassShape: Decodable, Equatable {
-    case capsule, rect(CGFloat)
-    init(from decoder: Decoder) throws {
-        let value = try decoder.singleValueContainer()
-        if (try? value.decode(String.self)) == "capsule" { self = .capsule }
-        else { self = .rect(try value.decode(CGFloat.self)) }
-    }
-}
-struct Coordinate: Decodable, Equatable {
-    let base: Float
-    let amplitude, frequency, phase: Float?
-    func at(_ t: Float) -> Float {
-        base + (amplitude ?? 0) * sin(t * (frequency ?? 0) + (phase ?? 0))
-    }
-}
-struct Props: Decodable, Equatable {
-    let width, height, spacing, insetX, top, bottom, size: CGFloat?
-    let fill, secondary, rounded, digits, singleLine, numeric, transition: Bool?
-    let weight, align, label, icon, html: String?
-    let glass: GlassShape?
-    let opacity, fade, min, max: Double?
-    let large, prominent: Bool?
-    let bounce, columns: Int?
-    let coordinates: [Coordinate]?
-    let colors: [Int]?
-    var text: String?
-    var checked: Bool?
-    var value: Double?
+    let minWidth, minHeight: CGFloat?
+    let background: Int?
 }
 
-// Preserve SwiftUI identity and native editing state across tree updates.
-// Only changed props or a changed list of children invalidate a view.
+enum GlassShape: Equatable { case capsule, rect(CGFloat) }
+
 @MainActor @Observable
 final class Element: Identifiable {
-    nonisolated let id: String
+    nonisolated let id: UInt32
     let kind: Kind
     var props: Props
     var children: [Element]
+    @ObservationIgnored var live = true
     let sink: EventSink
 
-    init(_ node: Node, sink: @escaping EventSink) {
-        id = node.id
-        kind = node.kind
-        props = node.props
+    init(id: UInt32, kind: Kind, props: Props = Props(), children: [Element] = [], sink: @escaping EventSink) {
+        self.id = id
+        self.kind = kind
+        self.props = props
+        self.children = children
         self.sink = sink
-        children = node.children.map { Element($0, sink: sink) }
     }
 
-    func reconcile(_ node: Node) {
-        if props != node.props { props = node.props }
-        var changed = children.count != node.children.count
-        let next = node.children.enumerated().map { index, child -> Element in
-            if children.indices.contains(index) {
-                let current = children[index]
-                if current.id == child.id && current.kind == child.kind {
-                    current.reconcile(child)
-                    return current
-                }
+    func emit(_ event: EventID, _ number: Double = 0, _ second: Double = 0, text: String? = nil) {
+        guard live else { return }
+        if var text {
+            text.withUTF8 { bytes in
+                sink(id, event.rawValue, number, second, bytes.baseAddress, UInt32(bytes.count))
             }
-            changed = true
-            return Element(child, sink: sink)
+        } else {
+            sink(id, event.rawValue, number, second, nil, 0)
         }
-        if changed { children = next }
     }
 
-    func emit(_ event: String, _ value: Any = NSNull()) {
-        let payload: [String: Any] = ["id": id, "event": event, "value": value]
-        guard let data = try? JSONSerialization.data(withJSONObject: payload) else { return }
-        String(decoding: data, as: UTF8.self).withCString { sink($0) }
-    }
-
-    // Apply native input immediately, then let TypeScript reconcile the result.
-    func binding<T>(_ key: WritableKeyPath<Props, T?>, fallback: T) -> Binding<T> {
+    func binding<T: Equatable>(_ key: WritableKeyPath<Props, T?>, fallback: T) -> Binding<T> {
         Binding(get: { self.props[keyPath: key] ?? fallback }, set: { value in
+            guard self.props[keyPath: key] != value else { return }
+            // Echo immediately for native text entry and slider tracking.
             self.props[keyPath: key] = value
-            self.emit("change", value)
+            switch value {
+            case let text as String: self.emit(.text, text: text)
+            case let on as Bool: self.emit(.toggle, on ? 1 : 0)
+            case let number as Double: self.emit(.slider, number)
+            default: break
+            }
         })
     }
 }

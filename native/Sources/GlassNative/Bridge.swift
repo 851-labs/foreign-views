@@ -5,8 +5,9 @@ import SwiftUI
 private final class Host: NSObject, NSWindowDelegate {
     static let shared = Host()
     var window: NSWindow?
-    var root: Element?
+    var tree: Tree?
     var running = false
+    let notice = Notice()
 
     func open(_ spec: WindowSpec, sink: @escaping EventSink) {
         let app = NSApplication.shared
@@ -27,8 +28,8 @@ private final class Host: NSObject, NSWindowDelegate {
         app.mainMenu = menus
         app.finishLaunching()
 
-        let element = Element(spec.root, sink: sink)
-        root = element
+        let mounted = Tree(sink: sink)
+        tree = mounted
         let rect = NSRect(x: 0, y: 0, width: spec.width, height: spec.height)
         let panel = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         panel.title = spec.title
@@ -38,10 +39,13 @@ private final class Host: NSObject, NSWindowDelegate {
         panel.isMovableByWindowBackground = true
         panel.isReleasedWhenClosed = false
         panel.delegate = self
-        let hosting = NSHostingView(rootView: NativeView(element: element).ignoresSafeArea())
+        if let background = spec.background {
+            panel.backgroundColor = NSColor(Color(rgb: background))
+        }
+        let hosting = NSHostingView(rootView: SceneHost(root: mounted.root, notice: notice))
         hosting.safeAreaRegions = []
         panel.contentView = hosting
-        panel.contentMinSize = rect.size
+        panel.contentMinSize = NSSize(width: spec.minWidth ?? spec.width, height: spec.minHeight ?? spec.height)
         panel.setContentSize(rect.size)
         panel.center()
         window = panel
@@ -55,28 +59,37 @@ private final class Host: NSObject, NSWindowDelegate {
     func windowWillClose(_ notification: Notification) { running = false }
 }
 
+@_cdecl("ui_version")
+public func uiVersion() -> UInt32 { schemaVersion }
+
 // Bun invokes this C ABI on the main thread. No blocking NSApp.run() call.
 @MainActor @_cdecl("ui_open")
 public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: @escaping EventSink) -> Int32 {
     autoreleasepool {
         do {
             let spec = try JSONDecoder().decode(WindowSpec.self, from: Data(bytes: json, count: strlen(json)))
+            guard spec.width > 0, spec.height > 0, (spec.minWidth ?? 1) > 0, (spec.minHeight ?? 1) > 0
+            else { return 0 }
             Host.shared.open(spec, sink: sink)
             return 1
         } catch { print(error); return 0 }
     }
 }
 
-@MainActor @_cdecl("ui_render")
-public func uiRender(_ json: UnsafePointer<CChar>) -> Int32 {
+@MainActor @_cdecl("ui_apply")
+public func uiApply(_ bytes: UnsafeRawPointer, _ count: UInt32) -> Int32 {
     autoreleasepool {
+        guard let tree = Host.shared.tree, count <= 64 * 1024 * 1024 else { return 0 }
         do {
-            let node = try JSONDecoder().decode(Node.self, from: Data(bytes: json, count: strlen(json)))
-            guard let root = Host.shared.root, root.kind == node.kind else { return 0 }
-            root.reconcile(node)
+            try tree.apply(UnsafeRawBufferPointer(start: bytes, count: Int(count)))
             return 1
-        } catch { print(error); return 0 }
+        } catch { print("Rejected Glasswave packet", error); return 0 }
     }
+}
+
+@MainActor @_cdecl("ui_report")
+public func uiReport(_ message: UnsafePointer<CChar>) {
+    Host.shared.notice.message = String(cString: message)
 }
 
 @MainActor @_cdecl("ui_step")
@@ -100,6 +113,6 @@ public func uiClose() {
         host.window?.close()
         host.window?.contentView = nil
         host.window = nil
-        host.root = nil
+        host.tree = nil
     }
 }

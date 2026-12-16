@@ -1,0 +1,181 @@
+import Foundation
+
+enum WireError: Error { case invalid(String) }
+
+// Reads the JS-owned buffer synchronously. Never retain pointers in a view.
+struct Reader {
+    let data: UnsafeRawBufferPointer
+    var index = 0
+    var remaining: Int { data.count - index }
+
+    mutating func byte() throws -> UInt8 {
+        guard remaining > 0 else { throw WireError.invalid("truncated byte") }
+        defer { index += 1 }
+        return data[index]
+    }
+    mutating func u32() throws -> UInt32 {
+        guard remaining >= 4 else { throw WireError.invalid("truncated UInt32") }
+        defer { index += 4 }
+        return UInt32(littleEndian: data.loadUnaligned(fromByteOffset: index, as: UInt32.self))
+    }
+    mutating func int() throws -> Int { Int(Int32(bitPattern: try u32())) }
+    mutating func double() throws -> Double {
+        guard remaining >= 8 else { throw WireError.invalid("truncated Float64") }
+        let bits = UInt64(littleEndian: data.loadUnaligned(fromByteOffset: index, as: UInt64.self))
+        index += 8
+        let result = Double(bitPattern: bits)
+        guard result.isFinite else { throw WireError.invalid("non-finite number") }
+        return result
+    }
+    mutating func scalar() throws -> CGFloat { CGFloat(try double()) }
+    mutating func glass() throws -> GlassShape {
+        let v = try scalar()
+        return v < 0 ? .capsule : .rect(v)
+    }
+    mutating func bool() throws -> Bool {
+        let value = try byte()
+        guard value <= 1 else { throw WireError.invalid("invalid boolean") }
+        return value != 0
+    }
+    mutating func string() throws -> String {
+        let count = Int(try u32())
+        guard remaining >= count else { throw WireError.invalid("truncated string") }
+        defer { index += count }
+        let bytes = UnsafeRawBufferPointer(rebasing: data[index..<(index + count)])
+        guard let value = String(validating: bytes, as: UTF8.self) else { throw WireError.invalid("UTF-8") }
+        return value
+    }
+    mutating func bytes() throws -> Data {
+        let count = Int(try u32())
+        guard remaining >= count else { throw WireError.invalid("truncated data") }
+        defer { index += count }
+        return Data(UnsafeRawBufferPointer(rebasing: data[index..<(index + count)]))
+    }
+    mutating func floats() throws -> [Float] {
+        let count = Int(try u32())
+        guard remaining / 4 >= count else { throw WireError.invalid("truncated floats") }
+        var result = [Float](repeating: 0, count: count)
+        result.withUnsafeMutableBytes { dest in
+            dest.copyMemory(from: UnsafeRawBufferPointer(rebasing: data[index..<(index + count * 4)]))
+        }
+        index += count * 4
+        guard result.allSatisfy(\.isFinite) else { throw WireError.invalid("non-finite float") }
+        return result
+    }
+    mutating func colors() throws -> [Int] {
+        let count = Int(try u32())
+        guard remaining / 4 >= count else { throw WireError.invalid("truncated colors") }
+        return try (0..<count).map { _ in Int(try u32()) }
+    }
+}
+
+// Creations are postorder. A new node can be claimed once, either by another
+// new node or a splice. Existing children can move within their own parent.
+// Validate the whole packet before mutating any live SwiftUI objects.
+@MainActor
+final class Tree {
+    let root: Element
+    private(set) var elements: [UInt32: Element]
+    init(sink: @escaping EventSink) {
+        root = Element(id: 0, kind: .root, sink: sink)
+        elements = [0: root]
+    }
+
+    func apply(_ data: UnsafeRawBufferPointer) throws {
+        var reader = Reader(data: data)
+        guard try reader.u32() == schemaVersion else { throw WireError.invalid("schema mismatch — rebuild the Swift package") }
+        let commands = Int(try reader.u32())
+        guard commands <= reader.remaining / 5, commands <= 500_000 else { throw WireError.invalid("op count") }
+
+        var created: [UInt32: Element] = [:]
+        var available: Set<UInt32> = []
+        var patches: [(Element, Props)] = []
+        var edits: [(Element, Range<Int>, [Element])] = []
+        var removed: [Element] = []
+        var patched: Set<UInt32> = [], edited: Set<UInt32> = []
+
+        for _ in 0..<commands {
+            let operation = try reader.byte()
+            let id = try reader.u32()
+            switch operation {
+            case 1:
+                guard elements[id] == nil, created[id] == nil,
+                      let kind = Kind(rawValue: try reader.byte()), kind != .root
+                else { throw WireError.invalid("node kind or ID") }
+                var props = Props()
+                try props.apply(&reader)
+                try validate(kind, props)
+                let count = Int(try reader.u32())
+                guard count <= available.count else { throw WireError.invalid("child count") }
+                var children: [Element] = []
+                children.reserveCapacity(count)
+                for _ in 0..<count {
+                    let child = try reader.u32()
+                    guard available.remove(child) != nil, let el = created[child] else {
+                        throw WireError.invalid("duplicate or missing new child")
+                    }
+                    children.append(el)
+                }
+                created[id] = Element(id: id, kind: kind, props: props, children: children, sink: root.sink)
+                available.insert(id)
+            case 2:
+                guard let el = elements[id], id != 0, patched.insert(id).inserted else {
+                    throw WireError.invalid("unknown or repeated patch")
+                }
+                var props = el.props
+                try props.apply(&reader)
+                try validate(el.kind, props)
+                patches.append((el, props))
+            case 3:
+                guard let parent = elements[id], edited.insert(id).inserted else {
+                    throw WireError.invalid("unknown or repeated splice")
+                }
+                let start = Int(try reader.u32()), delete = Int(try reader.u32()), insert = Int(try reader.u32())
+                guard start + delete <= parent.children.count, insert <= reader.remaining / 4,
+                      insert <= delete + available.count else { throw WireError.invalid("splice range") }
+                let range = start..<(start + delete)
+                var moved = Set(parent.children[range].map(\.id))
+                var additions: [Element] = []
+                additions.reserveCapacity(insert)
+                for _ in 0..<insert {
+                    let child = try reader.u32()
+                    if available.remove(child) != nil, let el = created[child] { additions.append(el) }
+                    else if moved.remove(child) != nil, let el = elements[child] { additions.append(el) }
+                    else { throw WireError.invalid("invalid child reference") }
+                }
+                for child in moved { if let el = elements[child] { removed.append(el) } }
+                edits.append((parent, range, additions))
+            default: throw WireError.invalid("unknown operation")
+            }
+        }
+        guard available.isEmpty, reader.remaining == 0 else { throw WireError.invalid("orphan or trailing bytes") }
+        for (id, el) in created { elements[id] = el }
+        for (el, props) in patches where el.props != props { el.props = props }
+        for (el, range, children) in edits { el.children.replaceSubrange(range, with: children) }
+        while let el = removed.popLast() {
+            el.live = false
+            elements.removeValue(forKey: el.id)
+            removed.append(contentsOf: el.children)
+        }
+    }
+
+    private func validate(_ kind: Kind, _ p: Props) throws {
+        if kind == .slider && (p.min ?? 0) >= (p.max ?? 1) { throw WireError.invalid("slider range") }
+        if kind == .list {
+            guard (p.itemCount ?? -1) >= 0, (p.first ?? 0) >= 0, (p.rowHeight ?? 0) >= 1 else {
+                throw WireError.invalid("invalid list extent")
+            }
+        }
+        if kind == .metal {
+            if let pixels = p.pixels {
+                guard let w = p.texWidth, let h = p.texHeight, (1...16384).contains(w), (1...16384).contains(h),
+                      pixels.count == w*h else { throw WireError.invalid("invalid texture") }
+            }
+            guard (p.particles?.count ?? 0) % 4 == 0 else { throw WireError.invalid("invalid point buffer") }
+        }
+        if kind == .mesh {
+            let w = p.columns ?? 0, n = p.colors?.count ?? 0
+            guard w >= 2, n >= 2*w, n % w == 0, p.coordinates?.count == n*8 else { throw WireError.invalid("mesh") }
+        }
+    }
+}

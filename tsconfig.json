@@ -1,0 +1,9 @@
+{
+  "compilerOptions": {
+    "target": "ESNext", "lib": ["ESNext"], "module": "Preserve",
+    "moduleResolution": "Bundler", "jsx": "react-jsx", "strict": true,
+    "noEmit": true, "skipLibCheck": true, "allowImportingTsExtensions": true, "allowArbitraryExtensions": true,
+    "types": ["bun", "react"], "verbatimModuleSyntax": true
+  },
+  "include": ["*.ts", "sdk", "ui", "apps", "examples", "tests", "tools", "benchmarks"]
+}
