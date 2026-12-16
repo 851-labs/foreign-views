@@ -4,11 +4,6 @@
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
-## In progress
-
-- [ ] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points** (small) · **In progress**\
-  Port Waveform to React TSX and use the scoped packages directly. Verify the native controls, WebKit chart and hot reload.
-
 ## Up next
 
 **P0** · Trace a native interaction back to its source in React or Solid.
@@ -38,6 +33,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points**. Use the [scoped packages](README.md#how-the-packages-fit-together) directly. [Waveform](examples/Waveform.tsx) now runs as React TSX with `bun run hybrid`.
 - [x] <a name="fv-09"></a>**FV-09 · Colocate package and app tests**. Each suite runs independently. [Shared integration tests](tests/integration) and [helpers](tests/helpers) stay at the root. See [test commands](README.md#verify-and-package).
 - [x] [Shared core and binary updates](docs/architecture.md) with React and Solid adapters, event-driven scheduling and a SwiftUI host.
 - [x] [Pulse in both renderers](docs/comparison.md) with parity tests and a comparison benchmark.
