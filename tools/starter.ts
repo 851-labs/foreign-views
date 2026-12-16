@@ -1,0 +1,129 @@
+export type Adapter = "appkit" | "react" | "solid";
+
+const appkit = `import { column, createHotState, NSButton, NSTextField } from "@foreign-views/appkit";
+
+export const windowOptions = { title: "Counter", width: 340, height: 240 };
+
+export default function App() {
+  const count = createHotState("count", 0);
+  const label = new NSTextField({
+    text: String(count.value), size: 40, weight: "bold",
+  });
+  const add = new NSButton({
+    title: "Add one", prominent: true,
+    onPress() { label.stringValue = String(++count.value); },
+  });
+  return column([label, add], { align: "center", padding: 48, spacing: 18 });
+}
+`;
+
+function jsx(solid: boolean) {
+  const view = solid ? "solid" : "react";
+  const state = solid ? "createHotSignal" : "useHotState";
+  return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + `import { Button, Text, VStack, ${state} } from "@foreign-views/${view}";
+
+export const windowOptions = { title: "Counter", width: 340, height: 240 };
+
+export default function App() {
+  const [count, setCount] = ${state}("count", 0);
+  return (
+    <VStack spacing={18}>
+      <Text size={40} weight="bold" digits numeric>{${solid ? "count()" : "count"}}</Text>
+      <Button prominent onPress={() => setCount(n => n + 1)}>Add one</Button>
+    </VStack>
+  );
+}
+`;
+}
+
+function entry(adapter: Adapter) {
+  const launch = adapter === "appkit" ? "" : 'import { launch } from "@foreign-views/core";\n';
+  const react = adapter === "react" ? 'import { createElement } from "react";\n' : "";
+  const app = adapter === "react" ? "createElement(App)" : "App";
+  const run = `runApp(windowOptions, ${app})`;
+  return `${launch}${react}import { runApp } from "@foreign-views/${adapter}";
+import App, { windowOptions } from "./App";
+
+${launch ? "launch(() => " + run + ")" : run};
+`;
+}
+
+function test(adapter: Adapter) {
+  const start = `import { expect, test } from "bun:test";
+import { mount } from "@foreign-views/${adapter}/testing";
+`;
+  if (adapter === "appkit") return start + `import App from "../App";
+
+test("pressing Add one updates the existing label", () => {
+  const root = mount(App());
+  try {
+    const label = root.nodes().find(n => n.input.text === "0")!;
+    const add = root.nodes().find(n => n.input.title === "Add one")!;
+    root.send(add, "native", '{"name":"onPress"}');
+    expect(label.input.text).toBe("1");
+    expect(root.commits[1].commands).toBe(1);
+    expect(root.errors).toEqual([]);
+  } finally { root.unmount(); }
+});
+`;
+  const imports = adapter === "solid" ? `import { resolve } from "node:path";
+import { compileSolid } from "@foreign-views/solid/compiler";
+
+const { app } = await compileSolid<typeof import("../App")>(resolve(import.meta.dir, "../App.tsx"));
+` : `import { createElement } from "react";
+import App from "../App";
+`;
+  return start + imports + `
+test("pressing Add one updates the existing label", () => {
+  const root = mount(${adapter === "solid" ? "app.default" : "createElement(App)"});
+  try {
+    expect(root.labels()).toContain("0");
+    root.send("Add one", "press");
+    expect(root.labels()).toContain("1");
+    expect(root.commits[1].commands).toBe(1);
+    expect(root.errors).toEqual([]);
+  } finally { root.unmount(); }
+});
+`;
+}
+
+export function starter(adapter: Adapter, name: string) {
+  const file = adapter === "appkit" ? "App.ts" : "App.tsx";
+  const code = adapter === "appkit" ? appkit : jsx(adapter === "solid");
+  return {
+    [file]: code.replace('title: "Counter"', "title: " + JSON.stringify(name)),
+    "main.ts": entry(adapter),
+    "tests/App.test.ts": test(adapter),
+    ".gitignore": "node_modules/\n.build/\n.swiftpm/\ndist/\n.DS_Store\n",
+    "README.md": `# ${name}
+
+This is a native macOS project using ${{ appkit: "AppKit", react: "React", solid: "Solid" }[adapter]} and TypeScript.
+Use macOS 26 or newer with Bun and a Swift toolchain that includes the macOS 26 SDK.
+
+\`\`\`sh
+bun install
+bun run check
+bun run dev
+\`\`\`
+
+Click **Add one**, then edit \`${file}\`. Try changing the label on the button.
+The window stays open and the counter retains its value. Restart after changing
+window options or native code. The Inspector is optional and off by default.
+
+\`\`\`sh
+bun run build
+open dist/*.app
+\`\`\`
+
+The bundle is signed locally for development. To change its name, use a project
+directory named with letters, digits and hyphens, starting with a letter. The
+window title is set in \`${file}\`. Commit your Bun lockfile and the source under
+\`vendor/foreign-views\`. Those local workspaces include the native runtime and
+build tools so the original SDK checkout is no longer needed.
+
+Use [a native module](https://github.com/851-labs/foreign-views/blob/main/docs/modules.md)
+to add a control. Place \`foreign-views.json\` beside main.ts, then run
+\`bun run modules\` after changing a module declaration.
+`,
+  };
+}

@@ -194,6 +194,17 @@ export default function Counter() {
 cd foreign-views</code></pre>
         <p>From the repo root, install the pinned dependencies once.</p>
         <pre><code>bun install --frozen-lockfile --ignore-scripts</code></pre>
+        <h2 id="new-project">Start an independent project</h2>
+        <p>Run this once in the checkout. Choose a new directory. Use <code>--appkit</code> for plain TypeScript, <code>--react</code> for React or <code>--solid</code> for Solid.</p>
+        <pre><code>bun run create-app ../MyCounter --appkit
+cd ../MyCounter
+bun install --ignore-scripts
+bun run check
+bun run dev</code></pre>
+        <p>Click <strong>Add one</strong>, edit its caption in <code>App.ts</code> or <code>App.tsx</code> and save. The count survives the edit. Close the window and make a local bundle.</p>
+        <pre><code>bun run build
+open dist/MyCounter.app</code></pre>
+        <p>The project includes a headless test and the SDK source it uses in <code>vendor/foreign-views</code>. Commit that directory and your lockfile. You can move the project independently. The commands in the rest of this guide run in the original checkout.</p>
         <h2 id="run-native">Run an AppKit app</h2>
         <pre><code>bun run dev logbook</code></pre>
         <p>Type <strong>queue</strong> into <a href="#logbook">Logbook</a> and choose Errors. Search and selection run against 100,000 local sample records. Open <a href="#scope">Scope</a> in a second Terminal window to try SwiftUI and Metal.</p>

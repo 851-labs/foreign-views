@@ -11,6 +11,8 @@ if (custom && (!input || input.startsWith("-") || args.includes("--all")))
   throw Error("Use --project <app-directory> with a main.ts entry");
 const project = custom ? resolve(input) : undefined;
 process.chdir(import.meta.dir);
+const dist = args.includes("--dist");
+if (dist && !project) throw Error("--dist requires --project <app-directory>");
 const names = args.filter(arg => !arg.startsWith("-"));
 const selected = project ? [basename(project)] : args.includes("--all") ? Object.keys(targets) : names.length ? names : ["pulse"];
 if (project) {
@@ -29,7 +31,8 @@ for (const key of selected) {
   const dir = project ?? "apps/" + key;
   const entry = dir + "/main.ts";
   const host = await buildModules(dir, "release") ?? "native/.build/release/libForeignViewsNative.dylib";
-  const app = (project ? ".build/apps/" : "") + name + ".app";
+  const app = dist && project ? resolve(project, "dist", name + ".app")
+    : (project ? ".build/apps/" : "") + name + ".app";
   const contents = app + "/Contents";
   const exe = contents + "/MacOS/" + name;
   const lib = contents + "/Frameworks/libForeignViewsNative.dylib";

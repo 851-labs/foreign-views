@@ -22,6 +22,20 @@ bun run dev logbook
 | ![Logbook with sample records and an AppKit text reader](docs/media/logbook-window.jpg) | ![Scope with a Metal knot, AppKit preset table and SwiftUI controls](docs/media/scope-window.jpg) |
 | `bun run dev logbook` | `bun run dev scope` |
 
+## Start your own project
+
+From this checkout, choose a new directory. Use `--react` or `--solid` in place of `--appkit` for JSX.
+
+```sh
+bun run create-app ../MyCounter --appkit
+cd ../MyCounter
+bun install --ignore-scripts
+bun run check
+bun run dev
+```
+
+Edit the button in `App.ts` or `App.tsx`. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
+
 ## Compare React and Solid
 
 Run `bun run dev pulse` in one terminal and `bun run dev pulse-solid` in a second. The two windows use the same [score](apps/pulse/model.ts) and keep independent state.
@@ -93,6 +107,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
 | `bun run check:modules` | Compile two local Swift modules and test named content, commands and callbacks from TypeScript, React and Solid. |
+| `bun run check:projects` | Generate, relocate, edit, test, sign and launch all three project templates outside the checkout. |
 | `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |

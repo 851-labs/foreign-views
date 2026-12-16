@@ -126,7 +126,7 @@ try {
   }
   const config = join(dir, "tsconfig.json");
   await writeFile(config, JSON.stringify({
-    extends: "../../tsconfig.json", include: ["*.ts", "*.tsx", "../../packages/react/external.d.ts"],
+    extends: "../../tsconfig.json", include: ["*.ts", "*.tsx", "../../packages/core/toolchain.d.ts", "../../packages/react/external.d.ts"],
   }));
   const tsc = Bun.spawn(["bun", "--no-install", "tsc", "--project", config], { stdout: "inherit", stderr: "inherit" });
   assert.equal(await tsc.exited, 0);

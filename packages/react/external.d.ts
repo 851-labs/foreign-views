@@ -24,7 +24,3 @@ declare module "react-refresh/runtime" {
   export function performReactRefresh(): unknown;
 }
 declare module "react-refresh/babel" { const plugin: unknown; export default plugin; }
-declare module "@babel/core" {
-  export function transformSync(source: string, options: object): { code?: string } | null;
-}
-declare module "*.metal" { const source: string; export default source }

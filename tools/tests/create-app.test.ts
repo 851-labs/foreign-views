@@ -1,0 +1,42 @@
+import { test, expect } from "bun:test";
+import { mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { createProject } from "../create-app";
+
+test("projects include a local SDK, one renderer, and no other projects or caches", async () => {
+  const base = await mkdtemp(join(tmpdir(), "fv-starter "));
+  try {
+    for (const adapter of ["appkit", "react", "solid"] as const) {
+      const dir = await createProject(join(base, adapter + "-example"), adapter);
+      const manifest = await Bun.file(join(dir, "package.json")).json();
+      const sdk = join(dir, "vendor/foreign-views");
+      const workspaces = (await readdir(join(sdk, "packages"))).sort();
+      expect(workspaces).toEqual(["appkit", "core", "swiftui", "metal", ...(adapter === "appkit" ? [] : [adapter])].sort());
+      expect(await Bun.file(join(sdk, "LICENSE")).text()).toContain("MIT License");
+      expect(await Bun.file(join(sdk, "native/Sources/ForeignViewsNative/Bridge.swift")).exists()).toBe(true);
+      expect(manifest.dependencies["@foreign-views/" + adapter]).toBe("workspace:*");
+      expect(manifest.scripts.build.includes("--solid")).toBe(adapter === "solid");
+      expect(manifest.dependencies.react !== undefined).toBe(adapter === "react");
+      expect(manifest.dependencies["solid-js"] !== undefined).toBe(adapter === "solid");
+      for await (const file of new Bun.Glob("**/*").scan({ cwd: sdk, dot: true })) {
+        expect(file).not.toMatch(/(^|\/)(node_modules|tests|apps|\.build|\.git)\//);
+      }
+    }
+  } finally { await rm(base, { recursive: true }); }
+});
+
+test("an existing directory or symlink is never a new project", async () => {
+  const base = await mkdtemp(join(tmpdir(), "fv-existing-"));
+  try {
+    const dir = join(base, "Example"), link = join(base, "Shortcut");
+    await mkdir(dir);
+    await Bun.write(join(dir, "App.ts"), "user code");
+    await symlink(dir, link);
+    for (const path of [dir, link])
+      await expect(createProject(path, "react")).rejects.toThrow("already exists");
+    expect(await readdir(dir)).toEqual(["App.ts"]);
+    expect(await Bun.file(join(dir, "App.ts")).text()).toBe("user code");
+    await expect(createProject(join(base, "invalid name"), "appkit")).rejects.toThrow("name");
+  } finally { await rm(base, { recursive: true }); }
+});

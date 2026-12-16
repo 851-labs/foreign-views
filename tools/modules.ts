@@ -48,7 +48,7 @@ export async function bindings(app: string, check: boolean) {
   return sources;
 }
 
-function packageSource(names: string[]) {
+export function packageSource(names: string[]) {
   const dependencies = JSON.stringify(["ForeignViewsModules", ...names]);
   return [
     "// swift-tools-version: 6.2",

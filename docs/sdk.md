@@ -1,6 +1,6 @@
 # Foreign Views SDK guide
 
-Use `open docs/index.html` from the repo root for the searchable, offline version. Run examples from this checkout after [setup](../README.md). Bun resolves the SDK packages through local workspaces.
+Use `open docs/index.html` from the repo root for the searchable, offline version. Run examples from this checkout after [setup](../README.md). Bun resolves the SDK packages through local workspaces. For a separate directory, [start an independent project](#start-an-independent-project).
 
 | Package | Responsibility |
 | --- | --- |
@@ -338,3 +338,23 @@ Run `bun run snapshot pulse` to open a temporary development window and save it 
 Launch `bun run dev pulse --inspect` and run `bun run inspector` in another terminal for the native viewer, or `bun run inspect watch` for the CLI. See [the Inspector guide](inspector.md) for the data shown and optional test actions.
 
 Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/components.ts), update [the schema](../packages/core/schema.ts), and export the component from both renderers. Regenerate with `bun tools/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
+
+## Start an independent project
+
+```sh
+bun run create-app ../MyCounter --appkit
+cd ../MyCounter
+bun install --ignore-scripts
+bun run check
+bun run dev
+```
+
+Choose a new directory whose name starts with a letter and contains up to 80 letters, digits and hyphens. The [generator](../tools/create-app.ts) refuses an existing path. It writes source without installing anything. Choose `--react` or `--solid` to use JSX. The default AppKit project uses no JSX renderer or Babel.
+
+The app exports a window configuration and a view from `App.ts` or `App.tsx`. Click **Add one** and edit the button title. The counter survives an edit through [development state](session.md). If you rename the button, update the [generated test](../tools/starter.ts) as well. Run `bun run check` to type-check the app and mount it headlessly.
+
+Close the development window, run `bun run build` and open `dist/MyCounter.app`. The local bundle is ad hoc signed for development. For a [custom module](modules.md) put the manifest next to `main.ts` and use `bun run modules`. Code in that module runs with the app’s permissions.
+
+The project carries a source snapshot in `vendor/foreign-views`, including the MIT license, native runtime, build tools, common packages and selected renderer. Commit the snapshot and your own lockfile. No path back to the SDK checkout is required. SDK changes in the original repository do not propagate automatically. To adopt a newer version, generate a sibling project, review the changes to the vendor directory and manifests, and rerun the checks.
+
+In the SDK checkout, `bun run check:projects` [moves all three templates](../tools/verify-projects.ts) out of their creation directories. It checks a button press, a real edit, and a second press in the same window. It verifies each standalone bundle’s signature and launches it after removing the temporary source project.

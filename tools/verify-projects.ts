@@ -1,0 +1,66 @@
+// Use a directory outside the checkout. A missing import must not be silently
+// satisfied by the root workspace or a native library from another project.
+import { strict as assert } from "node:assert";
+import { mkdtemp, rename, rm } from "node:fs/promises";
+import { tmpdir } from "node:os";
+import { join } from "node:path";
+import { $ } from "bun";
+import { request } from "@foreign-views/core/inspect/client";
+import { createProject } from "./create-app";
+import { checkWindow } from "./window-check";
+
+const dir = await mkdtemp(join(tmpdir(), "foreign views projects "));
+const sdk = "vendor/foreign-views";
+delete process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY;
+try {
+  for (const adapter of ["appkit", "react", "solid"] as const) {
+    const name = "Starter-" + adapter;
+    const src = await createProject(join(dir, "original", name), adapter);
+    const project = join(dir, name);
+    await rename(src, project);
+    // Reuse the checkout's installed Bun dependencies in the local cache.
+    await $`bun install --offline --ignore-scripts`.cwd(project).quiet();
+    if (adapter === "appkit") {
+      const lock = await Bun.file(join(project, "bun.lock")).text();
+      assert.doesNotMatch(lock, /"(?:react|solid-js|react-reconciler|@babel\/core)"/);
+    }
+    await $`bun run check`.cwd(project);
+    await $`swift build --package-path ${sdk}/native`.cwd(project).quiet();
+    const entry = adapter === "appkit" ? "App.ts" : "App.tsx";
+    const file = join(project, entry);
+    const original = await Bun.file(file).text();
+    const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_ACTIONS: "1", FOREIGN_VIEWS_INSPECT_LABELS: "1" };
+    await checkWindow([process.execPath, sdk + "/tools/dev.ts", entry, "--inspect"],
+      { cwd: project, env }, async ({ pid, commits, until }) => {
+        async function press(label: string) {
+          const { nodes } = await request(pid, { cmd: "tree" });
+          const target = nodes.find(node => node.label === label);
+          assert(target, "Missing " + label);
+          const before = commits.length;
+          await request(pid, { cmd: "press", id: target.id });
+          await until(() => commits.length > before, "press after reload");
+        }
+        const info = await request(pid, { cmd: "info" });
+        assert.equal(info.title, name);
+        assert.equal(info.renderer, adapter === "appkit" ? "typescript" : adapter);
+        await press("Add one");
+        const n = commits.length;
+        await Bun.write(file, original.replace("Add one", "Next"));
+        await until(() => commits.length > n, "edit in detached project");
+        await press("Next");
+        assert.equal((await request(pid, { cmd: "info" })).errors, 0);
+      });
+    await Bun.write(file, original);
+    await $`bun run build`.cwd(project);
+    const app = join(dir, name + ".app");
+    await $`ditto --norsrc --noextattr ${join(project, "dist", name + ".app")} ${app}`;
+    await $`codesign --verify --strict --deep ${app}`;
+    await rm(project, { recursive: true });
+    await checkWindow([join(app, "Contents/MacOS", name)], { cwd: dir }, async ({ commits }) => {
+      assert(commits[0].nodes >= 3);
+    });
+    console.log(name, "· types, button, live edit, standalone signature and launch after source removal");
+  }
+} finally {
+  await rm(dir, { recursive: true, force: true });
+}

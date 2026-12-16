@@ -1,0 +1,112 @@
+import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
+import { basename, dirname, join, resolve } from "node:path";
+import { packageSource } from "./modules";
+import { starter, type Adapter } from "./starter";
+
+const sdk = resolve(import.meta.dir, "..");
+const vendor = "vendor/foreign-views";
+const base = await Bun.file(resolve(sdk, "package.json")).json();
+const versions: Record<string, string> = { ...base.dependencies, ...base.devDependencies };
+const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+
+function manifest(name: string, adapter: Adapter, workspaces: string[]) {
+  const ts = adapter === "appkit";
+  const dependencies: Record<string, string> = {};
+  const devDependencies: Record<string, string> = {};
+  for (const key of workspaces) dependencies["@foreign-views/" + key] = "workspace:*";
+  for (const key of ["typescript", "@types/bun"]) devDependencies[key] = versions[key];
+  if (!ts) devDependencies["@babel/core"] = versions["@babel/core"];
+  if (adapter === "react") {
+    dependencies.react = versions.react;
+    for (const key of ["@types/react", "react-refresh"]) devDependencies[key] = versions[key];
+  }
+  if (adapter === "solid") {
+    dependencies["solid-js"] = versions["solid-js"];
+    for (const key of ["babel-preset-solid", "solid-refresh", "@babel/plugin-transform-typescript"])
+      devDependencies[key] = versions[key];
+  }
+  return {
+    name: name.toLowerCase(), private: true, type: "module",
+    scripts: {
+      dev: "swift build --package-path " + vendor + "/native && bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
+      modules: "bun " + vendor + "/tools/modules.ts ./",
+      check: "tsc --noEmit && bun test ./tests",
+      build: "bun " + vendor + "/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
+    },
+    workspaces: [vendor + "/packages/*"], dependencies, devDependencies,
+  };
+}
+
+// Copy only SDK sources into a project. No dependency cache, other apps,
+// absolute symlinks, Git history or native build products move with it.
+async function collect(adapter: Adapter, name: string) {
+  const packages = ["core", "appkit", "swiftui", "metal"];
+  if (adapter !== "appkit") packages.push(adapter);
+  const files = new Map<string, string>(Object.entries(starter(adapter, name)));
+  files.set("package.json", json(manifest(name, adapter, packages)));
+  files.set("tsconfig.json", json({
+    compilerOptions: {
+      target: "ESNext", lib: ["ESNext"], module: "Preserve", moduleResolution: "Bundler",
+      jsx: "react-jsx", strict: true, noEmit: true, skipLibCheck: true, types: ["bun"],
+      allowImportingTsExtensions: true, allowArbitraryExtensions: true, verbatimModuleSyntax: true,
+      ...(adapter === "solid" ? { jsxImportSource: "@foreign-views/solid" } : {}),
+    },
+    include: ["**/*.ts", "**/*.tsx"],
+    files: ["core/toolchain", ...(adapter === "react" ? ["react/external"] : [])]
+      .map(path => vendor + "/packages/" + path + ".d.ts"),
+    exclude: ["vendor", "node_modules", "dist"],
+  }));
+
+  async function include(path: string) {
+    const full = join(sdk, path);
+    if (!(await lstat(full)).isFile()) throw Error("Expected a regular SDK source file at " + path);
+    files.set(vendor + "/" + path, await readFile(full, "utf8"));
+  }
+  async function sources(path: string, accepts: RegExp) {
+    for (const file of await readdir(join(sdk, path), { withFileTypes: true })) {
+      if (file.name.startsWith(".") || ["tests", "node_modules"].includes(file.name)) continue;
+      const child = path + "/" + file.name;
+      if (file.isDirectory()) await sources(child, accepts);
+      else if (accepts.test(file.name)) await include(child);
+    }
+  }
+  for (const p of packages) await sources("packages/" + p, /^(?:package\.json|.+\.tsx?)$/);
+  await sources("native/Sources", /\.swift$/);
+  files.set(vendor + "/native/Package.swift", packageSource([]));
+  for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/dev.ts", "tools/Icons.swift",
+                      "tools/schema.ts", "tools/modules.ts", "tools/targets.ts"]) await include(path);
+  if (adapter === "react") await include("tools/refresh.ts");
+  return files;
+}
+
+export async function createProject(path: string, adapter: Adapter) {
+  if (!["appkit", "react", "solid"].includes(adapter)) throw Error("Expected appkit, react or solid");
+  const dir = resolve(path);
+  const name = basename(dir);
+  if (!/^[A-Za-z][A-Za-z0-9-]{0,79}$/.test(name))
+    throw Error("Choose a name starting with a letter and containing up to 80 letters, digits or hyphens");
+  const files = await collect(adapter, name);
+  await mkdir(dirname(dir), { recursive: true });
+  try { await mkdir(dir); }
+  catch (error) {
+    if ((error as NodeJS.ErrnoException).code === "EEXIST") throw Error("Directory already exists at " + dir);
+    throw error;
+  }
+  for (const [path, source] of files) {
+    const output = join(dir, path);
+    await mkdir(dirname(output), { recursive: true });
+    await writeFile(output, source, { flag: "wx" });
+  }
+  return dir;
+}
+
+if (import.meta.main) {
+  const [folder, choice = "--appkit", ...extra] = process.argv.slice(2);
+  const usage = "bun run create-app <new-directory> [--appkit | --react | --solid]";
+  if (folder === "--help") console.log(usage);
+  else {
+    if (!folder || folder.startsWith("-") || extra.length || !/^--(appkit|react|solid)$/.test(choice)) throw Error(usage);
+    const dir = await createProject(folder, choice.slice(2) as Adapter);
+    console.log("Created", dir, "\n\ncd '" + dir.replaceAll("'", "'\\''") + "'\nbun install\nbun run check\nbun run dev");
+  }
+}

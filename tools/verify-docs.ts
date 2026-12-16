@@ -78,7 +78,7 @@ try {
   await bindings(demo, false);
   const config = join(dir, "tsconfig.json");
   await writeFile(config, JSON.stringify({
-    extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx","../../packages/react/external.d.ts"],
+    extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx","../../packages/core/toolchain.d.ts", "../../packages/react/external.d.ts"],
   }));
   await $`bun --no-install tsc --project ${config}`;
   const sizes = await $`${process.execPath} ${join(dir,"Packets.ts")}`.text();
