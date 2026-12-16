@@ -4,10 +4,7 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-44"></a>**FV-44 · Generate an AppKit control from a declaration** (large) · **In progress**\
-  Allow a local manifest to create an NSControl, write scalar properties in order and read a typed action. Check real controls, late edits, identity, invalid keys and teardown in all three adapters.
-
-- [ ] <a name="fv-45"></a>**FV-45 · Find AppKit properties with the installed compiler** (medium)\
+- [ ] <a name="fv-45"></a>**FV-45 · Find AppKit properties with the installed compiler** (medium) · **In progress**\
   List publicly writable scalar properties on an NSControl, show inherited fields, then compile the selected declaration. Check two SDKs, rejected combinations and a detached project.
 
 - [ ] <a name="fv-46"></a>**FV-46 · Give generated SwiftUI controls ordered modifiers** (medium)\
@@ -15,6 +12,7 @@
 
 ## Shipped
 
+- [x] <a name="fv-44"></a>**FV-44 · Generate an AppKit control from a declaration**. [AppKit declarations](docs/modules.md#generate-an-appkit-control) support ordered setters, native target-action and revisioned values. The [live check](tools/verify-controls.ts) drove 68 slider actions, a switch and a reset in three renderers. [Packet tests](native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) checked late replies, transaction rejection, identity and disposal.
 - [x] <a name="fv-43"></a>**FV-43 · Build a portable project with generated SwiftUI controls**. The [reading tracker](docs/sdk.md#try-generated-swiftui-controls) uses SwiftUI Stepper, Gauge and Toggle in three adapters with no handwritten Swift. [Live checks](tools/verify-initializers.ts) advanced the stepper, checked the gauge, toggled the label and reset the book. [Detached projects](tools/verify-projects.ts) passed regeneration, live edits, signing and launch without source.
 - [x] <a name="fv-42"></a>**FV-42 · Find SwiftUI calls in the installed SDK**. [Browse SwiftUI calls](docs/modules.md#discover-swiftui-controls) with `bun run swiftui --html > SwiftUI.html`. SDKs 27.2 and 27.3 each passed 145 calls across 62 view structs. The [verification](tools/verify-swiftui.ts) compared headless trees, binding edits and packet sizes for 435 examples, then [WebKit](tools/VerifyCatalog.swift) checked every declaration at two widths.
 - [x] <a name="fv-41"></a>**FV-41 · Generate a SwiftUI initializer without a handwritten adapter**. Use a [manifest](docs/modules.md#generate-a-swiftui-initializer) to bind SwiftUI initializers with ordered arguments. [Six declarations](packages/core/tests/fixtures/initializers/module.json) compiled with no handwritten adapter. [Three live apps](tools/verify-initializers.ts) verified Toggle, Button, the visible DisclosureGroup label and an OS fallback. Swift rejected an invalid argument label.

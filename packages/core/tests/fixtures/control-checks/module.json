@@ -1,0 +1,8 @@
+{
+  "module": "ControlChecks",
+  "sources": ["MixerChecks.swift"],
+  "views": [{
+    "type": "MixerChecks", "name": "verification.mixer@1", "kind": "appkit",
+    "props": {}, "events": { "onResult": "string" }
+  }]
+}

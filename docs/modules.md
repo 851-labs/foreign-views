@@ -2,7 +2,7 @@
 
 A native module adds SwiftUI views, AppKit views or controllers, or [async Swift services](#call-a-swift-service) to a specific application. [Scope](../apps/scope) uses [a SwiftUI popover](../apps/scope/native/PlaybackRate.swift) to control playback and [an AppKit color well](../apps/scope/native/GridInk.swift) to color its grid. Both are compiled from source in the app directory. Logbook and other apps keep using the stock host.
 
-Use an [initializer](#generate-a-swiftui-initializer) when the desired SwiftUI view takes ordinary values, bindings, actions or content. Use a [Swift implementation](#build-a-new-module) when you need custom behavior, framework-specific types or direct access to native state.
+Use [an AppKit control declaration](#generate-an-appkit-control) for a simple NSControl or an [initializer](#generate-a-swiftui-initializer) when the desired SwiftUI view takes ordinary values, bindings, actions or content. Use a [Swift implementation](#build-a-new-module) when you need custom behavior, framework-specific types or direct access to native state.
 
 ## Generate an AppKit control
 
@@ -50,6 +50,8 @@ Use `nativeComponent(Gain)` in React or Solid. The [generator](../packages/core/
 Choose one `bindings` pair to receive the current value from target-action. The control updates locally. An older reply from TypeScript cannot overwrite a pending native edit. A handler can accept or correct the latest edit by changing the prop. With no update the controlled value returns to its previous setting. Alternatively declare one `void` event and set `"action": "onPress"` inside `control` for a push button. Read-only displays can omit both. The [fixture](../packages/core/tests/fixtures/controls/module.json) includes a switch whose on/off state maps to a boolean.
 
 This shorthand covers up to 64 required scalar properties. Use `layout` for visibility, disabled state, accessibility and dimensions. Set `minimumMacOS` inside `control` for newer classes. AppKit may impose additional value constraints or require a particular configuration. For delegates, continuous text editing, custom validation, data sources and non-scalar values, [implement a Swift module](#build-a-new-module).
+
+Run `bun run check:controls` in the SDK checkout to drive 68 slider actions, a switch and a reset. The [test](../tools/verify-controls.ts) checks AppKit objects and displayed values under both AppKit and SwiftUI parents. The [packet test](../native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) exercises late responses, rejected transactions and teardown separately.
 
 ## Discover SwiftUI controls
 
