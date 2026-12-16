@@ -9,7 +9,8 @@ const env = await environment([
   ...["run.ts","results.ts","record.ts","react.ts","solid.ts","Commit.swift","Frames.swift","Measure.swift",
     "Reference.swift"].map(f=>"benchmarks/pulse/"+f),
   "native/Sources/ForeignViewsNative/Renderer.swift", "native/Sources/ForeignViewsNative/Controls.swift",
-  "native/Sources/ForeignViewsNative/Bridge.swift",
+  "native/Sources/ForeignViewsNative/Bridge.swift", "native/Sources/ForeignViewsNative/WindowPresentation.swift",
+  "packages/core/clock.ts", "packages/core/interval.ts",
   "apps/pulse/model.ts","apps/pulse/App.tsx","apps/pulse-solid/App.tsx",
 ]);
 const smoke = process.argv.includes("--smoke");

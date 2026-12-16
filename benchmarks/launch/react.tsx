@@ -1,4 +1,3 @@
-import "../windows/observe";
 import { launch } from "@foreign-views/core";
 import { Text, runApp } from "@foreign-views/react";
 import { label, options } from "./options";

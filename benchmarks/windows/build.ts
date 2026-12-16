@@ -6,7 +6,9 @@ import { mkdir, mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { cpus, tmpdir, totalmem } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { buildSolid } from "@foreign-views/solid/compiler";
-import { stageHost } from "../../tools/bundle";
+import { stageHost, stageWindow } from "../../tools/bundle";
+import { buildWindowHost } from "../../tools/modules";
+import { bundleWindow } from "../../tools/embed";
 
 const shared = import.meta.dir;
 const root = resolve(shared, "../..");
@@ -19,8 +21,8 @@ export interface WindowInfo {
   keyAt:number; tickMs:number; width:number; height:number; scale:number; maxHz:number;
 }
 export interface Usage { wallMs:number; processMs:number; processPercent:number }
-export interface Build { executable:string; packageBytes:number; probeBytes:number; binaryHash:string }
-export type Programs = Record<string, "SwiftUI" | "AppKit" | { entry:string; solid?:boolean }>;
+export interface Build { executable:string; packageBytes:number; probeBytes:number; binaryHash:string; scriptHash?:string }
+export type Programs = Record<string, "SwiftUI" | "AppKit" | { entry:string; solid?:boolean; jsc?:boolean }>;
 
 async function bytes(dir:string): Promise<number> {
   let sum = 0;
@@ -73,6 +75,7 @@ export async function withApps<P extends Programs>(project:string,programs:P,
     const icon = join(scratch,"AppIcon.icns");
     await $`iconutil -c icns .build/waveform.iconset -o ${icon}`.cwd(root).quiet();
     const built = {} as Record<keyof P,Build>;
+    let jsHost: string | undefined;
     for (const [key,program] of Object.entries(programs)) {
       assert(/^[A-Za-z0-9]+$/.test(key));
       const name = "FV" + basename(project) + key;
@@ -87,12 +90,20 @@ export async function withApps<P extends Programs>(project:string,programs:P,
         .replace("local.foreign-views.demo","local.foreign-views.benchmark." + name);
       await Bun.write(join(contents,"Info.plist"),plist);
       await $`ditto --norsrc --noextattr ${probe} ${join(contents,"Frameworks",observer)}`.quiet();
+      let scriptHash: string | undefined;
       if (typeof program === "string") {
         const files = [join(shared,"SwiftWindow.swift"),join(project,"Reference.swift")];
         const kind = program === "AppKit" ? ["-D","APPKIT"] : [];
         await $`xcrun --sdk macosx swiftc ${flags} -module-name WindowReference ${kind} ${files} -o ${executable}`;
+      } else if (program.jsc) {
+        jsHost ??= await buildWindowHost(project,new URL("./ObserverMain.swift",import.meta.url));
+        const script = await bundleWindow(join(project,program.entry),!!program.solid);
+        await stageWindow(jsHost,executable,contents,script);
+        scriptHash = await digest(resource("Main.js"));
       } else {
-        const entry = join(project,program.entry);
+        const entry = join(scratch,name + ".ts");
+        const imports = [join(shared,"observe.ts"),join(project,program.entry)];
+        await Bun.write(entry,imports.map(file=>"import " + JSON.stringify(file) + ";").join("\n"));
         if (program.solid) await buildSolid(entry,executable);
         else await $`bun build --compile --production ${entry} --outfile ${executable}`.quiet();
         await stageHost(library,contents,false);
@@ -100,7 +111,7 @@ export async function withApps<P extends Programs>(project:string,programs:P,
       await $`codesign -fs - ${app}`.quiet();
       await $`codesign --verify --strict --deep ${app}`;
       built[key as keyof P] = {executable,packageBytes:await bytes(app),probeBytes:(await stat(probe)).size,
-        binaryHash:await digest(executable)};
+        binaryHash:await digest(executable),scriptHash};
     }
     await run(built);
   } finally {

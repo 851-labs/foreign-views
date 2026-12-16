@@ -19,11 +19,18 @@ The [runner](../benchmarks/launch/run.ts) builds six local release apps in a tem
 
 The two Swift references link directly to the system frameworks. The four Foreign Views apps use the production Bun executable and the release Swift host. A [measurement library](../benchmarks/windows/WindowProbe.swift) ships in all six benchmark bundles and loads before the app opens its window. It is absent from normal builds.
 
+### Compare two runtimes
+
+Use `bun run bench:launch --jsc` for the same six apps plus the four TypeScript entries built with [system JavaScriptCore](standalone.md). This runs ten variants, with 20 measured rounds and two warmups per mode. Allow about 11 minutes for 440 fresh processes. The results go in `.build/bench/launch-jsc.json`. Adding `--smoke` runs 20 processes total and writes `launch-jsc-smoke.json`.
+
+The JavaScriptCore variants load their compiled scripts in a linked Swift executable. The Bun variants bundle their code and use a dynamic library. Both build paths prepend the same launch observer outside the entry, so all four pairs run identical application source. The Swift references use the same observer.
+
 ### What the clock measures
 
-Each pass discards two warmup rounds, then rotates the six programs through all launch positions twice. Each launch gets a fresh process with warm filesystem caches. The parent reads the same Mach clock as the child just before spawning the packaged executable. This excludes Finder and Launch Services. Results include process setup, framework initialization, the app’s own code and the measurement library.
+Each pass discards two warmup rounds, then rotates the programs through all launch positions twice. Each launch gets a fresh process with warm filesystem caches. The parent reads the same Mach clock as the child just before spawning the packaged executable. This excludes Finder and Launch Services. Results include process setup, framework initialization, the app’s own code and the measurement library.
 
 - **Key window** ends when AppKit announces that the window became key. A user could still be looking at a blank window.
+- **First ink** records the first returned image with a dark shape near the center whose width, height and pixel count fall in [the expected ranges](../benchmarks/launch/label.ts). An opening animation can move the text several pixels. This earlier measurement can include a partial frame and cannot prove which text was drawn.
 - **Verified text** ends at the return of the first of three consecutive matching image requests. The [probe](../benchmarks/launch/Measure.swift) requests only this app’s window, checks white background samples, finds the centered text and compares the dimensions, position, ink count and dark-pixel mask hash with the SwiftUI reference. It records the start and end of every request and discards the images. This is an upper bound that includes capture startup and image delivery. It cannot establish the first physical display frame.
 - **Memory** comes from `phys_footprint` of the launched process after 1.25 seconds. **Idle CPU** measures user plus system CPU time over the next second as a percentage of one logical core. Both use the same uncaptured processes as the key-window numbers. System services and the window server are outside the measurement.
 - **Size** sums regular files in the complete signed bundle, including the shared probe, runtime, frameworks, license and resources. This is an uncompressed on-disk file total. It does not predict RAM use.

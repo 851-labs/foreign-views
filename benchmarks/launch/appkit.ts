@@ -1,4 +1,3 @@
-import "../windows/observe";
 import { column, row, NSTextField, runApp } from "@foreign-views/appkit";
 import { label, options } from "./options";
 

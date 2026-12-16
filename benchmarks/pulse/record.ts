@@ -1,4 +1,3 @@
-import "../windows/observe";
 import { dlopen } from "bun:ffi";
 import { resolve } from "node:path";
 import { openRuntime, type RendererRoot, type Submit, type WindowOptions } from "@foreign-views/core";
