@@ -31,6 +31,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui:
         "bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
       modules: "bun " + vendor + "/tools/modules.ts ./",
       swiftui: "bun " + vendor + "/tools/swiftui.ts",
+      appkit: "bun " + vendor + "/tools/appkit.ts",
       embed: "bun " + vendor + "/tools/embed.ts",
       check: "tsc --noEmit && bun test ./tests",
       build: "bun " + vendor + "/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
@@ -79,7 +80,8 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   const manifestSource = await readFile(join(sdk, "native/Package.swift"), "utf8");
   files.set(vendor + "/native/Package.swift", manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
   for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/dev.ts", "tools/Icons.swift",
-                      "tools/swiftui.ts", "tools/swiftui/compiler.ts", "tools/swiftui/signatures.ts",
+                      "tools/appkit.ts", "tools/appkit/compiler.ts", "tools/appkit/properties.ts",
+                      "tools/sdk/compiler.ts", "tools/sdk/symbols.ts", "tools/swiftui.ts", "tools/swiftui/compiler.ts", "tools/swiftui/signatures.ts",
                       "tools/swiftui/examples.ts", "tools/swiftui/catalog.html",
                       "tools/schema.ts", "tools/modules.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
   if (adapter === "react") await include("tools/refresh.ts");

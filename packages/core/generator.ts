@@ -3,6 +3,7 @@ import { serviceShape, type NativeServiceDefinition } from "./services";
 import { scalar, type Records } from "./records";
 import { createHash } from "node:crypto";
 import { controlBody, controlGuards, parseControl, type AppKitControl } from "./control-generator";
+export { controlMember } from "./control-generator";
 export type { AppKitControl } from "./control-generator";
 
 export type InitializerArgument = { label: string } &

@@ -4,14 +4,12 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-45"></a>**FV-45 · Find AppKit properties with the installed compiler** (medium) · **In progress**\
-  List publicly writable scalar properties on an NSControl, show inherited fields, then compile the selected declaration. Check two SDKs, rejected combinations and a detached project.
-
-- [ ] <a name="fv-46"></a>**FV-46 · Give generated SwiftUI controls ordered modifiers** (medium)\
+- [ ] <a name="fv-46"></a>**FV-46 · Give generated SwiftUI controls ordered modifiers** (medium) · **In progress**\
   Generate typed modifier calls on a system initializer. Preserve call order and bindings, exercise a real control, and require invalid signatures to fail during compilation.
 
 ## Shipped
 
+- [x] <a name="fv-45"></a>**FV-45 · Find AppKit properties with the installed compiler**. [AppKit discovery](docs/modules.md#discover-appkit-controls) checked 469 class and property pairs on SDKs 27.2 and 27.3. The [detached project](tools/verify-appkit.ts) exercised four exports, including a 68-edit burst, after the source was removed.
 - [x] <a name="fv-44"></a>**FV-44 · Generate an AppKit control from a declaration**. [AppKit declarations](docs/modules.md#generate-an-appkit-control) support ordered setters, native target-action and revisioned values. The [live check](tools/verify-controls.ts) drove 68 slider actions, a switch and a reset in three renderers. [Packet tests](native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) checked late replies, transaction rejection, identity and disposal.
 - [x] <a name="fv-43"></a>**FV-43 · Build a portable project with generated SwiftUI controls**. The [reading tracker](docs/sdk.md#try-generated-swiftui-controls) uses SwiftUI Stepper, Gauge and Toggle in three adapters with no handwritten Swift. [Live checks](tools/verify-initializers.ts) advanced the stepper, checked the gauge, toggled the label and reset the book. [Detached projects](tools/verify-projects.ts) passed regeneration, live edits, signing and launch without source.
 - [x] <a name="fv-42"></a>**FV-42 · Find SwiftUI calls in the installed SDK**. [Browse SwiftUI calls](docs/modules.md#discover-swiftui-controls) with `bun run swiftui --html > SwiftUI.html`. SDKs 27.2 and 27.3 each passed 145 calls across 62 view structs. The [verification](tools/verify-swiftui.ts) compared headless trees, binding edits and packet sizes for 435 examples, then [WebKit](tools/VerifyCatalog.swift) checked every declaration at two widths.

@@ -19,6 +19,9 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       expect(await Bun.file(join(sdk, "tools/swiftui/compiler.ts")).exists()).toBe(true);
       expect(await Bun.file(join(sdk, "tools/swiftui/catalog.html")).exists()).toBe(true);
       expect(manifest.scripts.swiftui).toContain("tools/swiftui.ts");
+      expect(manifest.scripts.appkit).toContain("tools/appkit.ts");
+      expect(await Bun.file(join(sdk, "tools/appkit/properties.ts")).exists()).toBe(true);
+      expect(await Bun.file(join(sdk, "tools/sdk/compiler.ts")).exists()).toBe(true);
       expect(await Bun.file(join(dir,"foreign-views.json")).exists()).toBe(false);
       expect(manifest.dependencies["@foreign-views/" + adapter]).toBe("workspace:*");
       expect(manifest.scripts.build.includes("--solid")).toBe(adapter === "solid");

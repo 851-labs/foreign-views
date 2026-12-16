@@ -2,32 +2,7 @@ import { createHash } from "node:crypto";
 import { parseModule, type InitializerArgument } from "@foreign-views/core/generator";
 import type { ValueType } from "@foreign-views/core";
 
-// Read only the public signature fragments. Never copy Apple documentation
-// or treat Swift expressions (including defaults) as source code.
-type Availability = {
-  domain: string;
-  introduced?: { major: number; minor?: number; patch?: number };
-  isUnconditionallyDeprecated?: boolean;
-  isUnconditionallyUnavailable?: boolean;
-  deprecated?: { major: number };
-  obsoleted?: { major: number };
-};
-type Fragment = { kind: string; spelling: string };
-type Parameter = { name: string; internalName?: string; declarationFragments: Fragment[] };
-type Symbol = {
-  identifier: { precise: string };
-  kind: { identifier: string };
-  pathComponents: string[];
-  accessLevel?: string;
-  availability?: Availability[];
-  functionSignature?: { parameters?: Parameter[] };
-  swiftGenerics?: { constraints?: { lhs: string; rhs: string; kind: string }[] };
-  declarationFragments?: Fragment[];
-};
-export type Graph = {
-  symbols: Symbol[];
-  relationships: { kind: string; source: string; target: string; targetFallback?: string }[];
-};
+import { availability, type Graph, type Symbol } from "../sdk/symbols";
 
 type Argument = {
   label: string;
@@ -64,22 +39,6 @@ export function manifest(form: Form) {
 
 const compare = (a: string, b: string) => a < b ? -1 : a > b ? 1 : 0;
 const upper = (s: string) => s.charAt(0).toUpperCase() + s.slice(1);
-
-function availability(view: Symbol, initializer: Symbol) {
-  let version = 2600;
-  for (const item of [...view.availability ?? [], ...initializer.availability ?? []]) {
-    if (item.domain !== "macOS" && item.domain !== "*") continue;
-    if (item.isUnconditionallyDeprecated || item.isUnconditionallyUnavailable ||
-        (item.deprecated && item.deprecated.major < 10_000) || item.obsoleted)
-      throw Error("Deprecated or unavailable");
-    if (item.introduced) {
-      const { major, minor = 0, patch } = item.introduced;
-      if (patch && major >= 26) throw Error("Patch-level availability");
-      version = Math.max(version, major * 100 + minor);
-    }
-  }
-  if (version > 2600) return Math.floor(version / 100) + "." + version % 100;
-}
 
 function parameters(symbol: Symbol): Argument[] {
   const fragments = symbol.declarationFragments ?? [];

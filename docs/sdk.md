@@ -363,6 +363,8 @@ The project carries a source snapshot in `vendor/foreign-views`, including the M
 
 In the SDK checkout, `bun run check:projects` [moves all three templates](../tools/verify-projects.ts) out of their creation directories. It checks a button press, a real edit, and a second press in the same window. It verifies each standalone bundle’s signature and launches it after removing the temporary source project.
 
+To add a native slider to the starter, try `bun run appkit NSSlider --props minValue,maxValue --bind doubleValue --emit`. The [AppKit discovery guide](modules.md#discover-appkit-controls) explains which props to expose, how to combine controls and how to regenerate the bindings.
+
 ### Try generated SwiftUI controls
 
 ```sh

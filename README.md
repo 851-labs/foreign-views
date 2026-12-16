@@ -40,6 +40,8 @@ For a [reading tracker](docs/sdk.md#try-generated-swiftui-controls) with a nativ
 
 Run `bun run swiftui Toggle` to [discover calls that compile with your SDK](docs/modules.md#discover-swiftui-controls). Use `bun run swiftui --html > SwiftUI.html` for a searchable offline catalog with examples in all three renderers. Add `--emit` to generate a declaration for `native/module.json`. The [generator](docs/modules.md#generate-a-swiftui-initializer) maps TypeScript props, bindings, actions and slots to the Swift call.
 
+Run `bun run appkit NSSlider` to [inspect writable properties](docs/modules.md#discover-appkit-controls). Add `--props minValue,maxValue --bind doubleValue --emit` for a slider with a typed `onChange` handler.
+
 ## Add TypeScript to an existing SwiftUI app
 
 Add the [Swift package](Package.swift) to your app and bundle a panel with `bun run embed Panel.ts Resources/Panel.js`. The Swift app keeps its own window and menus. The [integration guide](docs/embedded.md) covers all three renderers, supported APIs and a comparison with a Bun window.
@@ -126,6 +128,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
 | `bun run check:modules` | Compile local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
 | `bun run check:controls` | Exercise [generated AppKit controls](docs/modules.md#generate-an-appkit-control), real target-action and delayed worker corrections. |
+| `bun run check:appkit` | Discover local NSControl properties and exercise four exports in a separate, relocated app. |
 | `bun run check:initializers` | Verify [SwiftUI declarations](docs/modules.md#generate-a-swiftui-initializer), availability, native actions and two-way updates in all three renderers. |
 | `bun run check:swiftpm` | Link [local Swift libraries](docs/modules.md#reuse-a-local-swift-package), change code and resources, recover from build failure and verify the moved app. |
 | `bun run check:swiftui` | Check the local SDK, exercise the generated examples, then verify the offline catalog in WebKit. |

@@ -4,6 +4,26 @@ A native module adds SwiftUI views, AppKit views or controllers, or [async Swift
 
 Use [an AppKit control declaration](#generate-an-appkit-control) for a simple NSControl or an [initializer](#generate-a-swiftui-initializer) when the desired SwiftUI view takes ordinary values, bindings, actions or content. Use a [Swift implementation](#build-a-new-module) when you need custom behavior, framework-specific types or direct access to native state.
 
+## Discover AppKit controls
+
+Run `bun run appkit` in the SDK checkout or a generated project. Pick a class, inspect its writable properties and select the ones you want to expose.
+
+```sh
+bun run appkit NSSlider
+bun run appkit NSSlider --json
+bun run appkit NSSlider --props minValue,maxValue,isContinuous --bind doubleValue --emit
+bun run appkit NSSwitch --bind state --emit
+bun run appkit NSButton --props title --press --emit
+```
+
+`--props` sets the assignment order. `--bind` appends the property if needed and routes its current value to `onChange`. Use `--press` for an `onPress` event without a value. Omit both for a display. Each `--emit` command prints one complete module after Swift checks the selected combination. A failed command leaves stdout empty.
+
+Copy the first export into a new `native/module.json`. To add another control, merge its entry into `views`. Give different versions of the same control distinct `type` and `name` values. Add `{"modules":["./native"]}` to `foreign-views.json`, run `bun run modules` and restart the host. The slider export provides `SystemNSSliderView` in plain TypeScript and `SystemNSSlider` for `nativeComponent` in JSX. The [example below](#generate-an-appkit-control) renames the control and value.
+
+The [scanner](../tools/appkit/properties.ts) follows public subclasses up to `NSControl`, uses the most specific declaration and includes each field’s owner. `--json` lists the properties it skipped and why. The [Swift check](../tools/appkit/compiler.ts) tests `init(frame:)` and the generated property reads and writes for a macOS 26 target. SDKs 27.2 and 27.3 each accepted **469 combinations across 25 of 26 classes** on this Mac. A property inherited by five classes counts five times.
+
+Compilation cannot tell you which values a control accepts at runtime or when it sends its action. For instance, set a slider’s limits before its value. Run `bun run check:appkit` in the SDK checkout to [build a separate app](../tools/verify-appkit.ts), remove its source and exercise the exported slider, switch, button and readout in the relocated binary.
+
 ## Generate an AppKit control
 
 Use a `control` declaration for an AppKit `NSControl` subclass that supports `init(frame:)`, ordinary writable scalar properties and target-action. The following is a complete `native/module.json`.

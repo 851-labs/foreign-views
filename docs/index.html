@@ -786,6 +786,13 @@ bun run dev BadgeLab</code></pre>
         <p>Click <strong>Clear</strong>. The count changes to “Empty”. Close the window, then build a standalone version.</p>
         <pre><code>bun run build --project apps/BadgeLab --open</code></pre>
         <p>Commit the generated <code>foreign-views.generated.ts</code> alongside your sources. Regenerate after manifest changes. Restart after a Swift edit. Run <code>bun run modules --check</code> to find stale bindings.</p>
+        <h2 id="module-controls">Use an AppKit control</h2>
+        <p>Run <code>bun run appkit</code> for the list of controls. Inspect a class, then choose which properties TypeScript should set. For a slider, set the limits first. Bind its value to receive changes through <code>onChange</code>.</p>
+        <pre><code>bun run appkit NSSlider
+bun run appkit NSSlider --props minValue,maxValue --bind doubleValue --emit
+bun run appkit NSButton --props title --press --emit</code></pre>
+        <p>Each export includes a complete declaration. Save one in a new <code>native/module.json</code> or merge the desired entries under <code>views</code>. Add the module to your project and regenerate the bindings. The Swift compiler checks the selected properties. You supply valid values for the control.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#discover-appkit-controls">AppKit discovery and slider example</a></p>
         <h2 id="module-initializers">Use a SwiftUI initializer</h2>
         <p>Run <code>bun run swiftui</code> for the list of calls your installed SDK can compile. Compare the signatures with <code>bun run swiftui Toggle</code>. Add <code>--emit</code> to get a complete declaration. The tool checks Swift compilation. Your app supplies the right values and the surrounding views.</p>
         <pre><code>bun run swiftui Stepper Gauge --emit
