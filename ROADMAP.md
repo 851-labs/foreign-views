@@ -8,11 +8,11 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 ## In progress
 
-- [ ] **FV-67 · Standardize SDK package layouts**. Move implementation files to each package’s `src/`, keep `tests/` alongside it and verify entry points, generators and starter apps.
-
 - [ ] **FV-66 · Move the documentation to TanStack Start and Cloudflare**. Verify all article URLs and old hash links, search, code examples, the offline export and the deployed site.
 
 ## Shipped
+
+- [x] <a name="fv-67"></a>**FV-67 · Standardize SDK package layouts**. All six [packages](packages) keep source and declarations in `src/`, with `tests/` alongside. [Starter tests](tools/tests/create-app.test.ts) verify the exported paths. The three basic starters and three SwiftUI variants passed live edits and signed Bun and JavaScriptCore launches outside the checkout.
 
 - [x] <a name="fv-65"></a>**FV-65 · Synchronize Folio’s hidden keyboard test**. The [Folio check](apps/folio/tests/FolioChecks.swift) waits for the page and the corresponding menu update before sending the reader shortcut. Six consecutive offscreen runs verified the PDF became first responder and accepted the next page key.
 
