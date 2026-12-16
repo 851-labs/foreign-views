@@ -1,7 +1,7 @@
-import { useReducer, useState, type Dispatch, type SetStateAction } from "react";
+import { useState, type Dispatch, type SetStateAction } from "react";
 import {
   Action, Button, HStack, Menu, ScrollView, Spacer, Symbol, Text, TextField,
-  VStack, ZStack, type WindowOptions,
+  VStack, ZStack, useHotState, type WindowOptions,
 } from "@glasswave/react";
 import { Sidebar, MessageList } from "./Mailboxes";
 import { colors, Toolbar, type StartDraft } from "./controls";
@@ -100,9 +100,14 @@ function Editor({ draft, change, close, dispatch }: {
 }
 
 export default function Mail() {
-  const [state, dispatch] = useReducer(reduceMail, undefined, initialState);
-  const [sidebar, showSidebar] = useState(true);
-  const [draft, editDraft] = useState<Draft>();
+  // Preserve both the local mailbox and the active editor. A draft can
+  // refer to a message created since the development session started.
+  const [state, setState] = useHotState("mail.box", initialState);
+  const [sidebar, showSidebar] = useHotState("mail.sidebar", true);
+  const [draft, editDraft] = useHotState<Draft | undefined>("mail.draft", undefined);
+  function dispatch(event: MailEvent) {
+    setState(current => reduceMail(current, event));
+  }
   const message = state.messages.find(m => m.id === state.selected);
   const rows = visible(state);
   const shared = { state, dispatch, toggleSidebar: () => showSidebar(s => !s) };

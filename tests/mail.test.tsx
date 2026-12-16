@@ -1,4 +1,5 @@
 import { expect, test } from "bun:test";
+import { startHotSession, withHotReload } from "@glasswave/core";
 import Mail from "../apps/mail/App";
 import { accounts, compose, initialState, reduceMail, unreadCount, visible } from "../apps/mail/model";
 import { mount } from "./harness";
@@ -167,4 +168,30 @@ test("Finishing the local download keeps pending header counts consistent with t
     expect(app.nodes("list")[0].props.itemCount).toBe(4);
     expect(app.errors).toEqual([]);
   } finally { app.unmount(); }
+});
+
+test.skipIf(process.env.NODE_ENV === "production")("Mail preserves an unsaved edit and its draft ID through a hot remount", () => {
+  const stop = startHotSession();
+  const app = mount(<Mail />);
+  try {
+    app.send("New Message", "press");
+    app.send("To", "text", "friend@example.com");
+    app.send("Subject", "text", "Book club");
+    app.send("Save Draft", "press");
+    app.send("All Drafts", "press");
+    app.send("Book club", "press");
+    app.send("Message", "text", "Do you have the new reading list?");
+    const original = app.control("Message");
+    withHotReload(() => app.render(<Mail key="remount" />));
+    expect(app.control("Message").id).not.toBe(original.id);
+    expect(app.control("Message").props.text).toBe("Do you have the new reading list?");
+    expect(app.control("To").props.text).toBe("friend@example.com");
+    app.send("Save Draft", "press");
+    expect(app.labels()).toContain("3 messages");
+    app.send("Book club", "press");
+    expect(app.control("Message").props.text).toBe("Do you have the new reading list?");
+    app.render(<Mail key="fresh" />);
+    expect(app.labels()).toContain("No Message Selected");
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); stop(); }
 });
