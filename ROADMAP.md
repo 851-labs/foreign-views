@@ -4,13 +4,11 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-57"></a>**FV-57 · Verify the vendored SDK from a source archive** (small) · **In progress**\
-  Run the local Swift consumer without Git metadata. Keep the remote check pinned to the current repository, including when the extracted files sit inside another checkout. Run the same checks on the source archive and verify signed bundles after extraction.
-
-The first [implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
+The [native implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
 ## Shipped
 
+- [x] <a name="fv-57"></a>**FV-57 · Verify the vendored SDK from a source archive**. The [Swift consumer](tools/verify-swift-consumer.ts) built from the extracted source tree without Git. The GitHub check rejects an enclosing repository. All 13 Bun and 9 JavaScriptCore [app bundles](tools/verify-bundles.ts) passed signature checks and opened through Launch Services after extraction.
 - [x] <a name="fv-53"></a>**FV-53 · Measure a smaller standalone runtime for local UI**. The [optional JavaScriptCore build](docs/standalone.md) uses the same entry as Bun. Six [relocated starters](tools/verify-projects.ts) and a [Swift library project](tools/verify-swiftpm.ts) ran under both runtimes after removing their sources. The [440-launch study](docs/window-benchmarks.md#the-same-source-on-bun-and-javascriptcore) measured about 84 MiB less disk use per test app. Bun remains the default.
 - [x] <a name="fv-60"></a>**FV-60 · Follow a numbered counter update across all three adapters**. The [counter packet breakdown](docs/architecture.md#a-button-press-in-bytes) explains the 19 bytes around a string value. The [examples check](tools/verify-docs.ts) verified all 30 edits in live windows. The tenth click adds one byte in each version.
 - [x] <a name="fv-59"></a>**FV-59 · Use typed labels for segmented controls**. [Segmented controls](docs/appkit.md#change-a-segmented-control) now take typed arrays at creation and during edits. [Three-way packet tests](packages/appkit/tests/adapters.test.tsx) reject stale clicks, and a [native test](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) verifies target cleanup and retained identity.
