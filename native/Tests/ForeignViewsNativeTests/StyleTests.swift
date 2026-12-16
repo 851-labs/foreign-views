@@ -1,6 +1,6 @@
 import SwiftUI
 import Testing
-@testable import GlassNative
+@testable import ForeignViewsNative
 
 struct StyleTests {
     @Test func shortcutKeysAndModifiers() throws {

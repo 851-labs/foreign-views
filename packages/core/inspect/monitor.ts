@@ -89,7 +89,7 @@ export function monitor(host: InspectorHost, actions: boolean, labels: boolean) 
       case "events": return recentEvents();
       case "watch": return { info: info(), bridge: recentCommits(), frames: frames(limit), events: recentEvents() };
       case "press": case "submit": case "text": case "slider": case "toggle": {
-        if (!actions) throw new RequestError("Read only. Launch the app with GLASSWAVE_INSPECT_ACTIONS=1");
+        if (!actions) throw new RequestError("Read only. Launch the app with FOREIGN_VIEWS_INSPECT_ACTIONS=1");
         if (tree.changed.size || tree.structural.size) throw new RequestError("Pending host edits");
         const batch = [inputFor(findNode(tree, q.id), q.cmd, q.value)];
         const t = performance.now();

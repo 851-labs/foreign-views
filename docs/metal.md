@@ -13,7 +13,7 @@ import { useState } from "react";
 import { Button, MetalView, VStack } from "@foreign-views/react";
 
 const shader = `
-fragment float4 gwFragment(GWVertex v [[stage_in]], constant GWFrame &f [[buffer(0)]]) {
+fragment float4 fvFragment(FVVertex v [[stage_in]], constant FVFrame &f [[buffer(0)]]) {
     float2 offset = (v.uv - f.pointer) * f.size;
     float glow = exp(-dot(offset, offset) / 20000.0);
     float3 rgb = float3(0.04, 0.03, 0.12) + glow * float3(0.25, 0.80, 0.85);
@@ -29,7 +29,7 @@ export default function Spotlight() {
 }
 ```
 
-The [native view](../native/Sources/GlassNative/MetalSurface.swift) updates frame buffer 0 directly. No pointer events cross into JavaScript unless you supply a handler. Paused surfaces redraw on input, prop edits, resize and export. During those redraws `f.time` and `f.frame` stay fixed and `f.delta` is zero.
+The [native view](../native/Sources/ForeignViewsNative/MetalSurface.swift) updates frame buffer 0 directly. No pointer events cross into JavaScript unless you supply a handler. Paused surfaces redraw on input, prop edits, resize and export. During those redraws `f.time` and `f.frame` stay fixed and `f.delta` is zero.
 
 | Prop | Behavior |
 | --- | --- |
@@ -50,10 +50,10 @@ The [native view](../native/Sources/GlassNative/MetalSurface.swift) updates fram
 
 Read the live angles from `f.params[5]` and `f.params[6]`. Dragging one view width to the right subtracts a full turn of yaw. Dragging one view height down adds π radians of pitch, clamped to ±π/2. A new press starts from the current angles.
 
-The offset must be an integer from 0 through 14, with both initial values present. The native camera updates those two slots in `GWFrame.params` only. Fragment buffer 1 still holds the original uniform array. This keeps the uniform, point and texture resources reusable during a drag.
+The offset must be an integer from 0 through 14, with both initial values present. The native camera updates those two slots in `FVFrame.params` only. Fragment buffer 1 still holds the original uniform array. This keeps the uniform, point and texture resources reusable during a drag.
 
 Changing the two source angles or the offset sets a new camera pose. Other edits, including a zoom change, preserve the drag. Increment `interactionReset` when a Center button should return to the same target again. Each mounted surface maintains its own interaction state.
 
 ## Check the behavior
 
-`bun test tests/lumen.test.ts` exercises callback subscriptions and confirms that a simulated drag produces zero React commits in Lumen. The [Swift tests](../native/Tests/GlassNativeTests/PointerTests.swift) cover coordinate conversion, callback delivery, camera limits, unrelated edits and both reset paths. Run `bun run check` to include the offscreen GPU renders.
+`bun test tests/lumen.test.ts` exercises callback subscriptions and confirms that a simulated drag produces zero React commits in Lumen. The [Swift tests](../native/Tests/ForeignViewsNativeTests/PointerTests.swift) cover coordinate conversion, callback delivery, camera limits, unrelated edits and both reset paths. Run `bun run check` to include the offscreen GPU renders.

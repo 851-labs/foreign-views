@@ -38,8 +38,8 @@ export async function compile(entry: string, files = new Set<string>()) {
           if (!transformed?.code) throw Error("Failed to transform " + path);
           const prefix = JSON.stringify(relative(base, path) + "#");
           return { loader: "tsx", contents: `
-            const $RefreshSig$ = __gwSig;
-            const $RefreshReg$ = (type, id) => __gwReg(type, ${prefix} + id);
+            const $RefreshSig$ = __fvSig;
+            const $RefreshReg$ = (type, id) => __fvReg(type, ${prefix} + id);
             ${transformed.code}
           ` };
         });
@@ -52,7 +52,7 @@ export async function compile(entry: string, files = new Set<string>()) {
   const registrations: [unknown, string][] = [];
   const module = { exports: {} as DemoModule };
   const code = await result.outputs[0].text();
-  const load = new Function("module", "exports", "require", "__gwReg", "__gwSig", code);
+  const load = new Function("module", "exports", "require", "__fvReg", "__fvSig", code);
   load(module, module.exports, createRequire(resolve(entry)),
     (type: unknown, id: string) => registrations.push([type, id]), Refresh.createSignatureFunctionForTransform);
   if (!module.exports.default || !module.exports.windowOptions) throw Error("Export a default component and windowOptions");

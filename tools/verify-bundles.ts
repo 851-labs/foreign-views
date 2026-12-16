@@ -10,7 +10,7 @@ import { targets } from "./targets";
 import { checkWindow } from "./window-check";
 
 const source = resolve(process.argv[2] ?? ".");
-const scratch = await mkdtemp(resolve(tmpdir(), "glasswave-test-"));
+const scratch = await mkdtemp(resolve(tmpdir(), "foreign-views-test-"));
 const sizes: number[][] = [];
 try {
   for (const [id, name] of Object.entries(targets)) {
@@ -18,14 +18,14 @@ try {
     await $`ditto --norsrc --noextattr ${resolve(source, name + ".app")} ${app}`;
     await $`codesign --verify --strict --deep ${app}`;
     const exe = resolve(app, "Contents/MacOS", name);
-    const env = { GLASSWAVE_INSPECT: "1", GLASSWAVE_INSPECT_ACTIONS: "1" };
+    const env = { FOREIGN_VIEWS_INSPECT: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
     await checkWindow([exe], { cwd: scratch, env }, async ({ pid, commits, until }) => {
       // Give the standalone runtime time to load its fonts, shaders and web content.
       if (id === "lumen" || id === "relay") {
         await until(() => commits.some((row, i) => i > 0 && row.nodes > 0), "live update");
       }
       await Bun.sleep(550);
-      await assert.rejects(request(pid, { cmd: "info" }), /No private inspector|No running Glasswave/);
+      await assert.rejects(request(pid, { cmd: "info" }), /No private inspector|No running Foreign Views/);
       const { nodes, bytes } = commits[0];
       if (id === "pulse" || id === "pulse-solid") sizes.push([nodes, bytes]);
       console.log(name, "· strict signature ·", nodes, "nodes ·", bytes, "bytes · inspector off");

@@ -34,7 +34,7 @@ function reconcile(host: Host, parent: Instance, values: readonly unknown[]) {
       next.push(node);
     } else {
       if (!(value instanceof Instance) || value.tree !== host.tree)
-        throw TypeError("Expected a native Glasswave component, text or a number");
+        throw TypeError("Expected a native Foreign Views component, text or a number");
       if (value.parent && value.parent !== parent)
         throw Error("A native child cannot have two parents");
       next.push(value);

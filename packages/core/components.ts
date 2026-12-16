@@ -30,13 +30,13 @@ type ButtonStyle = Style & {
 
 export type Wave = number | { base: number; amplitude: number; frequency: number; phase?: number };
 export interface MetalProps extends Style {
-  /** MSL fragment function using GWVertex, GWFrame and optional device buffer 1. */
+  /** MSL fragment function using FVVertex, FVFrame and optional device buffer 1. */
   shader: string;
-  /** First 16 floats are also available in GWFrame.params. */
+  /** First 16 floats are also available in FVFrame.params. */
   uniforms?: readonly number[] | Float32Array;
   /** Optional read-only R8Unorm texture at fragment texture(0). */
   texture?: { width: number; height: number; pixels: Uint8Array };
-  /** One float4 per point in the optional gwPointVertex / gwPointFragment pass. */
+  /** One float4 per point in the optional fvPointVertex / fvPointFragment pass. */
   particles?: Float32Array;
   paused?: boolean; speed?: number; fps?: number;
   /** Increment a token to reset the animation clock or open the PNG save sheet. */

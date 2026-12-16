@@ -71,7 +71,7 @@ export function createRoot(submit: Submit, onError: (e: unknown) => void = conso
     injected = true;
   }
   const tree = new HostTree(submit, onError);
-  const fiber = renderer.createContainer(tree, ConcurrentRoot, null, false, null, "gw-",
+  const fiber = renderer.createContainer(tree, ConcurrentRoot, null, false, null, "fv-",
     onError, onError, console.warn, null);
 
   function render(node: ReactNode) {

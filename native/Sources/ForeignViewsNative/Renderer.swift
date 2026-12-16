@@ -19,7 +19,7 @@ struct SceneHost: View {
                 if !notice.message.isEmpty {
                     VStack(alignment: .leading, spacing: 6) {
                         HStack {
-                            Label("Glasswave", systemImage: "exclamationmark.triangle.fill").bold()
+                            Label("Foreign Views", systemImage: "exclamationmark.triangle.fill").bold()
                             Spacer()
                             Button("Dismiss") { notice.message = "" }
                         }

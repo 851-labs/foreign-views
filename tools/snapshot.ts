@@ -9,11 +9,11 @@ const output = resolve(file);
 await mkdir(dirname(output), { recursive: true });
 const pending = output + "." + crypto.randomUUID() + ".png";
 const child = Bun.spawn([process.execPath, "tools/dev.ts", entry], {
-  env: { ...process.env, GLASSWAVE_INSPECT: "0", GLASSWAVE_SNAPSHOT: pending },
+  env: { ...process.env, FOREIGN_VIEWS_INSPECT: "0", FOREIGN_VIEWS_SNAPSHOT: pending },
   stdout: "inherit", stderr: "inherit",
 });
 try {
-  const deadline = Date.now() + 15_000 + Math.max(0, Math.min(60, Number(process.env.GLASSWAVE_SNAPSHOT_DELAY) || 0)) * 1000;
+  const deadline = Date.now() + 15_000 + Math.max(0, Math.min(60, Number(process.env.FOREIGN_VIEWS_SNAPSHOT_DELAY) || 0)) * 1000;
   while (!(await Bun.file(pending).exists())) {
     if (Date.now() > deadline || child.exitCode != null) throw Error("No snapshot for " + entry);
     await Bun.sleep(50);

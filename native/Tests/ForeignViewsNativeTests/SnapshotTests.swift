@@ -1,7 +1,7 @@
 #if DEBUG
 import AppKit
 import Testing
-@testable import GlassNative
+@testable import ForeignViewsNative
 
 @Test func windowFrameCoverage() throws {
     let canvas = try #require(CGContext(

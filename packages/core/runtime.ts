@@ -44,7 +44,7 @@ export function openRuntime<View>(
     native.report(message);
   };
   const root = createRoot(native.submit, report);
-  if (process.env.NODE_ENV !== "production" && process.env.GLASSWAVE_INSPECT === "1" &&
+  if (process.env.NODE_ENV !== "production" && process.env.FOREIGN_VIEWS_INSPECT === "1" &&
       !import.meta.dir.startsWith("/$bunfs/")) {
     const service = require("./inspect") as typeof import("./inspect");
     inspector = service.startInspector({ tree: root.tree, dispatch: root.dispatch, renderer, title: options.title });
@@ -57,7 +57,7 @@ export function openRuntime<View>(
     metrics.encodeMs += s.encodeMs;
     metrics.nativeMs += s.nativeMs;
     inspector?.commit(s, packet);
-    if (process.env.GLASSWAVE_TRACE) console.log("commit", JSON.stringify(s));
+    if (process.env.FOREIGN_VIEWS_TRACE) console.log("commit", JSON.stringify(s));
   };
   const stop = startScheduler(native, () => {
     const start = inspector ? performance.now() : 0;

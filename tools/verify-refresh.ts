@@ -11,7 +11,7 @@ const entry = dir + "/App.tsx";
 const child = dir + "/Readout.tsx";
 const component = (label: string) => `
 import { useState, useEffect } from "react";
-import { Text } from "@foreign-views/react";
+import { Text } from "foreign-views";
 export function Readout() {
   const [count, setCount] = useState(0);
   useEffect(() => { if (count === 0) setCount(42); }, []);
@@ -21,12 +21,12 @@ export function Readout() {
 `;
 await Bun.write(entry, `
 import { Readout } from "./Readout";
-export const windowOptions = { title: "Glasswave Refresh Test", width: 310, height: 150 };
+export const windowOptions = { title: "Foreign Views Refresh Test", width: 310, height: 150 };
 export default function Demo() { return <Readout />; }
 `);
 await Bun.write(child, component("before"));
 const proc = Bun.spawn([process.execPath, "tools/dev.ts", entry], {
-  stdout: "pipe", stderr: "pipe", env: { ...process.env, GLASSWAVE_TRACE: "1" },
+  stdout: "pipe", stderr: "pipe", env: { ...process.env, FOREIGN_VIEWS_TRACE: "1" },
 });
 let stdout = "", stderr = "";
 async function collect(stream: ReadableStream<Uint8Array>, write: (text: string) => void) {
@@ -86,12 +86,12 @@ try {
   // Use the same real window for a hybrid edit. A shader compile failure
   // should leave the old pipeline running and the document loaded exactly once.
   const shader = (red: number) => `
-    fragment float4 gwFragment(GWVertex v [[stage_in]],constant GWFrame &f [[buffer(0)]]) {
+    fragment float4 fvFragment(FVVertex v [[stage_in]],constant FVFrame &f [[buffer(0)]]) {
       return float4(${red}, v.uv, 1.0);
     }`;
   const page = (label:string) => `<script>
-    function send(s) { window.webkit.messageHandlers.glasswave.postMessage(s) }
-    window.addEventListener('glasswave', e => send('${label}:' + e.detail))
+    function send(s) { window.webkit.messageHandlers.foreignViews.postMessage(s) }
+    window.addEventListener('foreignViews', e => send('${label}:' + e.detail))
     send('boot ${label}')
   </script>`;
   const program = dir + "/test.metal";

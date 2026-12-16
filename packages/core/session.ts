@@ -11,7 +11,7 @@ let current: Session | undefined;
 
 export function startHotSession() {
   if (process.env.NODE_ENV === "production" || import.meta.dir.startsWith("/$bunfs/")) return () => {};
-  if (current) throw Error("A Glasswave hot session is already running in this worker");
+  if (current) throw Error("A Foreign Views hot session is already running in this worker");
   const session: Session = { live: new Map() };
   current = session;
   return () => {

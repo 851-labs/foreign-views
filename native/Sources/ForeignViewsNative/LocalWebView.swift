@@ -39,7 +39,7 @@ struct LocalWebView: NSViewRepresentable {
         func deliver(to view: WKWebView) {
             guard interactive, loaded, let payload = pending, payload != previous else { return }
             previous = payload
-            view.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('glasswave', {detail: payload}))",
+            view.callAsyncJavaScript("window.dispatchEvent(new CustomEvent('foreignViews', {detail: payload}))",
                 arguments: ["payload": payload], in: nil, in: .page, completionHandler: nil)
         }
     }
@@ -49,7 +49,7 @@ struct LocalWebView: NSViewRepresentable {
         let config = WKWebViewConfiguration()
         config.websiteDataStore = .nonPersistent()
         config.preferences.javaScriptCanOpenWindowsAutomatically = false
-        config.userContentController.add(context.coordinator, name: "glasswave")
+        config.userContentController.add(context.coordinator, name: "foreignViews")
         let view = WKWebView(frame: .zero, configuration: config)
         view.navigationDelegate = context.coordinator
         view.underPageBackgroundColor = .clear
@@ -80,6 +80,6 @@ struct LocalWebView: NSViewRepresentable {
     static func dismantleNSView(_ view: WKWebView, coordinator: Coordinator) {
         view.stopLoading()
         view.navigationDelegate = nil
-        view.configuration.userContentController.removeScriptMessageHandler(forName: "glasswave")
+        view.configuration.userContentController.removeScriptMessageHandler(forName: "foreignViews")
     }
 }

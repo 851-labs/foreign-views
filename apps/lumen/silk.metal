@@ -1,6 +1,6 @@
 // A family of folded, translucent ribbons. Both the shader and the web
 // editor interpolate the same five points with a Catmull–Rom spline.
-float envelope(float x, constant GWFrame &f) {
+float envelope(float x, constant FVFrame &f) {
     float q = saturate(x) * 4.0;
     int i = min(int(q), 3);
     float t = q - float(i);
@@ -27,7 +27,7 @@ float2 rotate2(float2 p, float a) {
     return float2(c*p.x - s*p.y, s*p.x + c*p.y);
 }
 
-fragment float4 gwFragment(GWVertex v [[stage_in]], constant GWFrame &f [[buffer(0)]],
+fragment float4 fvFragment(FVVertex v [[stage_in]], constant FVFrame &f [[buffer(0)]],
                            device const float *p [[buffer(1)]]) {
     float2 uv = v.uv;
     int mode = int(p[0]);

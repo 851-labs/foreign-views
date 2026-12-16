@@ -1,4 +1,4 @@
-# Glasswave SDK guide
+# Foreign Views SDK guide
 
 Use `open docs/index.html` from the repo root for the searchable, offline version. Run examples from this checkout after [setup](../README.md). Bun resolves all three SDK packages through local workspaces.
 
@@ -53,7 +53,7 @@ Click the button, edit its text, and save. Compatible edits preserve hook or sig
 
 ### Preserve selected state during a development remount
 
-Use `useHotState("compose/body", "", 1)` in a React component or `createHotSignal("compose/body", "", 1)` in a Solid component to restore a draft across edit-time remounts. Import the helper from the corresponding Glasswave adapter. The result follows the framework’s usual state or signal API.
+Use `useHotState("compose/body", "", 1)` in a React component or `createHotSignal("compose/body", "", 1)` in a Solid component to restore a draft across edit-time remounts. Import the helper from the corresponding Foreign Views adapter. The result follows the framework’s usual state or signal API.
 
 The first argument uniquely identifies the mounted value, the second sets its initial value, and the optional positive integer version defaults to `1`. Bump the version when changing the data format. Keys shared by multiple mounted owners are skipped. Values are local to one development worker. Ordinary unmounts, restarts, and production runs start fresh. Try [the editable draft examples](session.md).
 
@@ -150,7 +150,7 @@ SwiftUI reports the visible range. The renderer mounts a slice with extra rows o
 
 ## Interactive web views
 
-`WebView` embeds one local `WKWebView` in SwiftUI. Static markup is the default. Set `interactive` for trusted inline scripts. A string `payload` arrives as the detail of a `glasswave` event. Send a string back using the page’s message handler.
+`WebView` embeds one local `WKWebView` in SwiftUI. Static markup is the default. Set `interactive` for trusted inline scripts. A string `payload` arrives as the detail of a `foreignViews` event. Send a string back using the page’s message handler.
 
 ```tsx
 import { useState } from "react";
@@ -160,8 +160,8 @@ const page = `
   <button id="inc">Increment</button>
   <script>
     const button = document.getElementById("inc")
-    window.addEventListener("glasswave", e => button.textContent = e.detail)
-    button.onclick = () => window.webkit.messageHandlers.glasswave.postMessage("increment")
+    window.addEventListener("foreignViews", e => button.textContent = e.detail)
+    button.onclick = () => window.webkit.messageHandlers.foreignViews.postMessage("increment")
   </script>
 `;
 
@@ -173,14 +173,14 @@ function HybridCounter() {
 }
 ```
 
-Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit argument. The document receives the latest value once ready. The coordinator uses nonpersistent storage, limits navigation to the local document, and accepts main-frame strings up to 65,536 UTF-8 bytes. Give the component trusted markup and validate messages in TypeScript. See [the web adapter](../native/Sources/GlassNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/curve.html).
+Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit argument. The document receives the latest value once ready. The coordinator uses nonpersistent storage, limits navigation to the local document, and accepts main-frame strings up to 65,536 UTF-8 bytes. Give the component trusted markup and validate messages in TypeScript. See [the web adapter](../native/Sources/ForeignViewsNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/curve.html).
 
 ## Metal surfaces
 
 ```tsx
 const shader = `
-fragment float4 gwFragment(GWVertex v [[stage_in]],
-                           constant GWFrame &f [[buffer(0)]]) {
+fragment float4 fvFragment(FVVertex v [[stage_in]],
+                           constant FVFrame &f [[buffer(0)]]) {
     return float4(v.uv, .5 + .5*sin(f.time + f.params[0]), 1.);
 }
 `;
@@ -190,14 +190,14 @@ fragment float4 gwFragment(GWVertex v [[stage_in]],
   onStats={(fps, time) => console.log(fps, time)} />
 ```
 
-The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../native/Sources/GlassNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
+The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../native/Sources/ForeignViewsNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
 
 | Resource | Binding |
 | --- | --- |
-| `GWFrame` | Fragment buffer 0 and optional point vertex buffer 0. Includes drawable size in pixels, elapsed seconds, delta, normalized pointer, frame number, uniform count, and the first 16 values. |
+| `FVFrame` | Fragment buffer 0 and optional point vertex buffer 0. Includes drawable size in pixels, elapsed seconds, delta, normalized pointer, frame number, uniform count, and the first 16 values. |
 | `uniforms` | The complete Float32 array at fragment buffer 1. Read within `f.count`. The first 16 values also appear in `f.params`, zero-padded. |
 | `texture` | Optional fragment texture 0 with `width`, `height`, and `pixels`. Supply one unsigned byte per pixel. Sample as normalized red. |
-| `particles` | Optional point vertex buffer 1. Four Float32 values per point. Provide `gwPointVertex` and `gwPointFragment` for an alpha-blended point pass. |
+| `particles` | Optional point vertex buffer 1. Four Float32 values per point. Provide `fvPointVertex` and `fvPointFragment` for an alpha-blended point pass. |
 
 Treat arrays as immutable and keep unchanged buffers stable. The native side replaces each resource separately and retains the previous pipeline on a shader compile error.
 
@@ -211,7 +211,7 @@ See [native Metal interaction](metal.md) for Lumen and Relay.
 
 ## Window snapshots
 
-Run `bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `GLASSWAVE_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
+Run `bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
 
 ## Inspect and extend
 

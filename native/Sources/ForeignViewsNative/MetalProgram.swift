@@ -10,17 +10,17 @@ struct MetalProgram {
     init(device: MTLDevice, source: String) throws {
         let library = try device.makeLibrary(source: metalPrelude + source, options: nil)
         let descriptor = MTLRenderPipelineDescriptor()
-        descriptor.vertexFunction = library.makeFunction(name: "gwVertex")
-        guard let fragment = library.makeFunction(name: "gwFragment") else {
-            throw WireError.invalid("Expected a fragment function called gwFragment")
+        descriptor.vertexFunction = library.makeFunction(name: "fvVertex")
+        guard let fragment = library.makeFunction(name: "fvFragment") else {
+            throw WireError.invalid("Expected a fragment function called fvFragment")
         }
         descriptor.fragmentFunction = fragment
         let color = descriptor.colorAttachments[0]!
         color.pixelFormat = .bgra8Unorm
         background = try device.makeRenderPipelineState(descriptor: descriptor)
 
-        let vertex = library.makeFunction(name: "gwPointVertex")
-        let sprite = library.makeFunction(name: "gwPointFragment")
+        let vertex = library.makeFunction(name: "fvPointVertex")
+        let sprite = library.makeFunction(name: "fvPointFragment")
         if let vertex, let sprite {
             descriptor.vertexFunction = vertex
             descriptor.fragmentFunction = sprite
@@ -33,7 +33,7 @@ struct MetalProgram {
         } else if vertex == nil && sprite == nil {
             points = nil
         } else {
-            throw WireError.invalid("Provide both gwPointVertex and gwPointFragment")
+            throw WireError.invalid("Provide both fvPointVertex and fvPointFragment")
         }
     }
 

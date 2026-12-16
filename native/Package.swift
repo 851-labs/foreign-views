@@ -2,8 +2,8 @@
 import PackageDescription
 
 let package = Package(
-    name: "native",
+    name: "ForeignViewsNative",
     platforms: [.macOS(.v26)],
-    products: [.library(name: "GlassNative", type: .dynamic, targets: ["GlassNative"])],
-    targets: [.target(name: "GlassNative"), .testTarget(name: "GlassNativeTests", dependencies: ["GlassNative"])]
+    products: [.library(name: "ForeignViewsNative", type: .dynamic, targets: ["ForeignViewsNative"])],
+    targets: [.target(name: "ForeignViewsNative"), .testTarget(name: "ForeignViewsNativeTests", dependencies: ["ForeignViewsNative"])]
 )

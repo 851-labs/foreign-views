@@ -38,11 +38,11 @@
     theme.setAttribute("aria-label", light ? "Switch to dark mode" : "Switch to light mode");
     theme.replaceChildren(icon(light ? "moon" : "sun"));
   }
-  try { applyTheme(localStorage.getItem("glasswave-theme") === "light"); } catch {}
+  try { applyTheme(localStorage.getItem("foreign-views-theme") === "light"); } catch {}
   theme.hidden = false;
   theme.onclick = () => {
     applyTheme(document.documentElement.dataset.theme !== "light");
-    try { localStorage.setItem("glasswave-theme", document.documentElement.dataset.theme); } catch {}
+    try { localStorage.setItem("foreign-views-theme", document.documentElement.dataset.theme); } catch {}
   };
 
   // Index plain text before adding controls and syntax colors.
@@ -179,7 +179,7 @@
     activePage = page;
     for (const item of pages) item.hidden = item !== page;
     setCurrent(topics, topics[index], "page");
-    document.title = topics[index].textContent + " · Glasswave Docs";
+    document.title = topics[index].textContent + " · Foreign Views Docs";
     headings = all("h2", page);
     markers = headings.map(h => {
       const link = el("a", h.textContent);

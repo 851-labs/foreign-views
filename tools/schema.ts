@@ -31,7 +31,7 @@ ${fields.map(k => `            case .${k}: ${k} = clear ? nil : try reader.${sch
     }
 }
 `;
-const path = "native/Sources/GlassNative/Schema.generated.swift";
+const path = "native/Sources/ForeignViewsNative/Schema.generated.swift";
 if (process.argv.includes("--check")) {
   if (code !== await Bun.file(path).text()) throw Error("Regenerate with bun tools/schema.ts");
 } else {

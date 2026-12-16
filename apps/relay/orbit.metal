@@ -12,10 +12,10 @@ float3 pitch(float3 p, float a) {
     float c = cos(a), s = sin(a);
     return float3(p.x,c*p.y-s*p.z,c*p.z+s*p.y);
 }
-float3 toEye(float3 p, constant GWFrame &f) {
+float3 toEye(float3 p, constant FVFrame &f) {
     return pitch(yaw(p,-f.params[5]),f.params[6]);
 }
-float pixels(constant GWFrame &f) {
+float pixels(constant FVFrame &f) {
     return min(f.size.x, f.size.y)*.355*f.params[8];
 }
 float random2(float2 p) {
@@ -27,7 +27,7 @@ float gridLine(float x, float thickness) {
     float width = max(.0001, fwidth(x));
     return 1.-smoothstep(.0, thickness*width, abs(fract(x+.5)-.5));
 }
-float3 world(float3 n, constant GWFrame &f, texture2d<float> land) {
+float3 world(float3 n, constant FVFrame &f, texture2d<float> land) {
     float3 ground = yaw(pitch(n, -f.params[6]), f.params[5]);
     float2 uv = float2(atan2(ground.x,ground.z)/tau+.5, .5-asin(clamp(ground.y,-1.,1.))*2./tau);
     constexpr sampler s(coord::normalized, filter::linear, s_address::repeat, t_address::clamp_to_edge);
@@ -53,14 +53,14 @@ float3 world(float3 n, constant GWFrame &f, texture2d<float> land) {
 }
 
 struct Orbit { float3 u, v; };
-Orbit basis(float4 seed, constant GWFrame &f) {
+Orbit basis(float4 seed, constant FVFrame &f) {
     float node = seed.z - tau*f.time/86164.;
     float3 u = toEye(yaw(float3(0.,0.,1.),node),f);
     float3 v = toEye(yaw(float3(cos(seed.y),sin(seed.y),0.),node),f);
     return { u*seed.x, v*seed.x };
 }
 
-float3 position(Orbit orbit, float4 seed, constant GWFrame &f) {
+float3 position(Orbit orbit, float4 seed, constant FVFrame &f) {
     float radius = seed.x*6371.;
     float phase = seed.w + f.time*sqrt(398600.44/(radius*radius*radius));
     return orbit.u*cos(phase)+orbit.v*sin(phase);
@@ -82,7 +82,7 @@ float track(float2 p, Orbit orbit, float radius, float z, float px) {
     return mask*(1.-smoothstep(.46,1.93,dist)+.18*exp(-dist*.37));
 }
 
-fragment float4 gwFragment(GWVertex v [[stage_in]], constant GWFrame &f [[buffer(0)]],
+fragment float4 fvFragment(FVVertex v [[stage_in]], constant FVFrame &f [[buffer(0)]],
                            texture2d<float> land [[texture(0)]]) {
     float px = pixels(f);
     float2 uv = (v.uv-.5)*float2(1,-1);
@@ -121,7 +121,7 @@ struct Dot {
     float size [[point_size]];
     float4 color;
 };
-vertex Dot gwPointVertex(uint i [[vertex_id]], constant GWFrame &f [[buffer(0)]],
+vertex Dot fvPointVertex(uint i [[vertex_id]], constant FVFrame &f [[buffer(0)]],
                         device const float4 *catalog [[buffer(1)]]) {
     float4 seed = catalog[i];
     float3 p = position(basis(seed, f),seed,f);
@@ -133,7 +133,7 @@ vertex Dot gwPointVertex(uint i [[vertex_id]], constant GWFrame &f [[buffer(0)]]
     float size = (i % 13 == 0 ? 5.9 : 3.6) * (.67+.33*fade);
     return {float4(hidden ? float2(-4.) : clip,0.,1.), size, float4(color,alpha)};
 }
-fragment float4 gwPointFragment(Dot v [[stage_in]], float2 coord [[point_coord]]) {
+fragment float4 fvPointFragment(Dot v [[stage_in]], float2 coord [[point_coord]]) {
     float a = 1.-smoothstep(.19,.5,length(coord-.5));
     return float4(v.color.rgb,v.color.a*a);
 }

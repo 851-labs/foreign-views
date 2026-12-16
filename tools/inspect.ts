@@ -4,9 +4,9 @@ import {
   type EventLog, type Row, type Detail,
 } from "@foreign-views/core/inspect/client";
 
-const help = `Glasswave inspector  •  local development windows
+const help = `Foreign Views inspector  •  local development windows
 
-  GLASSWAVE_INSPECT=1 bun run dev
+  FOREIGN_VIEWS_INSPECT=1 bun run dev
   bun run inspect <command> [--pid PID] [--json]
   bun run inspector             Open the native viewer
 
@@ -18,7 +18,7 @@ const help = `Glasswave inspector  •  local development windows
   frames                        JS event pump timings and reported Metal FPS
   events                        Input history and dispatch timings
 
-With GLASSWAVE_INSPECT_ACTIONS=1 on the app
+With FOREIGN_VIEWS_INSPECT_ACTIONS=1 on the app
   press ID                      Activate a button or action
   text ID VALUE                 Edit a field, using demo data only
   submit ID                     Send Return to a field
@@ -27,7 +27,7 @@ With GLASSWAVE_INSPECT_ACTIONS=1 on the app
 
 --limit N sets the page size or history length (1–250).
 --offset N skips matching tree rows. Use -- before negative values.
-Set GLASSWAVE_INSPECT_LABELS=1 on the app to show control labels.
+Set FOREIGN_VIEWS_INSPECT_LABELS=1 on the app to show control labels.
 `;
 
 const ms = (n: number) => n.toFixed(2) + " ms";
@@ -89,7 +89,7 @@ function dashboard(d: Dashboard, live: boolean) {
   const title = (name: string) => live ? `\x1b[1;36m${name}\x1b[0m` : name;
   const app = d.info;
   const lines = [
-    title("GLASSWAVE") + `   ${app.pid}  ${app.renderer}  ·  ${app.actions ? "actions enabled" : "read only"}` +
+    title("FOREIGN VIEWS") + `   ${app.pid}  ${app.renderer}  ·  ${app.actions ? "actions enabled" : "read only"}` +
       (app.title ? "  ·  " + app.title : ""),
     `${app.nodes} nodes  ·  ${app.commits} commits  ·  ${app.errors} errors  ·  ${Math.floor(app.uptimeMs / 1000)}s uptime`,
     "", title("JS event pump"), frames(d.frames),
@@ -173,7 +173,7 @@ async function main() {
   let pid = values.pid === undefined ? undefined : integer(values.pid, "PID", 1);
   if (pid === undefined || cmd === "list") {
     const apps = (await listInspectors()).filter(app => pid === undefined || pid === app.pid);
-    const summary = () => apps.map(identity).join("\n") || "No inspectors. Launch with GLASSWAVE_INSPECT=1 bun run dev";
+    const summary = () => apps.map(identity).join("\n") || "No inspectors. Launch with FOREIGN_VIEWS_INSPECT=1 bun run dev";
     if (cmd === "list") return show(apps, summary);
     if (!apps.length) throw Error(summary());
     if (apps.length > 1) throw Error("Choose --pid PID\n" + summary());

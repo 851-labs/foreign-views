@@ -50,7 +50,7 @@ test("native viewer discovers apps, pauses, manually refreshes and switches proc
   f.source.discover = async () => online ? f.targets : [];
   const ui = f.start();
   try {
-    await until(() => ui.labels().includes("GLASSWAVE_INSPECT=1 bun run dev lumen"));
+    await until(() => ui.labels().includes("FOREIGN_VIEWS_INSPECT=1 bun run dev lumen"));
     online = true;
     ui.send("Refresh", "press");
     await until(() => ui.labels().includes("[redacted]"));

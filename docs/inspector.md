@@ -1,9 +1,9 @@
 # Inspect a running app
 
-Glasswave exposes the same mounted native elements, commit history and input diagnostics for React and Solid. Start a development window from the checkout.
+Foreign Views exposes the same mounted native elements, commit history and input diagnostics for React and Solid. Start a development window from the checkout.
 
 ```sh
-GLASSWAVE_INSPECT=1 bun run dev pulse
+FOREIGN_VIEWS_INSPECT=1 bun run dev pulse
 ```
 
 Use `pulse-solid` to inspect the Solid implementation. The development launcher also accepts `bun run dev pulse --inspect`. The inspector stays off in standalone apps and with `NODE_ENV=production`.
@@ -51,7 +51,7 @@ The JS event pump includes synchronous renders and commits inside dispatch. It e
 The app must opt in to synthetic input separately. Use a demo with disposable data. Handlers can have the same side effects as a real control, including saving files. The text argument may be visible in shell history.
 
 ```sh
-GLASSWAVE_INSPECT_LABELS=1 GLASSWAVE_INSPECT_ACTIONS=1 bun run dev pulse --inspect
+FOREIGN_VIEWS_INSPECT_LABELS=1 FOREIGN_VIEWS_INSPECT_ACTIONS=1 bun run dev pulse --inspect
 ```
 
 From another terminal, look up the first Coral pad, the Mint track’s mute action, and the tempo slider.
@@ -82,7 +82,7 @@ These commands dispatch through the renderer. A successful response confirms dis
 
 - The listener uses a Unix socket with mode `0600` under an owner-only directory in `/tmp`. Processes running as the same macOS user can connect. There is no TCP endpoint, arbitrary code evaluation or remote shell.
 - By default, snapshots include structural data, numeric and boolean properties, and property names. Text, field values, messages, HTML, payloads, source strings, shaders and buffers are withheld. The event log records no input values or error messages.
-- `GLASSWAVE_INSPECT_LABELS=1` exposes short control labels and the window title. Labels can contain user data. `GLASSWAVE_INSPECT_ACTIONS=1` allows the five input commands. Both flags are read when the app opens.
+- `FOREIGN_VIEWS_INSPECT_LABELS=1` exposes short control labels and the window title. Labels can contain user data. `FOREIGN_VIEWS_INSPECT_ACTIONS=1` allows the five input commands. Both flags are read when the app opens.
 - Closing the app stops the listener and removes the socket on normal shutdown. Discovery skips unreachable endpoints.
 
 For a typed client, import `listInspectors` and `request` from `@foreign-views/core/inspect/client`. For example, print one bridge summary per active app.

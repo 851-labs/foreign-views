@@ -4,9 +4,9 @@
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width,initial-scale=1">
   <meta name="color-scheme" content="dark light">
-  <meta name="description" content="Build native macOS apps in TypeScript using React or Solid. Explore Glasswave’s native SwiftUI controls, Fast Refresh, Metal shaders and embedded WebKit views.">
-  <title>Glasswave Docs</title>
-  <link rel="icon" href="media/glasswave-icon.png">
+  <meta name="description" content="Build native macOS apps in TypeScript using React or Solid. Learn how Foreign Views supports SwiftUI controls, Fast Refresh, Metal shaders and embedded WebKit views.">
+  <title>Foreign Views Docs</title>
+  <link rel="icon" href="media/foreign-views-icon.png">
   <link rel="stylesheet" href="styles.css">
   <script src="docs.js" defer></script>
 </head>
@@ -41,14 +41,14 @@
   <header>
     <div class="toolbar">
       <button class="icon-button menu" aria-label="Open navigation" aria-expanded="false" aria-controls="topics" hidden><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
-      <a class="brand" href="#overview" aria-label="Glasswave docs home">
-        <img src="media/glasswave-icon.png" width="40" height="40" alt="">Glasswave<span>Docs</span>
+      <a class="brand" href="#overview" aria-label="Foreign Views docs home">
+        <img src="media/foreign-views-icon.png" width="40" height="40" alt="">Foreign Views<span>Docs</span>
       </a>
       <button class="search-open" aria-label="Search docs" aria-haspopup="dialog" hidden>
         <svg aria-hidden="true"><use href="#i-search"/></svg><span>Search docs</span><kbd>⌘ K</kbd>
       </button>
       <div class="utilities">
-        <a href="https://github.com/pondorasti/foreign-views" class="github" aria-label="Glasswave on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <a href="https://github.com/pondorasti/foreign-views" class="github" aria-label="Foreign Views on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
         <button class="icon-button theme" hidden aria-label="Switch to light mode"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
       </div>
     </div>
@@ -80,7 +80,7 @@
     <main id="main" tabindex="-1">
       <article id="overview">
         <div class="hero">
-          <h1>Glasswave</h1>
+          <h1>Foreign Views</h1>
           <p>Build native macOS apps in TypeScript with React or Solid.</p>
           <div class="actions"><a href="#quickstart">Quickstart</a><a href="#examples">Example apps</a></div>
         </div>
@@ -148,7 +148,7 @@ export default function Counter() {
 
       <article id="quickstart">
         <h1>Quickstart</h1>
-        <p>Run a native macOS app from the Glasswave checkout, edit a view, and build the bundled demos.</p>
+        <p>Run a native macOS app from the Foreign Views checkout, edit a view, and build the bundled demos.</p>
         <h2 id="requirements">What you need</h2>
         <ul>
           <li>macOS 26 or later and Xcode with the macOS 26 SDK or newer.</li>
@@ -187,7 +187,7 @@ export default function Hello() {
         <pre><code>bun run dev examples/Hello.tsx</code></pre>
         <p>Keep the entry inside this checkout so it can resolve the package. See <a href="#windows">Windows</a> for a direct launch without the watcher.</p>
         <h2 id="build">Build the apps</h2>
-        <p>This command builds Pulse React, Pulse Solid, Mail Demo, Siri Demo, Lumen, Relay, and Glasswave Inspector. Each produces a standalone <code>.app</code> bundle in the project root. To package another app, add its target and configure its compiler and icon in <a href="https://github.com/pondorasti/foreign-views/blob/main/build.ts">build.ts</a>.</p>
+        <p>This command builds Pulse React, Pulse Solid, Mail Demo, Siri Demo, Lumen, Relay, and Foreign Views Inspector. Each produces a standalone <code>.app</code> bundle in the project root. To package another app, add its target and configure its compiler and icon in <a href="https://github.com/pondorasti/foreign-views/blob/main/build.ts">build.ts</a>.</p>
         <pre><code>bun run build:all</code></pre>
         <p>Each bundle includes Bun, the JavaScript dependencies, and the Swift dynamic library. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
@@ -195,7 +195,7 @@ export default function Hello() {
         <pre><code>bun run snapshot pulse</code></pre>
         <p>The default path is <code>.build/snapshots/pulse.png</code>. To choose another location, pass a PNG path after the target name.</p>
         <pre><code>bun run snapshot pulse .build/snapshots/first-pattern.png</code></pre>
-        <p>For an animated scene, use <code>GLASSWAVE_SNAPSHOT_DELAY=3</code> to wait three seconds after the first successful native commit. Use <a href="#export">MetalView capture</a> for just the artwork.</p>
+        <p>For an animated scene, use <code>FOREIGN_VIEWS_SNAPSHOT_DELAY=3</code> to wait three seconds after the first successful native commit. Use <a href="#export">MetalView capture</a> for just the artwork.</p>
         <h2 id="checks">Check your setup</h2>
         <p><code>bun run check</code> verifies generated types, TypeScript, renderer tests, Swift tests, and offscreen GPU frames. <code>bun run check:refresh</code> and <code>bun run check:solid-refresh</code> verify reload and recovery in temporary windows.</p>
       </article>
@@ -609,11 +609,11 @@ const html = &#96;
   &lt;button id="add"&gt;Add one&lt;/button&gt;
   &lt;script&gt;
     const button = document.getElementById("add");
-    window.addEventListener("glasswave", event =&gt; {
+    window.addEventListener("foreignViews", event =&gt; {
       button.textContent = "Add one · " + event.detail;
     });
     button.onclick = () =&gt; {
-      window.webkit.messageHandlers.glasswave.postMessage("add");
+      window.webkit.messageHandlers.foreignViews.postMessage("add");
     };
   &lt;/script&gt;
 &#96;;
@@ -632,12 +632,12 @@ export default function Hybrid() {
   );
 }</code></pre>
         <dl>
-          <dt>React to WebKit</dt><dd>Set a string <code>payload</code>. The page receives it as <code>event.detail</code> on a <code>glasswave</code> event. The coordinator delivers the latest value when the page loads and skips repeated identical values.</dd>
-          <dt>WebKit to React</dt><dd>Call <code>window.webkit.messageHandlers.glasswave.postMessage</code> with a string. <code>onMessage</code> receives main-frame strings up to 65,536 UTF-8 bytes. Validate each message before updating state.</dd>
+          <dt>React to WebKit</dt><dd>Set a string <code>payload</code>. The page receives it as <code>event.detail</code> on a <code>foreignViews</code> event. The coordinator delivers the latest value when the page loads and skips repeated identical values.</dd>
+          <dt>WebKit to React</dt><dd>Call <code>window.webkit.messageHandlers.foreignViews.postMessage</code> with a string. <code>onMessage</code> receives main-frame strings up to 65,536 UTF-8 bytes. Validate each message before updating state.</dd>
         </dl>
         <h2 id="web-lifecycle">Document lifecycle</h2>
         <p>Keep <code>html</code> stable and use <code>payload</code> to send changing data. Changing the markup or <code>interactive</code> reloads the page. Each view uses a nonpersistent data store, restricts navigation to the local document, and blocks external resources. Inline styles and data images are supported.</p>
-        <p>Inspect the <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/GlassNative/LocalWebView.swift">WebKit adapter</a> or see <a href="#lumen">Lumen’s curve editor</a>.</p>
+        <p>Inspect the <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> or see <a href="#lumen">Lumen’s curve editor</a>.</p>
       </article>
 
       <article id="metalview">
@@ -653,8 +653,8 @@ export const windowOptions = {
 };
 
 const shader = &#96;
-fragment float4 gwFragment(GWVertex v [[stage_in]],
-                           constant GWFrame &amp;f [[buffer(0)]]) {
+fragment float4 fvFragment(FVVertex v [[stage_in]],
+                           constant FVFrame &amp;f [[buffer(0)]]) {
   float blue = 0.5 + 0.5 * sin(f.time + f.params[0]);
   return float4(v.uv, blue, 1.0);
 }
@@ -673,10 +673,10 @@ export default function Wash() {
         <p>The shader receives normalized UV coordinates with the origin at the top left. The host draws a full-screen triangle into a BGRA8Unorm target.</p>
         <h2 id="bindings">Shader bindings</h2>
         <dl>
-          <dt>GWFrame</dt><dd>Buffer 0 holds <code>size</code> in pixels, <code>time</code> and <code>delta</code> in seconds, normalized <code>pointer</code>, <code>frame</code>, uniform <code>count</code>, and the first 16 values in <code>params</code> with zero padding.</dd>
+          <dt>FVFrame</dt><dd>Buffer 0 holds <code>size</code> in pixels, <code>time</code> and <code>delta</code> in seconds, normalized <code>pointer</code>, <code>frame</code>, uniform <code>count</code>, and the first 16 values in <code>params</code> with zero padding.</dd>
           <dt>uniforms</dt><dd>Pass a number array or <code>Float32Array</code>. Fragment buffer 1 holds all values. Read within the uniform count.</dd>
           <dt>texture</dt><dd>Fragment texture 0 accepts an object with <code>width</code>, <code>height</code>, and <code>pixels</code>. Supply a <code>Uint8Array</code> with one byte per pixel. Sample the normalized red channel.</dd>
-          <dt>particles</dt><dd>Use a <code>Float32Array</code> with four values per point at vertex buffer 1. Define <code>gwPointVertex</code> and <code>gwPointFragment</code> for an alpha-blended point pass.</dd>
+          <dt>particles</dt><dd>Use a <code>Float32Array</code> with four values per point at vertex buffer 1. Define <code>fvPointVertex</code> and <code>fvPointFragment</code> for an alpha-blended point pass.</dd>
         </dl>
         <p>Keep unchanged arrays stable. Replace them when their contents change. Look at <a href="https://github.com/pondorasti/foreign-views/blob/main/apps/relay/orbit.metal">Relay’s shader</a> for an example with a land texture and orbiting points.</p>
         <h2 id="animation">Playback &amp; events</h2>
@@ -701,7 +701,7 @@ export default function Wash() {
         <h2 id="inspect-launch">Connect to an app</h2>
         <p>Opt in when starting a development target. Start with Pulse to trace a pad edit or a change to the tempo.</p>
         <pre><code>bun run dev pulse --inspect</code></pre>
-        <p>The equivalent environment setting is <code>GLASSWAVE_INSPECT=1 bun run dev pulse</code>. Keep that window open. Start the native viewer from another terminal in the same checkout.</p>
+        <p>The equivalent environment setting is <code>FOREIGN_VIEWS_INSPECT=1 bun run dev pulse</code>. Keep that window open. Start the native viewer from another terminal in the same checkout.</p>
         <pre><code>bun run inspector</code></pre>
         <figure data-app="Inspector"><img src="media/inspector-window.jpg" alt="The Inspector showing Lumen’s MetalView, native hierarchy, recent updates, and input events" width="1680" height="1096" loading="lazy"></figure>
         <p>Select Pulse and search for <code>slider</code>. Select the row, then change the tempo in Pulse. Follow the slider’s ID through the input events and resulting commits. Pause polling to examine one snapshot. For Metal statistics, try <code>bun run dev lumen --inspect</code>.</p>
@@ -720,15 +720,15 @@ bun run inspect tree --kind slider --limit 10</code></pre>
 bun run inspect frames
 bun run inspect events --limit 5</code></pre>
         <h2 id="inspect-access">What’s visible</h2>
-        <p>The target exposes a local Unix socket for the current user. Inspection is off by default and disabled in standalone and production builds. When enabled, it starts read-only with app strings hidden. Include <code>GLASSWAVE_INSPECT_LABELS=1</code> on the target to reveal control labels and its window title. Field contents, HTML, shader source, and web messages stay hidden.</p>
-        <p>For a local test fixture, the additional <code>GLASSWAVE_INSPECT_ACTIONS=1</code> flag allows the CLI to dispatch input to mounted controls. These actions call real app handlers. Use sample data. The viewer remains read-only. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/inspector.md">the inspector reference</a> for the commands and limits.</p>
+        <p>The target exposes a local Unix socket for the current user. Inspection is off by default and disabled in standalone and production builds. When enabled, it starts read-only with app strings hidden. Include <code>FOREIGN_VIEWS_INSPECT_LABELS=1</code> on the target to reveal control labels and its window title. Field contents, HTML, shader source, and web messages stay hidden.</p>
+        <p>For a local test fixture, the additional <code>FOREIGN_VIEWS_INSPECT_ACTIONS=1</code> flag allows the CLI to dispatch input to mounted controls. These actions call real app handlers. Use sample data. The viewer remains read-only. See <a href="https://github.com/pondorasti/foreign-views/blob/main/docs/inspector.md">the inspector reference</a> for the commands and limits.</p>
       </article>
 
       <article id="architecture">
         <h1>Architecture</h1>
         <p>A Bun worker runs React or Solid. The shared core translates view changes into binary commands. AppKit hosts a window on the main thread, and SwiftUI lays out and draws its controls.</p>
         <h2 id="ffi">The FFI boundary</h2>
-        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libGlassNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
+        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libForeignViewsNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
         <p>The host receives window settings once as JSON. The initial view tree and later changes travel in binary packets. Embedded WebKit pages have a separate string message channel.</p>
         <h2 id="button-event">Follow a button press</h2>
         <ol>
@@ -763,14 +763,14 @@ console.log(sizes);</code></pre>
         <p>Heavy JavaScript can delay state updates while native drawing continues. A synchronous commit still requires main-thread work. Opening a window directly on the main thread without the launcher uses a compatibility loop that shares time with Bun.</p>
         <h2 id="extend">Add a native view</h2>
         <p>For a new primitive, add its shared types and kind in <code>packages/core/components.ts</code> and its fields in <code>packages/core/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
-        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/GlassNative/Packet.swift">Reader</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/GlassNative/Renderer.swift">SwiftUI renderer</a></p>
+        <p class="references"><a href="https://github.com/pondorasti/foreign-views/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/ForeignViewsNative/Packet.swift">Reader</a> · <a href="https://github.com/pondorasti/foreign-views/blob/main/native/Sources/ForeignViewsNative/Renderer.swift">SwiftUI renderer</a></p>
       </article>
 
       <article id="performance">
         <h1>Performance</h1>
         <p>Measure view updates, the cost of sending them to Swift, and the work of drawing the result separately.</p>
         <h2 id="metrics">Inspect commits</h2>
-        <pre><code>GLASSWAVE_TRACE=1 bun run dev relay</code></pre>
+        <pre><code>FOREIGN_VIEWS_TRACE=1 bun run dev relay</code></pre>
         <p>Each commit that sends a packet logs command, property, byte, and node counts plus encoding and native call times. Import <code>bridgeStats</code> from <code>@foreign-views/core</code> to get cumulative <code>commits</code>, <code>bytes</code>, <code>commands</code>, <code>encodeMs</code>, and <code>nativeMs</code>, along with the current <code>nodes</code> count. For a live view, connect the <a href="#inspector">Inspector</a>.</p>
         <h2 id="renderer-cost">Compare React and Solid</h2>
         <pre><code>bun run bench:compare</code></pre>

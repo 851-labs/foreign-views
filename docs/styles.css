@@ -74,7 +74,7 @@ header {
 }
 .toolbar { height: var(--height); align-items: center; }
 .brand, .search-open, .utilities, .github, .icon-button { display: flex; align-items: center; }
-.brand { font-size: 20px; font-weight: 660; letter-spacing: -.045em; color: var(--text); justify-self: start; }
+.brand { white-space: nowrap; font-size: 20px; font-weight: 660; letter-spacing: -.045em; color: var(--text); justify-self: start; }
 .brand img { margin: 0 7px 0 -4px; }
 .brand span { margin-left: 12px; border-left: 1px solid var(--line); padding-left: 12px; color: var(--muted); font-size: 15px; line-height: 1.25; font-weight: 500; letter-spacing: -.015em; }
 .menu { display: none; }

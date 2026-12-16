@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GlassNative
+@testable import ForeignViewsNative
 
 private func le(_ value: UInt32) -> [UInt8] { withUnsafeBytes(of: value.littleEndian, Array.init) }
 private func number(_ x: Double) -> [UInt8] { withUnsafeBytes(of: x.bitPattern.littleEndian, Array.init) }

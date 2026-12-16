@@ -15,8 +15,8 @@ interface NativeLoop {
 // The app's JS, timers and watchers all run on the worker. Only the small
 // launcher on the process main thread waits inside AppKit.
 export function runHost(ui: Host) {
-  if (!Bun.isMainThread) throw Error("Launch the Glasswave host on the main thread");
-  const worker = new Worker(Bun.main, { argv: process.argv.slice(2), name: "Glasswave" });
+  if (!Bun.isMainThread) throw Error("Launch the Foreign Views host on the main thread");
+  const worker = new Worker(Bun.main, { argv: process.argv.slice(2), name: "Foreign Views" });
   worker.addEventListener("close", event => process.exit(event.code));
   worker.onerror = event => {
     console.error(event.message);
@@ -72,7 +72,7 @@ export function startScheduler(
   }
 
   const fd = native.wakeFD();
-  if (fd < 0) throw Error("Failed to connect to the Glasswave event queue");
+  if (fd < 0) throw Error("Failed to connect to the Foreign Views event queue");
   // A byte means one or more events are pending. ui_step takes the whole
   // batch, then the renderer can dispatch without reentering a native setter.
   async function listen() {

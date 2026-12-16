@@ -22,7 +22,7 @@ function hotModule(filename: string) {
     visitor: {
       MemberExpression(path: { matchesPattern(name: string): boolean; replaceWithSourceString(source: string): void }) {
         if (path.matchesPattern("import.meta.hot")) {
-          path.replaceWithSourceString(`__gwHot(${JSON.stringify(filename)})`);
+          path.replaceWithSourceString(`__fvHot(${JSON.stringify(filename)})`);
         }
       },
     },
@@ -135,7 +135,7 @@ export async function compileSolid<T = SolidApp>(entry: string, options: {
     imports.set(file, dependency.app);
   }
   const module = { exports: {} as T };
-  const load = new Function("module", "exports", "require", "__gwHot", code);
+  const load = new Function("module", "exports", "require", "__fvHot", code);
   const nativeRequire = createRequire(path);
   const get = (id: string) => imports.has(id) ? imports.get(id) : nativeRequire(id);
   load(module, module.exports, imports.size ? get : nativeRequire, hot);

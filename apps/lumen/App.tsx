@@ -60,7 +60,7 @@ export default function Lumen() {
   const [error, setError] = useState("");
   const palette = palettes[look.palette];
   const accent = palette.colors[2];
-  // Preserve the existing scene layout. The live focus comes from GWFrame.pointer.
+  // Preserve the existing scene layout. The live focus comes from FVFrame.pointer.
   const scene = useMemo(() => uniforms(mode, look, { x: 0.5, y: 0.5 }, seed), [mode, look, seed]);
   const curve = useMemo(() => JSON.stringify({
     curve: look.curve, colors: palette.colors.map(c => "#" + c.toString(16).padStart(6, "0")),

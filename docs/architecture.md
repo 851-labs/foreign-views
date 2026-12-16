@@ -1,14 +1,14 @@
 # From a native event to a view update
 
-Glasswave has two framework adapters and a shared host. [React](../packages/react) reconciles JSX with a custom renderer. [Solid](../packages/solid) compiles JSX into reactive expressions. Both hand changes to [the core](../packages/core), which has no dependency on either framework. AppKit creates the macOS window. SwiftUI handles layout, drawing, keyboard focus, and accessibility.
+Foreign Views has two framework adapters and a shared host. [React](../packages/react) reconciles JSX with a custom renderer. [Solid](../packages/solid) compiles JSX into reactive expressions. Both hand changes to [the core](../packages/core), which has no dependency on either framework. AppKit creates the macOS window. SwiftUI handles layout, drawing, keyboard focus, and accessibility.
 
 ## Follow a counter increment
 
-1. A SwiftUI button emits its node ID and an event ID. The [native scheduler](../native/Sources/GlassNative/Scheduler.swift) copies any borrowed text and appends the event to a queue on the main thread.
+1. A SwiftUI button emits its node ID and an event ID. The [native scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) copies any borrowed text and appends the event to a queue on the main thread.
 2. The first pending event wakes the JavaScript worker. The worker calls `ui_step` to take a batch of events. Its FFI callback copies borrowed strings into JavaScript. The framework dispatches handlers after the native call returns, so it never reenters a Swift control setter.
 3. The current `onPress` updates [React state](../examples/Counter.tsx) or a [Solid signal](../examples/SolidCounter.tsx). React reconciles the affected view tree. Solid reevaluates the expressions that read the signal.
 4. [The shared host tree](../packages/core/tree.ts) tracks native instances by numeric ID. At flush time [the writer](../packages/core/wire.ts) packs changed properties and child ranges. Changing a JavaScript closure alone sends zero bytes.
-5. The worker calls `ui_apply`. The [Swift reader](../native/Sources/GlassNative/Packet.swift) validates the packet and stages its changes before updating observable [elements](../native/Sources/GlassNative/Model.swift) on the main thread. The [SwiftUI renderer](../native/Sources/GlassNative/Renderer.swift) updates the label.
+5. The worker calls `ui_apply`. The [Swift reader](../native/Sources/ForeignViewsNative/Packet.swift) validates the packet and stages its changes before updating observable [elements](../native/Sources/ForeignViewsNative/Model.swift) on the main thread. The [SwiftUI renderer](../native/Sources/ForeignViewsNative/Renderer.swift) updates the label.
 
 The first count change, from `0` to `1`, takes 20 bytes of packet data. Native text fields, switches, and sliders reflect input immediately. Accepting their new values in application state avoids an echo. Clamping or rejecting an edit produces a corrective patch. Removed targets ignore stale events.
 

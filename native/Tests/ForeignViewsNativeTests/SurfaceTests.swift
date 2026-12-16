@@ -1,7 +1,7 @@
 import Foundation
 import MetalKit
 import Testing
-@testable import GlassNative
+@testable import ForeignViewsNative
 
 // Render the application's actual shader, vertex prelude and buffers into a
 // private texture. No window, screen recording or developer GPU tools needed.

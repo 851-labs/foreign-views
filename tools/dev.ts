@@ -8,8 +8,8 @@ await launch(async () => {
   const entry = resolve(name.endsWith(".tsx") ? name : `apps/${name}/App.tsx`);
   const file = Bun.file(entry);
   if (!(await file.exists())) throw Error("Missing entry " + entry);
-  if (name === "inspector") delete process.env.GLASSWAVE_INSPECT;
-  else if (args.includes("--inspect")) process.env.GLASSWAVE_INSPECT = "1";
+  if (name === "inspector") delete process.env.FOREIGN_VIEWS_INSPECT;
+  else if (args.includes("--inspect")) process.env.FOREIGN_VIEWS_INSPECT = "1";
   const solid = args.includes("--solid") || name === "pulse-solid" ||
     /@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)\b/.test(await file.slice(0, 1024).text());
   if (solid) {

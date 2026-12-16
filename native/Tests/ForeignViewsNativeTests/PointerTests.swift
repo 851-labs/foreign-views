@@ -1,6 +1,6 @@
 import Foundation
 import Testing
-@testable import GlassNative
+@testable import ForeignViewsNative
 
 @Test func normalizedCanvasCoordinates() {
     let bounds = CGRect(x: 10, y: 20, width: 200, height: 80)

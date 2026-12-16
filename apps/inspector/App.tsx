@@ -7,7 +7,7 @@ import { bytes, client, nameOf, pageSize, useReading, type Client, type Refresh 
 import { blue, canvas, dim, edge, gold, Message, mint, pane, paper, raised, Rule, Separator, soft } from "./theme";
 
 export const windowOptions = {
-  title: "Glasswave Inspector", width: 1180, height: 770, minWidth: 1040, minHeight: 620,
+  title: "Foreign Views Inspector", width: 1180, height: 770, minWidth: 1040, minHeight: 620,
   appearance: "dark", background: canvas, trafficLights: "inset",
 } as const;
 
@@ -15,12 +15,12 @@ function Welcome({ failed }: { failed?: boolean }) {
   return <VStack spacing={13} fill grow background={canvas}>
     <Symbol icon="square.stack.3d.up" symbolSize={34} color={blue} bottom={4} />
     <Text size={20} weight="semibold" color={paper}>{failed ? "Couldn’t find local apps" : "Waiting for an app"}</Text>
-    <Text size={13} color={soft}>Run this command from the Glasswave checkout to inspect Lumen.</Text>
+    <Text size={13} color={soft}>Run this command from the Foreign Views checkout to inspect Lumen.</Text>
     <HStack height={43} spacing={12} insetX={17} background={pane} border={edge} radius={10}>
       <Symbol icon="terminal" symbolSize={14} color={dim} />
-      <Text mono size={13} color={mint} selectable>GLASSWAVE_INSPECT=1 bun run dev lumen</Text>
+      <Text mono size={13} color={mint} selectable>FOREIGN_VIEWS_INSPECT=1 bun run dev lumen</Text>
     </HStack>
-    <Text size={12} color={dim} top={4}>Add GLASSWAVE_INSPECT_LABELS=1 to include the app title and control labels.</Text>
+    <Text size={12} color={dim} top={4}>Add FOREIGN_VIEWS_INSPECT_LABELS=1 to include the app title and control labels.</Text>
   </VStack>;
 }
 
@@ -98,7 +98,7 @@ export default function Inspector({ source = client }: { source?: Client }) {
   return <VStack spacing={0} fill grow background={canvas}>
     <HStack fill height={54} spacing={11} leading={88} trailing={16} background={pane}>
       <Symbol icon="square.stack.3d.up" symbolSize={18} weight="medium" color={blue} />
-      <Text size={15} weight="semibold" color={paper}>Glasswave Inspector</Text>
+      <Text size={15} weight="semibold" color={paper}>Foreign Views Inspector</Text>
       {target && <>
         <Divider vertical height={19} insetX={5} />
         <Menu variant="borderless" label={nameOf(target)} maxWidth={340} help="Select a local app">

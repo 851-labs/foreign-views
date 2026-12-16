@@ -6,7 +6,7 @@ import { checkWindow } from "./window-check";
 
 for (const [entry, renderer] of [["pulse", "react"], ["pulse-solid", "solid"]]) {
   let target = 0;
-  const env = { GLASSWAVE_INSPECT_LABELS: "1", GLASSWAVE_INSPECT_ACTIONS: "1" };
+  const env = { FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
   await checkWindow([process.execPath, "tools/dev.ts", entry, "--inspect"], { env }, async ({ pid, commits, until }) => {
     target = pid;
     async function control(name: string) {
@@ -50,5 +50,5 @@ for (const [entry, renderer] of [["pulse", "react"], ["pulse-solid", "solid"]]) 
     assert.equal(after.frames.pumps, before.frames.pumps, "Unexpected idle native event drain");
     console.log(renderer, "·", initial.nodes, "nodes · toggled, changed tempo, played, paused and reset · no idle drains");
   });
-  await assert.rejects(request(target, { cmd: "info" }), /No private inspector|No running Glasswave/);
+  await assert.rejects(request(target, { cmd: "info" }), /No private inspector|No running Foreign Views/);
 }

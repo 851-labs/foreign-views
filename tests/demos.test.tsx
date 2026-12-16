@@ -14,7 +14,7 @@ test("Lumen connects its native inspector, Metal uniforms and web editor in both
     const params = () => canvas.props.uniforms as Float32Array;
     const curve = () => JSON.parse(page.props.payload as string).curve;
     expect(page.props.interactive).toBeTrue();
-    expect(canvas.props.shader).toContain("gwFragment");
+    expect(canvas.props.shader).toContain("fvFragment");
     expect(page.props.html).toContain("Ribbon envelope");
     app.send("Pause","press");
     expect(canvas.props.paused).toBeTrue();

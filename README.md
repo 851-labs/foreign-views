@@ -49,7 +49,7 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 - [`@foreign-views/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
 - [`@foreign-views/react`](packages/react) uses the React reconciler. Start with [Counter.tsx](examples/Counter.tsx) and `bun run dev examples/Counter.tsx`.
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. Try [SolidCounter.tsx](examples/SolidCounter.tsx) with `bun run dev examples/SolidCounter.tsx`.
-- [GlassNative](native/Sources/GlassNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
+- [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
 All three packages resolve locally through Bun workspaces. The root `foreign-views` entry re-exports the React adapter. The [constructor example](examples/hybrid.ts) still runs with `bun run hybrid`. Each process hosts one window.
 

@@ -10,7 +10,7 @@ export async function checkWindow(
 ) {
   const child = Bun.spawn(command, {
     cwd: options.cwd, stdout: "pipe", stderr: "pipe",
-    env: { ...process.env, GLASSWAVE_TRACE: "1", GLASSWAVE_SNAPSHOT: "", ...options.env },
+    env: { ...process.env, FOREIGN_VIEWS_TRACE: "1", FOREIGN_VIEWS_SNAPSHOT: "", ...options.env },
   });
   const commits: CommitStats[] = [];
   let stdout = "", stderr = "";

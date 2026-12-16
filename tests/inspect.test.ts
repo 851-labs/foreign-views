@@ -48,9 +48,9 @@ function fixture() {
 function start(host: InspectorHost, enabled: boolean, actions = false, production = false) {
   const env = {
     NODE_ENV: production ? "production" : "development",
-    GLASSWAVE_INSPECT: enabled ? "1" : "0",
-    GLASSWAVE_INSPECT_ACTIONS: actions ? "1" : "0",
-    GLASSWAVE_INSPECT_LABELS: actions ? "1" : "0",
+    FOREIGN_VIEWS_INSPECT: enabled ? "1" : "0",
+    FOREIGN_VIEWS_INSPECT_ACTIONS: actions ? "1" : "0",
+    FOREIGN_VIEWS_INSPECT_LABELS: actions ? "1" : "0",
   };
   const previous = Object.keys(env).map(key => [key, process.env[key]] as const);
   try {

@@ -12,7 +12,7 @@ function component<Name extends keyof Views>(name: Name) {
   const kind = kindsByName[name];
   return function NativeView(props: Views[Name] & { ref?: Ref<Instance> }): JSX.Element {
     const host = useContext(Native);
-    if (!host) throw Error(name + " must be created inside a Glasswave Solid root");
+    if (!host) throw Error(name + " must be created inside a Foreign Views Solid root");
     const source = props as Props;
     const readChildren = () => source.children as JSX.Element;
     const label = kind === "text" || kind === "button" ? children(readChildren) : undefined;

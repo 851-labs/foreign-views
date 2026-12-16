@@ -4,5 +4,5 @@ import { runApp } from "@foreign-views/react";
 import Inspector, { windowOptions } from "./App";
 
 // The viewer should never become an inspection target itself.
-delete process.env.GLASSWAVE_INSPECT;
+delete process.env.FOREIGN_VIEWS_INSPECT;
 launch(() => runApp(windowOptions, createElement(Inspector)));

@@ -4,21 +4,21 @@ import { lstatSync, mkdirSync } from "node:fs";
 import { RequestError } from "./protocol";
 
 const uid = process.getuid!();
-export const directory = "/tmp/glasswave-inspect-" + uid;
+export const directory = "/tmp/foreign-views-inspect-" + uid;
 
 export function privateDirectory(create = false) {
   if (create) mkdirSync(directory, { mode: 0o700, recursive: true });
   const dir = lstatSync(directory, { throwIfNoEntry: false });
   if (!dir) return false;
   if (!dir.isDirectory() || dir.uid !== uid || (dir.mode & 0o077))
-    throw Error("Expected an owner-only Glasswave inspector directory");
+    throw Error("Expected an owner-only Foreign Views inspector directory");
   return true;
 }
 
 export function endpoint(pid: number, creating = false) {
   if (!Number.isSafeInteger(pid) || pid < 1 || pid > 0x7fffffff) throw Error("Invalid inspector PID");
   const path = directory + "/" + pid + ".sock";
-  if (!privateDirectory(creating)) throw Error("No running Glasswave inspector");
+  if (!privateDirectory(creating)) throw Error("No running Foreign Views inspector");
   const file = lstatSync(path, { throwIfNoEntry: false });
   if (creating && file) throw Error("Inspector endpoint already exists");
   if (!creating && (!file?.isSocket() || file.uid !== uid || (file.mode & 0o077)))

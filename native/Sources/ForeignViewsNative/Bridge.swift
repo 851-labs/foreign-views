@@ -44,7 +44,7 @@ private final class Host: NSObject, NSWindowDelegate {
         if spec.trafficLights == "inset" {
             // Use AppKit's full-height toolbar to place the standard, clickable
             // window buttons at the same inset as a native split-view window.
-            let toolbar = NSToolbar(identifier: "GlasswaveInset")
+            let toolbar = NSToolbar(identifier: "ForeignViewsInset")
             panel.toolbarStyle = .unified
             panel.toolbar = toolbar
             panel.titlebarSeparatorStyle = .none
@@ -108,7 +108,7 @@ public func uiApply(_ bytes: sending UnsafeRawPointer, _ count: UInt32) -> Int32
                 }
                 #endif
                 return 1
-            } catch { print("Rejected Glasswave packet", error); return 0 }
+            } catch { print("Rejected Foreign Views packet", error); return 0 }
         }
     }
 }

@@ -1,7 +1,7 @@
 import Darwin
 import Foundation
 import Testing
-@testable import GlassNative
+@testable import ForeignViewsNative
 
 @MainActor private var delivered: [UInt32] = []
 

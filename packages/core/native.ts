@@ -8,8 +8,8 @@ import { version } from "./schema";
 // A development process creates exactly one native window and one callback.
 export function openLibrary() {
   const path = import.meta.dir.startsWith("/$bunfs/")
-    ? resolve(process.execPath, "../../Frameworks/libGlassNative.dylib")
-    : resolve(import.meta.dir, "../../native/.build/debug/libGlassNative.dylib");
+    ? resolve(process.execPath, "../../Frameworks/libForeignViewsNative.dylib")
+    : resolve(import.meta.dir, "../../native/.build/debug/libForeignViewsNative.dylib");
   const lib = dlopen(path, {
     ui_version: { args: [], returns: "u32" },
     ui_open: { args: ["ptr", "function"], returns: "i32" },
@@ -22,7 +22,7 @@ export function openLibrary() {
     ui_close: { args: [], returns: "void" },
   });
   const ui = lib.symbols;
-  if (ui.ui_version() !== version) throw Error("Glasswave ABI mismatch. Rebuild the native library.");
+  if (ui.ui_version() !== version) throw Error("Foreign Views ABI mismatch. Rebuild the native library.");
   return lib;
 }
 

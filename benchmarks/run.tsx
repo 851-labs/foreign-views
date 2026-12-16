@@ -8,7 +8,7 @@ import { measureRelay } from "./relay";
 const sizes = [1,100,1000,5000,10000];
 const dir = ".build/bench/";
 await mkdir(dir, { recursive:true });
-const swift = ["Model", "Packet", "Schema.generated"].map(n => "native/Sources/GlassNative/"+n+".swift");
+const swift = ["Model", "Packet", "Schema.generated"].map(n => "native/Sources/ForeignViewsNative/"+n+".swift");
 await $`xcrun swiftc -O -swift-version 6 ${swift} benchmarks/main.swift -o .build/bench/read`;
 
 function Row({i}: {i: number}) {

@@ -17,7 +17,7 @@ for (const key of selected) {
   const app = name + ".app";
   const contents = app + "/Contents";
   const exe = contents + "/MacOS/" + name;
-  const lib = contents + "/Frameworks/libGlassNative.dylib";
+  const lib = contents + "/Frameworks/libForeignViewsNative.dylib";
   for (const part of ["MacOS","Frameworks","Resources"]) await mkdir(contents + "/" + part, { recursive: true });
   await $`iconutil -c icns .build/${key}.iconset -o ${contents}/Resources/AppIcon.icns`;
   // Replace the executable and library by renaming. An open window may still
@@ -30,9 +30,9 @@ for (const key of selected) {
   }
   await $`mv ${exe}.new ${exe}`;
   const plist = (await Bun.file("Info.plist").text())
-    .replaceAll("Glasswave", name).replace("local.glasswave.demo", "local.glasswave." + key);
+    .replaceAll("Foreign Views", name).replace("local.foreign-views.demo", "local.foreign-views." + key);
   await Bun.write(contents + "/Info.plist", plist);
-  await $`cp native/.build/release/libGlassNative.dylib ${lib}.new`;
+  await $`cp native/.build/release/libForeignViewsNative.dylib ${lib}.new`;
   await $`mv ${lib}.new ${lib}`;
   await $`codesign -fs - ${lib}`.quiet();
   await $`codesign -fs - --no-strict ${app}`.quiet();

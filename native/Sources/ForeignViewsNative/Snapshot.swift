@@ -3,7 +3,7 @@ import AppKit
 import ScreenCaptureKit
 
 // While a window is moving or opening the compositor may supply a thumbnail
-// in one corner of a transparent frame. Glasswave windows have opaque interiors.
+// in one corner of a transparent frame. Foreign Views windows have opaque interiors.
 // Check the middle of each edge just inside the rounded corners.
 func coversWindow(_ bitmap: NSBitmapImageRep) -> Bool {
     let x = bitmap.pixelsWide, y = bitmap.pixelsHigh
@@ -17,8 +17,8 @@ func coversWindow(_ bitmap: NSBitmapImageRep) -> Bool {
 @MainActor
 func snapshotIfRequested(_ window: NSWindow) {
     let env = ProcessInfo.processInfo.environment
-    guard let file = env["GLASSWAVE_SNAPSHOT"], file.hasSuffix(".png") else { return }
-    let delay = max(0.05, min(Double(env["GLASSWAVE_SNAPSHOT_DELAY"] ?? "") ?? 1.25, 60))
+    guard let file = env["FOREIGN_VIEWS_SNAPSHOT"], file.hasSuffix(".png") else { return }
+    let delay = max(0.05, min(Double(env["FOREIGN_VIEWS_SNAPSHOT_DELAY"] ?? "") ?? 1.25, 60))
     Task { @MainActor [weak window] in
         do {
             try await Task.sleep(for: .seconds(delay))

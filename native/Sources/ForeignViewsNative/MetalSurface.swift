@@ -7,19 +7,19 @@ import QuartzCore
 let metalPrelude = """
 #include <metal_stdlib>
 using namespace metal;
-struct GWVertex { float4 position [[position]]; float2 uv; };
-struct GWFrame {
+struct FVVertex { float4 position [[position]]; float2 uv; };
+struct FVFrame {
     float2 size;
     float time, delta;
     float2 pointer;
     float frame, count;
     float params[16];
 };
-vertex GWVertex gwVertex(uint i [[vertex_id]]) {
+vertex FVVertex fvVertex(uint i [[vertex_id]]) {
     float2 pos = float2(i == 1 ? 3.0 : -1.0, i == 2 ? 3.0 : -1.0);
     return {float4(pos, 0, 1), pos * float2(0.5, -0.5) + 0.5};
 }
-#line 1 "Glasswave.metal"
+#line 1 "ForeignViews.metal"
 
 """
 

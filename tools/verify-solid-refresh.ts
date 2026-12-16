@@ -36,7 +36,7 @@ await Bun.write(child, counter("before"));
 
 const proc = Bun.spawn([process.execPath, "tools/dev.ts", "--solid", entry], {
   stdout: "pipe", stderr: "pipe",
-  env: { ...process.env, NODE_ENV: "development", GLASSWAVE_TRACE: "1" },
+  env: { ...process.env, NODE_ENV: "development", FOREIGN_VIEWS_TRACE: "1" },
 });
 let stdout = "", stderr = "";
 async function collect(stream: ReadableStream<Uint8Array>, write: (text: string) => void) {

@@ -8,10 +8,10 @@ interface Peer { line: Line; send?: ReturnType<typeof writer> }
 // Loaded by the dev runtime only. There is no TCP listener, HTTP handler or
 // free-form code execution. A request is a single bounded JSON command.
 export function startInspector(host: InspectorHost) {
-  if (process.env.NODE_ENV === "production" || process.env.GLASSWAVE_INSPECT !== "1" ||
+  if (process.env.NODE_ENV === "production" || process.env.FOREIGN_VIEWS_INSPECT !== "1" ||
       import.meta.dir.startsWith("/$bunfs/")) return;
   const { query, ...hooks } = monitor(host,
-    process.env.GLASSWAVE_INSPECT_ACTIONS === "1", process.env.GLASSWAVE_INSPECT_LABELS === "1");
+    process.env.FOREIGN_VIEWS_INSPECT_ACTIONS === "1", process.env.FOREIGN_VIEWS_INSPECT_LABELS === "1");
   try {
     const unix = endpoint(process.pid, true);
     const server = Bun.listen<Peer>({
@@ -55,6 +55,6 @@ export function startInspector(host: InspectorHost) {
     return { ...hooks, close };
   } catch {
     // A busy or unusable endpoint should not prevent the user opening a window.
-    console.warn("Glasswave inspector unavailable. Check private socket permissions or an existing listener.");
+    console.warn("Foreign Views inspector unavailable. Check private socket permissions or an existing listener.");
   }
 }

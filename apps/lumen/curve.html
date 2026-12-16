@@ -62,7 +62,7 @@ function change(i,v) {
   if (levels[i] === next) return;
   levels[i] = next;
   draw();
-  window.webkit.messageHandlers.glasswave.postMessage(i + "," + levels[i]);
+  window.webkit.messageHandlers.foreignViews.postMessage(i + "," + levels[i]);
 }
 function drag(e) {
   if (active !== -1) change(active, (112-e.clientY/svg.clientHeight*124)/100);
@@ -78,7 +78,7 @@ svg.onlostpointercapture = () => {
   if (active !== -1) points[active].classList.remove("active");
   active = -1;
 };
-window.addEventListener("glasswave", e => {
+window.addEventListener("foreignViews", e => {
   const state = JSON.parse(e.detail);
   if (active === -1) levels = state.curve;
   document.querySelectorAll("#fade stop").forEach(s => s.setAttribute("stop-color", state.colors[1]));
