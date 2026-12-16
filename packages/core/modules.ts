@@ -1,0 +1,114 @@
+import type { Props } from "./schema";
+import type { Style } from "./components";
+
+export type ValueType = "string" | "boolean" | "number" | "integer";
+export type PropType = ValueType | `${ValueType}?`;
+export type EventType = ValueType | "void";
+
+export interface NativeDefinition {
+  name: string;
+  props: Readonly<Record<string, PropType>>;
+  events: Readonly<Record<string, EventType>>;
+  children?: boolean;
+  binary?: boolean;
+}
+
+type Value<T> = T extends `${infer K}?` ? Value<K> :
+  T extends "string" ? string : T extends "boolean" ? boolean : T extends "void" ? void : number;
+type Options<T> = { [K in keyof T as T[K] extends `${string}?` ? never : K]: Value<T[K]> } &
+  { [K in keyof T as T[K] extends `${string}?` ? K : never]?: Value<T[K]> };
+type Handlers<T> = { [K in keyof T]?: (value: Value<T[K]>) => void };
+export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHeight" | "maxWidth" |
+  "maxHeight" | "grow" | "fill" | "opacity" | "disabled" | "accessible" | "help">;
+export type NativeProps<D extends NativeDefinition, Child = never> =
+  Options<D["props"]> & Handlers<D["events"]> & { layout?: NativeLayout } &
+  (D extends { binary: true } ? { data?: Uint8Array } : {}) &
+  (D extends { children: true } ? { children?: Child } : {});
+
+const reserved = new Set(["children", "key", "ref", "definition", "data", "layout", "bind", "sourceLocation",
+  "prototype", "constructor", "__proto__"]);
+const sizes = new Set(["width","height","minWidth","minHeight","maxWidth","maxHeight"]);
+
+/** Describe compiled functionality. Definitions have no process-global side effects. */
+export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
+  if (!/^[a-zA-Z][\w.-]{0,119}@[1-9][0-9]{0,5}$/.test(spec.name)) {
+    throw TypeError("Use a versioned native component ID, for example app.table@1");
+  }
+  for (const [key, value] of Object.entries(spec.props)) {
+    if (!/^[a-zA-Z]\w*$/.test(key) || reserved.has(key) || /^on[A-Z]/.test(key) ||
+        !/^(string|boolean|integer|number)\??$/.test(value)) throw TypeError("Invalid native property " + key);
+  }
+  for (const [key, value] of Object.entries(spec.events)) {
+    if (!/^on[A-Z]\w*$/.test(key) || !/^(string|boolean|integer|number|void)$/.test(value))
+      throw TypeError("Invalid native event " + key);
+  }
+  return Object.freeze({ ...spec, props: Object.freeze({ ...spec.props }), events: Object.freeze({ ...spec.events }) });
+}
+
+function matches(type: string, value: unknown) {
+  if (type === "integer") return Number.isSafeInteger(value);
+  if (type === "number") return Number.isFinite(value);
+  if (type === "void") return value === undefined || value === null;
+  return typeof value === type;
+}
+
+export function nativeLayout(layout: NativeLayout = {}): Props {
+  const result: Props = {};
+  for (const [name, val] of Object.entries(layout)) {
+    if (val === undefined) continue;
+    if (sizes.has(name) ? typeof val !== "number" || !Number.isFinite(val) || val < 0 :
+        name === "opacity" ? typeof val !== "number" || !(val >= 0 && val <= 1) :
+        name === "accessible" || name === "help" ? typeof val !== "string" :
+        !["grow", "fill", "disabled"].includes(name) || typeof val !== "boolean")
+      throw TypeError("Invalid native layout " + name);
+    result[name] = val;
+  }
+  return result;
+}
+
+/** Small configuration records and large typed buffers travel in separate fields.
+ * A selection or layout patch must never resend an unchanged dataset. */
+export function encodeModule(input: Props): Props {
+  const spec = input.definition as NativeDefinition;
+  if (!spec?.name) throw TypeError("Missing native component definition");
+  const config: Props = Object.create(null);
+  for (const [key, type] of Object.entries(spec.props)) {
+    const value = input[key], optional = type.endsWith("?");
+    if (optional && value === undefined) continue;
+    if (!matches(optional ? type.slice(0,-1) : type, value))
+      throw TypeError(spec.name + " expected " + type + " for " + key);
+    config[key] = value;
+  }
+  for (const key of Object.keys(input)) {
+    if (key === "definition" || key === "ref" || key === "layout" || key === "sourceLocation" ||
+        (key === "children" && (spec.children || input[key] == null)) ||
+        (key === "data" && spec.binary) || Object.hasOwn(spec.props, key)) continue;
+    if (Object.hasOwn(spec.events, key)) {
+      if (input[key] !== undefined && typeof input[key] !== "function")
+        throw TypeError(spec.name + " expected a function for " + key);
+    } else throw TypeError("Unknown " + spec.name + " property " + key);
+  }
+  const properties: Props = { ...nativeLayout(input.layout as NativeLayout), nativeType: spec.name,
+    nativeConfig: JSON.stringify(config) };
+  if (input.data !== undefined) {
+    if (!(input.data instanceof Uint8Array)) throw TypeError("Expected Uint8Array data");
+    properties.nativeData = input.data;
+  }
+  return properties;
+}
+
+/** The native emitter cannot call an arbitrary JavaScript method by name. */
+export function dispatchModule(input: Props, payload: string) {
+  const spec = input.definition as NativeDefinition;
+  const event: unknown = JSON.parse(payload);
+  if (typeof event !== "object" || !event || !("name" in event) || typeof event.name !== "string" ||
+      !Object.hasOwn(spec.events, event.name)) throw TypeError("Undeclared native event");
+  const value = "value" in event ? event.value : undefined;
+  const type = spec.events[event.name];
+  if (!matches(type, value)) throw TypeError("Invalid " + spec.name + " event value for " + event.name);
+  const handler = input[event.name];
+  if (typeof handler === "function") {
+    if (type === "void") handler();
+    else handler(value);
+  }
+}

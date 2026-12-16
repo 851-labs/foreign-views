@@ -1,3 +1,4 @@
+import AppKit
 import Foundation
 import Testing
 @testable import ForeignViewsNative
@@ -124,4 +125,70 @@ private func packet(_ ops: [UInt8]...) -> [UInt8] {
         #expect(raw == Data([0,255]))
         #expect(reader.remaining == 0)
     }
+}
+
+@MainActor private final class ProbeControl: NativeComponent {
+    struct Options: Decodable { let amount: Int }
+    let view: NSView = NSTextField(labelWithString: "")
+    let context: NativeContext
+    var received = [Int]()
+    var stops = 0
+    init(context: NativeContext) { self.context = context }
+    func update(_ state: Options) { received.append(state.amount) }
+    func dismantle() { stops += 1 }
+}
+
+private func field(_ key: FieldID, _ value: String) -> [UInt8] {
+    [key.rawValue] + le(UInt32(value.utf8.count)) + Array(value.utf8)
+}
+
+@Test @MainActor func modulePacketsAreTransactionalAndRetainOnlyLiveObjects() throws {
+    let registry = NativeRegistry()
+    try registry.register("test.probe@1", ProbeControl.self)
+    #expect(throws: WireError.self) { try registry.register("test.probe@1", ProbeControl.self) }
+    #expect(throws: WireError.self) { try registry.register("test.probe", ProbeControl.self) }
+    let tree = Tree(registry: registry) { _,_,_,_,_,_ in }
+    let content = WindowContent()
+    tree.content = content
+    let name = field(.nativeType, "test.probe@1")
+    let unknown = field(.nativeType, "test.probe@2")
+    let one = field(.nativeConfig, #"{"amount":1}"#)
+    let two = field(.nativeConfig, #"{"amount":2}"#)
+    let invalid = field(.nativeConfig, #"{"amount":"oops"}"#)
+    let attach = splice(0,0,0,[1])
+    for broken in [
+        packet(create(1,.native,[unknown,one]),attach),
+        packet(create(1,.native,[name,invalid]),attach),
+        packet(create(1,.native,[name,one]),create(2,.text),splice(0,0,0,[1,2])),
+        packet(create(2,.text),create(1,.native,[name,one],[2]),attach),
+        packet(create(1,.native,[name,one]),attach) + [0],
+    ] {
+        #expect(throws: (any Error).self) { try apply(broken, to: tree) }
+        #expect(content.subviews.isEmpty)
+        #expect(tree.elements.count == 1)
+    }
+    try apply(packet(create(1,.native,[name,one]),attach), to: tree)
+    let probe = try #require(tree.elements[1]?.projection?.control as? ProbeControl)
+    #expect(probe.received == [1])
+    #expect(probe.context.isMounted)
+    #expect(content.subviews.first === probe.view)
+    for broken in [
+        packet(patch(1,[unknown])),
+        packet(patch(1,[invalid])),
+        packet(patch(1,[two]),create(2,.text),splice(1,0,0,[2])),
+        packet(patch(1,[two]),patch(2,[invalid])),
+    ] {
+        #expect(throws: (any Error).self) { try apply(broken, to: tree) }
+        #expect(probe.received == [1])
+        #expect(probe.stops == 0)
+    }
+    try apply(packet(patch(1,[two])), to: tree)
+    #expect(content.subviews.first === probe.view)
+    #expect(probe.received == [1,2])
+    try apply(packet(splice(0,0,1,[])), to: tree)
+    #expect(!probe.context.isMounted)
+    #expect(content.subviews.isEmpty)
+    #expect(probe.stops == 1)
+    tree.dispose()
+    #expect(probe.stops == 1)
 }

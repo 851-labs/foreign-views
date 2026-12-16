@@ -12,7 +12,7 @@ private final class Host: NSObject, NSWindowDelegate {
     var firstFrame = true
     #endif
 
-    func open(_ spec: WindowSpec, sink: @escaping EventSink) {
+    func open(_ spec: WindowSpec, registry: NativeRegistry, sink: @escaping EventSink) {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
         let menus = NSMenu()
@@ -34,7 +34,7 @@ private final class Host: NSObject, NSWindowDelegate {
         #if DEBUG
         firstFrame = true
         #endif
-        let mounted = Tree(sink: Scheduler.shared.start(sink))
+        let mounted = Tree(registry: registry, sink: Scheduler.shared.start(sink))
         tree = mounted
         let rect = NSRect(x: 0, y: 0, width: spec.width, height: spec.height)
         let panel = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -56,9 +56,15 @@ private final class Host: NSObject, NSWindowDelegate {
         if let background = spec.background {
             panel.backgroundColor = NSColor(Color(rgb: background))
         }
-        let hosting = NSHostingView(rootView: SceneHost(root: mounted.root, notice: notice))
-        hosting.safeAreaRegions = []
-        panel.contentView = hosting
+        if spec.host == "appkit" {
+            let content = WindowContent()
+            mounted.content = content
+            panel.contentView = content
+        } else {
+            let hosting = NSHostingView(rootView: SceneHost(root: mounted.root, notice: notice))
+            hosting.safeAreaRegions = []
+            panel.contentView = hosting
+        }
         panel.contentMinSize = NSSize(width: spec.minWidth ?? spec.width, height: spec.minHeight ?? spec.height)
         panel.setContentSize(rect.size)
         panel.center()
@@ -87,7 +93,10 @@ public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping Event
         else { return 0 }
         return onMain {
             guard Host.shared.window == nil else { return 0 }
-            Host.shared.open(spec, sink: sink)
+            let registry = NativeRegistry()
+            do { try LinkedModules.install(in: registry) }
+            catch { print("Failed to register native modules", error); return 0 }
+            Host.shared.open(spec, registry: registry, sink: sink)
             return 1
         }
     } catch { print(error); return 0 }
@@ -153,6 +162,7 @@ public func uiClose() {
             host.window?.close()
             host.window?.contentView = nil
             host.window = nil
+            host.tree?.dispose()
             host.tree = nil
         }
     }

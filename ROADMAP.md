@@ -10,7 +10,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 - [ ] <a name="fv-14"></a>**FV-14 · Register native components and retain view instances** (large) · **In progress**\
   Resolve versioned factories once, apply validated binary updates to live instances and release removed views. Cover unsupported types, malformed packets, identity, events, teardown and a real extension outside the host.
-- [ ] <a name="fv-15"></a>**FV-15 · Expose AppKit directly from TypeScript** (large)\
+- [ ] <a name="fv-15"></a>**FV-15 · Expose AppKit directly from TypeScript** (large) · **In progress**\
   Build a plain TypeScript window, stacks, split views, controls and a reusable table. Verify batching, bounds, row identity, selection and cleanup without a JSX renderer or SwiftUI root.
 - [ ] <a name="fv-16"></a>**FV-16 · Ship Logbook** (medium)\
   Search, filter and inspect a large log, then load a local file. Build a standalone app using only the AppKit package and TypeScript. Verify native keyboard selection, a clean shutdown and no application-specific Swift.

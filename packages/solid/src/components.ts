@@ -1,5 +1,5 @@
 import {
-  Instance, kindsByName, type ComponentProps, type Props,
+  Instance, kindsByName, type ComponentProps, type Props, type NativeDefinition, type NativeProps, type Kind,
 } from "@foreign-views/core";
 import type { Ref } from "solid-js";
 import type { JSX } from "../jsx-runtime";
@@ -9,8 +9,15 @@ import { bindChildren, Native } from "./renderer";
 type Views = ComponentProps<JSX.Element>;
 
 function component<Name extends keyof Views>(name: Name) {
-  const kind = kindsByName[name];
-  return function NativeView(props: Views[Name] & { ref?: Ref<Instance> }): JSX.Element {
+  return makeComponent<Views[Name]>(name, kindsByName[name]);
+}
+
+export function nativeComponent<D extends NativeDefinition>(definition: D) {
+  return makeComponent<NativeProps<D, JSX.Element>>(definition.name, "native", definition);
+}
+
+function makeComponent<T>(name: string, kind: Kind, definition?: NativeDefinition) {
+  return function NativeView(props: T & { ref?: Ref<Instance> }): JSX.Element {
     const host = useContext(Native);
     if (!host) throw Error(name + " must be created inside a Foreign Views Solid root");
     const source = props as Props;
@@ -25,6 +32,7 @@ function component<Name extends keyof Views>(name: Name) {
         if (key !== "children" && key !== "ref") input[key] = source[key];
       }
       if (label) input.children = label();
+      if (definition) input.definition = definition;
       if (node) {
         node.update(input);
         host.invalidate();

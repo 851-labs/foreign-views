@@ -58,6 +58,7 @@ export interface WindowOptions {
   title: string; width: number; height: number; appearance?: "light" | "dark";
   minWidth?: number; minHeight?: number; background?: number;
   trafficLights?: "inset";
+  host?: "swiftui" | "appkit";
 }
 
 /** Child is the renderer's own JSX element type. The wire has no JSX dependency. */

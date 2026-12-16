@@ -76,7 +76,11 @@ struct Reader {
 final class Tree {
     let root: Element
     private(set) var elements: [UInt32: Element]
-    init(sink: @escaping EventSink) {
+    private let registry: NativeRegistry
+    weak var content: WindowContent?
+
+    init(registry: NativeRegistry = NativeRegistry(), sink: @escaping EventSink) {
+        self.registry = registry
         root = Element(id: 0, kind: .root, sink: sink)
         elements = [0: root]
     }
@@ -89,7 +93,7 @@ final class Tree {
 
         var created: [UInt32: Element] = [:]
         var available: Set<UInt32> = []
-        var patches: [(Element, Props)] = []
+        var patches: [(Element, Props, NativeRecipe?)] = []
         var edits: [(Element, Range<Int>, [Element])] = []
         var removed: [Element] = []
         var patched: Set<UInt32> = [], edited: Set<UInt32> = []
@@ -116,7 +120,13 @@ final class Tree {
                     }
                     children.append(el)
                 }
-                created[id] = Element(id: id, kind: kind, props: props, children: children, sink: root.sink)
+                let element = Element(id: id, kind: kind, props: props, children: children, sink: root.sink)
+                if kind == .native {
+                    let recipe = try registry.prepare(props, previous: nil)
+                    guard recipe.acceptsChildren || children.isEmpty else { throw WireError.invalid("native leaf") }
+                    element.recipe = recipe
+                }
+                created[id] = element
                 available.insert(id)
             case 2:
                 guard let el = elements[id], id != 0, patched.insert(id).inserted else {
@@ -125,7 +135,12 @@ final class Tree {
                 var props = el.props
                 try props.apply(&reader)
                 try validate(el.kind, props)
-                patches.append((el, props))
+                var recipe: NativeRecipe?
+                if el.kind == .native {
+                    guard props.nativeType == el.props.nativeType else { throw WireError.invalid("native type change") }
+                    recipe = try registry.prepare(props, previous: el.recipe)
+                }
+                patches.append((el, props, recipe))
             case 3:
                 guard let parent = elements[id], edited.insert(id).inserted else {
                     throw WireError.invalid("unknown or repeated splice")
@@ -133,6 +148,9 @@ final class Tree {
                 let start = Int(try reader.u32()), delete = Int(try reader.u32()), insert = Int(try reader.u32())
                 guard start + delete <= parent.children.count, insert <= reader.remaining / 4,
                       insert <= delete + available.count else { throw WireError.invalid("splice range") }
+                let newCount = parent.children.count - delete + insert
+                if parent.recipe?.acceptsChildren == false && newCount != 0 { throw WireError.invalid("native leaf") }
+                if content != nil && parent === root && newCount > 1 { throw WireError.invalid("multiple window roots") }
                 let range = start..<(start + delete)
                 var moved = Set(parent.children[range].map(\.id))
                 var additions: [Element] = []
@@ -150,16 +168,40 @@ final class Tree {
         }
         guard available.isEmpty, reader.remaining == 0 else { throw WireError.invalid("orphan or trailing bytes") }
         for (id, el) in created { elements[id] = el }
-        for (el, props) in patches where el.props != props { el.props = props }
+        for (el, props, recipe) in patches {
+            if el.props != props { el.props = props }
+            el.recipe = recipe
+        }
         for (el, range, children) in edits { el.children.replaceSubrange(range, with: children) }
         while let el = removed.popLast() {
-            el.live = false
+            el.dispose()
             elements.removeValue(forKey: el.id)
             removed.append(contentsOf: el.children)
         }
+        for (el, _, _) in patches where el.live { el.projection?.update(el) }
+        for (el, _, _) in edits where el.live {
+            if el === root { content?.install(root.children.first?.project().view) }
+            else { el.projection?.updateChildren(el) }
+        }
+    }
+
+    func dispose() {
+        for el in elements.values { el.dispose() }
+        content?.install(nil)
+        elements.removeAll()
+        root.children.removeAll()
     }
 
     private func validate(_ kind: Kind, _ p: Props) throws {
+        if kind != .native && (p.nativeType != nil || p.nativeConfig != nil || p.nativeData != nil) {
+            throw WireError.invalid("module data on a non-module")
+        }
+        if kind == .native {
+            let sizes = [p.width, p.height, p.minWidth, p.minHeight, p.maxWidth, p.maxHeight]
+            guard sizes.allSatisfy({ ($0 ?? 0) >= 0 }), (0...1).contains(p.opacity ?? 1) else {
+                throw WireError.invalid("invalid module layout")
+            }
+        }
         if kind == .slider && (p.min ?? 0) >= (p.max ?? 1) { throw WireError.invalid("slider range") }
         if kind == .list {
             guard (p.itemCount ?? -1) >= 0, (p.first ?? 0) >= 0, (p.rowHeight ?? 0) >= 1 else {

@@ -2,7 +2,7 @@
 // fingerprint before decoding any commands. Keep the field count below 128.
 export const kinds = [
   "root", "vstack", "hstack", "zstack", "spacer", "text", "symbol", "button",
-  "field", "toggle", "slider", "mesh", "web", "metal", "scroll", "action", "divider", "gradient", "list", "image", "menu",
+  "field", "toggle", "slider", "mesh", "web", "metal", "scroll", "action", "divider", "gradient", "list", "image", "menu", "native",
 ] as const;
 export type Kind = typeof kinds[number];
 export const schema = {
@@ -30,6 +30,7 @@ export const schema = {
   textAlign: "string", lineSpacing: "scalar", backgroundOpacity: "double", scrollToEnd: "int",
   offsetX: "scalar", offsetY: "scalar", scaleEffect: "scalar", rotation: "double",
   animation: "string", duration: "double", bounceAmount: "double",
+  nativeType: "string", nativeConfig: "string", nativeData: "bytes",
   source: "string", fit: "string", lineHeight: "scalar",
 } as const;
 
@@ -38,7 +39,7 @@ export const fieldID = new Map(fields.map((key, i) => [key as string, i]));
 export type Props = Record<string, unknown>;
 export const EventID = {
   press: 1, submit: 2, text: 3, toggle: 4, slider: 5, message: 6,
-  drag: 7, capture: 8, error: 9, stats: 10, range: 11, dragStart: 12, dragEnd: 13,
+  drag: 7, capture: 8, error: 9, stats: 10, range: 11, dragStart: 12, dragEnd: 13, native: 14,
 } as const;
 export const version = new TextEncoder().encode(JSON.stringify([2, kinds, schema, EventID]))
   .reduce((hash, b) => Math.imul(hash ^ b, 16777619) >>> 0, 2166136261);

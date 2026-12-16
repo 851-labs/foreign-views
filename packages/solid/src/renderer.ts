@@ -132,7 +132,7 @@ export function createRoot(submit: Submit, onError: (error: unknown) => void = c
     while (start < events.length) {
       let end = start + 1;
       while (end < events.length && events[end].event !== EventID.submit &&
-             events[end].event !== EventID.press) end++;
+             events[end].event !== EventID.press && events[end].event !== EventID.native) end++;
       transaction(() => batch(() => {
         for (let i = start; i < end; i++) tree.mounted.get(events[i].id)?.dispatch(events[i]);
       }));

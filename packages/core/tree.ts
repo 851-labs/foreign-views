@@ -1,4 +1,5 @@
 import { EventID, fieldID, kinds, type Kind, type Props } from "./schema";
+import { encodeModule, dispatchModule } from "./modules";
 import { Packet } from "./wire";
 import type { Wave } from "./components";
 import type { Binding, BoundText } from "./bindings";
@@ -22,6 +23,7 @@ function label(value: unknown): string {
 }
 
 function nativeProps(kind: Kind, props: Props) {
+  if (kind === "native") return encodeModule(props);
   const result: Props = {};
   for (const name in props) {
     if (name === "ref" || name === "children" || name === "points" || name === "texture" || name.startsWith("on")) continue;
@@ -100,11 +102,15 @@ export class Instance {
   hidden = false;
   constructor(readonly tree: HostTree, readonly kind: Kind, public input: Props) {
     if (!kinds.includes(kind)) throw Error("Unsupported native view " + kind);
+    if (tree.nextId > 0xffffffff) throw RangeError("Native handle space exhausted");
     this.id = tree.nextId++;
     this.props = nativeProps(kind, input);
   }
   update(input: Props) {
-    this.props = nativeProps(this.kind, input);
+    const next = nativeProps(this.kind, input);
+    if (this.kind === "native" && this.props.nativeType !== next.nativeType)
+      throw Error("Remount to change native component type");
+    this.props = next;
     this.input = input;
     if (this.hidden) this.props.hidden = true;
     this.tree.changed.add(this);
@@ -118,6 +124,9 @@ export class Instance {
     this.order = undefined;
   }
   add(child: Instance, before?: Instance, initial = false) {
+    if (child.tree !== this.tree) throw Error("Cannot mix native views from different roots");
+    if (this.kind === "native" && !(this.input.definition as { children?: boolean }).children)
+      throw Error("This native component cannot contain children");
     if (child.parent && child.parent !== this) throw Error("A native child cannot have two parents");
     if (before && before.parent !== this) throw Error("Unknown sibling");
     if (child === before) return;
@@ -153,6 +162,9 @@ export class Instance {
       invoke("onChange", value);
     };
     switch (event) {
+      case EventID.native:
+        if (this.kind === "native") return dispatchModule(this.input, text);
+        return;
       case EventID.press: return invoke("onPress");
       case EventID.submit: return invoke("onSubmit");
       case EventID.text: return change("text", text);

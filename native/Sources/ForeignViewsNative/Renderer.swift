@@ -100,6 +100,8 @@ struct NativeView: View {
                            endPoint: p.vertical == true ? .bottom : .trailing)
         case .mesh:
             AnimatedMesh(props: p).onTapGesture { NSApp.keyWindow?.makeFirstResponder(nil) }
+        case .native:
+            NativeIsland(element: element).id(element.id)
         case .web:
             LocalWebView(element: element, props: p)
         case .metal:
