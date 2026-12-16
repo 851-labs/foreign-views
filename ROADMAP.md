@@ -4,11 +4,6 @@
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
-## In progress
-
-- [ ] <a name="fv-13"></a>**FV-13 · Share test utilities across renderers** (small) · **In progress**\
-  Move the integration suite under `packages/`. Check both renderers through the shared test API and verify that core can load it without React or Solid.
-
 ## Up next
 
 **P0** · Trace a native interaction back to its source in React or Solid.
@@ -38,6 +33,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-13"></a>**FV-13 · Share test utilities across renderers**. [Core](packages/core/testing.ts) dispatches input and records update packets for [React and Solid tests](docs/sdk.md#test-a-view-without-a-window). Run the [integration suite](packages/tests) with `bun test ./packages/tests`.
 - [x] <a name="fv-12"></a>**FV-12 · License Foreign Views under MIT**. All workspace manifests declare [MIT](LICENSE). The [bundle check](tools/verify-bundles.ts) verifies the license in each signed app.
 - [x] <a name="fv-11"></a>**FV-11 · Keep runnable demos in apps and snippets in the guides**. The [React and Solid counters](docs/sdk.md#run-the-same-counter) live in the docs. [Waveform](apps/waveform) has its own [tests](apps/waveform/tests/App.test.tsx) and standalone build.
 - [x] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points**. Use the [scoped packages](README.md#how-the-packages-fit-together) directly. [Waveform](apps/waveform/App.tsx) uses the React adapter directly.

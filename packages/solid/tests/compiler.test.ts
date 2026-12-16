@@ -3,6 +3,7 @@ import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { EventID } from "@foreign-views/core";
 import { createComponent, createRoot } from "@foreign-views/solid";
+import type { mount } from "@foreign-views/solid/testing";
 import { compileSolid, type SolidApp } from "@foreign-views/solid/compiler";
 import { createSolidReload } from "../tools/refresh";
 
@@ -59,6 +60,29 @@ test("Solid TSX shares the client graph with stores, reactive props, children an
     expect(label.props.text).toBe("Level 1 · on");
     expect(ui.find("vstack").props.spacing).toBe(2);
     expect(ui.find("metal").props.shader).toBe("fragment float4 demo()");
+    expect(ui.errors).toEqual([]);
+  } finally { ui.unmount(); }
+}));
+
+test("compiled JSX and the testing adapter share one Solid context", () => fixture(async dir => {
+  const entry = dir + "/Counter.tsx";
+  await Bun.write(entry, `
+    import { createSignal } from "solid-js";
+    import { Button } from "@foreign-views/solid";
+    import { mount } from "@foreign-views/solid/testing";
+    export function renderCounter() {
+      return mount(() => {
+        const [count, setCount] = createSignal(0);
+        return <Button onPress={() => setCount(n => n + 1)}>Count {count()}</Button>;
+      });
+    }
+  `);
+  const { app } = await compileSolid<{ renderCounter(): ReturnType<typeof mount> }>(entry);
+  const ui = app.renderCounter();
+  try {
+    const button = ui.control("Count 0");
+    ui.send(button, "press");
+    expect(ui.control("Count 1")).toBe(button);
     expect(ui.errors).toEqual([]);
   } finally { ui.unmount(); }
 }));

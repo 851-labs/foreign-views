@@ -250,7 +250,29 @@ test("pressing Add one changes just the label", () => {
 });
 ```
 
-For Solid, pass a view function to `mount`. See the [Solid renderer tests](../packages/solid/tests/renderer.test.ts) for compiled JSX and the [shared binding test](../packages/tests/bindings.test.tsx) for both renderers in one test. Run `bun test ./packages/tests` to check all cross-renderer behavior.
+For Solid, save the [Solid counter](#solid-counter) as `SolidCounter.tsx` and this test as `SolidCounter.test.ts`. Run `bun test ./SolidCounter.test.ts`. Compile the JSX first, then pass a function to `mount` so the component runs inside the Solid root.
+
+```ts
+import { expect, test } from "bun:test";
+import { createComponent } from "@foreign-views/solid";
+import { compileSolid } from "@foreign-views/solid/compiler";
+import { mount } from "@foreign-views/solid/testing";
+
+test("pressing Add one updates the Solid counter", async () => {
+  const { app } = await compileSolid(import.meta.dir + "/SolidCounter.tsx");
+  const ui = mount(() => createComponent(app.default, {}));
+  try {
+    expect(ui.labels()).toEqual(["0"]);
+    ui.send("Add one", "press");
+    expect(ui.labels()).toEqual(["1"]);
+    expect(ui.errors).toEqual([]);
+  } finally {
+    ui.unmount();
+  }
+});
+```
+
+See the [shared binding test](../packages/tests/bindings.test.tsx) for both renderers in one test. Run `bun test ./packages/tests` to check all cross-renderer behavior.
 
 ## Window snapshots
 

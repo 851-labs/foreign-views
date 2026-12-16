@@ -59,6 +59,10 @@ export function solidPlugin({ files, refresh = false, standalone = false, depend
         path: local("index.ts"), external: !standalone,
       }));
       if (!standalone) {
+        // Bundling the test adapter here would create a second Native context.
+        builder.onResolve({ filter: /^@foreign-views\/solid\/testing$/ }, () => ({
+          path: local("testing.ts"), external: true,
+        }));
         builder.onResolve({ filter: /^@foreign-views\/core$/ }, () => ({
           path: require.resolve("@foreign-views/core"), external: true,
         }));
