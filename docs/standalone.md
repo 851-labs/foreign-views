@@ -48,7 +48,7 @@ The [Pulse comparison](window-benchmarks.md#sustained-interaction-on-both-runtim
 
 ## From the entry point to the window
 
-1. Bun compiles local sources into one script of at most 16 MiB. The [window runtime](../packages/core/embedded/window.ts) replaces the Bun launcher during bundling. The API used by the entry and components stays the same.
+1. Bun compiles local sources into one script of at most 16 MiB. The [window runtime](../packages/core/src/embedded/window.ts) replaces the Bun launcher during bundling. The API used by the entry and components stays the same.
 2. SwiftPM links the [application delegate](../native/Sources/ForeignViewsEmbedded/Standalone.swift), [module registry](modules.md) and local Swift dependencies. The signed bundle includes `Contents/Resources/Main.js`, the icon, license and any linked package resources.
 3. The delegate loads the local script on a [private serial queue](../native/Sources/ForeignViewsEmbedded/ScriptWorker.swift). The entry checks native requirements before opening a window. The [same code](../native/Sources/ForeignViewsNative/WindowPresentation.swift) constructs the window and menus for both runtimes.
 4. The renderer commits through the same [binary protocol](architecture.md). The worker copies the occupied packet bytes before JavaScriptCore can move the underlying buffer. Native controls and packet application stay on the main actor. Events return asynchronously to the script queue.

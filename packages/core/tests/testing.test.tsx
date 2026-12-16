@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { mountTestView } from "@foreign-views/core/testing";
-import { HostTree } from "../tree";
+import { HostTree } from "../src/tree";
 import { Button } from "@foreign-views/react";
 import { mount as mountReact } from "@foreign-views/react/testing";
 import { Button as SolidButton } from "@foreign-views/solid";

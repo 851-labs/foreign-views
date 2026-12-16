@@ -5,7 +5,7 @@ import { nativeComponent as solidComponent } from "@foreign-views/solid";
 import { mount as react } from "@foreign-views/react/testing";
 import { mount as solid } from "@foreign-views/solid/testing";
 import { createRef } from "react";
-import { changes } from "../inspect/changes";
+import { changes } from "../src/inspect/changes";
 
 const spec = defineNativeView({
   name: "tests.meter@1", props: { limit: "integer" }, events: {},

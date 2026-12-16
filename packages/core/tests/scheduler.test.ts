@@ -1,6 +1,6 @@
 import { dlopen } from "bun:ffi";
 import { closeSync, writeSync } from "node:fs";
-import { startScheduler } from "../scheduler";
+import { startScheduler } from "../src/scheduler";
 
 // Exercise the real Bun worker, stream and socket without opening an NSWindow.
 if (Bun.isMainThread) {

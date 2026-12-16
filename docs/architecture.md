@@ -1,6 +1,6 @@
 # From a native event to a view update
 
-Foreign Views has three ways to build a window. [Plain TypeScript](../packages/core/imperative.ts) owns view objects, [React](../packages/react) reconciles JSX and [Solid](../packages/solid) compiles JSX into reactive expressions. All three share [the host tree](../packages/core/tree.ts), packet encoder and Swift runtime. AppKit owns the window. Each framework handles layout, drawing, keyboard focus and accessibility for its controls.
+Foreign Views has three ways to build a window. [Plain TypeScript](../packages/core/src/imperative.ts) owns view objects, [React](../packages/react) reconciles JSX and [Solid](../packages/solid) compiles JSX into reactive expressions. All three share [the host tree](../packages/core/src/tree.ts), packet encoder and Swift runtime. AppKit owns the window. Each framework handles layout, drawing, keyboard focus and accessibility for its controls.
 
 ## Who owns the window
 
@@ -19,16 +19,16 @@ A [registry](../native/Sources/ForeignViewsNative/Registry.swift) creates both b
 1. A SwiftUI button emits its node ID and an event ID. The [native scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) copies any borrowed text and appends the event to a queue on the main thread.
 2. The first pending event wakes the JavaScript worker. The worker calls `ui_step` to take a batch of events. Its FFI callback copies borrowed strings into JavaScript. The framework dispatches handlers after the native call returns, so it never reenters a Swift control setter.
 3. The current `onPress` updates [React state](sdk.md#react-counter) or a [Solid signal](sdk.md#solid-counter). React reconciles the affected view tree. Solid reevaluates the expressions that read the signal.
-4. [The shared host tree](../packages/core/tree.ts) tracks native instances by numeric ID. At flush time [the writer](../packages/core/wire.ts) packs changed properties and child ranges. Changing a JavaScript closure alone sends zero bytes.
+4. [The shared host tree](../packages/core/src/tree.ts) tracks native instances by numeric ID. At flush time [the writer](../packages/core/src/wire.ts) packs changed properties and child ranges. Changing a JavaScript closure alone sends zero bytes.
 5. The worker calls `ui_apply`. The [Swift reader](../native/Sources/ForeignViewsNative/Packet.swift) validates the packet and stages its changes before updating observable [elements](../native/Sources/ForeignViewsNative/Model.swift) on the main thread. The [SwiftUI renderer](../native/Sources/ForeignViewsNative/Renderer.swift) updates the label.
 
 In these JSX counters the first change, from `0` to `1`, takes 20 bytes of packet data. Native text fields, switches, and sliders reflect input immediately. Accepting their new values in application state avoids an echo. Clamping or rejecting an edit produces a corrective patch. Removed targets ignore stale events.
 
-A [direct binding](../packages/core/bindings.ts) can also drive a mounted text label. The core subscribes to the bound source, projects its current value, and patches just the changed fields. The renderer can flush this work at its next commit. A microtask drains pending updates from external sources that change independently of a render. A synchronous `batchBindings` flushes when its outermost call returns. The host releases the subscription when the binding changes or the label unmounts.
+A [direct binding](../packages/core/src/bindings.ts) can also drive a mounted text label. The core subscribes to the bound source, projects its current value, and patches just the changed fields. The renderer can flush this work at its next commit. A microtask drains pending updates from external sources that change independently of a render. A synchronous `batchBindings` flushes when its outermost call returns. The host releases the subscription when the binding changes or the label unmounts.
 
 ## The Bun application and its worker
 
-The [AppKit entry point](../packages/appkit/index.ts) calls `launch` for you in `runApp`. For JSX apps, call `launch` once from the entry point. With the default runtime, the launcher loads [the native library](../packages/core/native.ts) and checks its protocol fingerprint. The main thread starts a Bun worker using the same entry file. Put side effects in the callback because top-level module code can run on both threads.
+The [AppKit entry point](../packages/appkit/src/index.ts) calls `launch` for you in `runApp`. For JSX apps, call `launch` once from the entry point. With the default runtime, the launcher loads [the native library](../packages/core/src/native.ts) and checks its protocol fingerprint. The main thread starts a Bun worker using the same entry file. Put side effects in the callback because top-level module code can run on both threads.
 
 ```ts
 import { launch } from "@foreign-views/core";
@@ -39,7 +39,7 @@ import App, { windowOptions } from "./App";
 launch(() => runApp(windowOptions, createElement(App)));
 ```
 
-For a compiled Solid entry, pass the component function to `runApp` from `@foreign-views/solid`. See [the Solid launcher](../apps/pulse-solid/main.ts) and [the compiler plugin](../packages/solid/compiler.ts).
+For a compiled Solid entry, pass the component function to `runApp` from `@foreign-views/solid`. See [the Solid launcher](../apps/pulse-solid/main.ts) and [the compiler plugin](../packages/solid/src/compiler.ts).
 
 | Where | Responsibilities |
 | --- | --- |
@@ -47,7 +47,7 @@ For a compiled Solid entry, pass the component function to `runApp` from `@forei
 | Bun worker | Runs components, effects, timers, development watchers, event handlers, and packet encoding in the same process. |
 | Shared interface | Window options cross once as JSON. The initial mount and later changes use typed packets. Events return through a C callback. |
 
-[The launcher](../packages/core/scheduler.ts) lets [AppKit run the event loop](https://developer.apple.com/documentation/appkit/nsapplication/run()) on the main thread. AppKit schedules layout, animation and display. [The native scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) yields to the launcher every 500 ms in the default run loop mode so Bun can handle process signals and worker termination. It calls [stop](https://developer.apple.com/documentation/appkit/nsapplication/stop(_:)) and posts a wake event for an idle window. The timer stays out of tracking and modal loops. Only the first run finishes launching the application.
+[The launcher](../packages/core/src/scheduler.ts) lets [AppKit run the event loop](https://developer.apple.com/documentation/appkit/nsapplication/run()) on the main thread. AppKit schedules layout, animation and display. [The native scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) yields to the launcher every 500 ms in the default run loop mode so Bun can handle process signals and worker termination. It calls [stop](https://developer.apple.com/documentation/appkit/nsapplication/stop(_:)) and posts a wake event for an idle window. The timer stays out of tracking and modal loops. Only the first run finishes launching the application.
 
 Input reaches the worker independently of that timer. A private Unix socket pair signals the worker when a batch is ready. Only a wake byte crosses this socket. The events themselves stay in memory. Native callbacks run on the thread that registered them.
 
@@ -59,7 +59,7 @@ Closing the window wakes the worker, unmounts the root, closes any development i
 
 A [system Quit request](https://developer.apple.com/documentation/appkit/nsapplication/terminate(_:)) can arrive while AppKit is handling a main-queue callback. The host asks AppKit to wait for the renderer. AppKit then uses its modal run loop until the host replies. Queueing final work behind the original callback would block both sides.
 
-The [scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) sends synchronous window operations to the main thread in both common and modal modes. The Bun worker and the standalone JavaScriptCore queue can finish the last commit during Quit. The [main-thread Bun path](../packages/core/runtime.ts) runs its own unmount callback synchronously and returns to Swift for final cleanup. That callback is registered only by the thread that runs it. Swift-owned panels leave application termination to the enclosing Swift app.
+The [scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) sends synchronous window operations to the main thread in both common and modal modes. The Bun worker and the standalone JavaScriptCore queue can finish the last commit during Quit. The [main-thread Bun path](../packages/core/src/runtime.ts) runs its own unmount callback synchronously and returns to Swift for final cleanup. That callback is registered only by the thread that runs it. Swift-owned panels leave application termination to the enclosing Swift app.
 
 The [lifetime check](../tools/verify-loop.ts) exercises closing a window, quitting from a run loop event and quitting inside a queued callback. Each responsive window must complete three edits, preserve focus through a resize and commit an empty root before exiting. A Bun worker stuck in user code gets two seconds before the host releases the native hierarchy and allows termination. JavaScript cleanup cannot be guaranteed if the worker is stuck.
 
@@ -80,7 +80,7 @@ The writer lends Swift a contiguous buffer for one `ui_apply` call. The reusable
 
 A four-byte text patch takes 23 bytes. The header takes eight, opcode and ID take five, property count and tag take two, length takes four, and the text takes four. A single contiguous splice skips the shared prefix and suffix. A full reorder still sends a range of IDs. The host tree stages accepted prop and child snapshots so a rejected update can be retried. [Commands](modules.md#native-commands) run once after validation and are discarded on rejection.
 
-[The schema](../packages/core/schema.ts) defines the kinds, fields, event IDs, and fingerprint. Regenerate Swift types with `bun tools/schema.ts` and then rebuild the host. The decoder validates bounds, UTF-8, finite numbers, and child ownership before changing live elements.
+[The schema](../packages/core/src/schema.ts) defines the kinds, fields, event IDs, and fingerprint. Regenerate Swift types with `bun tools/schema.ts` and then rebuild the host. The decoder validates bounds, UTF-8, finite numbers, and child ownership before changing live elements.
 
 ### A button press in bytes
 
@@ -99,8 +99,8 @@ An AppKit label is a registered component. Its small configuration record occupi
 
 - **Plain TypeScript** rebuilds the window contents on each save. `createHotState` transfers selected cloneable values and `onHotDispose` releases subscriptions. A failed candidate leaves the previously installed root active. See the [development guide](session.md#plain-typescript-and-appkit).
 - **React** uses [the Refresh transform](../tools/refresh.ts). Compatible component edits can preserve hook state. Changing a key, hook order, or component structure can remount views. Effects can rerun, so clean up subscriptions and timers.
-- **Solid** uses [the Solid compiler](../packages/solid/compiler.ts) and [Solid Refresh](../packages/solid/tools/refresh.ts). Compatible JSX edits in named components can preserve signal state. Changing component logic, dependencies, or root identity can require a remount.
-- **Selected values** can survive a development remount through `useHotState` or `createHotSignal`. The [session](../packages/core/session.ts) briefly captures live values by renderer, unique key, and version while applying a refresh. Ordinary unmounts release their registrations. [Try restoring a draft](session.md).
+- **Solid** uses [the Solid compiler](../packages/solid/src/compiler.ts) and [Solid Refresh](../packages/solid/tools/refresh.ts). Compatible JSX edits in named components can preserve signal state. Changing component logic, dependencies, or root identity can require a remount.
+- **Selected values** can survive a development remount through `useHotState` or `createHotSignal`. The [session](../packages/core/src/session.ts) briefly captures live values by renderer, unique key, and version while applying a refresh. Ordinary unmounts release their registrations. [Try restoring a draft](session.md).
 - **Errors** during syntax checks or module evaluation leave the last successful view running. Save the corrected file to retry. A rendering exception can reset the affected tree.
 - **Graphics and web** update within their native hosts. Editing an imported shader rebuilds the Metal pipeline. A compiler error leaves the last successful pipeline drawing. Editing web markup reloads the page. A changed payload keeps the document alive.
 - **Restart** the development command after changing the native package, SDK internals, or window options.

@@ -1,6 +1,6 @@
 import { registerPanel, type PanelOptions, type PanelProps } from "@foreign-views/core/embedded";
 import { createComponent, createSignal } from "./client";
-import { createRoot, type View } from "./src/renderer";
+import { createRoot, type View } from "./renderer";
 import type { JSX } from "./jsx-runtime";
 
 /** Read props.input from a reactive expression to track Swift changes. */

@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { defineNativeView, ModuleView, type NativeProps, type NativeRecord } from "@foreign-views/core";
-import { dispatchModule, encodeCommand, encodeModule } from "../modules";
+import { dispatchModule, encodeCommand, encodeModule } from "../src/modules";
 import { generateSwift, generateTypeScript, parseModule } from "@foreign-views/core/generator";
 
 const spec = defineNativeView({

@@ -76,7 +76,7 @@ try {
   for (const [name,src] of Object.entries(apps)) await writeFile(file(name),src);
   const config = file("tsconfig.json");
   await writeFile(config,JSON.stringify({
-    extends:"../../tsconfig.json",include:["*.ts","*.tsx","../../packages/core/toolchain.d.ts","../../packages/react/external.d.ts"],
+    extends:"../../tsconfig.json",include:["*.ts","*.tsx"],
   }));
   await $`bun --no-install tsc --project ${config}`;
   for (const name of Object.keys(apps)) {

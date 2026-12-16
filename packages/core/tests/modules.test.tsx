@@ -5,7 +5,7 @@ import { nativeComponent as solidComponent } from "@foreign-views/solid";
 import { mount as react } from "@foreign-views/react/testing";
 import { mount as solid } from "@foreign-views/solid/testing";
 import { createSignal } from "@foreign-views/solid/client";
-import { changes } from "../inspect/changes";
+import { changes } from "../src/inspect/changes";
 
 const spec = defineNativeView({
   name: "tests.meter@1", props: { value: "number", unit: "string?" },

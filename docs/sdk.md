@@ -34,7 +34,7 @@ console.log(props.value.wire);          // [{ field: "checked", encoding: "bool"
 console.log(handlers.onChange.events);  // ["toggle"]
 ```
 
-The development renderer points out unsupported keys like `Button.onClick` and suggests `onPress`. It checks supplied handler types and simple values. Run TypeScript for required props and cross-field constraints. After editing [the component definitions](../packages/core/components.ts), use `bun run catalog` to regenerate the reference. `bun run check` verifies the generated file and mounts the examples with both renderers. Custom [native modules](modules.md) use their own typed definitions.
+The development renderer points out unsupported keys like `Button.onClick` and suggests `onPress`. It checks supplied handler types and simple values. Run TypeScript for required props and cross-field constraints. After editing [the component definitions](../packages/core/src/components.ts), use `bun run catalog` to regenerate the reference. `bun run check` verifies the generated file and mounts the examples with both renderers. Custom [native modules](modules.md) use their own typed definitions.
 
 ## Run the same counter
 
@@ -104,7 +104,7 @@ The first argument uniquely identifies the mounted value, the second sets its in
 For a plain TypeScript app, pass a view builder to `runApp` from `@foreign-views/appkit`. It calls `launch` for you. [Logbook’s entry](../apps/logbook/main.ts) shows the complete call. For a standalone JSX entry point, call `launch` from `@foreign-views/core` once. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
 
 - [React](../apps/pulse/main.ts) takes `runApp(windowOptions, createElement(App))`.
-- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/compiler.ts).
+- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/src/compiler.ts).
 - Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The Bun host supports one window per process. Closing it unmounts the root and ends the app.
 
 Use `host: "appkit"` or `host: "swiftui"` to select [the root hosting mode](hybrid.md). The defaults are AppKit for plain TypeScript and SwiftUI for JSX. `requires` lists the [compiled modules](modules.md) the app needs before startup.
@@ -115,7 +115,7 @@ Use the [application menu bar](appkit.md#application-menus) on your root view fo
 
 ## Native controls
 
-Both adapters share [the component types](../packages/core/components.ts). The following snippets use React unless marked otherwise.
+Both adapters share [the component types](../packages/core/src/components.ts). The following snippets use React unless marked otherwise.
 
 | Component | Purpose |
 | --- | --- |
@@ -159,7 +159,7 @@ export function Reading() {
 
 This example shares the source across instances. For a source per component, use React’s `useMemo` or create it inside the Solid component. A binding can return a string, number, or object with `text`, optional `color`, and optional `opacity`. A bound label has no children. Omit any props the binding supplies.
 
-Use `binding(getSnapshot, subscribe)` to adapt an external store with immutable snapshots. Pending updates flush during a renderer commit or on the next microtask. Wrap a synchronous group of changes in `batchBindings(() => { ... })` to flush at the end of the outermost batch. Both helpers are in [the core](../packages/core/bindings.ts). See [the bindings guide](bindings.md) for subscription lifetime and the external feed used in [Relay](../apps/relay/Catalog.tsx).
+Use `binding(getSnapshot, subscribe)` to adapt an external store with immutable snapshots. Pending updates flush during a renderer commit or on the next microtask. Wrap a synchronous group of changes in `batchBindings(() => { ... })` to flush at the end of the outermost batch. Both helpers are in [the core](../packages/core/src/bindings.ts). See [the bindings guide](bindings.md) for subscription lifetime and the external feed used in [Relay](../apps/relay/Catalog.tsx).
 
 ### Input and shortcuts
 
@@ -261,7 +261,7 @@ See [native Metal interaction](metal.md) for Lumen and Relay.
 
 ## Test a view without a window
 
-Import `mount` from [`@foreign-views/react/testing`](../packages/react/testing.ts) or [`@foreign-views/solid/testing`](../packages/solid/testing.ts). Both use [`@foreign-views/core/testing`](../packages/core/testing.ts) to capture the updates a window would receive. These tests cover view state, event handlers and bridge packets. Use a [window snapshot](#window-snapshots) to check native layout and drawing.
+Import `mount` from [`@foreign-views/react/testing`](../packages/react/src/testing.ts) or [`@foreign-views/solid/testing`](../packages/solid/src/testing.ts). Both use [`@foreign-views/core/testing`](../packages/core/src/testing.ts) to capture the updates a window would receive. These tests cover view state, event handlers and bridge packets. Use a [window snapshot](#window-snapshots) to check native layout and drawing.
 
 Save the [React counter](#react-counter) as `Counter.tsx` and this test as `Counter.test.tsx` in the repository root. Run `bun test ./Counter.test.tsx`.
 
@@ -310,7 +310,7 @@ See the [shared binding test](../packages/core/tests/bindings.test.tsx) for both
 
 ### Replay time
 
-Give a component an optional [`Clock`](../packages/core/clock.ts) and default it to `systemClock`. Both `clock.after(ms, task)` and `clock.every(ms, task)` return a cancellation function. Return that function from a React effect or pass it to Solid’s `onCleanup`. In tests, import `createTestClock` from the same renderer’s testing package as `mount` so callbacks finish their updates before the next timer runs.
+Give a component an optional [`Clock`](../packages/core/src/clock.ts) and default it to `systemClock`. Both `clock.after(ms, task)` and `clock.every(ms, task)` return a cancellation function. Return that function from a React effect or pass it to Solid’s `onCleanup`. In tests, import `createTestClock` from the same renderer’s testing package as `mount` so callbacks finish their updates before the next timer runs.
 
 ```tsx
 import { expect, test } from "bun:test";
@@ -349,7 +349,7 @@ This is a layout preview. It excludes system window chrome and shadows. Glass ef
 
 Launch `bun run dev pulse --inspect` and run `bun run inspector` in another terminal for the native viewer, or `bun run inspect watch` for the CLI. See [the Inspector guide](inspector.md) for the data shown and optional test actions.
 
-Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/components.ts), update [the schema](../packages/core/schema.ts), and export the component from both renderers. Regenerate with `bun tools/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
+Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/src/components.ts), update [the schema](../packages/core/src/schema.ts), and export the component from both renderers. Regenerate with `bun tools/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
 
 ## Start an independent project
 

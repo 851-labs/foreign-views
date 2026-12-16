@@ -377,7 +377,7 @@ export default function App() {
         <h2 id="text-edits">Text edits &amp; selection</h2>
         <p><code>NSSearchField</code> and <code>NSTextView</code> keep input method composition and selection on the Mac. The worker receives <code>onChange(value, edit)</code> after a committed change. If more typing arrives before a reply, the control ignores that older revision.</p>
         <p>After asynchronous work, check <code>edit.isCurrent()</code> before applying results. A later edit, explicit reset or unmount makes the result stale. Use <code>field.replace("")</code> for a deliberate reset, or change the integer <code>reset</code> prop in JSX.</p>
-        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/appkit.md">AppKit guide</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/appkit/controls.ts">Control types</a> · <a href="#native-metrics">Table measurements</a></p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/appkit.md">AppKit guide</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/appkit/src/controls.ts">Control types</a> · <a href="#native-metrics">Table measurements</a></p>
       </article>
 
       <article id="frameworks">
@@ -485,7 +485,7 @@ export default function Draft() {
         <p>A syntax error leaves the previous UI running. Fix the file and save again to retry. A render exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
         <h2 id="refresh-restart">When to restart</h2>
         <p>Restart after editing <code>windowOptions</code>, SDK internals, or Swift sources. The development command rebuilds the native library. A standalone app has no file watcher.</p>
-        <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/compiler.ts">Solid compiler</a>.</p>
+        <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/compiler.ts">Solid compiler</a>.</p>
       </article>
 
       <article id="apps">
@@ -629,7 +629,7 @@ bun LaunchSolid.ts</code></pre>
           <dt>report(error)</dt><dd>Display a diagnostic in the window. An empty string clears it.</dd>
           <dt>close()</dt><dd>Stop native event delivery, unmount the view, release the callback, and end the app.</dd>
         </dl>
-        <p>The host supports one window per process. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/index.ts">core</a>, <a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/index.ts">React</a>, and <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/index.ts">Solid</a> entries.</p>
+        <p>The host supports one window per process. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/src/index.ts">core</a>, <a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/src/index.ts">React</a>, and <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/index.ts">Solid</a> entries.</p>
       </article>
 
       <article id="hybrid">
@@ -1087,7 +1087,7 @@ export function Settings() {
         <h2 id="focus">Focus &amp; multiline text</h2>
         <p>Change <code>focusToken</code> to a positive number to request focus, then set it to zero to blur. Increment it for each new request. With <code>multiline</code>, the field becomes a native text editor and Return inserts a newline. Give the editor a height and provide a separate submit button.</p>
         <h2 id="controlled-input">Handling edits</h2>
-        <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/components.ts">component types</a> for all available props.</p>
+        <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/src/components.ts">component types</a> for all available props.</p>
       </article>
 
       <article id="lists">
@@ -1271,7 +1271,7 @@ bun run inspect explain</code></pre>
         <p>In a <a href="#embedded">Swift-owned app</a> each panel has an isolated JavaScriptCore context. The same native controls and binary validation run on the main actor. The rest of this section describes the Bun window.</p>
         <p>A Bun worker runs the TypeScript builder, React reconciler or Solid computations. The shared core translates view changes into binary commands. On the main thread AppKit hosts the window and the native frameworks render their views.</p>
         <h2 id="ffi">The FFI boundary</h2>
-        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/native.ts">The Bun adapter</a> loads <code>libForeignViewsNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
+        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/src/native.ts">The Bun adapter</a> loads <code>libForeignViewsNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
         <p>The host receives window settings once as JSON. The initial view tree and later changes travel in binary packets. A native module can include a small JSON configuration and a separate binary buffer within that packet. Embedded WebKit pages have a separate string message channel.</p>
         <h2 id="button-event">Follow a button press</h2>
         <ol>
@@ -1308,8 +1308,8 @@ console.log(sizes);</code></pre>
         <p>A Bun worker runs application code, timers and file watchers. As soon as native input arrives, a byte on a private socket wakes the worker. Event data stays in memory and the worker drains it in batches. The worker can update the UI while the main thread is inside AppKit’s loop.</p>
         <p>Heavy JavaScript can delay state updates while native drawing continues. A synchronous commit still requires main-thread work. Opening a window directly on the main thread without the launcher uses a compatibility loop that shares time with Bun.</p>
         <h2 id="extend">Add a native view</h2>
-        <p>Use a <a href="#native-modules">native module</a> for an app-owned API. For a new built-in primitive, add its shared types and kind in <code>packages/core/components.ts</code> and its fields in <code>packages/core/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
-        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/reconciler.ts">React renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/wire.ts">Writer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Packet.swift">Reader</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Renderer.swift">SwiftUI renderer</a></p>
+        <p>Use a <a href="#native-modules">native module</a> for an app-owned API. For a new built-in primitive, add its shared types and kind in <code>packages/core/src/components.ts</code> and its fields in <code>packages/core/src/schema.ts</code>. Export it from each renderer. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/src/reconciler.ts">React renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/src/wire.ts">Writer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Packet.swift">Reader</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/Renderer.swift">SwiftUI renderer</a></p>
       </article>
 
       <article id="performance">

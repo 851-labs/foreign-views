@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { HostTree, Instance } from "../tree";
+import { HostTree, Instance } from "../src/tree";
 
 test("invalid mesh and slider ranges fail before crossing FFI", () => {
   const tree = new HostTree(() => {}, error => { throw error; });

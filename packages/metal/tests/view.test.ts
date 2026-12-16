@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { batch } from "@foreign-views/core";
 import { mount } from "@foreign-views/appkit/testing";
 import { MetalView } from "@foreign-views/metal";
-import { changes } from "../../core/inspect/changes";
+import { changes } from "../../core/src/inspect/changes";
 
 test("Metal actions keep their handle, don't recompile a shader or resend a buffer", () => {
   const view = new MetalView({ shader: "dummy", particles: new Float32Array(1024), uniforms: [0,0], orbitOffset: 0 });

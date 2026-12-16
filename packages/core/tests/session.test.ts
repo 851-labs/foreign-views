@@ -1,5 +1,5 @@
 import { test, expect } from "bun:test";
-import { hotSlot, startHotSession, withHotReload } from "../session";
+import { hotSlot, startHotSession, withHotReload } from "../src/session";
 
 const dev = test.skipIf(process.env.NODE_ENV === "production");
 

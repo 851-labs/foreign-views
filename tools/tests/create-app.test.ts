@@ -14,6 +14,17 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       const sdk = join(dir, "vendor/foreign-views");
       const workspaces = (await readdir(join(sdk, "packages"))).sort();
       expect(workspaces).toEqual(["appkit", "core", "swiftui", "metal", ...(adapter === "appkit" ? [] : [adapter])].sort());
+      const config = await Bun.file(join(dir, "tsconfig.json")).json();
+      for (const declaration of config.files) {
+        expect(await Bun.file(join(dir, declaration)).exists()).toBe(true);
+      }
+      for (const workspace of workspaces) {
+        const root = join(sdk, "packages", workspace);
+        const pkg = await Bun.file(join(root, "package.json")).json();
+        for (const entry of Object.values<string>(pkg.exports)) {
+          expect(await Bun.file(join(root, entry)).exists()).toBe(true);
+        }
+      }
       expect(await Bun.file(join(sdk, "LICENSE")).text()).toContain("MIT License");
       expect(await Bun.file(join(sdk, "native/Sources/ForeignViewsNative/Bridge.swift")).exists()).toBe(true);
       expect(await Bun.file(join(sdk, "tools/swiftui/compiler.ts")).exists()).toBe(true);

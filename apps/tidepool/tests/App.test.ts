@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { segments } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
-import { changes } from "../../../packages/core/inspect/changes";
+import { changes } from "../../../packages/core/src/inspect/changes";
 import App from "../App";
 import { TidePlot } from "../foreign-views.generated";
 import { harbors, height, risingAt, samples, time, turns } from "../model";

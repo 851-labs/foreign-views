@@ -1,9 +1,9 @@
 import { openRuntime, type WindowOptions } from "@foreign-views/core";
 import { createMemo } from "./client";
-import { createRoot, type View } from "./src/renderer";
+import { createRoot, type View } from "./renderer";
 
-export * from "./src/components";
-export * from "./src/list";
+export * from "./components";
+export * from "./list";
 export { createRoot, type View };
 export type { JSX } from "./jsx-runtime";
 export { bridgeStats } from "@foreign-views/core";

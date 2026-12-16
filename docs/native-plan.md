@@ -15,7 +15,7 @@ Choose who owns the window, then choose how to describe the views. TypeScript ca
 | Integrate a controller or asynchronous service | [Native controllers](modules.md#bring-an-nsviewcontroller) and [Swift services](modules.md#call-a-swift-service) | [Folio](folio.md) |
 | Extend an existing SwiftUI app | [Swift package and local script](embedded.md) | [Swatchbook](../apps/swatchbook/Sources/Editor.swift) |
 
-The common contract is a retained [host tree](../packages/core/tree.ts). TypeScript sends compact [updates](architecture.md#a-button-press-in-bytes). Swift checks each batch before applying it. AppKit and SwiftUI own layout and input. Work such as table scrolling, input method composition and frame drawing can continue while JavaScript is busy.
+The common contract is a retained [host tree](../packages/core/src/tree.ts). TypeScript sends compact [updates](architecture.md#a-button-press-in-bytes). Swift checks each batch before applying it. AppKit and SwiftUI own layout and input. Work such as table scrolling, input method composition and frame drawing can continue while JavaScript is busy.
 
 See [the implementation steps](#core-implementation), [the measurement decisions](#what-changed-after-measurement) and [the final checks](#check-the-handoff). To run a screen, follow [setup](../README.md#open-a-native-window).
 
@@ -151,7 +151,7 @@ The [benchmark plan](benchmark-plan.md) asks what a TypeScript app adds to a nat
 
 - **FV-52** profiles the native host during real edits. Change one part of the layout at a time in a disposable copy. Preserve the animated sequence, control semantics, keyboard focus, resizing and accessibility labels. Repeat the CPU and frame passes against the same reference. A faster headless render alone would not address the observed delay.
 - **FV-53** builds the same TypeScript, React and Solid entries with [JavaScriptCore](standalone.md) for local applications that can omit Bun at runtime. Verify launches and callbacks in signed, detached projects with native modules. Measure first ink and the settled glyph mask separately in case an opening animation moves the text between samples.
-- **FV-54** changes the [clock](../packages/core/clock.ts) to schedule each tick relative to the previous deadline. Check fractional periods and delayed callbacks in deterministic tests. Measure actual writes against Play and check when each cursor step becomes visible. Separate the timer change from any layout change.
+- **FV-54** changes the [clock](../packages/core/src/clock.ts) to schedule each tick relative to the previous deadline. Check fractional periods and delayed callbacks in deterministic tests. Measure actual writes against Play and check when each cursor step becomes visible. Separate the timer change from any layout change.
 - **FV-55** takes the local [AppKit scan](modules.md#discover-appkit-controls) into an offline editor. Keep one selection validator for the CLI and the browser. Require a local Swift check for multi-property combinations. Compare the page with CLI output, compile the code shown in every tab, then use four exported controls in a separate app.
 - **FV-56** extends the runtime comparison beyond one label. Run the same Pulse screens under JavaScriptCore, verify the application model and visible results, and measure sustained activity with recording off. Keep instrumentation opt-in. Use the visible and CPU measurements to compare the runtimes.
 

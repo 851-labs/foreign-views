@@ -70,7 +70,7 @@ export default function App() {
 }
 ```
 
-Use `nativeComponent(Gain)` in React or Solid. The [generator](../packages/core/control-generator.ts) assigns the listed properties in order, only when their values differ. Simple names such as `minValue` use the same prop name in TypeScript. The last entry maps the TypeScript prop `level` to the Swift property `doubleValue`. Set the range before the value. The Swift compiler checks the property types and the initializer.
+Use `nativeComponent(Gain)` in React or Solid. The [generator](../packages/core/src/control-generator.ts) assigns the listed properties in order, only when their values differ. Simple names such as `minValue` use the same prop name in TypeScript. The last entry maps the TypeScript prop `level` to the Swift property `doubleValue`. Set the range before the value. The Swift compiler checks the property types and the initializer.
 
 Choose one `bindings` pair to receive the current value from target-action. The control updates locally. An older reply from TypeScript cannot overwrite a pending native edit. A handler can accept or correct the latest edit by changing the prop. With no update the controlled value returns to its previous setting. Alternatively declare one `void` event and set `"action": "onPress"` inside `control` for a push button. Read-only displays can omit both. The [fixture](../packages/core/tests/fixtures/controls/module.json) includes a switch whose on/off state maps to a boolean.
 
@@ -197,7 +197,7 @@ Add `modifiers` beside `arguments` in the initializer. This example turns the no
 }
 ```
 
-Swift sees `.toggleStyle(.switch).controlSize(.small).tint(.teal).accessibilityElement(children: .combine).help("Send an alert for new messages")`. The [generator](../packages/core/swiftui-generator.ts) preserves the order, including repeated calls. Padding before a background affects the area that receives the background. Padding after it adds space outside. Changing the order changes the interface fingerprint. Regenerate bindings and rebuild after editing the declaration.
+Swift sees `.toggleStyle(.switch).controlSize(.small).tint(.teal).accessibilityElement(children: .combine).help("Send an alert for new messages")`. The [generator](../packages/core/src/swiftui-generator.ts) preserves the order, including repeated calls. Padding before a background affects the area that receives the background. Padding after it adds space outside. Changing the order changes the interface fingerprint. Regenerate bindings and rebuild after editing the declaration.
 
 Each modifier takes up to eight arguments. A chain can have up to 16 calls. A zero-argument modifier such as `monospacedDigit` uses `"arguments": []`. Use the same four field references as above or one of the following constants.
 
@@ -667,7 +667,7 @@ Only link trusted packages. SwiftPM evaluates their manifests and resolves their
 
 ## Compatibility and build boundary
 
-The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, records, events, binding pairs, commands, child support, slot names, binary flag and any generated initializer with its OS requirement. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
+The [generator](../packages/core/src/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, records, events, binding pairs, commands, child support, slot names, binary flag and any generated initializer with its OS requirement. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
 [The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the listed module sources and their explicit dependencies enter the build. They run with the app's permissions. The builder handles local SwiftPM products and companion resource bundles. It does not configure external binary frameworks, entitlements or runtime plug-in loading. Check Apple API availability in the Swift implementation.
 

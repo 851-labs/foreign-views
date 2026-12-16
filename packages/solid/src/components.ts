@@ -2,8 +2,8 @@ import {
   Instance, kindsByName, nativeSlot, orderedSlots, type ComponentProps, type Props, type NativeDefinition, type NativeHandle, type NativeProps, type Kind,
 } from "@foreign-views/core";
 import type { Ref } from "solid-js";
-import type { JSX } from "../jsx-runtime";
-import { $PROXY, children, createMemo, createRenderEffect, useContext } from "../client";
+import type { JSX } from "./jsx-runtime";
+import { $PROXY, children, createMemo, createRenderEffect, useContext } from "./client";
 import { bindChildren, Native } from "./renderer";
 
 type Views = ComponentProps<JSX.Element>;

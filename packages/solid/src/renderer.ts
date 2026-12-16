@@ -4,8 +4,8 @@ import {
 import {
   batch, catchError, children, createComponent, createContext, createEffect,
   createRenderEffect, createRoot as solidRoot, createSignal, untrack,
-} from "../client";
-import type { JSX } from "../jsx-runtime";
+} from "./client";
+import type { JSX } from "./jsx-runtime";
 
 export interface Host {
   tree: HostTree;

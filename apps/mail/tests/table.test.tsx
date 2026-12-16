@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { batch } from "@foreign-views/core";
-import { changes } from "../../../packages/core/inspect/changes";
+import { changes } from "../../../packages/core/src/inspect/changes";
 import { mount as appkit } from "@foreign-views/appkit/testing";
 import { nativeComponent as reactView } from "@foreign-views/react";
 import { nativeComponent as solidView } from "@foreign-views/solid";

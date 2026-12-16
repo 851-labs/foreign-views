@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { batch, column, createHotState, NSButton, onHotDispose } from "@foreign-views/appkit";
 import { createViewRoot, signal, startHotSession, withHotReload } from "@foreign-views/core";
-import { stageOwner } from "../session";
-import { detail, inputFor } from "../../core/inspect/elements";
+import { stageOwner } from "../src/session";
+import { detail, inputFor } from "../../core/src/inspect/elements";
 import { ModuleView, defineNativeView } from "@foreign-views/core";
 import { mount } from "@foreign-views/appkit/testing";
 

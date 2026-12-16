@@ -26,7 +26,7 @@ const env = await environment(["options.ts","swiftui.ts","appkit.ts","solid.tsx"
   .concat(["native/Sources/ForeignViewsNative/Scheduler.swift","native/Sources/ForeignViewsNative/Bridge.swift",
     "native/Sources/ForeignViewsNative/WindowPresentation.swift"])
   .concat(jsc ? ["benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
-    "native/Sources/ForeignViewsEmbedded/Standalone.swift","packages/core/embedded/window.ts"] : []));
+    "native/Sources/ForeignViewsEmbedded/Standalone.swift","packages/core/src/embedded/window.ts"] : []));
 const smoke = process.argv.includes("--smoke");
 const rounds = smoke ? 1 : 2*variants.length;
 const warmups = smoke ? 0 : 2;

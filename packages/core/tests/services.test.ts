@@ -3,7 +3,7 @@ import {
   defineNativeService, EventID, NativeServiceError, requireNativeViews, supportsNativeService,
   type NativeRecord, version,
 } from "@foreign-views/core";
-import { openServices } from "../services";
+import { openServices } from "../src/services";
 
 const spec = {
   name: "sample.index@1", contract: "a".repeat(32),

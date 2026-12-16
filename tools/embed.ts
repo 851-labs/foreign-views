@@ -2,7 +2,7 @@ import { isBuiltin } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { mkdir, rename, rm } from "node:fs/promises";
 
-const core = resolve(import.meta.dir, "../packages/core");
+const core = resolve(import.meta.dir, "../packages/core/src");
 const embedded = join(core, "embedded");
 
 /** Produce a single script for JavaScriptCore. Queue and encoding facilities

@@ -3,7 +3,7 @@ import { createElement } from "react";
 import { Button, TextField, VStack, createRoot } from "@foreign-views/react";
 import { EventID } from "@foreign-views/core";
 import type { Dashboard, Detail, Info, Page } from "@foreign-views/core/inspect/client";
-import { monitor } from "../../../packages/core/inspect/monitor";
+import { monitor } from "../../../packages/core/src/inspect/monitor";
 import Inspector from "../App";
 import { visibleRows } from "../Hierarchy";
 import { nameOf, pageSize, type Client } from "../model";

@@ -88,7 +88,7 @@ try {
   if (process.argv.includes("--windows")) await buildModules(prefs, "debug");
   const config = join(dir, "tsconfig.json");
   await writeFile(config, JSON.stringify({
-    extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx","../../packages/core/toolchain.d.ts", "../../packages/react/external.d.ts"],
+    extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx"],
   }));
   await $`bun --no-install tsc --project ${config}`;
   for (const entry of ["Panel.ts", "ReactPanel.tsx", "SolidPanel.tsx"]) {

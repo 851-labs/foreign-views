@@ -1,4 +1,4 @@
-import { parseControl } from "../../packages/core/control-generator";
+import { parseControl } from "../../packages/core/src/control-generator";
 import type { ValueType } from "@foreign-views/core";
 import type { Control, Selection } from "./properties";
 

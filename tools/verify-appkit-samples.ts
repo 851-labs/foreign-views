@@ -80,7 +80,7 @@ export async function verifySamples(html: string, controls: Control[]) {
     }
     const config = join(base,"tsconfig.json");
     await Bun.write(config,JSON.stringify({
-      extends:"../../tsconfig.json", include:["**/*.ts","**/*.tsx","../../packages/core/toolchain.d.ts","../../packages/react/external.d.ts"],
+      extends:"../../tsconfig.json", include:["**/*.ts","**/*.tsx"],
     }));
     await $`bun --no-install tsc --project ${config}`;
     console.log(all.length * 3,"AppKit snippets checked,",Object.keys(presets).length,"presets mounted in all three adapters");

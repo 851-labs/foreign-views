@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { table, segments } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
-import { changes } from "../../../packages/core/inspect/changes";
+import { changes } from "../../../packages/core/src/inspect/changes";
 import App from "../App";
 import { PlaybackRate } from "../foreign-views.generated";
 

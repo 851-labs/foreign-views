@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { repeat } from "../interval";
-import { createTestClock } from "../testing";
+import { repeat } from "../src/interval";
+import { createTestClock } from "../src/testing";
 
 test("test clocks run deadlines in order, including cancellations and nested work", () => {
   const log: string[] = [];

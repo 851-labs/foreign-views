@@ -6,7 +6,7 @@ import { VStack } from "@foreign-views/react";
 import { mount as react } from "@foreign-views/react/testing";
 import { VStack as SolidStack } from "@foreign-views/solid";
 import { mount as solid } from "@foreign-views/solid/testing";
-import { detail } from "../inspect/elements";
+import { detail } from "../src/inspect/elements";
 
 const menu = (onPress: () => void, disabled = false): MenuBar => [{
   title: "File", items: [

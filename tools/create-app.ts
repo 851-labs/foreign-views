@@ -55,7 +55,7 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
       ...(adapter === "solid" ? { jsxImportSource: "@foreign-views/solid" } : {}),
     },
     include: ["**/*.ts", "**/*.tsx"],
-    files: ["core/toolchain", ...(adapter === "react" ? ["react/external"] : [])]
+    files: ["core/src/toolchain", ...(adapter === "react" ? ["react/src/external"] : [])]
       .map(path => vendor + "/packages/" + path + ".d.ts"),
     exclude: ["vendor", "node_modules", "dist"],
   }));

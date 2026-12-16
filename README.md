@@ -119,9 +119,9 @@ Run `bun run describe Button` for accepted props, callbacks and a JSX example. A
 
 ## Verify and package
 
-Each package or app keeps tests in its own `tests/` folder. From the repository root, run `bun test ./packages/core/tests` for [core behavior](packages/core/tests) or `bun test ./apps/pulse/tests` for the [Pulse score and React–Solid parity checks](apps/pulse/tests).
+Each SDK package keeps its implementation in `src/` and its tests in `tests/`. Import the entry points in its `package.json` from apps. App tests live alongside each app in `tests/`. From the repository root, run `bun test ./packages/core/tests` for [core behavior](packages/core/tests) or `bun test ./apps/pulse/tests` for the [Pulse score and React–Solid parity checks](apps/pulse/tests).
 
-[React](packages/react/testing.ts) and [Solid](packages/solid/testing.ts) use the same [core utilities](packages/core/testing.ts) to [test views without a window](docs/sdk.md#test-a-view-without-a-window).
+[React](packages/react/src/testing.ts) and [Solid](packages/solid/src/testing.ts) use the same [core utilities](packages/core/src/testing.ts) to [test views without a window](docs/sdk.md#test-a-view-without-a-window).
 
 ### Verify without taking focus
 

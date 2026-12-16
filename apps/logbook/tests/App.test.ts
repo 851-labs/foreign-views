@@ -4,9 +4,9 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { table, search, segments, editor } from "@foreign-views/appkit";
 import { EventID, createViewRoot, startHotSession, withHotReload } from "@foreign-views/core";
-import { stageOwner } from "../../../packages/appkit/session";
+import { stageOwner } from "../../../packages/appkit/src/session";
 import { mount } from "@foreign-views/appkit/testing";
-import { changes } from "../../../packages/core/inspect/changes";
+import { changes } from "../../../packages/core/src/inspect/changes";
 import App from "../App";
 import { sample, readLog, parseLog, detail, maxRows } from "../model";
 

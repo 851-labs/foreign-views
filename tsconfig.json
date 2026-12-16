@@ -18,6 +18,10 @@
     ],
     "verbatimModuleSyntax": true
   },
+  "files": [
+    "packages/core/src/toolchain.d.ts",
+    "packages/react/src/external.d.ts"
+  ],
   "include": [
     "*.ts",
     "*.tsx",

@@ -144,7 +144,7 @@ Each app targeted 144 steps across three trials. The captured cursor showed ever
 
 ### Keeping time
 
-The [repeating clock](../packages/core/interval.ts) now schedules each wakeup against a monotonic deadline. When a callback runs late, the next one still targets the original beat grid. A stalled worker skips missed deadlines instead of sending a burst of updates. [Clock tests](../packages/core/tests/clock.test.ts) exercise fractional periods and cancellation.
+The [repeating clock](../packages/core/src/interval.ts) now schedules each wakeup against a monotonic deadline. When a callback runs late, the next one still targets the original beat grid. A stalled worker skips missed deadlines instead of sending a burst of updates. [Clock tests](../packages/core/tests/clock.test.ts) exercise fractional periods and cancellation.
 
 The [clock-only run](https://github.com/851-labs/foreign-views/tree/ad360c865e41a121fcbeab8eff70cabcf544f7c2/benchmarks/pulse) used the original native layout and event loop. We repeated both passes and checked 48,462 complete samples. Each timing column below gives the median of three trials. The first three measure how late the **write** occurred relative to Play in the captured trials. The final two use the separate CPU pass.
 

@@ -3,7 +3,7 @@ import { batch, column, row, NSButton, NSTextField, NSSearchField, NSTableView, 
 import { mount } from "@foreign-views/appkit/testing";
 import { event } from "@foreign-views/core/testing";
 import { signal } from "@foreign-views/core";
-import { changes } from "../../core/inspect/changes";
+import { changes } from "../../core/src/inspect/changes";
 
 test("native layout can bind a real control without repacking module data", () => {
   const disabled = signal(false), opacity = signal(1);

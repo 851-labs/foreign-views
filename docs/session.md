@@ -22,7 +22,7 @@ export default function Score() {
 
 Save as `Score.ts`. Run `bun run dev Score.ts`, press Add twice, then change `+= 1` to `+= 10` and save. The score stays at 2. Press Add to get 12. Bump the version to 2 and save to reset the score.
 
-The [development runner](../packages/appkit/dev.ts) watches app sources and imported JSON, text, HTML and Metal assets. A save rebuilds the content view inside the same window. Native handles change. A syntax error, failed builder or rejected native transaction leaves the previous controls and callbacks usable. Fix the error and save again. Restart for changes to the window options, installed packages, native module interface or Swift source.
+The [development runner](../packages/appkit/src/dev.ts) watches app sources and imported JSON, text, HTML and Metal assets. A save rebuilds the content view inside the same window. Native handles change. A syntax error, failed builder or rejected native transaction leaves the previous controls and callbacks usable. Fix the error and save again. Restart for changes to the window options, installed packages, native module interface or Swift source.
 
 Call `createHotState` during synchronous construction. It returns a mutable `{ value }` box. Write to native properties explicitly when state changes. The runner uses `structuredClone` to copy each saved value before evaluating a replacement. Keep data cloneable. [Logbook](../apps/logbook/App.ts) retains the current file snapshot, filters and selection, while [Scope](../apps/scope/App.ts) retains its playback and preset settings. GPU state, scroll offsets, focus and other view-local state can reset.
 

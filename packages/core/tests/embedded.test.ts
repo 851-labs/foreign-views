@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { UTF8Encoder } from "../embedded/utf8";
+import { UTF8Encoder } from "../src/embedded/utf8";
 
 test("embedded UTF-8 handles partial writes, emoji, embedded nulls and invalid UTF-16", () => {
   const swift = new UTF8Encoder(), bun = new TextEncoder();

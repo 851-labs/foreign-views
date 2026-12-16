@@ -1,14 +1,14 @@
 import { test, expect } from "bun:test";
 import { existsSync, statSync } from "node:fs";
 import { resolve } from "node:path";
-import { HostTree, Instance, type Input } from "../tree";
-import { EventID } from "../schema";
-import { Packet } from "../wire";
-import { startInspector } from "../inspect";
-import { listInspectors, request, type Query } from "../inspect/client";
-import { changes } from "../inspect/changes";
-import { monitor, type InspectorHost } from "../inspect/monitor";
-import { directory, endpoint, Line } from "../inspect/socket";
+import { HostTree, Instance, type Input } from "../src/tree";
+import { EventID } from "../src/schema";
+import { Packet } from "../src/wire";
+import { startInspector } from "../src/inspect";
+import { listInspectors, request, type Query } from "../src/inspect/client";
+import { changes } from "../src/inspect/changes";
+import { monitor, type InspectorHost } from "../src/inspect/monitor";
+import { directory, endpoint, Line } from "../src/inspect/socket";
 
 const { pid } = process;
 const secret = "do-not-log-this-🌊";

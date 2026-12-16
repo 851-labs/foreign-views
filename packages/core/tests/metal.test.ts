@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { HostTree, Instance } from "../tree";
+import { HostTree, Instance } from "../src/tree";
 
 test("a native orbit requires two supplied angles in the frame parameter block", () => {
   const tree = new HostTree(() => {}, e => { throw e; });

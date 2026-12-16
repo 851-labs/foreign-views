@@ -6,6 +6,12 @@
 
 The [native implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
+## In progress
+
+- [ ] **FV-67 · Standardize SDK package layouts**. Move implementation files to each package’s `src/`, keep `tests/` alongside it and verify entry points, generators and starter apps.
+
+- [ ] **FV-66 · Move the documentation to TanStack Start and Cloudflare**. Verify all article URLs and old hash links, search, code examples, the offline export and the deployed site.
+
 ## Shipped
 
 - [x] <a name="fv-65"></a>**FV-65 · Synchronize Folio’s hidden keyboard test**. The [Folio check](apps/folio/tests/FolioChecks.swift) waits for the page and the corresponding menu update before sending the reader shortcut. Six consecutive offscreen runs verified the PDF became first responder and accepted the next page key.
@@ -69,7 +75,7 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 - [x] <a name="fv-17"></a>**FV-17 · Compose SwiftUI, AppKit and Metal**. [Scope](docs/hybrid.md) combines both hosting directions and a native Metal loop. [Live checks](tools/verify-native.ts) cover both roots. [Table parity](packages/appkit/tests/adapters.test.tsx) covers all three TypeScript entry points.
 - [x] <a name="fv-16"></a>**FV-16 · Ship Logbook**. [Logbook](docs/appkit.md) runs entirely from TypeScript against AppKit. [Tests](apps/logbook/tests/App.test.ts) cover local files, invalid input, concurrent loads and a 100,000-row search.
 - [x] <a name="fv-15"></a>**FV-15 · Expose AppKit directly from TypeScript**. [TypeScript views](packages/appkit) use AppKit controls and a reusable table. [Native tests](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) cover keyboard navigation, bounds and identity. [Worker tests](packages/appkit/tests/views.test.ts) cover batching and stale events.
-- [x] <a name="fv-13"></a>**FV-13 · Share test utilities across renderers**. [Core](packages/core/testing.ts) dispatches input and records update packets for [React and Solid tests](docs/sdk.md#test-a-view-without-a-window). The [renderer isolation test](packages/core/tests/testing.test.tsx) verifies that inputs reach the correct root.
+- [x] <a name="fv-13"></a>**FV-13 · Share test utilities across renderers**. [Core](packages/core/src/testing.ts) dispatches input and records update packets for [React and Solid tests](docs/sdk.md#test-a-view-without-a-window). The [renderer isolation test](packages/core/tests/testing.test.tsx) verifies that inputs reach the correct root.
 - [x] <a name="fv-12"></a>**FV-12 · License Foreign Views under MIT**. All workspace manifests declare [MIT](LICENSE). The [bundle check](tools/verify-bundles.ts) verifies the license in each signed app.
 - [x] <a name="fv-11"></a>**FV-11 · Keep runnable demos in apps and snippets in the guides**. The [React and Solid counters](docs/sdk.md#run-the-same-counter) live in the docs. [Waveform](apps/waveform) has its own [tests](apps/waveform/tests/App.test.tsx) and standalone build.
 - [x] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points**. Use the [scoped packages](README.md#how-the-packages-fit-together) directly. [Waveform](apps/waveform/App.tsx) uses the React adapter directly.

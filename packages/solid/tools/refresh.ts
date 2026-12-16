@@ -1,8 +1,8 @@
 import { watchSources } from "@foreign-views/core/watch";
 import { resolve } from "node:path";
 import { withHotReload } from "@foreign-views/core";
-import { batch } from "../client";
-import { compileSolid, type ModuleCache, type SolidApp } from "../compiler";
+import { batch } from "../src/client";
+import { compileSolid, type ModuleCache, type SolidApp } from "../src/compiler";
 
 export function validate(app: SolidApp) {
   if (typeof app.default !== "function" || !app.windowOptions) {

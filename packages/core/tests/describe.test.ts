@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { componentNames, describeComponent } from "@foreign-views/core/describe";
-import { HostTree, Instance } from "../tree";
-import { EventID, schema } from "../schema";
+import { HostTree, Instance } from "../src/tree";
+import { EventID, schema } from "../src/schema";
 import { mount as mountReact } from "@foreign-views/react/testing";
 import { compileSolid } from "@foreign-views/solid/compiler";
 import { mount as mountSolid } from "@foreign-views/solid/testing";
@@ -78,7 +78,7 @@ test("every JSX example mounts in React and compiled Solid, and Save calls its h
 });
 
 test("the production encoder omits the catalog and development diagnostics", async () => {
-  const built = await Bun.build({ target: "bun", entrypoints: [resolve(import.meta.dir, "../tree.ts")],
+  const built = await Bun.build({ target: "bun", entrypoints: [resolve(import.meta.dir, "../src/tree.ts")],
     define: { "process.env.NODE_ENV": '"production"' }, minify: true });
   expect(built.success).toBeTrue();
   const code = await built.outputs[0].text();

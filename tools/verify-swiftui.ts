@@ -107,7 +107,7 @@ try {
   }
   const config = join(docs,"tsconfig.json");
   await Bun.write(config,JSON.stringify({
-    extends:"../../tsconfig.json", include:["**/*.ts","**/*.tsx","../../packages/core/toolchain.d.ts","../../packages/react/external.d.ts"],
+    extends:"../../tsconfig.json", include:["**/*.ts","**/*.tsx"],
   }));
   await $`bun --no-install tsc --project ${config}`;
   const catalog = join(docs,"catalog.html");

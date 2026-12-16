@@ -5,14 +5,14 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./index.ts",
-    "./embedded": "./embedded.ts",
-    "./client": "./client.ts",
-    "./compiler": "./compiler.ts",
-    "./dev": "./dev.ts",
-    "./jsx-runtime": "./jsx-runtime.ts",
-    "./jsx-dev-runtime": "./jsx-runtime.ts",
-    "./testing": "./testing.ts"
+    ".": "./src/index.ts",
+    "./embedded": "./src/embedded.ts",
+    "./client": "./src/client.ts",
+    "./compiler": "./src/compiler.ts",
+    "./dev": "./src/dev.ts",
+    "./jsx-runtime": "./src/jsx-runtime.ts",
+    "./jsx-dev-runtime": "./src/jsx-runtime.ts",
+    "./testing": "./src/testing.ts"
   },
   "dependencies": {
     "@foreign-views/core": "workspace:*"

@@ -7,7 +7,7 @@ import { mount as mountReact } from "@foreign-views/react/testing";
 import { nativeComponent as solidComponent } from "@foreign-views/solid";
 import { createSignal, onCleanup } from "@foreign-views/solid/client";
 import { mount as mountSolid } from "@foreign-views/solid/testing";
-import { changes } from "../../core/inspect/changes";
+import { changes } from "../../core/src/inspect/changes";
 
 const columns = [{ title: "Column", width: 140 }];
 const rows = (start: number, count: number) =>

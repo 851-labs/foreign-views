@@ -5,13 +5,13 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./index.ts",
-    "./embedded": "./embedded/index.ts",
-    "./inspect/client": "./inspect/client.ts",
-    "./watch": "./watch.ts",
-    "./generator": "./generator.ts",
-    "./describe": "./describe.ts",
-    "./source-plugin": "./source-plugin.ts",
-    "./testing": "./testing.ts"
+    ".": "./src/index.ts",
+    "./embedded": "./src/embedded/index.ts",
+    "./inspect/client": "./src/inspect/client.ts",
+    "./watch": "./src/watch.ts",
+    "./generator": "./src/generator.ts",
+    "./describe": "./src/describe.ts",
+    "./source-plugin": "./src/source-plugin.ts",
+    "./testing": "./src/testing.ts"
   }
 }

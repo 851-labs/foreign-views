@@ -5,7 +5,7 @@ import { mount as react } from "@foreign-views/react/testing";
 import { Action as SolidAction, Button as SolidButton, Text as SolidText, VStack as SolidStack } from "@foreign-views/solid";
 import { createSignal } from "@foreign-views/solid/client";
 import { mount as solid } from "@foreign-views/solid/testing";
-import { changes } from "../inspect/changes";
+import { changes } from "../src/inspect/changes";
 
 function store<T>(value: T) {
   const callbacks = new Set<() => void>();

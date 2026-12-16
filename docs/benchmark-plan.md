@@ -26,7 +26,7 @@ Record launch to window appearance and launch to readable text separately. Use t
 | Shift all four tracks one step | Many changes together | Same metrics as the pad edit, plus main-thread time |
 | Play at 120 BPM, then pause | Sustained updates and return to idle | Hitches, missed step changes, CPU while playing and after pause |
 
-Pair each input timestamp with the first frame showing the expected change. A successful [bridge call](../packages/core/native.ts) means the Swift model accepted an update. The display can still be showing the old frame. Label a display-link timestamp as an estimate and use captured frames to verify visible changes. Only report packet metrics for implementations that send packets.
+Pair each input timestamp with the first frame showing the expected change. A successful [bridge call](../packages/core/src/native.ts) means the Swift model accepted an update. The display can still be showing the old frame. Label a display-link timestamp as an estimate and use captured frames to verify visible changes. Only report packet metrics for implementations that send packets.
 
 ## What we can measure today
 

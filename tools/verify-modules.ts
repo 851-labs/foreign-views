@@ -241,7 +241,7 @@ try {
   ].join("\n"));
   const config = file("tsconfig.json");
   await writeFile(config, JSON.stringify({
-    extends: "../../tsconfig.json", include: ["*.ts", "*.tsx", "../../packages/core/toolchain.d.ts", "../../packages/react/external.d.ts"],
+    extends: "../../tsconfig.json", include: ["*.ts", "*.tsx"],
   }));
   await $`bun --no-install tsc --project ${config}`;
   const missing = Bun.spawnSync([process.execPath, file("Missing.ts")], {

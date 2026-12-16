@@ -1,9 +1,9 @@
 // Extract the public JSX shape once. Neither renderer loads the TypeScript compiler.
 import { resolve } from "node:path";
 import ts from "typescript";
-import { kindsByName } from "../packages/core/components";
+import { kindsByName } from "../packages/core/src/components";
 
-const path = resolve(import.meta.dir, "../packages/core/components.ts");
+const path = resolve(import.meta.dir, "../packages/core/src/components.ts");
 const program = ts.createProgram([path], {
   module: ts.ModuleKind.Preserve, target: ts.ScriptTarget.ESNext, types: [],
   strict: true, skipLibCheck: true, noEmit: true,
@@ -56,7 +56,7 @@ for (const [name] of Object.entries(kindsByName)) {
   lines.push("  " + name + ": {", ...props(type, "    ", shared), "  },");
 }
 const result = [...lines, "};", ""].join("\n");
-const output = resolve(import.meta.dir, "../packages/core/component-data.generated.ts");
+const output = resolve(import.meta.dir, "../packages/core/src/component-data.generated.ts");
 if (process.argv.includes("--check")) {
   if (!await Bun.file(output).exists() || result !== await Bun.file(output).text())
     throw Error("Stale component descriptions. Run bun run catalog");

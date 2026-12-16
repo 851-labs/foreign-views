@@ -20,12 +20,12 @@ const env = await environment([
   "native/Sources/ForeignViewsNative/Renderer.swift", "native/Sources/ForeignViewsNative/Controls.swift",
   "native/Sources/ForeignViewsNative/Scheduler.swift", "native/Sources/ForeignViewsNative/Effects.swift",
   "native/Sources/ForeignViewsNative/Bridge.swift", "native/Sources/ForeignViewsNative/WindowPresentation.swift",
-  "packages/core/clock.ts", "packages/core/interval.ts",
+  "packages/core/src/clock.ts", "packages/core/src/interval.ts",
   ...(jsc ? [
     "benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
     "benchmarks/pulse/jsc-react.ts","benchmarks/pulse/jsc-solid.ts",
     "native/Sources/ForeignViewsEmbedded/Standalone.swift","native/Sources/ForeignViewsEmbedded/ScriptWorker.swift",
-    "packages/core/embedded/connect.ts","packages/core/embedded/window.ts",
+    "packages/core/src/embedded/connect.ts","packages/core/src/embedded/window.ts",
   ] : []),
   "apps/pulse/model.ts","apps/pulse/App.tsx","apps/pulse-solid/App.tsx",
 ]);
