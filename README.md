@@ -2,7 +2,7 @@
 
 Write native macOS apps in TypeScript with React or Solid. Bun runs your components on a worker. A shared host sends binary changes through `bun:ffi` to SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
-[SDK reference](docs/sdk.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md)
+[SDK reference](docs/sdk.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
 
 ## Run Pulse
 
