@@ -19,6 +19,7 @@ for (const key of selected) {
   const exe = contents + "/MacOS/" + name;
   const lib = contents + "/Frameworks/libForeignViewsNative.dylib";
   for (const part of ["MacOS","Frameworks","Resources"]) await mkdir(contents + "/" + part, { recursive: true });
+  await Bun.write(contents + "/Resources/LICENSE", Bun.file("LICENSE"));
   await $`iconutil -c icns .build/${key}.iconset -o ${contents}/Resources/AppIcon.icns`;
   // Replace the executable and library by renaming. An open window may still
   // have the previous ones memory mapped.

@@ -4,6 +4,13 @@
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
+## In progress
+
+- [ ] <a name="fv-11"></a>**FV-11 · Keep runnable demos in apps and snippets in the guides** (small) · **In progress**\
+  Run both counters from the docs and verify Waveform in development and as a standalone macOS app.
+- [ ] <a name="fv-12"></a>**FV-12 · License Foreign Views under MIT** (small) · **In progress**\
+  Check the workspace manifests and verify that each signed app includes the repository license.
+
 ## Up next
 
 **P0** · Trace a native interaction back to its source in React or Solid.

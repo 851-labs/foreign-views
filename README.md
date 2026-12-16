@@ -83,3 +83,7 @@ Packages, apps and examples keep their tests in a local `tests/` folder. Run `bu
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and launch each app outside the repo. |
 
 Standalone apps bundle Bun, dependencies and the Swift library. They use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
+
+## License
+
+Foreign Views is available under the [MIT License](LICENSE).

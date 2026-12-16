@@ -11,12 +11,14 @@ import { checkWindow } from "./window-check";
 
 const source = resolve(process.argv[2] ?? ".");
 const scratch = await mkdtemp(resolve(tmpdir(), "foreign-views-test-"));
+const license = await Bun.file(new URL("../LICENSE", import.meta.url)).text();
 const sizes: number[][] = [];
 try {
   for (const [id, name] of Object.entries(targets)) {
     const app = resolve(scratch, name + ".app");
     await $`ditto --norsrc --noextattr ${resolve(source, name + ".app")} ${app}`;
     await $`codesign --verify --strict --deep ${app}`;
+    assert.equal(await Bun.file(resolve(app, "Contents/Resources/LICENSE")).text(), license, name + " license");
     const exe = resolve(app, "Contents/MacOS", name);
     const env = { FOREIGN_VIEWS_INSPECT: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
     await checkWindow([exe], { cwd: scratch, env }, async ({ pid, commits, until }) => {

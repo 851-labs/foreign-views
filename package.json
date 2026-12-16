@@ -1,6 +1,7 @@
 {
   "name": "foreign-views",
   "private": true,
+  "license": "MIT",
   "scripts": {
     "start": "bun run build.ts pulse --open",
     "lumen": "bun run build.ts lumen --open",
