@@ -21,7 +21,8 @@
     "bench:compare": "NODE_ENV=production bun benchmarks/compare.ts",
     "check:solid-refresh": "swift build --package-path native && bun tools/verify-solid-refresh.ts",
     "snapshot": "swift build --package-path native && bun tools/snapshot.ts",
-    "check:bundles": "bun run build:all && bun tools/verify-bundles.ts"
+    "check:bundles": "bun run build:all && bun tools/verify-bundles.ts",
+    "check:inspector": "swift build --package-path native && bun tools/verify-inspector.ts"
   },
   "dependencies": {
     "react": "19.3.1",
