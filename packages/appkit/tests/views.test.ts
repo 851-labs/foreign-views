@@ -2,7 +2,23 @@ import { expect, test } from "bun:test";
 import { batch, column, row, NSButton, NSTextField, NSSearchField, NSTableView, packRows } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { event } from "@foreign-views/core/testing";
+import { signal } from "@foreign-views/core";
 import { changes } from "../../core/inspect/changes";
+
+test("native layout can bind a real control without repacking module data", () => {
+  const disabled = signal(false), opacity = signal(1);
+  const button = new NSButton({ title: "Save", layout: { bindProps: { disabled, opacity } } });
+  const ui = mount(button);
+  try {
+    batch(() => { disabled.set(true); opacity.set(0.2); });
+    expect(changes(ui.packets[1])).toEqual([{ id: button.handle!, op: "patch", keys: ["disabled", "opacity"] }]);
+    expect(() => button.set({ layout: { disabled: false, bindProps: { disabled } } })).toThrow("Two writers");
+    batch(() => button.set({ layout: { disabled: false } }));
+    expect(ui.nodes("native")[0].sent.opacity).toBeUndefined();
+    batch(() => opacity.set(0.6));
+    expect(ui.packets).toHaveLength(3);
+  } finally { ui.unmount(); }
+});
 
 test("plain TypeScript controls retain handles, batch callbacks and skip no-ops", () => {
   const result = new NSTextField({ text: "0" });

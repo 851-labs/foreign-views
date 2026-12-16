@@ -93,12 +93,15 @@ try {
     const react = renderer === "react";
     await writeFile(file, [
       react ? 'import { useState } from "react";' : 'import { createSignal, For } from "solid-js";',
+      'import { signal } from "@foreign-views/core";',
       'import { Button, Text, VStack } from "@foreign-views/' + renderer + '";',
       'export const windowOptions = { title: "Identity", width: 300, height: 200 };',
+      'const locked = signal(false), opacity = locked.map(on => on ? 0.4 : 1);',
       'export default function Test() {',
       '  const [keys, set] = ' + (react ? "useState" : "createSignal") + '(["a","b"]);',
       '  return <VStack><Button label="Sort" onPress={() => set(["b","a"])} />',
       '    <Button label="Replace" onPress={() => set(["c","a"])} />',
+      '    <Button label="Lock" bindProps={{ disabled: locked, selected: locked, opacity }} onPress={() => locked.set(true)}/>',
       react ? '    {keys.map(key => <Text key={key}>{key}</Text>)}' :
         '    <For each={keys()}>{key => <Text>{key}</Text>}</For>',
       '  </VStack>;',
@@ -123,6 +126,14 @@ try {
         const trace = await request(pid, { cmd: "explain" });
         assert.deepEqual(trace.commits[0].lifetime, { mounts: 1, unmounts: 1, replaced: [{ old: b, next: c, parent: nodes[0].parent }] });
         console.log(renderer, "· sort retained both rows · replacement", b, "→", c, "·", trace.bytes, "bytes");
+        const id = nodes[2].id;
+        await request(pid, { cmd: "press", id });
+        const bound = await request(pid, { cmd: "explain" });
+        assert.equal(bound.commits.length, 1);
+        assert.deepEqual(bound.commits[0].changes, [{ id, op: "patch", keys: ["disabled", "selected", "opacity"] }]);
+        assert.equal(bound.bytes, 27);
+        await assert.rejects(request(pid, { cmd: "press", id }), /disabled/);
+        console.log(renderer, "· lock bound 3 fields in", bound.bytes, "bytes · second press rejected");
       });
   }
 } finally { await rm(dir, { recursive: true, force: true }); }

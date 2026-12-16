@@ -10,6 +10,14 @@ export interface Signal<T> extends Binding<T> {
   set(value: T): void;
 }
 
+export interface StyleBindings {
+  disabled?: Binding<boolean>;
+  opacity?: Binding<number>;
+}
+export interface ControlBindings extends StyleBindings {
+  selected?: Binding<boolean>;
+}
+
 /** A text binding owns the label and can also drive its color and opacity. */
 export type BoundText = string | number | {
   text: string | number;

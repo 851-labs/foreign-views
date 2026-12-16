@@ -29,6 +29,8 @@ const converted: Partial<Record<ComponentName, Record<string, Field[]>>> = {
 };
 
 function fields(name: ComponentName, key: string): Field[] {
+  if (key === "bindProps") return name === "Button" || name === "Action"
+    ? ["disabled", "opacity", "selected"] : ["disabled", "opacity"];
   const special = converted[name]?.[key];
   if (special) return special;
   if (key === "children" || key.startsWith("on")) return [];
@@ -80,7 +82,7 @@ const notes: Partial<Record<ComponentName, string[]>> = {
 export function describeComponent(name: ComponentName): Description {
   if (!Object.hasOwn(components, name)) throw Error("Unknown component " + name);
   const props: Description["props"] = {}, handlers: Description["handlers"] = {};
-  for (const [key, data] of Object.entries({ ...components[name], ...style })) {
+  for (const [key, data] of Object.entries({ ...style, ...components[name] })) {
     const wire = fields(name, key).map(field => ({ field, encoding: schema[field] }));
     if (key.startsWith("on")) handlers[key] = { ...data, events: events(name, key), wire };
     else props[key] = { ...data, shared: Object.hasOwn(style, key), wire };

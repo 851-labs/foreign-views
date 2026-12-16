@@ -49,7 +49,7 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 
 ## How the packages fit together
 
-- [`@foreign-views/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
+- [`@foreign-views/core`](packages/core) owns the mounted tree, [direct property bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
 - [`@foreign-views/appkit`](packages/appkit) exposes AppKit controls, tables and windows directly to TypeScript. See [the counter and Logbook](docs/appkit.md).
 - [`@foreign-views/swiftui`](packages/swiftui) and [`@foreign-views/metal`](packages/metal) add typed SwiftUI and Metal views to [mixed windows](docs/hybrid.md).
 - [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).

@@ -33,6 +33,7 @@ function describe(symbol: ts.Symbol) {
 function props(type: ts.Type, indent: string, shared = new Map<string, string>()) {
   const own = new Map(type.getProperties().map(s => [s.name, describe(s)]));
   for (const [key, entry] of shared) {
+    if (key === "bindProps" && entry !== own.get(key)) continue;
     if (entry !== own.get(key)) throw Error("Unexpected style override for " + key);
     own.delete(key);
   }

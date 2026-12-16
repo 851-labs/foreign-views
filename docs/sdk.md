@@ -127,6 +127,8 @@ Both adapters share [the component types](../packages/core/components.ts). The f
 
 ### Direct text bindings
 
+To bind a view’s disabled state, selection or opacity, see [control bindings](bindings.md#bind-a-control).
+
 For frequent readings, connect a stable source to a mounted `Text` in either renderer. The core subscribes to it and sends changed text, color, and opacity without rerendering the enclosing component.
 
 ```tsx

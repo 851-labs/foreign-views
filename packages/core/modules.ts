@@ -40,7 +40,7 @@ type Options<T> = { [K in keyof T as T[K] extends `${string}?` ? never : K]: Val
   { [K in keyof T as T[K] extends `${string}?` ? K : never]?: Value<T[K]> };
 type Handlers<T> = { [K in keyof T]?: (value: Value<T[K]>) => void };
 export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHeight" | "maxWidth" |
-  "maxHeight" | "grow" | "fill" | "opacity" | "disabled" | "accessible" | "help">;
+  "maxHeight" | "grow" | "fill" | "opacity" | "disabled" | "accessible" | "help" | "bindProps">;
 export type NativeProps<D extends NativeDefinition, Child = never> =
   Options<D["props"]> & Handlers<D["events"]> & { layout?: NativeLayout } &
   (D extends { binary: true } ? { data?: Uint8Array } : {}) &
@@ -78,7 +78,7 @@ function matches(type: string, value: unknown) {
 export function nativeLayout(layout: NativeLayout = {}): Props {
   const result: Props = {};
   for (const [name, val] of Object.entries(layout)) {
-    if (val === undefined) continue;
+    if (val === undefined || name === "bindProps") continue;
     if (sizes.has(name) ? typeof val !== "number" || !Number.isFinite(val) || val < 0 :
         name === "opacity" ? typeof val !== "number" || !(val >= 0 && val <= 1) :
         name === "accessible" || name === "help" ? typeof val !== "string" :

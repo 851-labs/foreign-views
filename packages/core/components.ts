@@ -1,7 +1,9 @@
 import type { Kind } from "./schema";
-import type { Binding, BoundText } from "./bindings";
+import type { Binding, BoundText, ControlBindings, StyleBindings } from "./bindings";
 
 export interface Style {
+  /** Direct bindings for disabled and opacity. Button and Action also accept selected. */
+  bindProps?: StyleBindings;
   width?: number; height?: number; minWidth?: number; minHeight?: number;
   maxWidth?: number; maxHeight?: number; fill?: boolean; grow?: boolean;
   insetX?: number; top?: number; bottom?: number; leading?: number; trailing?: number;
@@ -73,7 +75,10 @@ export interface ComponentProps<Child> {
     onRange: (range: {first: number; count: number}) => void;
   };
   ScrollView: Stack<Child> & { lazy?: boolean; indicator?: boolean; scrollToEnd?: number };
-  Action: Stack<Child> & { label: string; selected?: boolean; onPress: () => void; shortcut?: string };
+  Action: Stack<Child> & {
+    label: string; selected?: boolean; onPress: () => void; shortcut?: string;
+    bindProps?: ControlBindings;
+  };
   Spacer: Style;
   Divider: Style & { vertical?: boolean };
   Text: Style & {
@@ -86,6 +91,7 @@ export interface ComponentProps<Child> {
   Image: Style & { source: string; fit?: "fit" | "fill" };
   Button: ButtonStyle & {
     children?: Label; label?: string; onPress: () => void; selected?: boolean; shortcut?: string;
+    bindProps?: ControlBindings;
   };
   Menu: Omit<ButtonStyle, "variant"> & { label: string; children?: Child; variant?: ButtonStyle["variant"] | "context" };
   TextField: Style & {

@@ -31,7 +31,7 @@ function nativeProps(kind: Kind, props: Props) {
   validate?.(kind, props);
   const result: Props = {};
   for (const name in props) {
-    if (name === "sourceLocation") continue;
+    if (name === "sourceLocation" || name === "bindProps") continue;
     if (name === "ref" || name === "children" || name === "points" || name === "texture" || name.startsWith("on")) continue;
     if (name === "bind" && kind === "text") continue;
     if (!fieldID.has(name)) throw TypeError("Unknown native prop " + name);
@@ -105,17 +105,20 @@ export class Instance {
   sentChildren: number[] = [];
   sent: Props = {};
   props: Props;
+  readers?: Readers;
   hidden = false;
   constructor(readonly tree: HostTree, readonly kind: Kind, public input: Props) {
     if (!kinds.includes(kind)) throw Error("Unsupported native view " + kind);
     if (tree.nextId > 0xffffffff) throw RangeError("Native handle space exhausted");
     this.id = tree.nextId++;
     this.props = nativeProps(kind, input);
+    this.readers = readers(kind, input);
   }
   update(input: Props) {
     const next = nativeProps(this.kind, input);
     if (this.kind === "native" && this.props.nativeType !== next.nativeType)
       throw Error("Remount to change native component type");
+    this.readers = readers(this.kind, input);
     this.props = next;
     this.input = input;
     if (this.hidden) this.props.hidden = true;
@@ -220,12 +223,55 @@ export function batchBindings<T>(work: () => T): T {
   finally { if (!--depth && pending.size) drain(); }
 }
 
-type Source = Binding<BoundText>;
-type Subscription = { source: Source; stop: () => void };
+type Source = Binding<unknown>;
+type Target = "disabled" | "selected" | "opacity";
+type Readers = {
+  text?: Binding<BoundText>;
+  fields: [Target, Source][];
+  sources: Source[];
+};
+type Subscription = { stop: () => void };
+
+function readers(kind: Kind, input: Props): Readers | undefined {
+  const layout = kind === "native" ? input.layout as Props | undefined : input;
+  const group = layout?.bindProps;
+  const text = kind === "text" ? input.bind as Binding<BoundText> | undefined : undefined;
+  if (group === undefined && text === undefined) return;
+  const result: Readers = { text, fields: [], sources: text ? [text] : [] };
+  if (group !== undefined) {
+    if (!group || typeof group !== "object" || Array.isArray(group)) throw TypeError("Expected a bindProps object");
+    for (const [key, source] of Object.entries(group)) {
+      if (key !== "disabled" && key !== "opacity" &&
+          !(key === "selected" && (kind === "button" || kind === "action")))
+        throw TypeError("Unsupported binding " + kind + "." + key);
+      if (source === undefined) continue;
+      if (layout?.[key] !== undefined) throw TypeError("Two writers for " + kind + "." + key);
+      if (typeof source?.get !== "function" || typeof source.subscribe !== "function")
+        throw TypeError("Expected a binding for " + kind + "." + key);
+      result.fields.push([key, source]);
+      if (!result.sources.includes(source)) result.sources.push(source);
+    }
+  }
+  return result;
+}
+
+function sample(node: Instance, readers: Readers) {
+  const result = readers.text !== undefined ? textProps(node, readers.text) : { ...node.props };
+  for (const [key, source] of readers.fields) {
+    if (key === "opacity" && readers.text !== undefined && result.opacity !== undefined)
+      throw TypeError("Two writers for Text.opacity");
+    const value = source.get();
+    if (key === "opacity" ? typeof value !== "number" || !Number.isFinite(value) || value < 0 || value > 1 :
+        typeof value !== "boolean")
+      throw RangeError("Invalid bound " + node.kind + "." + key);
+    result[key] = value;
+  }
+  return result;
+}
 
 // A binding never owns the input object. Start from the normalized display
 // props and restore static values when an optional dynamic key disappears.
-function textProps(node: Instance, source: Source) {
+function textProps(node: Instance, source: Binding<BoundText>) {
   if (node.input.children != null || node.input.text != null)
     throw TypeError("Text cannot have both children and a binding");
   if (typeof source?.get !== "function" || typeof source.subscribe !== "function")
@@ -262,7 +308,7 @@ export class HostTree {
   structural = new Set<Instance>();
   detached = new Set<Instance>();
   private packet = new Packet();
-  private subscriptions = new Map<Instance, Subscription>();
+  private subscriptions = new Map<Instance, Map<Source, Subscription>>();
   private committing = false;
   private deferred = new Set<Instance>();
   /** The accepted packet is borrowed until the next flush. */
@@ -275,33 +321,35 @@ export class HostTree {
   /** Queue one microtask commit for imperative updates. */
   invalidate() { schedule(this); }
 
-  private unsubscribe(node: Instance) {
-    const watch = this.subscriptions.get(node);
-    if (!watch) return;
-    this.subscriptions.delete(node);
-    try { watch.stop(); } catch (error) { this.report(error); }
-  }
-
-  private observe(node: Instance, justMounted = false) {
-    const source = node.input.bind as Source | undefined;
-    if (this.subscriptions.get(node)?.source === source) return;
-    this.unsubscribe(node);
-    if (typeof source?.subscribe !== "function" || typeof source.get !== "function") return;
-    try {
-      let watch: Subscription | undefined;
-      const notify = () => {
-        if (!watch || this.subscriptions.get(node) !== watch || node.input.bind !== source) return;
-        if (this.committing) this.deferred.add(node);
-        else { this.changed.add(node); schedule(this); }
-      };
-      watch = { source, stop: source.subscribe(notify) };
-      this.subscriptions.set(node, watch);
-      if (justMounted) {
-        // A source may change between encoding a creation and subscribing.
-        const next = textProps(node, source);
-        if (next.text !== node.sent.text || next.color !== node.sent.color || next.opacity !== node.sent.opacity)
-          notify();
+  private observe(node: Instance, group?: Readers, justMounted = false) {
+    let active = this.subscriptions.get(node);
+    if (active) {
+      for (const [source, watch] of active) if (!group?.sources.includes(source)) {
+        active.delete(source);
+        try { watch.stop(); } catch (error) { this.report(error); }
       }
+      if (!active.size) this.subscriptions.delete(node);
+    }
+    if (!group?.sources.length) return;
+    if (!active?.size) this.subscriptions.set(node, active = new Map());
+    for (const source of group.sources) {
+      if (active.has(source)) continue;
+      try {
+        const watch: Subscription = { stop: () => {} };
+        watch.stop = source.subscribe(() => {
+          if (this.subscriptions.get(node)?.get(source) !== watch || !node.readers?.sources.includes(source)) return;
+          if (this.committing) this.deferred.add(node);
+          else { this.changed.add(node); schedule(this); }
+        });
+        active.set(source, watch);
+      } catch (error) { this.report(error); }
+    }
+    // Sources may change between encoding a creation and subscribing.
+    if (justMounted) try {
+      const next = sample(node, group);
+      if (next.text !== node.sent.text || next.color !== node.sent.color ||
+          group.fields.some(([key]) => next[key] !== node.sent[key]) || next.opacity !== node.sent.opacity)
+        this.deferred.add(node);
     } catch (error) { this.report(error); }
   }
 
@@ -309,13 +357,13 @@ export class HostTree {
     if (this.mounted.has(node.id)) return;
     for (const child of node.children) this.create(child, pending);
     node.sentChildren = node.children.map(x => x.id);
-    if (node.input.bind !== undefined) node.props = textProps(node, node.input.bind as Source);
+    if (node.readers) node.props = sample(node, node.readers);
     this.packet.create(node.id, node.kind, node.props, node.sentChildren);
     pending.push(node);
   }
   private forget(node: Instance) {
     if (this.mounted.delete(node.id) && this.traceLifetime) this.removed++;
-    if (node.kind === "text" && this.subscriptions.size) this.unsubscribe(node);
+    if (this.subscriptions.size) this.observe(node);
     for (const child of node.children) this.forget(child);
   }
 
@@ -360,9 +408,8 @@ export class HostTree {
         if (!this.mounted.has(node.id)) continue;
         // Already mounted. Switch the reader before sampling so a new value
         // can also retry a rejected replacement, even if React stays idle.
-        if (node.kind === "text" && (node.input.bind !== undefined || this.subscriptions.size))
-          this.observe(node);
-        if (node.input.bind !== undefined) node.props = textProps(node, node.input.bind as Source);
+        if (node.readers || this.subscriptions.has(node)) this.observe(node, node.readers);
+        if (node.readers) node.props = sample(node, node.readers);
         packet.patch(node.id, node.sent, node.props);
       }
       if (packet.commands) {
@@ -393,7 +440,7 @@ export class HostTree {
     for (const node of created) {
       this.mounted.set(node.id, node);
       node.sent = node.props;
-      if (node.input.bind !== undefined) this.observe(node, true);
+      if (node.readers) this.observe(node, node.readers, true);
     }
     for (const [parent, ids] of edits) parent.sentChildren = ids;
     for (const node of this.changed) node.sent = node.props;

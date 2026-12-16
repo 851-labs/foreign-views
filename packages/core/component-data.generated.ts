@@ -1,5 +1,6 @@
 // Generated from ComponentProps and Style by bun run catalog.
 export const style = {
+  bindProps: {"type":"StyleBindings","required":false,"doc":"Direct bindings for disabled and opacity. Button and Action also accept selected."},
   width: {"type":"number","required":false},
   height: {"type":"number","required":false},
   minWidth: {"type":"number","required":false},
@@ -77,6 +78,7 @@ export const components = {
     scrollToEnd: {"type":"number","required":false},
   },
   Action: {
+    bindProps: {"type":"StyleBindings & ControlBindings","required":false,"doc":"Direct bindings for disabled and opacity. Button and Action also accept selected."},
     children: {"type":"Child","required":false},
     spacing: {"type":"number","required":false},
     align: {"type":"\"leading\" | \"trailing\" | \"center\"","required":false,"choices":["leading","trailing","center"]},
@@ -120,6 +122,7 @@ export const components = {
     fit: {"type":"\"fit\" | \"fill\"","required":false,"choices":["fit","fill"]},
   },
   Button: {
+    bindProps: {"type":"StyleBindings & ControlBindings","required":false,"doc":"Direct bindings for disabled and opacity. Button and Action also accept selected."},
     icon: {"type":"string","required":false},
     symbolSize: {"type":"number","required":false},
     prominent: {"type":"boolean","required":false},

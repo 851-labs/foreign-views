@@ -1,4 +1,4 @@
-# Direct text bindings
+# Direct property bindings
 
 Use a binding for a frequently changing readout with stable layout, such as the radio levels in [Relay](../apps/relay/Catalog.tsx). React or Solid owns the row, its position and the lifetime of its native text view. A new reading can update that view without running the row component again. SwiftUI still decides what needs layout and drawing.
 
@@ -35,6 +35,31 @@ The hook keeps each source stable across renders of the same meter. Pressing the
 
 A binding can yield a string, a number, or an object with a required `text` and optional `color` and `opacity`. Use a 24-bit RGB integer for color and a value from 0 to 1 for opacity. Omit children on a bound `Text`. Each property has one writer. For example, `<Text color={0xffad45} bind={level} />` works when `level` only returns a number. Providing a static color alongside a binding that also supplies color raises an error. Removing an optional bound property clears it in SwiftUI.
 
+## Bind a control
+
+`bindProps` accepts `disabled` and `opacity` on styled views. A `Button` or `Action` also accepts `selected`. Use a boolean source for disabled and selected, and a finite number from 0 through 1 for opacity. This entire file works with `bun run dev Lock.tsx`. For Solid, switch the component import to `@foreign-views/solid` and launch with `--solid`.
+
+```tsx
+import { signal } from "@foreign-views/core";
+import { Button, HStack } from "@foreign-views/react";
+
+export const windowOptions = { title: "Lock", width: 320, height: 150 };
+const locked = signal(false);
+const opacity = locked.map(value => value ? 0.4 : 1);
+
+export default function Lock() {
+  return <HStack spacing={12}>
+    <Button label="Lock" onPress={() => locked.set(true)}
+      bindProps={{ disabled: locked, selected: locked, opacity }} />
+    <Button label="Reset" onPress={() => locked.set(false)} />
+  </HStack>;
+}
+```
+
+Lock changes three properties on a single view. The two booleans use the same subscription. Selected sets an accessibility trait and provides check state in menus. Use color or opacity to give a plain button an additional visual indication. The [live test](../tools/verify-inspector.ts) checks the 27-byte update in both renderers. Avoid a static prop for any key the binding owns. In particular, a `Text` whose `bind` result supplies opacity cannot also use `bindProps.opacity`.
+
+[AppKit controls](appkit.md) and app-owned modules take `layout: { bindProps: { disabled, opacity } }` for the outer view. A native implementation still determines what its disabled state does. Direct layout changes use the existing handle and leave the module configuration and data alone. For example, inside a plain TypeScript app use `new NSButton({ title: "Save", layout: { bindProps: { disabled: locked } } })`.
+
 ## Connect an existing store
 
 The `binding` helper takes a snapshot reader and a function that subscribes a listener and returns its cleanup. In a React row, keep the resulting binding stable until its feed or ID changes.
@@ -63,4 +88,4 @@ Solid also accepts the same bindings. A source created with `signal` from `@fore
 - A rejected packet leaves the last accepted snapshot intact. The next notification or renderer commit samples the latest desired value and retries. A rejected initial mount needs a renderer retry since it has no subscriptions yet.
 - Only the latest display value is coalesced. Presses, text edits and submits still travel through the renderer’s ordered event path.
 
-Run `bun test bindings.test` for [core validation and batching across React and Solid](../packages/core/tests/bindings.test.tsx) and [React bindings](../packages/react/tests/bindings.test.tsx). The [host tree](../packages/core/tree.ts) and [signal implementation](../packages/core/bindings.ts) share the same binary patch writer as ordinary JSX updates.
+Run `bun test bindings.test` for [core validation](../packages/core/tests/bindings.test.tsx), [property updates in both renderers](../packages/core/tests/property-bindings.test.tsx) and [React bindings](../packages/react/tests/bindings.test.tsx). The [host tree](../packages/core/tree.ts) and [signal implementation](../packages/core/bindings.ts) share the same binary patch writer as ordinary JSX updates.
