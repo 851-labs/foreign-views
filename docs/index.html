@@ -1,0 +1,549 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width,initial-scale=1">
+  <meta name="color-scheme" content="dark light">
+  <meta name="description" content="Write React and TypeScript for macOS. Explore Glasswave’s native SwiftUI controls, Fast Refresh, Metal shaders and embedded WebKit views.">
+  <title>Glasswave Docs</title>
+  <link rel="icon" href="media/glasswave-icon.png">
+  <link rel="stylesheet" href="styles.css">
+  <script src="docs.js" defer></script>
+</head>
+<body>
+  <svg class="symbols" width="0" height="0" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">
+    <symbol id="i-book" viewBox="0 0 24 24"><path d="M12 6c-3-2-6-2-10-1v14c4-1 7-1 10 1 3-2 6-2 10-1V5c-4-1-7-1-10 1Zm0 0v14"/></symbol>
+    <symbol id="i-terminal" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="m6 9 3 3-3 3m6 0h5"/></symbol>
+    <symbol id="i-refresh" viewBox="0 0 24 24"><path d="M3 11a9 9 0 0 1 16-5l2 3m0-6v6h-6M21 13a9 9 0 0 1-16 5l-2-3m0 6v-6h6"/></symbol>
+    <symbol id="i-apps" viewBox="0 0 24 24"><rect x="3" y="3" width="7" height="7" rx="2"/><rect x="14" y="3" width="7" height="7" rx="2"/><rect x="3" y="14" width="7" height="7" rx="2"/><rect x="14" y="14" width="7" height="7" rx="2"/></symbol>
+    <symbol id="i-window" viewBox="0 0 24 24"><rect x="2" y="4" width="20" height="16" rx="3"/><path d="M2 10h20M6 7h.1M9 7h.1M12 7h.1"/></symbol>
+    <symbol id="i-stack" viewBox="0 0 24 24"><path d="m12 2 10 5-10 5L2 7Zm-10 10 10 5 10-5M2 17l10 5 10-5"/></symbol>
+    <symbol id="i-controls" viewBox="0 0 24 24"><path d="M3 7h3m6 0h9M3 17h9m6 0h3"/><circle cx="9" cy="7" r="3"/><circle cx="15" cy="17" r="3"/></symbol>
+    <symbol id="i-list" viewBox="0 0 24 24"><path d="M8 5h13M8 12h13M8 19h13M3 5h.6M3 12h.6M3 19h.6"/></symbol>
+    <symbol id="i-web" viewBox="0 0 24 24"><circle cx="12" cy="12" r="10"/><ellipse cx="12" cy="12" rx="4.6" ry="10"/><path d="M2 12h20"/></symbol>
+    <symbol id="i-metal" viewBox="0 0 24 24"><path d="M12 2 2.5 7v10L12 22l9.5-5V7L12 2Zm0 10 9.5-5M12 12 2.5 7M12 12v10"/></symbol>
+    <symbol id="i-bridge" viewBox="0 0 24 24"><path d="M12 8v4m-7 4v-4h14v4"/><rect x="9" y="2" rx="1.5" width="6" height="6"/><rect x="2" y="16" rx="1.5" width="6" height="6"/><rect x="16" y="16" rx="1.5" width="6" height="6"/></symbol>
+    <symbol id="i-performance" viewBox="0 0 24 24"><path d="M1 13h5l4-10 4 18 4-10 1 2h4"/></symbol>
+    <symbol id="i-search" viewBox="0 0 24 24"><circle cx="10.5" cy="10.5" r="7.5"/><path d="m16 16 5 5"/></symbol>
+    <symbol id="i-menu" viewBox="0 0 24 24"><path d="M3 5h18M3 12h18M3 19h18"/></symbol>
+    <symbol id="i-close" viewBox="0 0 24 24"><path d="M5 5l14 14M19 5 5 19"/></symbol>
+    <symbol id="i-sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4.5"/><path d="M12 1v2m0 18v2M1 12h2m18 0h2M4 4l1.5 1.5m13 13L20 20M20 4l-1.5 1.5m-13 13L4 20"/></symbol>
+    <symbol id="i-moon" viewBox="0 0 24 24"><path d="M11 2a10 10 0 1 0 11 11A8 8 0 0 1 11 2Z"/></symbol>
+    <symbol id="i-copy" viewBox="0 0 24 24"><rect x="8" y="8" width="13" height="13" rx="3"/><path d="M15 5a2 2 0 0 0-2-2H6a3 3 0 0 0-3 3v7a2 2 0 0 0 2 2"/></symbol>
+    <symbol id="i-check" viewBox="0 0 24 24"><path d="m4 12 5 5L20 6"/></symbol>
+    <symbol id="i-code" viewBox="0 0 24 24"><path d="m7 7-5 5 5 5m10 0 5-5-5-5M14 3l-4 18"/></symbol>
+    <symbol id="i-github" viewBox="0 0 24 24"><path fill="currentColor" stroke="none" d="M12 .8a11.5 11.5 0 0 0-3.64 22.4c.57.1.78-.25.78-.55v-2.16c-3.2.7-3.88-1.35-3.88-1.35-.52-1.33-1.28-1.69-1.28-1.69-1.04-.7.08-.69.08-.69 1.15.08 1.76 1.18 1.76 1.18 1.03 1.76 2.69 1.25 3.35.96.1-.75.4-1.25.73-1.54-2.55-.29-5.24-1.28-5.24-5.69 0-1.26.45-2.29 1.18-3.09-.12-.29-.51-1.47.11-3.06 0 0 .96-.3 3.17 1.18a11.1 11.1 0 0 1 5.76 0c2.2-1.48 3.17-1.18 3.17-1.18.63 1.59.24 2.77.12 3.06.73.8 1.18 1.83 1.18 3.09 0 4.42-2.69 5.39-5.26 5.68.42.36.79 1.06.79 2.15v3.15c0 .3.21.66.79.55A11.5 11.5 0 0 0 12 .8Z"/></symbol>
+  </svg>
+
+  <a class="skip" href="#main">Skip to content</a>
+  <header>
+    <div class="toolbar">
+      <button class="icon-button menu" aria-label="Open navigation" aria-expanded="false" aria-controls="topics" hidden><svg aria-hidden="true"><use href="#i-menu"/></svg></button>
+      <a class="brand" href="#overview" aria-label="Glasswave docs home">
+        <img src="media/glasswave-icon.png" width="40" height="40" alt="">Glasswave<span>Docs</span>
+      </a>
+      <button class="search-open" aria-label="Search docs" aria-haspopup="dialog" hidden>
+        <svg aria-hidden="true"><use href="#i-search"/></svg><span>Search docs</span><kbd>⌘ K</kbd>
+      </button>
+      <div class="utilities">
+        <a href="https://github.com/pondorasti/glasswave" class="github" aria-label="Glasswave on GitHub"><svg aria-hidden="true"><use href="#i-github"/></svg><span>GitHub</span></a>
+        <button class="icon-button theme" hidden aria-label="Switch to light mode"><svg aria-hidden="true"><use href="#i-sun"/></svg></button>
+      </div>
+    </div>
+  </header>
+
+  <div class="workspace">
+    <nav id="topics" aria-label="Documentation">
+      <h2>Get started</h2>
+      <a href="#overview"><svg aria-hidden="true"><use href="#i-book"/></svg>Overview</a>
+      <a href="#quickstart"><svg aria-hidden="true"><use href="#i-terminal"/></svg>Quickstart</a>
+      <a href="#refresh"><svg aria-hidden="true"><use href="#i-refresh"/></svg>Fast Refresh</a>
+      <a href="#examples"><svg aria-hidden="true"><use href="#i-apps"/></svg>Example apps</a>
+
+      <h2>API reference</h2>
+      <a href="#windows"><svg aria-hidden="true"><use href="#i-window"/></svg>Windows</a>
+      <a href="#layout"><svg aria-hidden="true"><use href="#i-stack"/></svg>Layout &amp; styling</a>
+      <a href="#controls"><svg aria-hidden="true"><use href="#i-controls"/></svg>Native controls</a>
+      <a href="#lists"><svg aria-hidden="true"><use href="#i-list"/></svg>Lists &amp; scrolling</a>
+      <a href="#webview"><svg aria-hidden="true"><use href="#i-web"/></svg>WebView</a>
+      <a href="#metalview"><svg aria-hidden="true"><use href="#i-metal"/></svg>MetalView</a>
+
+      <h2>Internals</h2>
+      <a href="#architecture"><svg aria-hidden="true"><use href="#i-bridge"/></svg>Architecture</a>
+      <a href="#performance"><svg aria-hidden="true"><use href="#i-performance"/></svg>Performance</a>
+    </nav>
+    <button hidden class="scrim" aria-label="Dismiss navigation" tabindex="-1"></button>
+    <main id="main" tabindex="-1">
+      <article id="overview">
+        <div class="hero">
+          <h1>Glasswave</h1>
+          <p>Build native macOS apps with React, TypeScript, and SwiftUI.</p>
+          <div class="actions"><a href="#quickstart">Quickstart</a><a href="#examples">Example apps</a></div>
+        </div>
+
+        <h2 id="counter">Your first window</h2>
+        <p>Use React hooks to manage state and SwiftUI to draw the controls. Once you’ve <a href="#setup">set up the repo</a>, run this command to open a native counter with Fast Refresh.</p>
+        <pre><code>bun run dev examples/Counter.tsx</code></pre>
+        <pre data-file="examples/Counter.tsx"><code>import { useState } from "react";
+import { Button, Text, VStack } from "glasswave";
+
+export const windowOptions = {
+  title: "Counter", width: 340, height: 240,
+};
+
+export default function Counter() {
+  const [count, setCount] = useState(0);
+  return (
+    &lt;VStack spacing={18}&gt;
+      &lt;Text size={48} weight="bold" digits numeric&gt;{count}&lt;/Text&gt;
+      &lt;Button prominent onPress={() =&gt; setCount(n =&gt; n + 1)}&gt;
+        Add one
+      &lt;/Button&gt;
+    &lt;/VStack&gt;
+  );
+}</code></pre>
+        <p>Click <strong>Add one</strong> a few times. Change the button label in the file and save. The text updates, the window stays open, and the counter keeps its value.</p>
+
+        <h2 id="native-rendering">How it renders</h2>
+        <p>Bun runs the TypeScript and React. The renderer sends only changed properties and child ranges to Swift through <code>bun:ffi</code>, Bun’s foreign function interface. AppKit creates the window. SwiftUI handles layout, focus, accessibility, and drawing.</p>
+        <p>The counter uses no DOM. The native button sends its event to your <code>onPress</code> handler in Bun. Changing the count from 0 to 1 sends a 20-byte update to Swift for the label. <a href="#button-event">Follow the event through the bridge</a>.</p>
+
+        <h2 id="mixing-views">Mixing views</h2>
+        <p>Put a <a href="#metalview">MetalView</a> behind SwiftUI controls for GPU graphics, or add a <a href="#webview">WebView</a> for a local HTML editor. Each view can share React state with its neighbors. <a href="#lumen">Lumen</a> uses all three to turn an editable curve into the artwork at the top of this page.</p>
+      </article>
+
+      <article id="quickstart">
+        <h1>Quickstart</h1>
+        <p>Run a native macOS app from the Glasswave checkout, edit a view, and build the bundled demos.</p>
+        <h2 id="requirements">What you need</h2>
+        <ul>
+          <li>macOS 26 or later and Xcode with the macOS 26 SDK or newer.</li>
+          <li>Bun. The examples were tested with Bun 1.4.5 on Apple silicon.</li>
+          <li>A Metal-capable Mac for Lumen, Relay, and the graphics checks.</li>
+        </ul>
+        <p>The prototype supports a single window per process. The <code>glasswave</code> import resolves to the local SDK in this private repository.</p>
+        <h2 id="setup">Set up the repo</h2>
+        <p>If you have access to <a href="https://github.com/pondorasti/glasswave">the repository</a>, clone it or open your existing checkout in Terminal.</p>
+        <pre><code>git clone https://github.com/pondorasti/glasswave.git
+cd glasswave</code></pre>
+        <p>From the repo root, install the pinned dependencies once.</p>
+        <pre><code>bun install --frozen-lockfile --ignore-scripts</code></pre>
+        <h2 id="run-counter">Run the counter</h2>
+        <pre><code>bun run dev examples/Counter.tsx</code></pre>
+        <p>The development command builds the Swift package, opens one window, and watches the entry’s source files. Edit <a href="#counter">Counter.tsx</a> to see the result. Close the window or press <kbd>Control</kbd> <kbd>C</kbd> in Terminal to exit.</p>
+        <h2 id="own-entry">Create your own entry</h2>
+        <p>Save a new component as <code>examples/Hello.tsx</code>. The development runner reads the named <code>windowOptions</code> export and renders the default component.</p>
+        <pre data-file="examples/Hello.tsx"><code>import { Text, VStack } from "glasswave";
+
+export const windowOptions = {
+  title: "Hello", width: 360, height: 220,
+};
+
+export default function Hello() {
+  return (
+    &lt;VStack spacing={8}&gt;
+      &lt;Text size={24} weight="bold"&gt;Hello, macOS&lt;/Text&gt;
+      &lt;Text secondary&gt;My first native view&lt;/Text&gt;
+    &lt;/VStack&gt;
+  );
+}</code></pre>
+        <pre><code>bun run dev examples/Hello.tsx</code></pre>
+        <p>Keep the entry inside this checkout so it can resolve the package. See <a href="#windows">Windows</a> for a direct launch without the watcher.</p>
+        <h2 id="build">Build the apps</h2>
+        <p>Build Glasswave, Lumen, and Relay as standalone <code>.app</code> bundles in the project root. This command targets the three bundled demos. For custom projects, add your entry to the targets in <a href="https://github.com/pondorasti/glasswave/blob/main/build.ts">build.ts</a>.</p>
+        <pre><code>bun run build:all</code></pre>
+        <p>Each bundle includes Bun, the JavaScript dependencies, and the Swift dynamic library. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
+        <h2 id="checks">Check your setup</h2>
+        <p><code>bun run check</code> verifies generated types, TypeScript, renderer tests, Swift tests, and offscreen GPU frames. <code>bun run check:refresh</code> opens a temporary app and verifies hot reload and error recovery.</p>
+      </article>
+
+      <article id="refresh">
+        <h1>Fast Refresh</h1>
+        <p>Save a TypeScript edit without closing the native window. The development runner uses hot module replacement (HMR) and React Fast Refresh to update your app while keeping Bun, the React root, and the Swift bridge alive.</p>
+        <h2 id="try-refresh">Try an edit</h2>
+        <pre><code>bun run dev</code></pre>
+        <p>Type a name in Glasswave and increment the counter. In <code>apps/glasswave/App.tsx</code>, change the heading and save. The heading updates while the field and count retain their values. Look for <code>[refresh]</code> in Terminal.</p>
+        <h2 id="refresh-state">What keeps state</h2>
+        <p>Compatible component edits preserve hook state. Changing hook order, a key, or the shape of the component tree can remount views. Effects can rerun. Return a cleanup function from each effect that starts a timer or subscribes to a feed.</p>
+        <p>Imported <code>.metal</code> changes rebuild the GPU pipeline. Editing the HTML of a <code>WebView</code> reloads its document. Changing only the <code>payload</code> keeps the current page alive.</p>
+        <h2 id="refresh-errors">Recover from errors</h2>
+        <p>A syntax error leaves the previous UI running. Fix the file and save again to retry. A React rendering exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
+        <h2 id="refresh-restart">When to restart</h2>
+        <p>Restart after editing <code>windowOptions</code>, SDK internals, or Swift sources. The development command rebuilds the native library. A standalone app has no file watcher.</p>
+        <p>Read the <a href="https://github.com/pondorasti/glasswave/blob/main/tools/refresh.ts">refresh compiler</a> and <a href="https://github.com/pondorasti/glasswave/blob/main/tools/dev.ts">development runner</a>.</p>
+      </article>
+
+      <article id="examples">
+        <h1>Example apps</h1>
+        <p>Start any demo from the repo root after <a href="#setup">setup</a>. Each app uses the same React renderer, from a single form to a scene with 10,000 satellites.</p>
+        <h2 id="lumen">Lumen</h2>
+        <p>In this generative art studio, a WebKit curve editor and native sliders both update a Metal shader through React state.</p>
+        <figure><img src="media/lumen-window.jpg" alt="Lumen’s Silk drift artwork next to the native sliders and web curve editor" width="1110" height="736" loading="lazy"></figure>
+        <pre><code>bun run dev lumen</code></pre>
+        <p>Pause the animation and drag a point on the flow curve. Watch the ribbons change while the animation clock stays still. Choose a different palette, then use <strong>Export PNG</strong> to save the artwork without the controls.</p>
+        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/lumen/App.tsx">React view</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/lumen/curve.html">Curve editor</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/lumen/silk.metal">Shader</a></p>
+
+        <h2 id="relay">Relay</h2>
+        <p>Explore a synthetic satellite catalog with a windowed list, a Metal globe, and a WebKit telemetry chart. The header shows the current load on the bridge.</p>
+        <figure><img src="media/relay-window.jpg" alt="Relay displaying a selected orbit, live chart, and a catalog of 10,000 simulated satellites" width="1150" height="775" loading="lazy"></figure>
+        <pre><code>bun run dev relay</code></pre>
+        <p>Choose <strong>10K</strong>, search for <code>Orion-1250</code>, and press Return. Star the result, clear the search, and center the globe on the satellite. Enable <strong>Burst</strong> to compare the cost of mounting every row with the default windowed list.</p>
+        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/relay/App.tsx">React view</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/apps/relay/Catalog.tsx">Catalog</a> · <a href="#relay-load">Stress test</a></p>
+
+        <h2 id="glasswave-demo">Glasswave</h2>
+        <p>Explore SwiftUI controls over an animated mesh gradient. This demo renders every part of its UI with SwiftUI.</p>
+        <figure class="small"><img src="media/glasswave.png" alt="Glasswave greeting Alex over the sunset backdrop with the counter set to two" width="460" height="520" loading="lazy"></figure>
+        <pre><code>bun run dev</code></pre>
+        <p>Type your name and press Return. Switch the sunset backdrop on or off, then drag the slider. The timer at the bottom keeps ticking as Bun processes native input.</p>
+        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/apps/glasswave/App.tsx">React view</a> · <a href="#gradients">Mesh gradients</a> · <a href="#controls">Controls</a></p>
+      </article>
+
+      <article id="windows">
+        <h1>Windows</h1>
+        <p>An AppKit window hosts the SwiftUI tree. Use the development runner while editing an app, or call <code>runApp</code> directly to start it from TypeScript.</p>
+        <h2 id="window-options">Window options</h2>
+        <p>The development runner expects your entry to export a default React component and a named <code>windowOptions</code> object. The host reads these options once at startup.</p>
+        <pre data-file="Window options"><code>import type { WindowOptions } from "glasswave";
+
+export const windowOptions: WindowOptions = {
+  title: "Studio",
+  width: 960, height: 680,
+  minWidth: 760, minHeight: 520,
+  appearance: "dark",
+  background: 0x101014,
+};</code></pre>
+        <dl>
+          <dt>title</dt><dd>Required string used for the app menu and the window title. The native title bar hides the title text.</dd>
+          <dt>width, height</dt><dd>Required positive dimensions of the content area in points.</dd>
+          <dt>minWidth, minHeight</dt><dd>Minimum content dimensions in points. Each defaults to its initial dimension.</dd>
+          <dt>appearance</dt><dd>Use <code>"light"</code> or <code>"dark"</code>. The default is light.</dd>
+          <dt>background</dt><dd>Optional RGB number painted behind the view tree.</dd>
+        </dl>
+        <p>The content extends under the title bar. Reserve room for the window controls at the top left when laying out headers.</p>
+        <h2 id="run-app">Direct launch</h2>
+        <p>Save this entry beside the included counter. Build the debug library before launching it directly from the repo root.</p>
+        <pre data-file="examples/Launch.tsx"><code>import { runApp } from "glasswave";
+import Counter, { windowOptions } from "./Counter";
+
+runApp(windowOptions, &lt;Counter /&gt;);</code></pre>
+        <pre><code>swift build --package-path native
+bun examples/Launch.tsx</code></pre>
+        <h2 id="window-lifecycle">Window lifecycle</h2>
+        <p><code>runApp(options, node)</code> calls <code>openWindow(options)</code>, renders the initial React node, and returns the window handle. Use <code>openWindow</code> directly if you need to control when the first render happens.</p>
+        <dl>
+          <dt>render(node)</dt><dd>Reconcile a new React node into the existing root.</dd>
+          <dt>report(error)</dt><dd>Display a diagnostic in the window. An empty string clears it.</dd>
+          <dt>close()</dt><dd>Stop the event pump, unmount React, release the native callback, and exit the process.</dd>
+        </dl>
+        <p>The prototype supports one window per process. See <a href="https://github.com/pondorasti/glasswave/blob/main/sdk/index.ts">the public SDK entry</a>.</p>
+      </article>
+
+      <article id="layout">
+        <h1>Layout &amp; styling</h1>
+        <p>Compose views with SwiftUI stacks. The renderer maps typed JSX props to native layout and appearance modifiers. Measurements use points and colors use RGB numbers.</p>
+        <h2 id="stacks">Stacks</h2>
+        <pre data-file="Status.tsx"><code>import { HStack, Spacer, Symbol, Text, VStack } from "glasswave";
+
+export function Status() {
+  return (
+    &lt;HStack spacing={12} insetX={18} height={76} glass={22}&gt;
+      &lt;Symbol icon="waveform" symbolSize={24} /&gt;
+      &lt;VStack align="leading" spacing={4}&gt;
+        &lt;Text weight="semibold"&gt;Silk drift&lt;/Text&gt;
+        &lt;Text secondary&gt;Solar flare&lt;/Text&gt;
+      &lt;/VStack&gt;
+      &lt;Spacer /&gt;
+      &lt;Text digits&gt;1.0×&lt;/Text&gt;
+    &lt;/HStack&gt;
+  );
+}</code></pre>
+        <dl>
+          <dt>VStack</dt><dd>Stack children vertically. Set <code>spacing</code> and horizontal <code>align</code> to <code>"leading"</code>, <code>"center"</code>, or <code>"trailing"</code>.</dd>
+          <dt>HStack</dt><dd>Place children in a row. Use <code>spacing</code> and <code>alignY</code> with <code>"top"</code>, <code>"center"</code>, or <code>"bottom"</code>.</dd>
+          <dt>ZStack</dt><dd>Layer children back to front. Set both <code>align</code> and <code>alignY</code> to position an overlay.</dd>
+          <dt>Spacer, Divider</dt><dd>Take up remaining space or draw a separator. Set <code>vertical</code> on a divider to draw a vertical rule.</dd>
+        </dl>
+        <h2 id="modifiers">Shared modifiers</h2>
+        <dl>
+          <dt>Size</dt><dd>Use <code>width</code>, <code>height</code>, <code>minWidth</code>, <code>minHeight</code>, <code>maxWidth</code>, or <code>maxHeight</code>. <code>fill</code> requests all available width and <code>grow</code> requests all available height.</dd>
+          <dt>Padding</dt><dd><code>insetX</code> sets both horizontal edges. <code>leading</code> and <code>trailing</code> override individual edges. Set <code>top</code> and <code>bottom</code> independently.</dd>
+          <dt>Color</dt><dd>Use <code>color</code> for the foreground, <code>secondary</code> for subdued text, and <code>tint</code> for the accent on prominent buttons, switches, and sliders. Use <code>background</code> and <code>border</code> with values like <code>0x60e0f9</code>.</dd>
+          <dt>Shape</dt><dd><code>radius</code> clips the content to rounded corners. For Liquid Glass, set <code>glass="capsule"</code> or a corner radius such as <code>glass={18}</code>.</dd>
+          <dt>Motion</dt><dd>Use <code>opacity</code> between 0 and 1, <code>fade</code> in seconds for opacity changes, and <code>transition</code> for insertion and removal.</dd>
+          <dt>Interaction</dt><dd>Use <code>disabled</code> to disable a view subtree. Provide <code>help</code> for tooltips and <code>accessible</code> for an accessibility label.</dd>
+        </dl>
+        <h2 id="text-symbols">Text &amp; symbols</h2>
+        <p><code>Text</code> takes strings, numbers, or a mix of both. Set <code>size</code>, <code>weight</code>, <code>rounded</code>, <code>mono</code>, <code>italic</code>, or <code>tracking</code> to style it. Use <code>digits</code> for even digit widths and <code>numeric</code> to animate number changes.</p>
+        <p>Use <code>singleLine</code> or <code>lineLimit</code> for wrapping, <code>scale</code> for the minimum font scale, and <code>selectable</code> to allow text selection. <code>Symbol</code> renders an SF Symbol by <code>icon</code> name at an optional <code>symbolSize</code>.</p>
+        <h2 id="gradients">Gradients</h2>
+        <p><code>LinearGradient</code> draws a strip of <code>colors</code> from leading to trailing, or top to bottom with <code>vertical</code>. <code>MeshGradient</code> accepts a rectangular grid of at least two columns and two rows. Supply one color per point in row order.</p>
+        <pre data-file="Background.tsx"><code>import { MeshGradient } from "glasswave";
+
+export function Background() {
+  return (
+    &lt;MeshGradient columns={2}
+      points={[[0, 0], [1, 0], [0, 1], [1, 1]]}
+      colors={[0x235dff, 0x18ddea, 0xb33aff, 0xff567c]} /&gt;
+  );
+}</code></pre>
+        <p>Each coordinate accepts a number or a wave with <code>base</code>, <code>amplitude</code>, <code>frequency</code>, and optional <code>phase</code>. SwiftUI evaluates <code>base + amplitude × sin(time × frequency + phase)</code> in seconds. See the <a href="https://github.com/pondorasti/glasswave/blob/main/apps/glasswave/App.tsx">animated mesh</a> in the original demo.</p>
+      </article>
+
+      <article id="controls">
+        <h1>Native controls</h1>
+        <p>Import controls from <code>glasswave</code> and hooks from <code>react</code>. SwiftUI handles native input and focus. React stores the values and defines the event handlers.</p>
+        <h2 id="buttons">Buttons &amp; actions</h2>
+        <p>Give <code>Button</code> text children or a <code>label</code> and an <code>onPress</code> handler. Glass is the default style. Use <code>prominent</code> for the primary action, <code>large</code> for a larger control, or <code>variant="plain"</code> or <code>variant="borderless"</code> for a quieter style.</p>
+        <pre data-file="Playback.tsx"><code>import { useState } from "react";
+import { Action, Button, HStack, Symbol, Text } from "glasswave";
+
+export function Playback() {
+  const [playing, setPlaying] = useState(false);
+  const [saved, setSaved] = useState(false);
+  return (
+    &lt;HStack spacing={16}&gt;
+      &lt;Button prominent icon={playing ? "pause.fill" : "play.fill"}
+        label={playing ? "Pause" : "Play"}
+        onPress={() =&gt; setPlaying(v =&gt; !v)} /&gt;
+      &lt;Action label="Favorite" selected={saved}
+        onPress={() =&gt; setSaved(v =&gt; !v)}&gt;
+        &lt;Symbol icon={saved ? "star.fill" : "star"} /&gt;
+        &lt;Text&gt;Favorite&lt;/Text&gt;
+      &lt;/Action&gt;
+    &lt;/HStack&gt;
+  );
+}</code></pre>
+        <p>With <code>icon</code>, a button shows an SF Symbol and uses <code>label</code> for accessibility. Set <code>symbolSize</code> or change the <code>bounce</code> number to animate the symbol. Use <code>Action</code> for custom children inside a plain native button. It requires <code>label</code> and <code>onPress</code> and supports <code>selected</code>.</p>
+        <h2 id="inputs">Fields, switches &amp; sliders</h2>
+        <p>All three take a descriptive <code>label</code>, a controlled <code>value</code>, and an <code>onChange</code> callback. The callback receives the new value directly.</p>
+        <pre data-file="Settings.tsx"><code>import { useState } from "react";
+import { Slider, Text, TextField, Toggle, VStack } from "glasswave";
+
+export function Settings() {
+  const [name, setName] = useState("");
+  const [sound, setSound] = useState(true);
+  const [volume, setVolume] = useState(0.5);
+  return (
+    &lt;VStack spacing={16} insetX={24}&gt;
+      &lt;TextField label="Your name" variant="rounded"
+        value={name} onChange={setName}
+        onSubmit={() =&gt; console.log(name)} /&gt;
+      &lt;Toggle label="Sound" value={sound} onChange={setSound} /&gt;
+      &lt;Slider label="Volume" value={volume} disabled={!sound}
+        onChange={setVolume} /&gt;
+      &lt;Text digits&gt;{Math.round(volume * 100)}%&lt;/Text&gt;
+    &lt;/VStack&gt;
+  );
+}</code></pre>
+        <dl>
+          <dt>TextField</dt><dd>Uses a string. <code>onSubmit()</code> fires on Return after pending edits have reached React. The default style is plain. Set <code>variant="rounded"</code> for a bordered field.</dd>
+          <dt>Toggle</dt><dd>Uses a boolean. SwiftUI renders a switch with the label beside it.</dd>
+          <dt>Slider</dt><dd>Uses a finite number within the inclusive range from <code>min</code> to <code>max</code>. The default is 0 through 1. The label is available to accessibility tools. Add a separate <code>Text</code> for a visible readout.</dd>
+        </dl>
+        <h2 id="controlled-input">Handling edits</h2>
+        <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/pondorasti/glasswave/blob/main/sdk/components.ts">component types</a> for all available props.</p>
+      </article>
+
+      <article id="lists">
+        <h1>Lists &amp; scrolling</h1>
+        <p>Use <code>ScrollView</code> for flexible content and <code>List</code> for a long collection of equal-height rows. Both delegate scrolling to SwiftUI.</p>
+        <h2 id="scrollview">ScrollView</h2>
+        <p>Children appear in a vertical stack with optional <code>spacing</code> and horizontal <code>align</code>. SwiftUI lays out children lazily by default. Set <code>lazy={false}</code> for eager layout or <code>indicator={false}</code> to hide the scroll indicator. React still mounts every child you pass to a <code>ScrollView</code>.</p>
+        <h2 id="windowing">Windowed list</h2>
+        <p>Give <code>List</code> the full dataset, a stable key function, and a fixed row height. React renders the visible range plus extra rows on both sides. SwiftUI reports new ranges as you scroll.</p>
+        <pre data-file="examples/Catalog.tsx"><code>import { Action, List, Text } from "glasswave";
+
+export const windowOptions = {
+  title: "Catalog", width: 360, height: 440,
+};
+
+const items = Array.from({ length: 10_000 }, (_, i) =&gt; ({
+  id: i, name: "Track " + (i + 1),
+}));
+
+export default function Catalog() {
+  return (
+    &lt;List data={items} keyOf={item =&gt; item.id}
+      rowHeight={40} top={36} fill grow&gt;
+      {item =&gt; (
+        &lt;Action label={item.name} fill insetX={16}
+          onPress={() =&gt; console.log(item.id)}&gt;
+          &lt;Text digits&gt;{item.name}&lt;/Text&gt;
+        &lt;/Action&gt;
+      )}
+    &lt;/List&gt;
+  );
+}</code></pre>
+        <p>Return one native root per row. The render function receives the item and its absolute index. Set <code>rowHeight</code> to at least one point and include any desired gap in that height.</p>
+        <h2 id="row-state">Keeping row state</h2>
+        <p>Rows unmount as they leave the rendered range. Store durable state, such as favorite items, in a parent or store keyed by ID. Set <code>windowed={false}</code> to mount every React row and native model node. SwiftUI still draws a visible page of rows.</p>
+        <p>See <a href="#relay-load">Relay’s Burst mode</a> for the performance tradeoff.</p>
+      </article>
+
+      <article id="webview">
+        <h1>WebView</h1>
+        <p>Embed a trusted local HTML document in a native stack. Only the <code>WebView</code> creates a WebKit page. Neighboring views keep their native behavior.</p>
+        <h2 id="local-html">Local HTML</h2>
+        <p>Pass a string to <code>html</code>. Scripts are off by default. Set <code>interactive</code> to run trusted inline scripts and enable messages. Choose a height or use <code>grow</code> so the page has room to draw.</p>
+        <h2 id="web-messages">Two-way messages</h2>
+        <p>Save this file and run <code>bun run dev examples/Hybrid.tsx</code>. The native label and HTML button display the same count. Clicking the web button updates both through React.</p>
+        <pre data-file="examples/Hybrid.tsx"><code>import { useState } from "react";
+import { Text, VStack, WebView } from "glasswave";
+
+export const windowOptions = {
+  title: "Hybrid", width: 340, height: 240,
+};
+
+const html = &#96;
+  &lt;button id="add"&gt;Add one&lt;/button&gt;
+  &lt;script&gt;
+    const button = document.getElementById("add");
+    window.addEventListener("glasswave", event =&gt; {
+      button.textContent = "Add one · " + event.detail;
+    });
+    button.onclick = () =&gt; {
+      window.webkit.messageHandlers.glasswave.postMessage("add");
+    };
+  &lt;/script&gt;
+&#96;;
+
+export default function Hybrid() {
+  const [count, setCount] = useState(0);
+  return (
+    &lt;VStack spacing={12} insetX={24}&gt;
+      &lt;Text size={32} digits&gt;{count}&lt;/Text&gt;
+      &lt;WebView html={html} height={60} interactive
+        payload={String(count)}
+        onMessage={message =&gt; {
+          if (message === "add") setCount(n =&gt; n + 1);
+        }} /&gt;
+    &lt;/VStack&gt;
+  );
+}</code></pre>
+        <dl>
+          <dt>React to WebKit</dt><dd>Set a string <code>payload</code>. The page receives it as <code>event.detail</code> on a <code>glasswave</code> event. The coordinator delivers the latest value when the page loads and skips repeated identical values.</dd>
+          <dt>WebKit to React</dt><dd>Call <code>window.webkit.messageHandlers.glasswave.postMessage</code> with a string. <code>onMessage</code> receives main-frame strings up to 65,536 UTF-8 bytes. Validate each message before updating state.</dd>
+        </dl>
+        <h2 id="web-lifecycle">Document lifecycle</h2>
+        <p>Keep <code>html</code> stable and use <code>payload</code> to send changing data. Changing the markup or <code>interactive</code> reloads the page. Each view uses a nonpersistent data store, restricts navigation to the local document, and blocks external resources. Inline styles and data images are supported.</p>
+        <p>Inspect the <a href="https://github.com/pondorasti/glasswave/blob/main/native/Sources/GlassNative/LocalWebView.swift">WebKit adapter</a> or see <a href="#lumen">Lumen’s curve editor</a>.</p>
+      </article>
+
+      <article id="metalview">
+        <h1>MetalView</h1>
+        <p>Render a Metal fragment shader inside the native view tree. The host supplies the vertex stage, animation clock, and pointer input. Your component supplies shader source and data.</p>
+        <h2 id="fragment">Draw a fragment</h2>
+        <p>Save this example and run <code>bun run dev examples/Wash.tsx</code>. Move the slider to shift the blue channel of the animated gradient.</p>
+        <pre data-file="examples/Wash.tsx"><code>import { useState } from "react";
+import { MetalView, Slider, VStack } from "glasswave";
+
+export const windowOptions = {
+  title: "Wash", width: 520, height: 380,
+};
+
+const shader = &#96;
+fragment float4 gwFragment(GWVertex v [[stage_in]],
+                           constant GWFrame &amp;f [[buffer(0)]]) {
+  float blue = 0.5 + 0.5 * sin(f.time + f.params[0]);
+  return float4(v.uv, blue, 1.0);
+}
+&#96;;
+
+export default function Wash() {
+  const [phase, setPhase] = useState(0);
+  return (
+    &lt;VStack spacing={16} bottom={16}&gt;
+      &lt;MetalView shader={shader} uniforms={[phase]} fill grow /&gt;
+      &lt;Slider label="Phase" value={phase} max={2 * Math.PI}
+        onChange={setPhase} insetX={20} /&gt;
+    &lt;/VStack&gt;
+  );
+}</code></pre>
+        <p>The shader receives normalized UV coordinates with the origin at the top left. The host draws a full-screen triangle into a BGRA8Unorm target.</p>
+        <h2 id="bindings">Shader bindings</h2>
+        <dl>
+          <dt>GWFrame</dt><dd>Buffer 0 holds <code>size</code> in pixels, <code>time</code> and <code>delta</code> in seconds, normalized <code>pointer</code>, <code>frame</code>, uniform <code>count</code>, and the first 16 values in <code>params</code> with zero padding.</dd>
+          <dt>uniforms</dt><dd>Pass a number array or <code>Float32Array</code>. Fragment buffer 1 holds all values. Read within the uniform count.</dd>
+          <dt>texture</dt><dd>Fragment texture 0 accepts an object with <code>width</code>, <code>height</code>, and <code>pixels</code>. Supply a <code>Uint8Array</code> with one byte per pixel. Sample the normalized red channel.</dd>
+          <dt>particles</dt><dd>Use a <code>Float32Array</code> with four values per point at vertex buffer 1. Define <code>gwPointVertex</code> and <code>gwPointFragment</code> for an alpha-blended point pass.</dd>
+        </dl>
+        <p>Keep unchanged arrays stable. Replace them when their contents change. Look at <a href="https://github.com/pondorasti/glasswave/blob/main/apps/relay/orbit.metal">Relay’s shader</a> for an example with a land texture and orbiting points.</p>
+        <h2 id="animation">Playback &amp; events</h2>
+        <dl>
+          <dt>paused, speed, fps</dt><dd>Pause continuous drawing, scale elapsed time, or request a frame rate. The default request is 60 FPS. The host clamps requests between 1 and 120. Changing <code>reset</code> resets the clock.</dd>
+          <dt>onDrag(point)</dt><dd>Read normalized <code>x</code>, <code>y</code> and relative <code>dx</code>, <code>dy</code>. The initial press has zero deltas.</dd>
+          <dt>onStats(fps, elapsedSeconds)</dt><dd>Receive draw submissions per second and simulation time. Actual presentation depends on the display and system load.</dd>
+          <dt>onError(message)</dt><dd>Receive shader diagnostics. A successful compile clears the error with an empty string. A failed compile leaves the last good pipeline active.</dd>
+        </dl>
+        <h2 id="export">Export a PNG</h2>
+        <p>Increment a numeric <code>capture</code> token to open a save sheet for one frame. The first render never opens the sheet. <code>onCapture(filename)</code> reports the saved filename. The PNG contains the drawable at its current pixel size, without SwiftUI overlays.</p>
+      </article>
+
+      <article id="architecture">
+        <h1>Architecture</h1>
+        <p>React manages components and state in Bun. A custom renderer turns JSX into a tree of native views. SwiftUI owns the layout and the pixels inside an AppKit window.</p>
+        <h2 id="ffi">The FFI boundary</h2>
+        <p>A foreign function interface, or FFI, lets TypeScript call functions in a native library. <a href="https://github.com/pondorasti/glasswave/blob/main/sdk/native.ts">The Bun adapter</a> loads <code>libGlassNative.dylib</code>, checks the protocol version, and registers a callback. The two runtimes share one process.</p>
+        <p>The host receives window settings once as JSON. The initial view tree and later changes travel in typed binary packets. Web pages have their own string messages and cannot call the FFI functions directly.</p>
+        <h2 id="button-event">Follow a button press</h2>
+        <ol>
+          <li>A SwiftUI button emits an event with its native node ID. The callback queues that event in Bun.</li>
+          <li>After the AppKit event batch, the renderer finds the current <code>onPress</code> handler. Calling <code>setCount</code> schedules a React update.</li>
+          <li>React reconciles the new tree. Glasswave compares changed properties and child ranges with their last accepted values.</li>
+          <li>The writer sends a patch for the changed label. Swift validates the packet and updates the observable model. SwiftUI redraws the label.</li>
+        </ol>
+        <p>Replacing a handler alone sends no view data. Stable keys let rows retain their native identities when they move.</p>
+        <h2 id="packets">Binary packets</h2>
+        <p>The writer sends an eight-byte header with the schema fingerprint and command count, followed by operations to create nodes, patch properties, or splice children. The reader validates bounds, strings, numbers, and ownership before applying a packet.</p>
+        <p>Bun lends Swift the buffer for the duration of <code>ui_apply</code>. Swift copies values that must outlive that call. Packets are limited to 64 MiB and 500,000 commands.</p>
+        <h2 id="event-loop">The event loop</h2>
+        <p>Bun pumps up to 64 pending AppKit events every eight milliseconds. Timers and React effects share the main thread with the UI. Long synchronous handlers or large commits can delay input and drawing.</p>
+        <h2 id="extend">Add a native view</h2>
+        <p>Compose existing views in TypeScript first. For a new primitive, define the tag in <code>sdk/components.ts</code> and the wire fields in <code>sdk/schema.ts</code>. Run <code>bun tools/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
+        <p class="references"><a href="https://github.com/pondorasti/glasswave/blob/main/sdk/reconciler.ts">Reconciler</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/sdk/wire.ts">Writer</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/native/Sources/GlassNative/Packet.swift">Reader</a> · <a href="https://github.com/pondorasti/glasswave/blob/main/native/Sources/GlassNative/Renderer.swift">SwiftUI renderer</a></p>
+      </article>
+
+      <article id="performance">
+        <h1>Performance</h1>
+        <p>Measure how much work React sends to Swift, then compare that with the cost of drawing your app.</p>
+        <h2 id="metrics">Inspect commits</h2>
+        <pre><code>GLASSWAVE_TRACE=1 bun run dev relay</code></pre>
+        <p>Each commit that sends a packet logs command, property, byte, and node counts plus encoding and native call times. For a live readout, import <code>bridgeStats()</code> from <code>glasswave</code>. It returns cumulative <code>commits</code>, <code>bytes</code>, <code>commands</code>, <code>encodeMs</code>, and <code>nativeMs</code>, along with the current <code>nodes</code> count.</p>
+        <h2 id="relay-load">Try Burst mode</h2>
+        <pre><code>bun run relay</code></pre>
+        <p>Set the fleet to <strong>10K</strong> with the search cleared and playback running. Sort the catalog by altitude. Turn on <strong>Burst</strong> and sort again. Watch the node count in the header.</p>
+        <p>In the default windowed list, only a slice of the rows mounts. Burst mounts the full catalog and samples up to 512 rows every 125 ms. The initial mount and a full sort can briefly delay input. Both modes send all 10,000 points to Metal.</p>
+        <h2 id="benchmark">Run the benchmark</h2>
+        <pre><code>bun run bench</code></pre>
+        <p>The headless benchmark writes <code>.build/bench/results.json</code>. One local run on an Apple M4 Max with macOS 27.2.1 and Bun 1.4.5 measured the following costs for sorting 10,000 rows in Relay.</p>
+        <div class="table-scroll">
+          <table>
+            <thead><tr><th>Mode</th><th>Nodes</th><th>Sent bytes</th><th>React + encode</th></tr></thead>
+            <tbody>
+              <tr><td>Windowed</td><td>499</td><td>18,626</td><td>2.6 ms</td></tr>
+              <tr><td>Burst</td><td>60,115</td><td>40,044</td><td>151.5 ms</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
+        <h2 id="patch-size">What travels across FFI</h2>
+        <p>In a separate benchmark, changing one four-byte label in a 10,000-row tree sent 23 bytes. The former whole-tree JSON path sent 3,269,512 bytes. Both incremental delivery and binary encoding contributed to the difference. The first mount still sends the entire tree.</p>
+        <p>Read the <a href="https://github.com/pondorasti/glasswave/blob/main/docs/performance.md">full measurements and methodology</a>.</p>
+      </article>
+      <nav class="pager" aria-label="Adjacent guides" hidden></nav>
+    </main>
+    <nav class="outline" aria-label="On this page" hidden></nav>
+  </div>
+  <dialog aria-label="Search documentation">
+    <div class="query">
+      <svg aria-hidden="true"><use href="#i-search"/></svg>
+      <input type="search" aria-label="Search docs" placeholder="Search docs" autocomplete="off" spellcheck="false"
+        role="combobox" aria-controls="matches" aria-autocomplete="list" aria-expanded="true">
+      <button class="icon-button" aria-label="Close search"><svg aria-hidden="true"><use href="#i-close"/></svg></button>
+    </div>
+    <div id="matches" class="results" role="listbox" aria-label="Search results"></div>
+    <p class="empty" role="status" hidden>No matches. Try a component name or a shorter phrase.</p>
+    <div class="search-help">Use the arrow keys to browse, Return to open, or Esc to close.</div>
+  </dialog>
+</body>
+</html>

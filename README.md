@@ -66,6 +66,8 @@ The app entry exports a default component and window options. For a direct launc
 
 ## Learn more
 
+Run `open docs/index.html` from the repo root for the searchable documentation site. The guides, examples, and API reference work offline.
+
 - [How the renderer, refresh loop and FFI protocol work](docs/architecture.md)
 - [Components, events, web messages and shader bindings](docs/sdk.md)
 - [Measurements, methodology and limits](docs/performance.md)
