@@ -1,3 +1,4 @@
+import * as kindsByName from "@foreign-views/core/tags";
 import {
   EventID, HostTree, Instance, type Input, type Submit,
 } from "@foreign-views/core";
@@ -25,7 +26,7 @@ function reconcile(host: Host, parent: Instance, values: readonly unknown[]) {
       const text = String(value);
       let node = prev[next.length];
       if (!inlineText.has(node)) {
-        node = new Instance(host.tree, "text", { text });
+        node = new Instance(host.tree, kindsByName.Text, { text });
         inlineText.add(node);
       } else if (node.props.text !== text) {
         node.update({ text });

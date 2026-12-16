@@ -8,6 +8,7 @@ extension NSColor {
     }
 }
 
+#if !FV_OMIT_APPKIT_STACK
 @MainActor final class StackControl: NativeComponent {
     struct Options: Decodable {
         let vertical, accessibilityGroup: Bool?
@@ -89,7 +90,9 @@ extension NSColor {
     }
     func dismantle() { NSLayoutConstraint.deactivate(cross) }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_SPLIT
 @MainActor final class SplitControl: NativeComponent {
     struct Options: Decodable { let vertical: Bool?; let position: CGFloat? }
     private final class Split: NSSplitView {
@@ -129,14 +132,18 @@ extension NSColor {
         }
     }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_SPACER
 @MainActor final class SpacerControl: NativeComponent {
     struct Options: Decodable {}
     let view = NSView()
     init(context: NativeContext) {}
     func update(_ options: Options) {}
 }
+#endif
 
+#if !FV_OMIT_APPKIT_DIVIDER
 @MainActor final class DividerControl: NativeComponent {
     struct Options: Decodable { let vertical: Bool? }
     let view = NSView()
@@ -152,3 +159,4 @@ extension NSColor {
         rule?.isActive = true
     }
 }
+#endif

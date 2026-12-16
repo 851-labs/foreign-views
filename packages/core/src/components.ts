@@ -1,4 +1,3 @@
-import type { Kind } from "./schema";
 import type { Binding, BoundText, ControlBindings, StyleBindings } from "./bindings";
 
 export interface Style {
@@ -140,12 +139,4 @@ export interface ComponentProps<Child> {
   WebView: WebProps;
 }
 
-export const kindsByName = {
-  SplitView: "splitView", SplitPane: "splitPane", Toolbar: "toolbar", ToolbarGroup: "toolbarGroup",
-  Sidebar: "sidebar", SidebarSection: "sidebarSection", SidebarItem: "sidebarItem", SidebarFooter: "sidebarFooter",
-  VStack: "vstack", HStack: "hstack", ZStack: "zstack", FixedRows: "list",
-  ScrollView: "scroll", Action: "action", Spacer: "spacer", Divider: "divider",
-  Text: "text", Symbol: "symbol", Image: "image", Button: "button", Menu: "menu",
-  TextField: "field", Toggle: "toggle", Slider: "slider", MeshGradient: "mesh",
-  LinearGradient: "gradient", MetalView: "metal", WebView: "web",
-} as const satisfies Record<keyof ComponentProps<unknown>, Exclude<Kind, "root">>;
+export * as kindsByName from "./tags";

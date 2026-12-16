@@ -1,3 +1,4 @@
+#if !FV_OMIT_WEB
 import SwiftUI
 import WebKit
 
@@ -83,3 +84,4 @@ struct LocalWebView: NSViewRepresentable {
         view.configuration.userContentController.removeScriptMessageHandler(forName: "foreignViews")
     }
 }
+#endif

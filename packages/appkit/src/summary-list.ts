@@ -1,4 +1,5 @@
 import { ModuleView, defineNativeView, type NativeProps, type NativeRecord } from "@foreign-views/core";
+import { summaryListTag } from "./tags/summary-list";
 
 /** A reusable two-line AppKit row. The host never needs the underlying document. */
 export interface SummaryRow {
@@ -12,7 +13,7 @@ export interface SummaryRow {
 export interface SummaryMark { id: number; unread: boolean; flag?: number }
 
 export const summaryList = /* @__PURE__ */ defineNativeView({
-  name: "appkit.summary-list@1", binary: true,
+  name: summaryListTag, binary: true,
   records: {
     RowAction: {
       id: "string", label: "string", icon: "string?", separatorBefore: "boolean?",

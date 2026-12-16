@@ -95,6 +95,9 @@ try {
     for (const [i, app] of apps.entries()) {
       await $`ditto --norsrc --noextattr ${join(dist,i ? "jsc" : "", name + ".app")} ${app}`;
       await $`codesign --verify --strict --deep ${app}`;
+      const host = i ? join(app, "Contents/MacOS", name) : join(app, "Contents/Frameworks/libForeignViewsNative.dylib");
+      const products = (await $`otool -L ${host}`.quiet()).text();
+      assert.doesNotMatch(products, /\/(?:WebKit|MetalKit)\.framework\//, "Starter kept unused native frameworks");
     }
     await rm(project, { recursive: true });
     const mounts: number[][] = [];

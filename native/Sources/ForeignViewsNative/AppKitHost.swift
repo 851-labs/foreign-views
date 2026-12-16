@@ -1,6 +1,5 @@
 import ForeignViewsModules
 import AppKit
-import MetalKit
 import SwiftUI
 
 /// AppKit owns the content view in imperative windows. No SwiftUI hierarchy is
@@ -71,7 +70,9 @@ import SwiftUI
     #if !FV_OMIT_NAVIGATION
     private(set) var navigation: WindowNavigation?
     #endif
+    #if !FV_OMIT_METAL
     private var metal: MetalSurface.Driver?
+    #endif
     private var expanded: Bool?
     private var hadLabel = false
     private var hadVisibility = false
@@ -100,6 +101,16 @@ import SwiftUI
             return
         }
         #endif
+        #if !FV_OMIT_METAL
+        if element.kind == .metal {
+            let driver = MetalSurface.Driver()
+            view = driver.makeCanvas()
+            control = nil
+            metal = driver
+            update(element)
+            return
+        }
+        #endif
         if case let .appKit(create, _) = element.recipe?.implementation {
             let object = create(NativeContext(element))
             control = object
@@ -122,15 +133,6 @@ import SwiftUI
                     self.owner = container
                 }
             }
-        } else if element.kind == .metal {
-            let driver = MetalSurface.Driver()
-            let surface = Canvas(frame: .zero, device: MTLCreateSystemDefaultDevice())
-            surface.colorPixelFormat = .bgra8Unorm
-            surface.framebufferOnly = false
-            surface.delegate = driver
-            view = surface
-            control = nil
-            metal = driver
         } else {
             let hosting = NSHostingView(rootView: NativeView(element: element))
             hosting.safeAreaRegions = []
@@ -145,12 +147,14 @@ import SwiftUI
     func update(_ element: Element) {
         if let control, case let .appKit(_, apply) = element.recipe?.implementation { apply(control) }
         let p = element.props
+        #if !FV_OMIT_METAL
         if let surface = view as? Canvas { metal?.update(surface, p, element) }
+        #endif
         // An NSViewRepresentable's outer frame is controlled by SwiftUI.
         guard appKitParent else { return }
         view.isHidden = p.hidden == true
         // The hosted SwiftUI subtree applies its own foreground and opacity.
-        if control != nil || metal != nil { view.alphaValue = p.opacity ?? 1 }
+        if control != nil || element.kind == .metal { view.alphaValue = p.opacity ?? 1 }
         view.toolTip = p.help
         if let control = view as? NSControl { control.isEnabled = p.disabled != true }
         if p.accessible != nil || hadLabel {
@@ -197,11 +201,11 @@ import SwiftUI
         navigation?.dismantle()
         navigation = nil
         #endif
-        if let surface = view as? Canvas {
-            surface.isPaused = true
-            surface.input = nil
-            surface.delegate = nil
+        #if !FV_OMIT_METAL
+        if let metal, let surface = view as? Canvas {
+            MetalSurface.dismantleNSView(surface, coordinator: metal)
         }
+        #endif
         if let childController {
             childController.view.removeFromSuperview()
             childController.removeFromParent()

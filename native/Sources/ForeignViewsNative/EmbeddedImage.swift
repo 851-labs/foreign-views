@@ -1,3 +1,4 @@
+#if !FV_OMIT_IMAGE
 import ImageIO
 import SwiftUI
 
@@ -47,3 +48,4 @@ struct EmbeddedImage: View {
         }
     }
 }
+#endif

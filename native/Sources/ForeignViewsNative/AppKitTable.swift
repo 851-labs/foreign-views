@@ -1,3 +1,4 @@
+#if !FV_OMIT_APPKIT_TABLE
 import ForeignViewsModules
 import AppKit
 
@@ -233,3 +234,4 @@ import AppKit
         filtered = nil
     }
 }
+#endif

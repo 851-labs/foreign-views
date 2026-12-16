@@ -138,7 +138,8 @@ struct NativeCapability: Encodable {
 
     func prepare(_ p: Props, previous: NativeRecipe?) throws -> NativeRecipe {
         guard let name = p.nativeType, let make = factories[name] else {
-            throw WireError.invalid("unregistered native component " + (p.nativeType ?? "(missing)"))
+            let hint = p.nativeType?.hasPrefix("appkit.") == true ? ", rebuild with --all-native" : ""
+            throw WireError.invalid("unregistered native component " + (p.nativeType ?? "(missing)") + hint)
         }
         guard let config = p.nativeConfig, config.utf8.count <= 4 * 1024 * 1024 else {
             throw WireError.invalid("missing or oversized native configuration")

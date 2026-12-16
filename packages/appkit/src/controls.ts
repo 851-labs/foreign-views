@@ -1,7 +1,21 @@
 import { ModuleView, defineNativeView, type NativeLayout, type NativeProps, type View } from "@foreign-views/core";
 
-export const stack = defineNativeView({
-  name: "appkit.stack@1", children: true,
+// Bun can keep module initializers for lazy imports even when every control
+// is removed. The dependency-free native IDs track only live definitions.
+import { stackTag } from "./tags/stack";
+import { splitTag } from "./tags/split";
+import { labelTag } from "./tags/label";
+import { buttonTag } from "./tags/button";
+import { segmentsTag } from "./tags/segments";
+import { openTag } from "./tags/open";
+import { searchTag } from "./tags/search";
+import { editorTag } from "./tags/editor";
+import { dividerTag } from "./tags/divider";
+import { spacerTag } from "./tags/spacer";
+import { symbolTag } from "./tags/symbol";
+
+export const stack = /* @__PURE__ */ defineNativeView({
+  name: stackTag, children: true,
   props: {
     vertical: "boolean?", spacing: "number?", padding: "number?", horizontalInset: "number?",
     verticalInset: "number?", accessibilityGroup: "boolean?", align: "string?", background: "integer?", radius: "number?",
@@ -18,16 +32,16 @@ export function column(views: readonly View[], options: StackOptions = {}) {
   return new NSStackView(views, { ...options, vertical: true });
 }
 
-export const split = defineNativeView({
-  name: "appkit.split@1", children: true,
+export const split = /* @__PURE__ */ defineNativeView({
+  name: splitTag, children: true,
   props: { vertical: "boolean?", position: "number?" }, events: {},
 });
 export class NSSplitView extends ModuleView<typeof split> {
   constructor(views: readonly View[], options: NativeProps<typeof split> = {}) { super(split, options, views); }
 }
 
-export const label = defineNativeView({
-  name: "appkit.label@1", props: {
+export const label = /* @__PURE__ */ defineNativeView({
+  name: labelTag, props: {
     text: "string", size: "number?", weight: "string?", secondary: "boolean?", color: "integer?",
     mono: "boolean?", truncate: "boolean?", selectable: "boolean?", lines: "integer?",
   }, events: {},
@@ -38,16 +52,16 @@ export class NSTextField extends ModuleView<typeof label> {
   set stringValue(text: string) { this.set({ text }); }
 }
 
-export const button = defineNativeView({
-  name: "appkit.button@1", props: { title: "string", symbol: "string?", prominent: "boolean?",
+export const button = /* @__PURE__ */ defineNativeView({
+  name: buttonTag, props: { title: "string", symbol: "string?", prominent: "boolean?",
     shortcut: "string?", borderless: "boolean?" }, events: { onPress: "void" },
 });
 export class NSButton extends ModuleView<typeof button> {
   constructor(options: NativeProps<typeof button>) { super(button, options); }
 }
 
-export const segments = defineNativeView({
-  name: "appkit.segments@2",
+export const segments = /* @__PURE__ */ defineNativeView({
+  name: segmentsTag,
   props: { labels: "string[]", selected: "integer", revision: "integer" }, events: { onChange: "integer" },
 });
 
@@ -82,8 +96,8 @@ export class NSSegmentedControl extends ModuleView<typeof segments> {
   }
 }
 
-export const openButton = defineNativeView({
-  name: "appkit.open@1", props: { title: "string", symbol: "string?", shortcut: "string?" },
+export const openButton = /* @__PURE__ */ defineNativeView({
+  name: openTag, props: { title: "string", symbol: "string?", shortcut: "string?" },
   events: { onOpen: "string" }, commands: { choose: "void" },
 });
 /** Presents a single-file NSOpenPanel as a sheet after an explicit user action. */
@@ -92,8 +106,8 @@ export class OpenFileButton extends ModuleView<typeof openButton> {
   choose() { this.command("choose"); }
 }
 
-export const search = defineNativeView({
-  name: "appkit.search@2", textInput: true,
+export const search = /* @__PURE__ */ defineNativeView({
+  name: searchTag, textInput: true,
   props: { placeholder: "string?", value: "string?", focusToken: "integer?", reset: "integer?" },
   events: { onChange: "string", onSubmit: "string" },
 });
@@ -103,8 +117,8 @@ export class NSSearchField extends ModuleView<typeof search> {
   replace(value: string) { return this.set({ value, reset: (this.props.reset ?? 0) + 1 }); }
 }
 
-export const editor = defineNativeView({
-  name: "appkit.editor@2", textInput: true, props: { text: "string", editable: "boolean?", mono: "boolean?",
+export const editor = /* @__PURE__ */ defineNativeView({
+  name: editorTag, textInput: true, props: { text: "string", editable: "boolean?", mono: "boolean?",
     size: "number?", padding: "number?", background: "integer?", reset: "integer?" },
   events: { onChange: "string" },
 });
@@ -115,20 +129,20 @@ export class NSTextView extends ModuleView<typeof editor> {
   set string(text: string) { this.set({ text }); }
 }
 
-export const divider = defineNativeView({
-  name: "appkit.divider@1", props: { vertical: "boolean?" }, events: {},
+export const divider = /* @__PURE__ */ defineNativeView({
+  name: dividerTag, props: { vertical: "boolean?" }, events: {},
 });
 export class NSDivider extends ModuleView<typeof divider> {
   constructor(vertical = false) { super(divider, { vertical }); }
 }
 
-export const spacer = defineNativeView({ name: "appkit.spacer@1", props: {}, events: {} });
+export const spacer = /* @__PURE__ */ defineNativeView({ name: spacerTag, props: {}, events: {} });
 export class NSSpacer extends ModuleView<typeof spacer> {
   constructor(layout: NativeLayout = {}) { super(spacer, { layout: { grow: true, ...layout } }); }
 }
 
-export const symbol = defineNativeView({
-  name: "appkit.symbol@1", props: { icon: "string", size: "number?", color: "integer?" }, events: {},
+export const symbol = /* @__PURE__ */ defineNativeView({
+  name: symbolTag, props: { icon: "string", size: "number?", color: "integer?" }, events: {},
 });
 export class NSImageView extends ModuleView<typeof symbol> {
   constructor(options: NativeProps<typeof symbol>) { super(symbol, options); }

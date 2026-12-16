@@ -6,6 +6,7 @@
   "type": "module",
   "exports": {
     ".": "./src/index.ts",
+    "./tags": "./src/tags/index.ts",
     "./embedded": "./src/embedded/index.ts",
     "./inspect/client": "./src/inspect/client.ts",
     "./watch": "./src/watch.ts",

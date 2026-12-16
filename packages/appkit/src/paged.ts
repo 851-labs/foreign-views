@@ -1,9 +1,10 @@
 import { ModuleView, defineNativeView, type NativeProps } from "@foreign-views/core";
 import { describeColumns, packRows, type TableColumn, type TableRow } from "./table";
+import { pagedTableTag } from "./tags/paged-table";
 
 /** A page request is a range, never a per-cell or per-pixel event. */
-export const pagedTable = defineNativeView({
-  name: "appkit.paged-table@1", binary: true,
+export const pagedTable = /* @__PURE__ */ defineNativeView({
+  name: pagedTableTag, binary: true,
   props: {
     columnSpec: "string", total: "integer", pageSize: "integer", revision: "integer",
     pageStart: "integer?", pageToken: "integer?", failed: "boolean?",

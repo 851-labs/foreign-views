@@ -1,3 +1,4 @@
+#if !FV_OMIT_APPKIT_TABLE || !FV_OMIT_APPKIT_PAGED_TABLE
 import Foundation
 
 // Copy-on-write at page granularity. Preflighting one edited cell duplicates
@@ -97,3 +98,4 @@ final class TableRecords {
         }
     }
 }
+#endif

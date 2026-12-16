@@ -6,6 +6,9 @@ import { stageBundle, stageHost, stageSwiftProduct, stageWindow } from "./tools/
 import { buildModules, buildWindowHost, nativeOmissions } from "./tools/modules";
 
 const args = process.argv.slice(2);
+const flags = ["--all", "--project", "--dist", "--jsc", "--solid", "--preview", "--all-native", "--open"];
+const unknown = args.find(arg => arg.startsWith("-") && !flags.includes(arg));
+if (unknown) throw Error("Unknown build option " + unknown + ". Expected one of " + flags.join(", "));
 if (process.env.FOREIGN_VIEWS_OFFSCREEN === "1" && args.includes("--open")) {
   throw Error("--open launches a visible app. Omit it when building offscreen.");
 }
@@ -65,16 +68,12 @@ for (const key of selected) {
       const host = await buildWindowHost(dir, undefined, false, features(metafile));
       await stageWindow(host, exe, contents, script);
     } else if (embedded) {
-      const { writePanel } = await import("./tools/embed");
-      const mode = preview ? "debug" : "release";
-      await $`swift build --package-path ${dir} -c ${mode} --product ${name}`;
-      const product = resolve(dir, ".build", mode, name);
+      const { buildPanelHost } = await import("./tools/panel-host");
+      const { product, scripts } = await buildPanelHost(dir, ["AppKit.ts", "React.tsx", "Solid.tsx"],
+        preview, args.includes("--all-native"));
       if (preview) await $`ditto --norsrc --noextattr ${product} ${exe}`;
       else await stageSwiftProduct(product, exe);
-      for (const input of ["AppKit.ts", "React.tsx", "Solid.tsx"]) {
-        const script = contents + "/Resources/" + input.split(".")[0] + ".js";
-        await writePanel(resolve(dir, "panels", input), script);
-      }
+      for (const [file, script] of scripts) await Bun.write(contents + "/Resources/" + file, script);
     } else {
       let graph: Bun.BuildMetafile | undefined;
       if (solid) {

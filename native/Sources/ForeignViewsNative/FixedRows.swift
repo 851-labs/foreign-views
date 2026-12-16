@@ -1,3 +1,4 @@
+#if !FV_OMIT_LIST
 import SwiftUI
 
 // A constant-height row lets us compute the content extent without asking
@@ -56,3 +57,4 @@ struct FixedRows: View {
         }
     }
 }
+#endif

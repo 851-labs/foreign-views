@@ -1,3 +1,4 @@
+import * as kindsByName from "@foreign-views/core/tags";
 import { createContext, type ReactNode } from "react";
 import Reconciler from "react-reconciler";
 import { ConcurrentRoot, DefaultEventPriority, NoEventPriority } from "react-reconciler/constants";
@@ -28,7 +29,7 @@ const renderer = Reconciler({
   prepareForCommit: none,
   resetAfterCommit: (tree: HostTree) => tree.flush(),
   createInstance: (type: Kind, props: Props, tree: HostTree) => new Instance(tree, type, props),
-  createTextInstance: (text: string, tree: HostTree) => new Instance(tree, "text", { text }),
+  createTextInstance: (text: string, tree: HostTree) => new Instance(tree, kindsByName.Text, { text }),
   shouldSetTextContent: (type: Kind) => type === "text" || type === "button",
   finalizeInitialChildren: no,
   appendInitialChild: (node: Instance, child: Instance) => node.add(child, undefined, true),

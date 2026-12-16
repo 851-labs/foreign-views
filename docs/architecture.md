@@ -19,7 +19,7 @@ Match the binding to the responsibility macOS takes on. The three TypeScript ren
 
 For example, macOS positions the toolbar, tracks each split divider and controls overflow. [Mail](../apps/mail/controls.tsx) decides what Reply means and when it is enabled. The same toolbar can run a file browser without any knowledge of messages. Keep this distinction when adding commands or events to the SDK.
 
-For a new optional feature, group the public imports together, select its Swift implementation in the [release builder](../tools/modules.ts) and test apps both with and without it. Verify [signed host symbols](../tools/verify-bundles.ts), [size](standalone.md#what-ships-in-the-app) and live edits. Type declarations add no runtime code, while shared schemas and built-in registrations can still affect every app.
+Give each optional feature a distinct runtime import. Map its path to a compile flag in [native features](../tools/native-features.ts) and guard its implementation and registration together. [Graph tests](../tools/tests/native-features.test.ts) check what survives bundling through each public renderer. Verify [signed host symbols](../tools/verify-bundles.ts), [size](standalone.md#what-ships-in-the-app) and live edits. Type declarations add no runtime code, while shared schemas and built-in registrations can still affect every app.
 
 ## Follow an AppKit update
 

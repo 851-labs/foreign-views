@@ -62,7 +62,9 @@ struct NativeView: View {
     var body: some View {
         if p.hidden != true {
             let styled = content.modifier(Style(props: p, kind: element.kind))
+                #if !FV_OMIT_SPACER
                 .layoutPriority(element.kind == .spacer ? -1 : 0)
+                #endif
             #if DEBUG
             if element.inspecting {
                 // Measuring a Spacer directly can change the stack's layout.
@@ -85,53 +87,85 @@ struct NativeView: View {
         switch element.kind {
         case .root, .zstack:
             ZStack(alignment: Alignment(horizontal: horizontal, vertical: vertical)) { children }
+        #if !FV_OMIT_VSTACK
         case .vstack:
             VStack(alignment: horizontal, spacing: p.spacing) { children }
+        #endif
+        #if !FV_OMIT_HSTACK
         case .hstack:
             HStack(alignment: vertical, spacing: p.spacing) { children }
                 .animation(p.transition == true ? .spring(duration: 0.35) : nil, value: element.children.count)
+        #endif
+        #if !FV_OMIT_LIST
         case .list:
             FixedRows(element: element, props: p)
+        #endif
+        #if !FV_OMIT_SCROLL
         case .scroll:
             NativeScroll(element: element)
+        #endif
+        #if !FV_OMIT_ACTION
         case .action:
             NativeAction(element: element, vertical: vertical)
+        #endif
+        #if !FV_OMIT_DIVIDER
         case .divider:
             if p.vertical == true { Rectangle().fill(.quaternary).frame(width: 1) }
             else { Divider() }
+        #endif
+        #if !FV_OMIT_SPACER
         case .spacer:
             Spacer(minLength: 0)
+        #endif
+        #if !FV_OMIT_TEXT
         case .text:
             StyledText(p: p)
+        #endif
+        #if !FV_OMIT_SYMBOL
         case .symbol:
             Image(systemName: p.icon ?? "").font(.system(size: p.symbolSize ?? 13, weight: p.fontWeight))
+        #endif
+        #if !FV_OMIT_IMAGE
         case .image:
             EmbeddedImage(source: p.source ?? "", fill: p.fit == "fill", label: p.accessible)
+        #endif
+        #if !FV_OMIT_MENU
         case .menu:
             NativeMenu(element: element)
+        #endif
+        #if !FV_OMIT_BUTTON
         case .button:
             NativeButton(element: element)
+        #endif
+        #if !FV_OMIT_FIELD
         case .field:
             NativeField(element: element)
+        #endif
+        #if !FV_OMIT_TOGGLE
         case .toggle:
             Toggle(p.label ?? "", isOn: element.binding(\.checked, fallback: false))
                 .toggleStyle(.switch).tint(p.tint.map(Color.init(rgb:)) ?? .blue).fixedSize()
+        #endif
+        #if !FV_OMIT_SLIDER
         case .slider:
             Slider(value: element.binding(\.value, fallback: 0), in: (p.min ?? 0)...(p.max ?? 1)) {
                 Text(p.label ?? "")
             }.labelsHidden().tint(p.tint.map(Color.init(rgb:)) ?? .blue)
+        #endif
+        #if !FV_OMIT_GRADIENT
         case .gradient:
             LinearGradient(colors: (p.colors ?? []).map(Color.init(rgb:)),
                            startPoint: p.vertical == true ? .top : .leading,
                            endPoint: p.vertical == true ? .bottom : .trailing)
+        #endif
+        #if !FV_OMIT_MESH
         case .mesh:
             AnimatedMesh(props: p).onTapGesture { NSApp.keyWindow?.makeFirstResponder(nil) }
+        #endif
+        #if !FV_OMIT_NAVIGATION
         case .splitView:
             ControllerIsland(element: element).id(element.id)
-        // The window controller consumes these declarations. Only pane
-        // content crosses back into the ordinary view renderer.
-        case .splitPane, .sidebar, .sidebarSection, .sidebarItem, .sidebarFooter, .toolbar, .toolbarGroup:
-            EmptyView()
+        #endif
         case .native:
             if case let .swiftUI(render) = element.recipe?.implementation {
                 render(NativeContext(element), NativeChildren(items: element.children.map { child in
@@ -142,14 +176,27 @@ struct NativeView: View {
             } else {
                 NativeIsland(element: element).id(element.id)
             }
+        #if !FV_OMIT_WEB
         case .web:
             LocalWebView(element: element, props: p)
+        #endif
+        #if !FV_OMIT_METAL
         case .metal:
             MetalSurface(element: element, props: p)
+        #endif
+        // The controller consumes window declarations. Keep the full debug
+        // switch exhaustive. Release packets reject omitted kinds before rendering.
+        #if DEBUG
+        case .splitPane, .sidebar, .sidebarSection, .sidebarItem, .sidebarFooter, .toolbar, .toolbarGroup:
+            EmptyView()
+        #else
+        default: EmptyView()
+        #endif
         }
     }
 }
 
+#if !FV_OMIT_TEXT
 private struct StyledText: View {
     let p: Props
     var body: some View {
@@ -171,6 +218,7 @@ private struct StyledText: View {
         else { text }
     }
 }
+#endif
 
 extension Props {
     var contentInsets: EdgeInsets {
@@ -258,6 +306,7 @@ private struct Style: ViewModifier {
     }
 }
 
+#if !FV_OMIT_MESH
 private struct AnimatedMesh: View {
     let props: Props
     @State private var start = Date()
@@ -277,3 +326,4 @@ private struct AnimatedMesh: View {
         coords[i] + coords[i+1] * sin(time * coords[i+2] + coords[i+3])
     }
 }
+#endif

@@ -1,4 +1,5 @@
 import { ModuleView, defineNativeView, type NativeProps } from "@foreign-views/core";
+import { tableTag } from "./tags/table";
 
 export type TableColumn = {
   title: string;
@@ -12,8 +13,8 @@ export type TableColumn = {
 };
 export interface TableRow { id: string; cells: readonly string[] }
 
-export const table = defineNativeView({
-  name: "appkit.table@2", binary: true,
+export const table = /* @__PURE__ */ defineNativeView({
+  name: tableTag, binary: true,
   props: {
     columnSpec: "string", revision: "integer", selection: "string?", rowHeight: "number?",
     query: "string?", filterColumn: "integer?", filterValue: "string?", focusToken: "integer?",
@@ -22,8 +23,8 @@ export const table = defineNativeView({
   events: { onSelect: "string", onActivate: "string", onCount: "integer" },
 });
 
-const encoder = new TextEncoder();
-const capacity = 60 * 1024 * 1024;
+const encoder = /* @__PURE__ */ new TextEncoder();
+const capacity = 62_914_560; // 60 MiB
 
 /** One immutable snapshot, length-prefixed UTF-8. Only a key crosses on selection. */
 export function packRows(rows: readonly TableRow[], columns: number) {

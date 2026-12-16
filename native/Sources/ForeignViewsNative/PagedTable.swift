@@ -1,3 +1,4 @@
+#if !FV_OMIT_APPKIT_PAGED_TABLE
 import AppKit
 import ForeignViewsModules
 
@@ -258,3 +259,4 @@ import ForeignViewsModules
         table.doubleAction = nil
     }
 }
+#endif

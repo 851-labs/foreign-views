@@ -1,3 +1,4 @@
+#if !FV_OMIT_APPKIT_TABLE || !FV_OMIT_APPKIT_PAGED_TABLE
 import AppKit
 
 /// Semantic colors add meaning to log levels, but an emphasized selection
@@ -72,3 +73,4 @@ extension TableColumn {
         cell.normalColor = self.colors?[value].map(NSColor.init(fvRGB:)) ?? (self.secondary == true ? .secondaryLabelColor : .labelColor)
     }
 }
+#endif

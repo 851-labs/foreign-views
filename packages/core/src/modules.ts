@@ -48,8 +48,12 @@ export function requireNativeViews(required: readonly NativeRequirement[], avail
     if ("methods" in view) {
       if (!supportsNativeService(view, available))
         throw Error("Missing or incompatible native service " + view.name + ". Regenerate bindings and rebuild the native host.");
-    } else if (!supportsNativeView(view, available))
-      throw Error("Missing or incompatible native component " + view.name + ". Regenerate bindings and rebuild the native host.");
+    } else if (!supportsNativeView(view, available)) {
+      const hint = view.name.startsWith("appkit.")
+        ? "Import the control or rebuild with --all-native."
+        : "Regenerate bindings and rebuild the native host.";
+      throw Error("Missing or incompatible native component " + view.name + ". " + hint);
+    }
   }
 }
 

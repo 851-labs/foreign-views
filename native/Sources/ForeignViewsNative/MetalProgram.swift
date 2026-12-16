@@ -1,3 +1,4 @@
+#if !FV_OMIT_METAL
 import Metal
 import Foundation
 
@@ -99,3 +100,4 @@ func setParameters(_ frame: inout [Float], values: [Float]) {
     frame[7] = Float(values.count)
     for i in 0..<16 { frame[8+i] = i < values.count ? values[i] : 0 }
 }
+#endif

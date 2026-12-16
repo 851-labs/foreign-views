@@ -5,6 +5,7 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     min(512, max(1, proposed ?? fallback))
 }
 
+#if !FV_OMIT_APPKIT_LABEL
 @MainActor final class LabelControl: NativeComponent {
     struct Options: Decodable {
         let text: String
@@ -35,7 +36,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
     }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_SYMBOL
 @MainActor final class SymbolControl: NativeComponent {
     struct Options: Decodable { let icon: String; let size: CGFloat?; let color: Int? }
     private let image = NSImageView()
@@ -47,7 +50,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         image.contentTintColor = options.color.map(NSColor.init(fvRGB:))
     }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_BUTTON
 @MainActor final class ButtonControl: NSObject, NativeComponent {
     struct Options: Decodable {
         let title: String
@@ -76,7 +81,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     @objc func performAction() { context.emit("onPress") }
     func dismantle() { button.target = nil; button.action = nil }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_SEGMENTS
 @MainActor final class SegmentsControl: NSObject, NativeComponent {
     struct Options: Decodable {
         let labels: [String]
@@ -123,7 +130,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     }
     func dismantle() { control.target = nil; control.action = nil }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_OPEN
 @MainActor final class OpenControl: NSObject, NativeComponent {
     enum Command: Decodable, Sendable {
         case choose
@@ -172,7 +181,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     }
     func dismantle() { sheet?.cancel(nil); sheet = nil; button.action = nil; button.target = nil }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_SEARCH || !FV_OMIT_APPKIT_EDITOR
 // Native input can advance between ui_step and the worker's next ui_apply.
 // Only accept a write based on the latest delivered edit. While an input
 // method owns marked text it also owns the selection and typing attributes.
@@ -225,7 +236,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
         }
     }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_SEARCH
 @MainActor final class SearchControl: NSObject, NativeComponent, NSSearchFieldDelegate {
     struct Options: Decodable { let placeholder, value: String?; let focusToken, editSequence, reset: Int? }
     let field = NSSearchField()
@@ -262,7 +275,9 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     @objc private func submit() { context.emit("onSubmit", field.stringValue) }
     func dismantle() { field.action = nil; field.target = nil; field.delegate = nil }
 }
+#endif
 
+#if !FV_OMIT_APPKIT_EDITOR
 @MainActor final class EditorControl: NSObject, NativeComponent, NSTextViewDelegate {
     struct Options: Decodable {
         let text: String
@@ -316,3 +331,4 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
     func textDidEndEditing(_ notification: Notification) { session.finish(editor.string) }
     func dismantle() { editor.delegate = nil }
 }
+#endif

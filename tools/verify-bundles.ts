@@ -28,11 +28,25 @@ try {
     const host = jsc || id === "swatchbook" ? exe : resolve(app, "Contents/Frameworks/libForeignViewsNative.dylib");
     const symbols = (await $`xcrun nm -ap ${host}`.quiet()).text();
     assert(!symbols.includes(" OSO "), name + " includes a Swift object-file map");
-    // Verify linked code, independently of the bundler report. The two Pulse
-    // apps use ordinary controls. Mail can switch to the summary list at runtime.
-    if (id === "pulse" || id === "pulse-solid" || id === "mail") {
-      assert.equal(/ForeignViewsNative\d+WindowNavigation/.test(symbols), id === "mail", name + " navigation");
-      assert.equal(/ForeignViewsNative\d+SummaryList/.test(symbols), id === "mail", name + " summary list");
+    // Inspect the linked binary independently of the JavaScript graph. A
+    // weak Swift overlay such as libswiftMetal is not a Metal framework link.
+    const products = (await $`otool -L ${host}`.quiet()).text();
+    for (const [framework, apps] of Object.entries({
+      WebKit: ["lumen", "relay", "waveform"],
+      MetalKit: ["lumen", "relay", "scope"],
+      Metal: ["lumen", "relay", "scope"],
+    })) {
+      assert.equal(products.includes("/" + framework + ".framework/"), apps.includes(id), name + " links " + framework);
+    }
+    for (const [type, apps] of Object.entries({
+      WindowNavigation: ["mail"], SummaryList: ["mail"],
+      FixedRows: ["mail", "relay", "inspector"], EmbeddedImage: ["folio", "siri"],
+      TableControl: ["logbook", "scope"], PagedTableControl: ["logbook"],
+      SearchControl: ["logbook", "folio"], SegmentsControl: ["logbook", "scope", "tidepool"],
+      ButtonControl: ["logbook", "swatchbook"], EditorControl: ["logbook"],
+    })) {
+      const symbol = new RegExp("ForeignViewsNative" + type.length + type);
+      assert.equal(symbol.test(symbols), apps.includes(id), name + " includes " + type);
     }
     const bytes = Buffer.from(await Bun.file(host).arrayBuffer());
     if (!visibleTests()) assert(bytes.includes("FOREIGN_VIEWS_OFFSCREEN"), "Rebuild " + name + " with offscreen support first");
@@ -40,7 +54,6 @@ try {
     if (jsc) {
       const script = await Bun.file(resolve(app, "Contents/Resources/Main.js")).text();
       assert(script.includes("__foreignHost") && !script.includes("bun:ffi"), "Standalone entry");
-      const products = (await $`otool -L ${exe}`.quiet()).text();
       assert.match(products, /JavaScriptCore\.framework/);
       assert.doesNotMatch(products, /libForeignViewsNative/);
       assert(!await Bun.file(resolve(app,"Contents/Frameworks/libForeignViewsNative.dylib")).exists());

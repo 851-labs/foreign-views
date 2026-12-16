@@ -6,6 +6,9 @@ import {
   generateSwift, generateTypeScript, header, parseModule, type NativeModule, type LocalProduct,
 } from "@foreign-views/core/generator";
 
+import type { NativeOmission } from "./native-features";
+export { nativeOmissions, type NativeOmission } from "./native-features";
+
 const root = resolve(import.meta.dir, "..");
 const appManifest = "foreign-views.json";
 const generated = "foreign-views.generated.ts";
@@ -69,31 +72,6 @@ export async function bindings(app: string, check: boolean, swift = false) {
     } finally { await rm(temporary, {force:true}); }
   }
   return sources;
-}
-
-// Keep the common schema and the development host complete. In a signed release,
-// an unused re-export can still appear in Bun's graph with zero output bytes.
-const optionalFeatures = {
-  FV_OMIT_NAVIGATION: /\/(?:appkit|react|solid)\/src\/navigation\.ts$/,
-  FV_OMIT_SUMMARY_LIST: /\/appkit\/src\/summary-list\.ts$/,
-};
-export type NativeOmission = keyof typeof optionalFeatures;
-
-export function nativeOmissions(graph?: Bun.BuildMetafile): NativeOmission[] {
-  if (!graph?.outputs) return [];
-  const retained = new Set<string>();
-  for (const output of Object.values(graph.outputs)) {
-    if (!output.inputs) return [];
-    for (const [path, contribution] of Object.entries(output.inputs)) {
-      if (!Number.isFinite(contribution.bytesInOutput)) return [];
-      if (contribution.bytesInOutput > 0) retained.add("/" + path.replaceAll("\\", "/"));
-    }
-  }
-  // Unknown formats and prebundled SDKs get the full host.
-  const sources = [...retained];
-  if (!sources.some(path => /\/(?:packages|@foreign-views)\/core\/src\//.test(path))) return [];
-  return (Object.keys(optionalFeatures) as NativeOmission[]).filter(flag =>
-    !sources.some(path => optionalFeatures[flag].test(path)));
 }
 
 export function packageSource(names: string[], links: readonly Link[] = [], jsc = false,
@@ -160,22 +138,29 @@ export async function buildModules(app: string, configuration: "debug" | "releas
 
 /** The Swift executable links the same generated module registry as the
  * Bun library. Apps with the same module sources and features share a cached host. */
-export async function buildWindowHost(app: string, main?: URL, accessibilityTesting = false,
+export async function buildWindowHost(app: string, main?: URL | ReadonlyMap<string, string>, accessibilityTesting = false,
     omissions: readonly NativeOmission[] = []) {
   if (accessibilityTesting && !main) throw Error("Test builds require a separate observer executable");
   return buildHost(await bindings(app, true), "release", true, omissions, main, accessibilityTesting);
 }
 
 async function buildHost(sources: Source[], configuration: "debug" | "release", jsc: boolean,
-    omissions: readonly NativeOmission[], main?: URL, accessibilityTesting = false) {
+    omissions: readonly NativeOmission[], main?: URL | ReadonlyMap<string, string>, accessibilityTesting = false) {
   const names = sources.map(s => s.definition.module);
   const files = new Map<string, string>();
   files.set("Package.swift", packageSource(names, sources.flatMap(s => s.links), jsc, omissions));
   const targets = ["ForeignViewsNative", "ForeignViewsModules"];
   if (jsc) {
     targets.push("ForeignViewsEmbedded");
-    files.set("Sources/ForeignViewsWindow/main.swift", main ? await readFile(main, "utf8") :
-      "import ForeignViewsEmbedded\nStandalone.run()\n");
+    if (main && !(main instanceof URL)) {
+      for (const [file, source] of main) {
+        if (!/^[\w.-]+\.swift$/.test(file)) throw Error("Expected a Swift source filename");
+        files.set("Sources/ForeignViewsWindow/" + file, source);
+      }
+    } else {
+      files.set("Sources/ForeignViewsWindow/main.swift", main ? await readFile(main, "utf8") :
+        "import ForeignViewsEmbedded\nStandalone.run()\n");
+    }
   }
   for (const target of targets) {
     const path = resolve(root, "native/Sources", target);

@@ -1,6 +1,7 @@
 import SwiftUI
 
 extension Props {
+    #if !FV_OMIT_TEXT || !FV_OMIT_SYMBOL
     var fontWeight: Font.Weight {
         switch weight {
         case "thin": .thin
@@ -13,7 +14,9 @@ extension Props {
         default: .regular
         }
     }
+    #endif
 
+    #if !FV_OMIT_BUTTON || !FV_OMIT_ACTION || !FV_OMIT_NAVIGATION
     // Keyboard equivalents belong to their controls, so visibility and disabled
     // state are honored by SwiftUI. No application-wide key monitor is needed.
     var keyboardShortcut: KeyboardShortcut? {
@@ -54,8 +57,10 @@ extension Props {
         }
         return KeyboardShortcut(key, modifiers: modifiers)
     }
+    #endif
 }
 
+#if !FV_OMIT_FIELD
 struct NativeField: View {
     let element: Element
     @FocusState private var focused: Bool
@@ -96,7 +101,9 @@ struct NativeField: View {
         }
     }
 }
+#endif
 
+#if !FV_OMIT_SCROLL
 struct NativeScroll: View {
     let element: Element
     @State private var position = ScrollPosition(edge: .bottom)
@@ -127,18 +134,26 @@ struct NativeScroll: View {
         }
     }
 }
+#endif
 
+#if !FV_OMIT_ACTION
 struct NativeAction: View {
     let element: Element
     let vertical: VerticalAlignment
 
     var body: some View {
         let p = element.props
+        #if !FV_OMIT_MENU
         let menu = element.children.first { $0.kind == .menu && $0.props.variant == "context" }
+        #endif
         let button = Button { element.emit(.press) } label: {
             HStack(alignment: vertical, spacing: p.spacing) {
                 ForEach(element.children) { child in
+                    #if !FV_OMIT_MENU
                     if child !== menu { NativeView(element: child) }
+                    #else
+                    NativeView(element: child)
+                    #endif
                 }
             }
             .padding(p.contentInsets)
@@ -150,12 +165,18 @@ struct NativeAction: View {
         .accessibilityLabel(p.label ?? "")
         .accessibilityAddTraits(p.selected == true ? .isSelected : [])
         .keyboardShortcut(p.keyboardShortcut)
+        #if !FV_OMIT_MENU
         if let menu, menu.props.hidden != true, menu.props.disabled != true {
             button.contextMenu { MenuItems(element: menu) }
         } else { button }
+        #else
+        button
+        #endif
     }
 }
+#endif
 
+#if !FV_OMIT_BUTTON || !FV_OMIT_MENU
 private struct CommandLabel: View {
     let p: Props
 
@@ -173,7 +194,9 @@ private struct CommandLabel: View {
         .contentShape(Rectangle())
     }
 }
+#endif
 
+#if !FV_OMIT_BUTTON
 struct NativeButton: View {
     let element: Element
 
@@ -195,7 +218,9 @@ struct NativeButton: View {
         else { button.buttonStyle(.glass) }
     }
 }
+#endif
 
+#if !FV_OMIT_MENU
 struct NativeMenu: View {
     let element: Element
 
@@ -225,10 +250,13 @@ private struct MenuItems: View {
             let p = child.props
             if p.hidden != true {
                 switch child.kind {
+                #if !FV_OMIT_DIVIDER
                 case .divider: Divider()
+                #endif
                 case .menu:
                     Menu { MenuItems(element: child) } label: { label(p) }
                         .disabled(p.disabled == true)
+                #if !FV_OMIT_BUTTON
                 case .button:
                     Group {
                         if let selected = p.selected {
@@ -241,6 +269,7 @@ private struct MenuItems: View {
                     }
                     .keyboardShortcut(p.keyboardShortcut)
                     .disabled(p.disabled == true)
+                #endif
                 default: EmptyView()
                 }
             }
@@ -252,3 +281,4 @@ private struct MenuItems: View {
         else { Text(verbatim: p.label ?? "") }
     }
 }
+#endif

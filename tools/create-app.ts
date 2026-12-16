@@ -85,7 +85,7 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
                       "tools/appkit.ts", "tools/appkit/compiler.ts", "tools/appkit/properties.ts",
                       "tools/sdk/compiler.ts", "tools/sdk/symbols.ts", "tools/swiftui.ts", "tools/swiftui/compiler.ts", "tools/swiftui/signatures.ts",
                       "tools/swiftui/examples.ts", "tools/swiftui/catalog.html", "tools/swiftui/catalog.js",
-                      "tools/schema.ts", "tools/modules.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
+                      "tools/schema.ts", "tools/native-features.ts", "tools/panel-host.ts", "tools/modules.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
   if (adapter === "react") await include("tools/refresh.ts");
   return files;
 }

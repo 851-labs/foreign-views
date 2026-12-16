@@ -1,3 +1,4 @@
+#if !FV_OMIT_METAL
 import SwiftUI
 import MetalKit
 import QuartzCore
@@ -130,6 +131,14 @@ struct MetalSurface: NSViewRepresentable {
         private var draws = 0
         private var initialized = false
 
+        func makeCanvas() -> Canvas {
+            let view = Canvas(frame: .zero, device: MTLCreateSystemDefaultDevice())
+            view.colorPixelFormat = .bgra8Unorm
+            view.framebufferOnly = false
+            view.delegate = self
+            return view
+        }
+
         func update(_ view: Canvas, _ p: Props, _ element: Element) {
             self.element = element
             guard let device = view.device else {
@@ -252,13 +261,7 @@ struct MetalSurface: NSViewRepresentable {
     }
 
     func makeCoordinator() -> Driver { Driver() }
-    func makeNSView(context: Context) -> Canvas {
-        let view = Canvas(frame: .zero, device: MTLCreateSystemDefaultDevice())
-        view.colorPixelFormat = .bgra8Unorm
-        view.framebufferOnly = false
-        view.delegate = context.coordinator
-        return view
-    }
+    func makeNSView(context: Context) -> Canvas { context.coordinator.makeCanvas() }
     func updateNSView(_ view: Canvas, context: Context) {
         context.coordinator.update(view, props, element)
     }
@@ -318,3 +321,4 @@ struct Readback {
         }
     }
 }
+#endif

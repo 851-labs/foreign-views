@@ -17,3 +17,8 @@ test("startup and wire checks carry the generated contract version", () => {
   const node = new Instance(tree, "native", { definition: card, title: "Synthetic" });
   expect(JSON.parse(String(node.props.nativeConfig))).toEqual({ $contract: contract, title: "Synthetic" });
 });
+
+test("raw AppKit requirements explain how to include an omitted control", () => {
+  const raw = defineNativeView({ name: "appkit.button@1", props: {}, events: {} });
+  expect(() => requireNativeViews([raw], [])).toThrow("--all-native");
+});

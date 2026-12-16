@@ -3,6 +3,70 @@ import Foundation
 
 let schemaVersion: UInt32 = 3834954257
 enum Kind: UInt8 { case root, vstack, hstack, zstack, spacer, text, symbol, button, field, toggle, slider, mesh, web, metal, scroll, action, divider, gradient, list, image, menu, native, splitView, splitPane, toolbar, toolbarGroup, sidebar, sidebarSection, sidebarItem, sidebarFooter }
+extension Kind {
+    // Preserve the wire IDs across hosts. Reject unavailable raw tags
+    // before committing any mutations, even in a stripped release.
+    var isAvailable: Bool {
+        #if FV_OMIT_VSTACK
+        if self == .vstack { return false }
+        #endif
+        #if FV_OMIT_HSTACK
+        if self == .hstack { return false }
+        #endif
+        #if FV_OMIT_SPACER
+        if self == .spacer { return false }
+        #endif
+        #if FV_OMIT_TEXT
+        if self == .text { return false }
+        #endif
+        #if FV_OMIT_SYMBOL
+        if self == .symbol { return false }
+        #endif
+        #if FV_OMIT_BUTTON
+        if self == .button { return false }
+        #endif
+        #if FV_OMIT_FIELD
+        if self == .field { return false }
+        #endif
+        #if FV_OMIT_TOGGLE
+        if self == .toggle { return false }
+        #endif
+        #if FV_OMIT_SLIDER
+        if self == .slider { return false }
+        #endif
+        #if FV_OMIT_MESH
+        if self == .mesh { return false }
+        #endif
+        #if FV_OMIT_WEB
+        if self == .web { return false }
+        #endif
+        #if FV_OMIT_METAL
+        if self == .metal { return false }
+        #endif
+        #if FV_OMIT_SCROLL
+        if self == .scroll { return false }
+        #endif
+        #if FV_OMIT_ACTION
+        if self == .action { return false }
+        #endif
+        #if FV_OMIT_DIVIDER
+        if self == .divider { return false }
+        #endif
+        #if FV_OMIT_GRADIENT
+        if self == .gradient { return false }
+        #endif
+        #if FV_OMIT_LIST
+        if self == .list { return false }
+        #endif
+        #if FV_OMIT_IMAGE
+        if self == .image { return false }
+        #endif
+        #if FV_OMIT_MENU
+        if self == .menu { return false }
+        #endif
+        return true
+    }
+}
 enum FieldID: UInt8 { case width, height, spacing, insetX, top, bottom, size, fill, grow, secondary, rounded, digits, singleLine, numeric, transition, weight, align, label, icon, html, glass, opacity, fade, min, max, large, prominent, bounce, columns, coordinates, colors, text, checked, value, color, tint, background, radius, border, mono, tracking, italic, disabled, hidden, leading, trailing, help, variant, lineLimit, scale, symbolSize, selectable, interactive, payload, shader, uniforms, paused, fps, speed, capture, reset, selected, accessible, maxWidth, maxHeight, minWidth, minHeight, alignY, vertical, indicator, lazy, texWidth, texHeight, pixels, particles, rowHeight, first, itemCount, orbitOffset, interactionReset, wantsDrag, wantsDragEnd, material, tail, shortcut, multiline, focusToken, textAlign, lineSpacing, backgroundOpacity, scrollToEnd, offsetX, offsetY, scaleEffect, rotation, animation, duration, bounceAmount, nativeType, nativeConfig, nativeData, source, fit, lineHeight, menuBar, accessibilityHidden, accessibilityGroup, title, subtitle, badge, collapsed, expanded, defaultExpanded }
 enum EventID: UInt32 {
     case press = 1

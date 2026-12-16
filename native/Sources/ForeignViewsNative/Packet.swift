@@ -126,6 +126,9 @@ final class Tree {
                 guard elements[id] == nil, created[id] == nil,
                       let kind = Kind(rawValue: try reader.byte()), kind != .root
                 else { throw WireError.invalid("node kind or ID") }
+                guard kind.isAvailable else {
+                    throw WireError.invalid("view \(kind) unavailable, rebuild with --all-native")
+                }
                 var props = Props()
                 try props.apply(&reader)
                 try validate(kind, props)

@@ -49,9 +49,9 @@ const lines = [
   "};",
   "export const components = {",
 ];
-for (const [name] of Object.entries(kindsByName)) {
-  const symbol = checker.getTypeAtLocation(components).getProperty(name);
-  if (!symbol) throw Error("Missing component " + name);
+for (const symbol of checker.getTypeAtLocation(components).getProperties()) {
+  const name = symbol.name;
+  if (!Object.hasOwn(kindsByName, name)) throw Error("Missing host tag for " + name);
   const type = checker.getTypeOfSymbolAtLocation(symbol, components);
   lines.push("  " + name + ": {", ...props(type, "    ", shared), "  },");
 }

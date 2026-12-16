@@ -32,7 +32,7 @@ async function bundleProgram(input: string, solid: boolean, kind: "panel" | "win
   }
   const build = await Bun.build({
     entrypoints: [runner], files: { [runner]: 'import "./environment"; import ' + JSON.stringify(entry) + ';' },
-    target: "browser", format: "iife", metafile: kind === "window", minify: true, throw: false, plugins,
+    target: "browser", format: "iife", metafile: true, minify: true, throw: false, plugins,
     define: { "process.env.NODE_ENV": '"production"' },
     loader: { ".html": "text", ".metal": "text", ".txt": "text" },
   });
@@ -42,8 +42,12 @@ async function bundleProgram(input: string, solid: boolean, kind: "panel" | "win
   return { script: await build.outputs[0].text(), metafile: build.metafile };
 }
 
+export function compilePanel(input: string, solid = false) {
+  return bundleProgram(input, solid, "panel");
+}
+
 export async function bundlePanel(input: string, solid = false) {
-  return (await bundleProgram(input, solid, "panel")).script;
+  return (await compilePanel(input, solid)).script;
 }
 /** Report common missing globals that can survive tree shaking without
  * an import (for example Bun.file). This is a compatibility diagnostic,

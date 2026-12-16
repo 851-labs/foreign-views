@@ -1,4 +1,5 @@
 import { fields, kinds, schema, version, EventID } from "../packages/core/src/schema";
+import { optionalKinds } from "./native-features";
 
 const types = {
   string: "String", scalar: "CGFloat", double: "Double", bool: "Bool",
@@ -10,6 +11,16 @@ import Foundation
 
 let schemaVersion: UInt32 = ${version}
 enum Kind: UInt8 { case ${kinds.join(", ")} }
+extension Kind {
+    // Preserve the wire IDs across hosts. Reject unavailable raw tags
+    // before committing any mutations, even in a stripped release.
+    var isAvailable: Bool {
+${optionalKinds.map(kind => `        #if FV_OMIT_${kind.toUpperCase()}
+        if self == .${kind} { return false }
+        #endif`).join("\n")}
+        return true
+    }
+}
 enum FieldID: UInt8 { case ${fields.join(", ")} }
 enum EventID: UInt32 {
 ${Object.entries(EventID).map(([name,id]) => `    case ${name} = ${id}`).join("\n")}
