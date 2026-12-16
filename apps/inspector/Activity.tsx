@@ -74,8 +74,8 @@ export function Events({ log, selected, pick }: Selection & { log: EventLog }) {
 }
 
 type ActivityRow = { commit: Commit; change?: Change; key: string };
-const opColor = { patch: violet, splice: gold, create: mint };
-const opIcon = { patch: "pencil", splice: "arrow.left.arrow.right", create: "plus" };
+const opColor = { patch: violet, splice: gold, create: mint, invoke: gold };
+const opIcon = { patch: "pencil", splice: "arrow.left.arrow.right", create: "plus", invoke: "bolt" };
 
 export function Changes({ commits, selected, pick }: Selection & { commits: Commit[] }) {
   const [folded, setFolded] = useState<Set<number>>(new Set());
@@ -99,7 +99,7 @@ export function Changes({ commits, selected, pick }: Selection & { commits: Comm
         {({ commit: c, change }) => change ?
           <Action fill height={28} insetX={10} radius={6} spacing={7} selected={selected === change.id}
             label={"Inspect " + change.op + " #" + change.id + " in commit " + c.seq}
-            help={change.keys.join(", ") || (change.op === "splice" ? "Child order changed" : "View created")}
+            help={change.keys.join(", ") || (change.op === "invoke" ? "Native command" : change.op === "splice" ? "Child order changed" : "View created")}
             background={selected === change.id ? active : undefined} onPress={() => pick(change.id)}>
             <Symbol icon={opIcon[change.op]} color={opColor[change.op]} width={13} symbolSize={10} />
             <Text size={11} mono color={opColor[change.op]}>{change.op}</Text>

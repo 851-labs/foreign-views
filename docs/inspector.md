@@ -96,7 +96,7 @@ These commands dispatch through the renderer. A successful response confirms dis
 ## Access and data
 
 - The listener uses a Unix socket with mode `0600` under an owner-only directory in `/tmp`. Processes running as the same macOS user can connect. There is no TCP endpoint, arbitrary code evaluation or remote shell.
-- By default, snapshots include structural data, numeric and boolean properties, and property names. Text, field values, messages, HTML, payloads, source strings, shaders and buffers are withheld. The event log records no input values or error messages.
+- By default, snapshots include structural data, numeric and boolean properties, and property names. Text, field values, messages, HTML, payloads, source strings, shaders and buffers are withheld. The event log records no input values or error messages. An `invoke` entry identifies the receiving node. It omits the command name and argument.
 - `FOREIGN_VIEWS_INSPECT_LABELS=1` exposes short control labels and the window title. Labels can contain user data. `FOREIGN_VIEWS_INSPECT_ACTIONS=1` allows the five input commands. Both flags are read when the app opens.
 - `--inspect-sources` enables inspection and allows relative file names and line and column numbers. Equivalently set both `FOREIGN_VIEWS_INSPECT=1` and `FOREIGN_VIEWS_INSPECT_SOURCES=1` in the development launcher. The compiler tags direct SDK JSX imports and locally declared `nativeComponent` calls. Files outside the checkout use their base name. Plain TypeScript, dynamic elements and forwarded components may have no location. This flag does not expose source contents, labels or actions.
 - Closing the app stops the listener and removes the socket on normal shutdown. Discovery skips unreachable endpoints.

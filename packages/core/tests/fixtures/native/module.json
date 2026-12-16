@@ -1,9 +1,14 @@
 {
   "module": "BridgeProbe",
-  "sources": ["ProbeBadge.swift"],
+  "sources": ["ProbeBadge.swift", "ProbeMeter.swift"],
   "views": [{
     "name": "test.probe-badge@2", "kind": "swiftui", "type": "ProbeBadge", "slots": ["heading", "detail"],
     "props": { "seed": "integer", "prefix": "string?" },
     "events": { "onReady": "integer" }
+  }, {
+    "name": "test.probe-meter@1", "kind": "appkit", "type": "ProbeMeter",
+    "props": { "limit": "integer" },
+    "events": { "onReady": "void", "onLevel": "integer" },
+    "commands": { "increment": "integer", "reset": "void" }
   }]
 }

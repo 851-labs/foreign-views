@@ -4,15 +4,14 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-25"></a>**FV-25 · Send typed commands to a mounted native view** (large) · **In progress**\
-  Declare a command in an app module, generate both interfaces and call it from plain TypeScript, React and Solid. Preserve repeated calls and order. Invalid batches, stale refs, remounts and property-only updates must never replay a command.
-- [ ] <a name="fv-26"></a>**FV-26 · Make an external AppKit list work inside Mail** (large)\
+- [ ] <a name="fv-26"></a>**FV-26 · Make an external AppKit list work inside Mail** (large) · **In progress**\
   Exercise a custom source module with recycled multi-line rows in the existing Mail window. Preserve the default list, search, focus, selection and reader. Verify native and JSX behavior across all three entry points with synthetic data.
 - [ ] <a name="fv-27"></a>**FV-27 · Measure a complete native interaction** (large)\
   Compare the same Mail table under AppKit and SwiftUI hosting. Check first layout, visible text, keyboard and scroll consistency, CPU and memory. Record what can be observed locally and separate submission from presentation.
 
 ## Shipped
 
+- [x] <a name="fv-25"></a>**FV-25 · Send typed commands to a mounted native view**. [Typed commands](docs/modules.md#native-commands) reach a retained AppKit object. [Tests](packages/core/tests/commands.test.tsx) cover stale refs and failed batches. [Real windows](tools/verify-modules.ts) return all four level changes from plain TypeScript, React and Solid.
 - [x] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery**. [Searchable offline guide](docs/index.html), [exporter](tools/export-docs.ts) and [example checks](tools/verify-docs.ts) cover all three entry points. [Ten standalone apps](tools/verify-bundles.ts) passed strict signing, license, launch, inspection and shutdown checks outside the checkout.
 - [x] <a name="fv-23"></a>**FV-23 · Give native modules named content slots**. [Named SwiftUI slots](docs/modules.md#named-swiftui-slots) power Scope’s popover. [All three adapters](tools/verify-modules.ts) update a single slot in 21 bytes. [Wire tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) reject missing, duplicate or reordered groups before changing any views.
 - [x] <a name="fv-22"></a>**FV-22 · Preserve native edits while the worker catches up**. [Native text edits](docs/appkit.md#native-text-edits) carry a revision through [all three adapters](packages/appkit/tests/text.test.tsx). [AppKit tests](native/Tests/ForeignViewsNativeTests/TextSessionTests.swift) simulate delayed writes, selection across emoji and Japanese marked text.

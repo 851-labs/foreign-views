@@ -131,6 +131,11 @@ export class Packet {
     this.commands++;
   }
 
+  invoke(id: number, payload: string) {
+    this.u8(4); this.u32(id); this.string(payload);
+    this.commands++;
+  }
+
   // Transmit the smallest single contiguous edit. Reorders reuse existing IDs.
   splice(parent: number, prev: readonly number[], next: readonly number[]) {
     let start = 0, a = prev.length, b = next.length;

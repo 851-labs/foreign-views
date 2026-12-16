@@ -57,3 +57,21 @@ test("named SwiftUI slots generate ordered interfaces with a distinct contract",
   for (const patch of [{ kind: "appkit" }, { children: false }, { children: true }, { name: "foreign.slot@1" }])
     expect(() => parse(["heading"], patch)).toThrow();
 });
+
+test("commands generate an exhaustive Swift enum and participate in the interface fingerprint", () => {
+  const parse = (commands: unknown, kind = "appkit") =>
+    parseModule({ ...input, views: [{ ...view, children: false, kind, commands }] });
+  const mod = parse({ flyTo: "string", reset: "void" });
+  const text = generateSwift(mod);
+  expect(text).toContain("enum MapPanelCommand: Decodable, Sendable");
+  expect(text).toContain("case `flyTo`(String)");
+  expect(text).toContain("try call.noValue()");
+  expect(text).toContain("MapPanelCommand.Type = MapPanel.Command.self");
+  expect(generateTypeScript([mod])).toContain('"commands"');
+  expect(mod.views[0].contract).not.toBe(parse({ flyTo: "integer", reset: "void" }).views[0].contract);
+  expect(mod.views[0].contract).not.toBe(parse(undefined).views[0].contract);
+  expect(() => parse({ flyTo: "integer" }, "swiftui")).toThrow("AppKit");
+  for (const bad of [[], {}, null, { jump: "string?" }, { self: "number" }, { "a()": "void" },
+    { constructor: "void" }, { data: "integer" }, { type: ["boolean"] }])
+    expect(() => parse(bad)).toThrow();
+});

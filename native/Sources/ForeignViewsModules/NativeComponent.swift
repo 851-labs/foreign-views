@@ -41,10 +41,20 @@ public extension NativeObject {
 @MainActor public protocol NativeComponent: NativeObject {
     associatedtype Options: Decodable
     associatedtype State = Options
+    associatedtype Command: Decodable & Sendable = NoNativeCommand
     static var acceptsChildren: Bool { get }
     static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State
     init(context: NativeContext)
     func update(_ state: State)
+    /// Apply each validated operation once, after the batch's state changes.
+    func perform(_ command: Command)
+}
+
+public enum NoNativeCommand: Decodable, Sendable {
+    public init(from decoder: Decoder) throws { throw NativeModuleError.invalidCommand }
+}
+public extension NativeComponent where Command == NoNativeCommand {
+    func perform(_ command: NoNativeCommand) {}
 }
 
 public extension NativeComponent {
@@ -57,7 +67,29 @@ public extension NativeComponent where State == Options {
     }
 }
 
-public enum NativeModuleError: Error { case unexpectedData }
+public enum NativeModuleError: Error { case unexpectedData, invalidCommand }
+
+/// The generated command enum decodes a single, bounded request. Only the
+/// declared argument type is accepted. Raw selectors never reach AppKit.
+public struct NativeCall {
+    private enum Key: String, CodingKey { case name, value }
+    private let arguments: KeyedDecodingContainer<Key>
+    public let name: String
+    public init(_ decoder: any Decoder) throws {
+        arguments = try decoder.container(keyedBy: Key.self)
+        name = try arguments.decode(String.self, forKey: .name)
+    }
+    public func noValue() throws {
+        guard !arguments.contains(.value) else { throw NativeModuleError.invalidCommand }
+    }
+    public func value<T: Decodable>(_ type: T.Type) throws -> T {
+        let value = try arguments.decode(type, forKey: .value)
+        if let n = value as? Int, !(-9_007_199_254_740_991...9_007_199_254_740_991).contains(n) {
+            throw NativeModuleError.invalidCommand
+        }
+        return value
+    }
+}
 
 /// Children are rendered in their parent SwiftUI environment. A native modifier
 /// can wrap this view directly, without a new hosting view for every child.

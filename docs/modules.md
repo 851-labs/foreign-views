@@ -173,10 +173,44 @@ For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViews
 3. Native code answers synchronous layout, drawing and data-source requests. Events queue work for Bun. A context becomes inactive on removal. A removed control cannot dispatch to its replacement.
 4. `dismantle()` should disconnect delegates, cancel tasks and stop any timers. Native object addresses never enter the TypeScript tree.
 
+## Native commands
+
+Use a property for persistent state like a meter’s limit. Use a command for one request to the mounted control. For example, two increments by 3 should both run. In an AppKit component's manifest, declare `"commands": { "increment": "integer", "reset": "void" }`. The generator creates an enum, including its decoder. Implement the cases in the same class as `update`.
+
+```swift
+typealias Command = ProbeMeterCommand
+
+func perform(_ command: Command) {
+    switch command {
+    case let .increment(amount):
+        meter.doubleValue = max(0, min(meter.maxValue, meter.doubleValue + Double(amount)))
+    case .reset:
+        meter.doubleValue = 0
+    }
+    events.onLevel(meter.integerValue)
+}
+```
+
+After mounting, call the generated TypeScript view directly. In React and Solid, wrap the definition with `nativeComponent` and pass a ref of type `NativeHandle<typeof ProbeMeter>` from `@foreign-views/core`. Read `ref.current` in React. A Solid JSX ref variable holds the handle itself. A button handler or an event from the mounted control is a good place to use it.
+
+```ts
+meter.command("increment", 3);
+meter.command("increment", 3);
+meter.command("reset");
+meter.command("increment", 7);
+```
+
+- A command takes one string, boolean, finite number or safe integer. A `void` command takes no argument. Each encoded request is capped at 64 KiB. Use binary data for larger state.
+- Calls are queued in order. The main actor validates the complete packet, applies its state and child changes, then runs the commands. There is no synchronous result. Use a declared event for a response.
+- A removed view drops pending work. Calling a stale ref throws. A rejected packet can retry its properties without replaying commands. If SwiftUI has yet to create the underlying NSView, the host can hold up to 64 commands for that node until it appears. Removing the node discards them.
+- Commands require a retained AppKit object. A SwiftUI value can embed that object. The API exposes only the cases the module author declares.
+
+The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swift), [declaration](../packages/core/tests/fixtures/native/module.json) and [three working examples](../tools/verify-modules.ts) cover the whole round trip. All three return the sequence 3, 6, 0, 7.
+
 ## Compatibility and build boundary
 
-The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
+The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, commands, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
 [The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the named sources enter the build. Treat the selected sources as trusted native code. They run with the app's permissions. The first version supports source targets with Apple frameworks and the ForeignViewsModules contracts. External binary imports, arbitrary SwiftPM manifests, resources, entitlements and runtime plug-in loading are outside this path. Check Apple API availability in the Swift implementation.
 
-Run `bun run check:modules` to compile two local targets and receive a SwiftUI event in real React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.
+Run `bun run check:modules` to compile two local targets, receive a SwiftUI event and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.

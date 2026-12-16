@@ -9,6 +9,8 @@ export interface NativeDefinition {
   name: string;
   props: Readonly<Record<string, PropType>>;
   events: Readonly<Record<string, EventType>>;
+  /** Fire-and-forget operations on a retained native object. */
+  commands?: Readonly<Record<string, EventType>>;
   children?: boolean;
   /** Named groups in declaration order. A group can contain any number of views. */
   slots?: readonly string[];
@@ -50,6 +52,13 @@ export interface TextEdit {
 type Handlers<D extends NativeDefinition> = { [K in keyof D["events"]]?: D extends { textInput: true }
   ? K extends "onChange" ? (value: string, edit: TextEdit) => void : (value: Value<D["events"][K]>) => void
   : (value: Value<D["events"][K]>) => void };
+export type NativeCommand<D extends NativeDefinition> = D extends { commands: infer C }
+  ? { [K in keyof C & string]: C[K] extends "void" ? [name: K] : [name: K, value: Value<C[K]>] }[keyof C & string]
+  : never;
+export interface NativeHandle<D extends NativeDefinition> {
+  readonly id: number;
+  command(...args: NativeCommand<D>): void;
+}
 export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHeight" | "maxWidth" |
   "maxHeight" | "grow" | "fill" | "opacity" | "disabled" | "accessible" | "help" | "bindProps">;
 export type NativeSlots<D extends NativeDefinition, Child> =
@@ -88,7 +97,16 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
     if (!/^on[A-Z]\w*$/.test(key) || !/^(string|boolean|integer|number|void)$/.test(value))
       throw TypeError("Invalid native event " + key);
   }
-  return Object.freeze({ ...spec, ...(spec.slots && { slots: Object.freeze([...spec.slots]) }),
+  if (spec.commands !== undefined) {
+    if (!spec.commands || typeof spec.commands !== "object" || Array.isArray(spec.commands))
+      throw TypeError("Invalid native commands");
+    const commands = Object.entries(spec.commands);
+    if (!commands.length || commands.length > 128 || commands.some(([key, type]) =>
+      !/^[a-z][a-zA-Z0-9_]{0,63}$/.test(key) || reserved.has(key) || key === "self" ||
+      typeof type !== "string" || !/^(string|boolean|integer|number|void)$/.test(type))) throw TypeError("Invalid native commands");
+  }
+  return Object.freeze({ ...spec, ...(spec.commands && { commands: Object.freeze({ ...spec.commands }) }),
+    ...(spec.slots && { slots: Object.freeze([...spec.slots]) }),
     props: Object.freeze({ ...spec.props }), events: Object.freeze({ ...spec.events }) });
 }
 
@@ -122,6 +140,19 @@ function matches(type: string, value: unknown) {
   if (type === "number") return Number.isFinite(value);
   if (type === "void") return value === undefined || value === null;
   return typeof value === type;
+}
+
+/** Commands are ephemeral. Never retain their values as part of a view's props. */
+export function encodeCommand(spec: NativeDefinition, name: string, args: readonly unknown[]) {
+  if (!spec.commands || typeof name !== "string" || !Object.hasOwn(spec.commands, name))
+    throw TypeError("Unknown command " + name + " on " + spec.name);
+  const type = spec.commands[name];
+  if (args.length !== (type === "void" ? 0 : 1) || !matches(type, args[0]))
+    throw TypeError(spec.name + " expected " + type + " for " + name);
+  const payload = JSON.stringify({ name, value: args[0] });
+  if (payload.length > 65536 || Buffer.byteLength(payload) > 65536)
+    throw RangeError("Native commands are limited to 64 KiB");
+  return payload;
 }
 
 export function nativeLayout(layout: NativeLayout = {}): Props {

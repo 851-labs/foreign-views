@@ -41,5 +41,5 @@ export const EventID = {
   press: 1, submit: 2, text: 3, toggle: 4, slider: 5, message: 6,
   drag: 7, capture: 8, error: 9, stats: 10, range: 11, dragStart: 12, dragEnd: 13, native: 14,
 } as const;
-export const version = new TextEncoder().encode(JSON.stringify([2, kinds, schema, EventID]))
+export const version = new TextEncoder().encode(JSON.stringify([3, kinds, schema, EventID]))
   .reduce((hash, b) => Math.imul(hash ^ b, 16777619) >>> 0, 2166136261);

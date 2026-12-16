@@ -7,7 +7,7 @@ export * from "./src/list";
 export { createRoot, type View };
 export type { JSX } from "./jsx-runtime";
 export { bridgeStats } from "@foreign-views/core";
-export type { CommitStats, Instance, MetalProps, Style, Wave, WebProps, WindowOptions } from "@foreign-views/core";
+export type { CommitStats, NativeHandle, Instance, MetalProps, Style, Wave, WebProps, WindowOptions } from "@foreign-views/core";
 
 // Helpers emitted by babel-preset-solid in universal mode.
 export { createComponent, createRenderEffect as effect, mergeProps } from "./client";

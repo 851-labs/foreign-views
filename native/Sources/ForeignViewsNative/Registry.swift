@@ -21,6 +21,8 @@ extension NativeContext {
     let implementation: Implementation
     let acceptsChildren: Bool
     var slotNames: [String] = []
+    typealias Operation = @MainActor (any NativeObject) -> Void
+    var prepareCommand: ((Data) throws -> Operation)?
 
     func validateSlots(_ children: [Element]) throws {
         guard !slotNames.isEmpty else { return }
@@ -67,7 +69,14 @@ struct NativeCapability: Encodable {
             let state = try C.prepare(options, data: data, previous: previous as? C.State)
             let implementation = NativeRecipe.Implementation.appKit(
                 create: { C(context: $0) }, update: { ($0 as! C).update(state) })
-            return NativeRecipe(state: state, implementation: implementation, acceptsChildren: C.acceptsChildren)
+            var recipe = NativeRecipe(state: state, implementation: implementation, acceptsChildren: C.acceptsChildren)
+            if C.Command.self != NoNativeCommand.self {
+                recipe.prepareCommand = { data in
+                    let command = try JSONDecoder().decode(C.Command.self, from: data)
+                    return { ($0 as! C).perform(command) }
+                }
+            }
+            return recipe
         }
     }
 

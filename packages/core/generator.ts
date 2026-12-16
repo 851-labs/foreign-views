@@ -12,7 +12,7 @@ const types = { string: "String", number: "Double", integer: "Int", boolean: "Bo
 const swift = (t: PropType | EventType) => types[t.replace("?", "") as keyof typeof types] + (t.endsWith("?") ? "?" : "");
 const reserved = new Set(["ForeignViewsModules", "ForeignViewsNative", "SwiftUI", "AppKit", "Swift", "Foundation",
   "NativeContext","NativeRegistrar","NativeChildren","NativeComponent","NativeSwiftComponent","ForeignViewsBindings",
-  "String","Int","Double","Bool","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
+  "String","Int","Double","Bool","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
 
 function object(raw: unknown, name: string): Record<string, unknown> {
   if (!raw || typeof raw !== "object" || Array.isArray(raw)) throw Error("Expected an object for " + name);
@@ -48,18 +48,21 @@ export function parseModule(raw: unknown): NativeModule {
   if (!Array.isArray(m.views) || !m.views.length) throw Error("Expected views in " + module);
   const views = m.views.map((item): Extension => {
     const v = object(item, "view");
-    keys(v, ["type","kind","name","props","events","children","binary","slots"]);
+    keys(v, ["type","kind","name","props","events","children","binary","slots","commands"]);
     const type = identifier(v.type);
     if (v.kind !== "appkit" && v.kind !== "swiftui") throw Error("Expected appkit or swiftui for " + type);
     if ((v.children !== undefined && typeof v.children !== "boolean") ||
         (v.binary !== undefined && typeof v.binary !== "boolean") || (v.kind === "swiftui" && v.binary))
       throw Error("Invalid child or binary options for " + type);
+    if (v.commands !== undefined && v.kind !== "appkit")
+      throw Error("Commands require a retained AppKit component");
     if (v.slots !== undefined && (v.kind !== "swiftui" || !Array.isArray(v.slots) || v.children !== undefined))
       throw Error("Use either slots or children on a SwiftUI container");
     if (typeof v.name !== "string" || v.name.startsWith("appkit.") || v.name.startsWith("foreign.")) throw Error("Choose an app-specific versioned name");
     const spec = defineNativeView({ name: v.name, props: dictionary<PropType>(v.props),
       events: dictionary<EventType>(v.events), children: v.slots !== undefined || v.children === true, binary: v.binary === true,
-      ...(v.slots !== undefined && { slots: v.slots as string[] }) });
+      ...(v.slots !== undefined && { slots: v.slots as string[] }),
+      ...(v.commands !== undefined && { commands: dictionary<EventType>(v.commands) }) });
     const contract = createHash("sha256").update(JSON.stringify([v.kind, spec])).digest("hex").slice(0,32);
     return { type, kind: v.kind, ...spec, contract };
   });
@@ -76,7 +79,7 @@ export function checkNames(modules: NativeModule[]) {
     unique(targets, m.module.toLowerCase());
     for (const v of m.views) {
       unique(components, v.name);
-      for (const suffix of ["","View","Props","Options","Events","Factory","Slots"]) unique(types, v.type + suffix);
+      for (const suffix of ["","View","Props","Options","Events","Factory","Slots","Command"]) unique(types, v.type + suffix);
     }
   }
 }
@@ -103,7 +106,7 @@ export function generateTypeScript(modules: NativeModule[]) {
 export function generateSwift(m: NativeModule) {
   checkNames([m]);
   const lines = [header, "import ForeignViewsModules", "import SwiftUI"];
-  for (const { type, kind, children, slots, props, events } of m.views) {
+  for (const { type, kind, children, slots, props, events, commands } of m.views) {
     lines.push("", "struct " + type + "Options: Decodable, Sendable {");
     for (const [key, value] of Object.entries(props)) lines.push("    let `" + key + "`: " + swift(value));
     lines.push("}", "", "@MainActor struct " + type + "Events {", "    let context: NativeContext");
@@ -113,6 +116,21 @@ export function generateSwift(m: NativeModule) {
         (value === "void" ? "" : ", value") + ") }");
     }
     lines.push("}");
+    if (commands) {
+      lines.push("", "enum " + type + "Command: Decodable, Sendable {");
+      for (const [name,value] of Object.entries(commands)) {
+        lines.push("    case `" + name + "`" + (value === "void" ? "" : "(" + swift(value) + ")"));
+      }
+      lines.push("    init(from decoder: Decoder) throws {", "        let call = try NativeCall(decoder)",
+        "        switch call.name {");
+      for (const [name,value] of Object.entries(commands)) {
+        lines.push("        case " + JSON.stringify(name) + ":");
+        if (value === "void") lines.push("            try call.noValue()");
+        lines.push("            self = .`" + name + "`" +
+          (value === "void" ? "" : "(try call.value(" + swift(value) + ".self))"));
+      }
+      lines.push("        default: throw NativeModuleError.invalidCommand", "        }", "    }", "}");
+    }
     if (slots) {
       lines.push("", "@MainActor struct " + type + "Slots {");
       for (const name of slots) lines.push("    let `" + name + "`: AnyView");
@@ -129,9 +147,10 @@ export function generateSwift(m: NativeModule) {
       "    }", "}");
   }
   lines.push("", "@MainActor public enum ForeignViewsBindings {", "    public static func install(in registry: any NativeRegistrar) throws {");
-  for (const {name, type, kind, contract, children} of m.views) {
+  for (const {name, type, kind, contract, children, commands} of m.views) {
     const fn = kind === "swiftui" ? "registerSwiftUI" : "register";
     if (kind === "appkit") lines.push("        let _: " + type + "Options.Type = " + type + ".Options.self");
+    if (commands) lines.push("        let _: " + type + "Command.Type = " + type + ".Command.self");
     lines.push("        try registry." + fn + "(" + JSON.stringify(name) + ", " + type + (kind === "swiftui" ? "Factory" : "") +
       ".self, contract: " + JSON.stringify(contract) + (kind === "appkit" ? ", acceptsChildren: " + !!children : "") + ")");
   }

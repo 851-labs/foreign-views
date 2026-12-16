@@ -15,6 +15,12 @@ export function changes(packet: Uint8Array): Change[] {
     const count = word();
     for (let i = 0; i < Math.min(count, 32); i++) {
       const op = byte(), id = word();
+      if (op === 4) {
+        const length = word();
+        at += length; // The target and occurrence are useful. Never inspect arguments.
+        rows.push({ id, op: "invoke", keys: [] });
+        continue;
+      }
       if (op === 3) {
         at += 8; // first child index and number removed
         const inserted = word();

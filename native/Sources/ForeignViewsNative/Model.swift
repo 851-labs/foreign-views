@@ -28,6 +28,8 @@ final class Element: Identifiable {
     @ObservationIgnored var live = true
     @ObservationIgnored var recipe: NativeRecipe?
     @ObservationIgnored var projection: Projection?
+    // A SwiftUI parent can defer creating an AppKit descendant until visible.
+    @ObservationIgnored var pendingCommands: [NativeRecipe.Operation]?
     #if DEBUG
     @ObservationIgnored var inspecting = false
     @ObservationIgnored var measuredFrame: CGRect?

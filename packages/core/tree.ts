@@ -1,5 +1,5 @@
 import { EventID, fieldID, kinds, type Kind, type Props } from "./schema";
-import { encodeModule, dispatchModule, type NativeDefinition } from "./modules";
+import { encodeModule, encodeCommand, dispatchModule, type NativeDefinition } from "./modules";
 import { Packet } from "./wire";
 import type { Wave } from "./components";
 import type { Binding, BoundText } from "./bindings";
@@ -157,6 +157,17 @@ export class Instance {
     this.tree.structural.add(this);
     this.tree.detached.add(child);
   }
+  isMounted() {
+    if (this.tree.mounted.get(this.id) !== this) return false;
+    let root: Instance = this;
+    while (root.parent) root = root.parent;
+    return root === this.tree.root;
+  }
+
+  command(name: string, ...args: unknown[]) {
+    this.tree.enqueueCommand(this, name, args);
+  }
+
   // Input controls already changed in AppKit. Compare against that value, so
   // controlled inputs can reject an edit even if their prop didn't change.
   dispatch({ event, number, second = 0, text, synthetic }: Input) {
@@ -179,13 +190,8 @@ export class Instance {
               if (!Number.isSafeInteger(second) || second <= this.editSequence) return;
               this.editSequence = second;
               const reset = this.input.reset;
-              return { revision: second, isCurrent: () => {
-                if (second !== this.editSequence || reset !== this.input.reset ||
-                    this.tree.mounted.get(this.id) !== this) return false;
-                let root: Instance = this;
-                while (root.parent) root = root.parent;
-                return root === this.tree.root;
-              } };
+              return { revision: second, isCurrent: () =>
+                second === this.editSequence && reset === this.input.reset && this.isMounted() };
             });
           }
           if (second && this.input.revision !== second) return;
@@ -323,6 +329,7 @@ export class HostTree {
   structural = new Set<Instance>();
   detached = new Set<Instance>();
   private packet = new Packet();
+  private calls?: { target: Instance; payload: string }[];
   private subscriptions = new Map<Instance, Map<Source, Subscription>>();
   private committing = false;
   private replacement?: { previous?: Instance };
@@ -336,6 +343,14 @@ export class HostTree {
 
   /** Queue one microtask commit for imperative updates. */
   invalidate() { schedule(this); }
+
+  enqueueCommand(target: Instance, name: string, args: unknown[]) {
+    if (target.tree !== this || target.kind !== "native" || !target.isMounted())
+      throw Error("Native command requires a mounted view");
+    const payload = encodeCommand(target.input.definition as NativeDefinition, name, args);
+    (this.calls ??= []).push({ target, payload });
+    schedule(this);
+  }
 
   private observe(node: Instance, group?: Readers, justMounted = false) {
     let active = this.subscriptions.get(node);
@@ -386,7 +401,7 @@ export class HostTree {
   flush() {
     if (this.committing) return;
     pending.delete(this);
-    if (!this.changed.size && !this.structural.size) return;
+    if (!this.changed.size && !this.structural.size && !this.calls) return;
     this.committing = true;
     try { this.commit(); }
     finally {
@@ -432,6 +447,10 @@ export class HostTree {
     const created: Instance[] = [];
     const edits: [Instance, number[]][] = [];
     packet.reset();
+    // One attempt per batch. A later retry may resend durable state, never
+    // effects from a failed transaction or from a previous view lifetime.
+    const calls = this.calls;
+    this.calls = undefined;
     // Deleted callback targets must never be invoked, even after a bad edit.
     for (const node of this.detached) if (!node.parent) this.forget(node);
     this.detached.clear();
@@ -451,6 +470,9 @@ export class HostTree {
         if (node.readers || this.subscriptions.has(node)) this.observe(node, node.readers);
         if (node.readers) node.props = sample(node, node.readers);
         packet.patch(node.id, node.sent, node.props);
+      }
+      if (calls) for (const { target, payload } of calls) {
+        if (target.isMounted()) packet.invoke(target.id, payload);
       }
       if (packet.commands) {
         data = packet.finish();

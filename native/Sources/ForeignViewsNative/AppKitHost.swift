@@ -151,11 +151,16 @@ extension Element {
         if let projection { return projection }
         let result = Projection(self, appKitParent: appKitParent)
         projection = result
+        if let pending = pendingCommands, let control = result.control {
+            pendingCommands = nil
+            for operation in pending { operation(control) }
+        }
         return result
     }
 
     func dispose() {
         live = false
+        pendingCommands = nil
         projection?.dispose()
         projection = nil
         recipe = nil

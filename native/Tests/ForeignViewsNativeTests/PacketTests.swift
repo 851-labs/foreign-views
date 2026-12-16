@@ -131,6 +131,26 @@ private func packet(_ ops: [UInt8]...) -> [UInt8] {
 
 @MainActor private final class ProbeControl: NativeComponent {
     struct Options: Decodable { let amount: Int }
+    enum Command: Decodable {
+        case increment(Int), reset
+        init(from decoder: Decoder) throws {
+            let call = try NativeCall(decoder)
+            switch call.name {
+            case "increment": self = .increment(try call.value(Int.self))
+            case "reset":
+                try call.noValue()
+                self = .reset
+            default: throw NativeModuleError.invalidCommand
+            }
+        }
+    }
+    var history = [Int]()
+    func perform(_ command: Command) {
+        switch command {
+        case let .increment(n): history.append((history.last ?? received.last ?? 0) + n)
+        case .reset: history.append(0)
+        }
+    }
     let view: NSView = NSTextField(labelWithString: "")
     let context: NativeContext
     var received = [Int]()
@@ -257,4 +277,49 @@ private enum SlotPanel: NativeSwiftComponent {
     try apply(packet(splice(2,0,2,[])), to: tree)
     #expect(heading.children.isEmpty)
     #expect(tree.elements[3]?.live == true)
+}
+
+@Test @MainActor func typedCommandsApplyOnceAfterValidationAndFollowTheMountedLifetime() throws {
+    let registry = NativeRegistry()
+    try registry.register("test.probe@1", ProbeControl.self)
+    let tree = Tree(registry: registry) { _,_,_,_,_,_ in }
+    defer { tree.dispose() }
+    func invoke(_ payload: String, _ id: UInt32 = 1) -> [UInt8] {
+        [4] + le(id) + le(UInt32(payload.utf8.count)) + Array(payload.utf8)
+    }
+    let start = create(1, .native, [field(.nativeType,"test.probe@1"), field(.nativeConfig,#"{"amount":1}"#)])
+    let attach = splice(0,0,0,[1])
+    let advance = invoke(#"{"name":"increment","value":3}"#)
+    let clear = invoke(#"{"name":"reset"}"#)
+    let update = patch(1,[field(.nativeConfig,#"{"amount":2}"#)])
+    #expect(throws: WireError.self) { try apply(packet(start, attach, advance), to: tree) }
+    try apply(packet(start, attach), to: tree)
+    let element = try #require(tree.elements[1])
+    #expect(element.projection == nil)
+    try apply(packet(advance, update, advance, clear, advance), to: tree)
+    #expect(element.pendingCommands?.count == 4)
+    let probe = try #require(element.project(appKitParent: false).control as? ProbeControl)
+    #expect(element.pendingCommands == nil)
+    #expect(probe.history == [5,8,0,3])
+    for invalid in [
+        invoke(#"{"name":"missing"}"#),
+        invoke(#"{"name":"increment","value":"3"}"#),
+        invoke(#"{"name":"increment","value":9007199254740992}"#),
+        invoke(#"{"name":"reset","value":13}"#),
+        invoke(#"{"name":"reset"}"#, 9),
+        invoke(String(repeating: " ", count: 65537) + #"{"name":"reset"}"#),
+        [4] + le(1) + le(10) + [0],
+    ] {
+        #expect(throws: (any Error).self) { try apply(packet(advance,update,invalid), to: tree) }
+        #expect(probe.received == [2])
+        #expect(probe.history == [5,8,0,3])
+    }
+    try apply(packet(update, advance, advance), to: tree)
+    #expect(probe.history == [5,8,0,3,6,9])
+    try apply(packet(update), to: tree)
+    #expect(probe.history.count == 6)
+    try apply(packet(advance,splice(0,0,1,[])), to: tree)
+    #expect(probe.history.count == 6)
+    #expect(probe.stops == 1)
+    #expect(throws: WireError.self) { try apply(packet(advance), to: tree) }
 }

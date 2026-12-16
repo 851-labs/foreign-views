@@ -1,4 +1,4 @@
-import { nativeSlot, orderedSlots, type NativeDefinition, type NativeProps, type NativeSlots } from "./modules";
+import { nativeSlot, orderedSlots, type NativeDefinition, type NativeCommand, type NativeProps, type NativeSlots } from "./modules";
 import type { RendererRoot } from "./runtime";
 import type { Kind, Props } from "./schema";
 import { HostTree, Instance, batchBindings, type Submit } from "./tree";
@@ -20,6 +20,10 @@ export class View<P extends object = object> {
   }
 
   get handle() { return this.node?.id; }
+  protected invoke(name: string, ...args: unknown[]) {
+    if (!this.node) throw Error("Native command requires a mounted view");
+    this.node.command(name, ...args);
+  }
   get props(): Readonly<P> { return this.input; }
   get children(): readonly View[] { return this.items; }
 
@@ -158,6 +162,8 @@ export class ModuleView<D extends NativeDefinition> extends View<NativeProps<D>>
   constructor(definition: D, props: NativeProps<D>, children: readonly View[] = []) {
     super("native", props, children, definition);
   }
+  command(...args: NativeCommand<D>): void;
+  command(name: string, ...values: unknown[]) { this.invoke(name, ...values); }
 }
 
 export class SlottedView<D extends NativeDefinition & { slots: readonly string[] }> extends ModuleView<D> {

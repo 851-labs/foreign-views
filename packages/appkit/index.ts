@@ -2,7 +2,7 @@ import { createViewRoot, launch, openRuntime, type View, type WindowOptions } fr
 
 export { View, ModuleView, SlottedView, batch, launch, bridgeStats, defineNativeView } from "@foreign-views/core";
 export { nativeCapabilities, supportsNativeView, type NativeCapability } from "@foreign-views/core";
-export type { NativeProps, NativeLayout, NativeDefinition, NativeSlots, TextEdit, WindowOptions } from "@foreign-views/core";
+export type { NativeProps, NativeLayout, NativeDefinition, NativeSlots, NativeCommand, NativeHandle, TextEdit, WindowOptions } from "@foreign-views/core";
 export * from "./controls";
 export * from "./table";
 export { createHotState, onHotDispose } from "./session";

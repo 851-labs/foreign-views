@@ -1,5 +1,5 @@
 import {
-  Instance, kindsByName, nativeSlot, orderedSlots, type ComponentProps, type Props, type NativeDefinition, type NativeProps, type Kind,
+  Instance, kindsByName, nativeSlot, orderedSlots, type ComponentProps, type Props, type NativeDefinition, type NativeHandle, type NativeProps, type Kind,
 } from "@foreign-views/core";
 import type { Ref } from "solid-js";
 import type { JSX } from "../jsx-runtime";
@@ -13,7 +13,9 @@ function component<Name extends keyof Views>(name: Name) {
 }
 
 export function nativeComponent<D extends NativeDefinition>(definition: D) {
-  return makeComponent<NativeProps<D, JSX.Element>>(definition.name, "native", definition);
+  type Handle = D extends { commands: object } ? NativeHandle<D> : Instance;
+  return makeComponent<NativeProps<D, JSX.Element>>(definition.name, "native", definition) as
+    (props: NativeProps<D, JSX.Element> & { ref?: Ref<Handle> }) => JSX.Element;
 }
 
 function makeComponent<T>(name: string, kind: Kind, definition?: NativeDefinition) {

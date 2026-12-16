@@ -632,6 +632,9 @@ bun run dev BadgeLab</code></pre>
         <p>Pass a keyed object as the constructor’s second argument in plain TypeScript. In JSX, wrap the definition with <code>nativeComponent</code> and pass a <code>slots</code> prop. The order of the object’s keys doesn’t matter. Adding or reordering names in the manifest changes the compiled interface.</p>
         <h2 id="module-appkit">Bring an NSView</h2>
         <p>Use <code>kind: "appkit"</code> and implement <code>NativeComponent</code> to retain a native object. Validate input in <code>prepare</code>, apply accepted changes in <code>update</code> and remove delegates in <code>dismantle</code>. A binary property can carry a separate <code>Uint8Array</code> for larger datasets.</p>
+        <h2 id="module-commands">Send a command</h2>
+        <p>A meter’s limit is a property. An increment is a request. Declare <code>"commands": { "increment": "integer", "reset": "void" }</code> in the AppKit view’s manifest. Implement <code>perform</code> in Swift with the generated command enum. Use <code>meter.command("increment", 3)</code> on a mounted view or JSX ref. Two calls advance the meter twice.</p>
+        <p>The native host validates the whole packet before applying state changes and running requests in order. A rejected packet drops its commands. A detached ref throws. Use an event for a result. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#native-commands">Try the working meter</a> with all three renderers.</p>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#named-swiftui-slots">Typed examples</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/PlaybackRate.swift">SwiftUI popover</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/GridInk.swift">AppKit color well</a></p>
       </article>
 
@@ -1009,7 +1012,7 @@ bun run inspect explain</code></pre>
         </ol>
         <p>Changing a handler alone sends no view data. Stable keys let rows retain their identities when they move.</p>
         <h2 id="packets">Binary packets</h2>
-        <p>The writer sends an eight-byte header with the schema fingerprint and command count, followed by operations to create nodes, patch properties, or splice children. The reader validates bounds, strings, numbers, and ownership before applying a packet.</p>
+        <p>The writer sends an eight-byte header with the schema fingerprint and command count, followed by operations to create nodes, patch properties, splice children or invoke native commands. The reader validates bounds, strings, numbers, and ownership before applying a packet.</p>
         <p>Bun lends Swift the buffer for the duration of <code>ui_apply</code>. Swift copies values that must outlive that call. Packets are limited to 64 MiB and 500,000 commands.</p>
         <h2 id="core-test">Try the core without a window</h2>
         <p>Save this code as <code>Packets.ts</code> in the repository root to see the core encode a label and then patch it. A callback receives each binary packet. No framework or window is required.</p>

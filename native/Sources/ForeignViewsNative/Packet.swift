@@ -45,9 +45,9 @@ struct Reader {
         guard let value = String(validating: bytes, as: UTF8.self) else { throw WireError.invalid("UTF-8") }
         return value
     }
-    mutating func bytes() throws -> Data {
+    mutating func bytes(limit: Int = .max) throws -> Data {
         let count = Int(try u32())
-        guard remaining >= count else { throw WireError.invalid("truncated data") }
+        guard count <= limit, remaining >= count else { throw WireError.invalid("truncated or oversized data") }
         defer { index += count }
         return Data(UnsafeRawBufferPointer(rebasing: data[index..<(index + count)]))
     }
@@ -96,6 +96,8 @@ final class Tree {
         var patches: [(Element, Props, NativeRecipe?)] = []
         var edits: [(Element, Range<Int>, [Element])] = []
         var removed: [Element] = []
+        var operations: [(Element, NativeRecipe.Operation)] = []
+        var deferred: [UInt32: Int] = [:]
         var patched: Set<UInt32> = [], edited: Set<UInt32> = []
 
         for _ in 0..<commands {
@@ -173,6 +175,19 @@ final class Tree {
                 }
                 for child in moved { if let el = elements[child] { removed.append(el) } }
                 edits.append((parent, range, additions))
+            case 4:
+                // Only already-mounted handles can receive commands. The factory
+                // never changes for a live handle, even in a mixed update.
+                guard let element = elements[id], let prepare = element.recipe?.prepareCommand else {
+                    throw WireError.invalid("missing native command target")
+                }
+                if element.projection == nil {
+                    let count = (deferred[id] ?? element.pendingCommands?.count ?? 0) + 1
+                    guard count <= 64 else { throw WireError.invalid("too many commands for a deferred view") }
+                    deferred[id] = count
+                }
+                let operation = try prepare(reader.bytes(limit: 65536))
+                operations.append((element, operation))
             default: throw WireError.invalid("unknown operation")
             }
         }
@@ -192,6 +207,13 @@ final class Tree {
         for (el, _, _) in edits where el.live {
             if el === root { content?.install(root.children.first?.project().view) }
             else { el.projection?.updateChildren(el) }
+        }
+        for (element, perform) in operations where element.live {
+            if let control = element.projection?.control { perform(control) }
+            else {
+                if element.pendingCommands == nil { element.pendingCommands = [] }
+                element.pendingCommands?.append(perform)
+            }
         }
     }
 

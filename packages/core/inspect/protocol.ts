@@ -2,7 +2,7 @@ export interface Info {
   pid: number; renderer: string; title?: string; uptimeMs: number; nodes: number;
   commits: number; actions: boolean; labels: boolean; errors: number; sources?: boolean;
 }
-export interface Change { id: number; op: "create" | "patch" | "splice"; keys: string[] }
+export interface Change { id: number; op: "create" | "patch" | "splice" | "invoke"; keys: string[] }
 export interface Commit {
   seq: number; atMs: number; commands: number; properties: number; bytes: number;
   nodes: number; encodeMs: number; nativeMs: number; changes: Change[];

@@ -1,3 +1,4 @@
+import { $ } from "bun";
 import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
@@ -20,9 +21,9 @@ try {
   assert(await buildModules(dir, "debug"));
   const options = 'export const windowOptions = { title: "Module probe", width: 340, height: 200, requires: requiredViews };';
   for (const renderer of ["appkit","react","solid"]) {
-    const entry = file(renderer === "appkit" ? "App.ts" : "App.tsx");
+    const entry = file(renderer === "appkit" ? "App.ts" : renderer === "solid" ? "SolidApp.tsx" : "App.tsx");
     const isReact = renderer === "react";
-    await writeFile(entry, (renderer === "appkit" ? [
+    await writeFile(entry, (renderer === "solid" ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + (renderer === "appkit" ? [
       'import { Text } from "@foreign-views/swiftui";',
       'import { ProbeBadgeView, requiredViews } from "./foreign-views.generated";',
       options, 'export default function Demo() {',
@@ -51,6 +52,62 @@ try {
       console.log(renderer, "· two linked modules · SwiftUI onAppear updated its detail slot ·", commits[1].bytes, "bytes");
     });
   }
+  // A native control emits readiness. The worker issues the same command
+  // twice, resets, then increments again. Check every intermediate event.
+  const sequence = [
+    'import type { NativeHandle } from "@foreign-views/core";',
+    'import { ProbeMeter, requiredViews } from "./foreign-views.generated";',
+    options,
+    'const levels: number[] = [];',
+    'function drive(meter: Pick<NativeHandle<typeof ProbeMeter>, "command">) {',
+    '  meter.command("increment", 3);',
+    '  meter.command("increment", 3);',
+    '  meter.command("reset");',
+    '  meter.command("increment", 7);',
+    '}',
+    'function receive(level: number, done: () => void) {',
+    '  levels.push(level);',
+    '  if (levels.join() === "3,6,0,7") done();',
+    '}',
+  ];
+  for (const renderer of ["appkit","react","solid"]) {
+    const entry = file(renderer === "appkit" ? "Commands.ts" : renderer === "solid" ? "SolidCommands.tsx" : "Commands.tsx");
+    const isReact = renderer === "react";
+    await writeFile(entry, [renderer === "solid" ? "/** @jsxImportSource @foreign-views/solid */" : "", ...sequence, ...(renderer === "appkit" ? [
+      'import { column } from "@foreign-views/appkit";',
+      'import { Text } from "@foreign-views/swiftui";',
+      'import { ProbeMeterView } from "./foreign-views.generated";',
+      'export default function Demo() {',
+      '  const value = new Text("Waiting");',
+      '  const meter = new ProbeMeterView({ limit: 10, onReady() { drive(meter); },',
+      '    onLevel(n) { receive(n, () => value.setText("Done")); },',
+      '  });',
+      '  return column([meter, value], { padding: 42 });',
+      '}',
+    ] : [
+      isReact ? 'import { useState, useRef } from "react";' : 'import { createSignal } from "solid-js";',
+      'import { nativeComponent, Text, VStack } from "@foreign-views/' + renderer + '";',
+      'const Meter = nativeComponent(ProbeMeter);',
+      'export default function Demo() {',
+      isReact ? '  const meter = useRef<NativeHandle<typeof ProbeMeter>>(null);'
+        : '  let meter!: NativeHandle<typeof ProbeMeter>;',
+      '  const [value, set] = ' + (isReact ? "useState" : "createSignal") + '("Waiting");',
+      '  return <VStack><Meter limit={10} ref={meter}',
+      '    onReady={() => drive(' + (isReact ? "meter.current!" : "meter") + ')}',
+      '    onLevel={n => receive(n, () => set("Done"))} />',
+      '    <Text>{' + (isReact ? "value" : "value()") + '}</Text></VStack>;',
+      '}',
+    ])].join("\n"));
+    await checkWindow([process.execPath, "tools/dev.ts", ...(renderer === "solid" ? ["--solid"] : []), entry],
+      {}, async ({ commits, until }) => {
+        await until(() => commits.length >= 3, "ordered native commands in " + renderer);
+        assert.equal(commits[1].commands, 4);
+        assert.equal(commits[1].properties, 0);
+        assert.equal(commits[2].commands, 1);
+        assert.equal(commits[2].properties, 1);
+        console.log(renderer, "· NSLevelIndicator reported 3, 6, 0, 7 ·", commits[1].bytes, "bytes");
+      });
+  }
   // The stock host does not include this module. Preflight should fail before
   // opening a window or accepting any command.
   await writeFile(file("Missing.ts"), [
@@ -58,6 +115,11 @@ try {
     'import { requiredViews } from "./foreign-views.generated";',
     options, 'runApp(windowOptions, () => new NSTextField({ text: "Wrong host" }));',
   ].join("\n"));
+  const config = file("tsconfig.json");
+  await writeFile(config, JSON.stringify({
+    extends: "../../tsconfig.json", include: ["*.ts", "*.tsx", "../../packages/react/external.d.ts"],
+  }));
+  await $`bun --no-install tsc --project ${config}`;
   const missing = Bun.spawnSync([process.execPath, file("Missing.ts")], {
     timeout: 6000, env: { ...process.env, FOREIGN_VIEWS_DEVELOPMENT_LIBRARY: undefined },
   });

@@ -59,11 +59,12 @@ The writer lends Swift a contiguous buffer for one `ui_apply` call. The reusable
 | Create, opcode 1 | ID, kind byte, properties, counted child IDs. Children precede parents. |
 | Patch, opcode 2 | ID and changed properties. The high bit on a field ID clears that property. |
 | Splice, opcode 3 | Parent ID, first offset, removal count, and counted replacement IDs. Reorders reuse IDs. |
+| Invoke, opcode 4 | Mounted ID and counted UTF-8 request with a declared command name and optional scalar argument. Maximum 64 KiB. |
 | Properties | One-byte count, then field ID and value pairs. The field determines the value type. |
 | Values | One-byte booleans, 32-bit integers, 64-bit scalars, counted UTF-8, bytes, RGB integers, and Float32 arrays |
 | Events | Node ID, event ID, two doubles, a borrowed UTF-8 pointer, and byte count through one C callback |
 
-A four-byte text patch takes 23 bytes. The header takes eight, opcode and ID take five, property count and tag take two, length takes four, and the text takes four. A single contiguous splice skips the shared prefix and suffix. A full reorder still sends a range of IDs. The host tree stages accepted prop and child snapshots so a rejected update can be retried.
+A four-byte text patch takes 23 bytes. The header takes eight, opcode and ID take five, property count and tag take two, length takes four, and the text takes four. A single contiguous splice skips the shared prefix and suffix. A full reorder still sends a range of IDs. The host tree stages accepted prop and child snapshots so a rejected update can be retried. [Commands](modules.md#native-commands) run once after validation and are discarded on rejection.
 
 [The schema](../packages/core/schema.ts) defines the kinds, fields, event IDs, and fingerprint. Regenerate Swift types with `bun tools/schema.ts` and then rebuild the host. The decoder validates bounds, UTF-8, finite numbers, and child ownership before changing live elements.
 
