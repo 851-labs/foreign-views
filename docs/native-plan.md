@@ -127,3 +127,12 @@ The [benchmark plan](benchmark-plan.md) asks what a TypeScript app adds to a nat
 
 - **FV-50** compares a small SwiftUI window and an AppKit window with the equivalent TypeScript implementations. Measure window activation, verified text and memory separately. Restrict any capture to the test process’s window. Explicitly identify setup overhead and bounds on visibility.
 - **FV-51** repeats Pulse’s two edit workloads and timed playback against a handwritten SwiftUI implementation. Check the visible pattern and current step. Separate native actions, changes to the application model and sampled pixels. Record the first action and the steady distribution, including incomplete observations.
+
+[The window trials](window-benchmarks.md) exposed three different costs. The six label implementations produced the same pixels, with an 88 MiB bundle for a Bun build. Pulse sent matching update sizes from both renderers. A pad toggle typically spent less than 0.1 ms applying the native packet while the main thread stayed busy for most of a 190 ms observation. The 125 ms timer lost a step in every TypeScript trial.
+
+### Follow the measured costs
+
+- **FV-52** profiles the native host during real edits. Change one part of the layout at a time in a disposable copy. Preserve the animated sequence, control semantics, keyboard focus, resizing and accessibility labels. Repeat the CPU and frame passes against the same reference. A faster headless render alone would not address the observed delay.
+- **FV-53** builds the same TypeScript, React and Solid entries with [JavaScriptCore](standalone.md) for local applications that can omit Bun at runtime. Verify launches and callbacks in signed, detached projects with native modules. Measure first ink and the settled glyph mask separately in case an opening animation moves the text between samples.
+- **FV-54** changes the [clock](../packages/core/clock.ts) to schedule each tick relative to the previous deadline. Check fractional periods and delayed callbacks in deterministic tests. Measure actual writes against Play and check when each cursor step becomes visible. Separate the timer change from any layout change.
+- **FV-55** takes the local [AppKit scan](modules.md#discover-appkit-controls) into an offline editor. Keep one selection validator for the CLI and the browser. Require a local Swift check for multi-property combinations. Compare the page with CLI output, compile the code shown in every tab, then use four exported controls in a separate app.

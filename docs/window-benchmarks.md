@@ -110,3 +110,17 @@ The React and Solid packets matched in size for every deterministic action. The 
 | Solid | 141 | 141 | 129.6 | 135.2 | 96.0% | 0.09% |
 
 Each app targeted 144 steps across three trials. The captured cursor showed every step the app wrote. React and Solid each wrote one fewer step per trial. By step 32 their captured write times were 53–61 ms later than the ideal four-second mark. The Swift reference was 9–10 ms late at the same point. Intervals, playing CPU and idle CPU come from uncaptured runs except the sample interval column, which measures the gaps between observed cursor changes.
+
+### Keeping time
+
+The [repeating clock](../packages/core/interval.ts) now schedules each wakeup against a monotonic deadline. When a callback runs late, the next one still targets the original beat grid. A stalled worker skips missed deadlines instead of sending a burst of updates. [Clock tests](../packages/core/tests/clock.test.ts) exercise fractional periods and cancellation.
+
+The [clock-only run](https://github.com/851-labs/foreign-views/tree/ad360c865e41a121fcbeab8eff70cabcf544f7c2/benchmarks/pulse) used the original native layout and event loop. We repeated both passes and checked 48,462 complete samples. Each timing column below gives the median of three trials. The first three measure how late the **write** occurred relative to Play in the captured trials. The final two use the separate CPU pass.
+
+| Window | First step, ms | Step 32, ms | Step 48, ms | Steps seen / target | Later toggle main CPU, ms | Playing CPU |
+| --- | ---: | ---: | ---: | ---: | ---: | ---: |
+| SwiftUI | 12.6 | 12.6 | 12.6 | 144 / 144 | 35.3 | 40.3% |
+| React | 6.4 | 6.1 | 7.5 | 144 / 144 | 196.4 | 96.5% |
+| Solid | 6.3 | 7.2 | 6.9 | 144 / 144 | 196.4 | 95.5% |
+
+Both TypeScript windows wrote and displayed the last step in every trial. The 32nd step was within 10 ms of its target in every captured React and Solid trial. CPU demand remained high throughout the edits. That pointed to a separate issue in the native host.
