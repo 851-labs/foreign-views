@@ -8,6 +8,8 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 ## Shipped
 
+- [x] <a name="fv-65"></a>**FV-65 · Synchronize Folio’s hidden keyboard test**. The [Folio check](apps/folio/tests/FolioChecks.swift) waits for the page and the corresponding menu update before sending the reader shortcut. Six consecutive offscreen runs verified the PDF became first responder and accepted the next page key.
+
 - [x] <a name="fv-64"></a>**FV-64 · Save previews without presenting a window**. The [snapshot command](docs/sdk.md#window-snapshots) draws native controls, Metal, WebKit and PDF pages offscreen. [Pixel tests](native/Tests/ForeignViewsNativeTests/SnapshotTests.swift) verify the output and cleanup. Lumen, Folio, Mail and Swatchbook produced PNGs without activating a window.
 
 - [x] <a name="fv-63"></a>**FV-63 · Run routine native checks without taking focus**. [Hidden windows](README.md#verify-without-taking-focus) are the default for verification. [Twelve lifecycle cases](tools/VerifyLoop.swift) passed with activation and key-window guards. Visible benchmarks require explicit opt-in. Swift hosts also use an [offscreen entry point](native/Sources/ForeignViewsEmbedded/OffscreenHost.swift).

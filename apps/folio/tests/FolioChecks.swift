@@ -32,6 +32,12 @@ import PDFKit
         return NSApp.mainMenu?.performKeyEquivalent(with: event) == true
     }
 
+    // PDFKit can change pages before the TypeScript onPosition handler has
+    // committed the new menu. Never send a shortcut to a retiring menu.
+    private func previousPageEnabled() -> Bool? {
+        NSApp.mainMenu?.item(withTitle: "View")?.submenu?.item(withTitle: "Previous Page")?.isEnabled
+    }
+
     private func wait(_ condition: () -> Bool) async -> Bool {
         for _ in 0..<180 {
             if Task.isCancelled { return false }
@@ -59,10 +65,13 @@ import PDFKit
         guard field.sendAction(field.action, to: field.target),
               await wait({ pdf.currentPage === doc.page(at: 0) && pdf.highlightedSelections?.count == 1 })
         else { return "first match" }
+        guard await wait({ previousPageEnabled() == false }) else { return "first page menu" }
         guard field.sendAction(field.action, to: field.target),
               await wait({ pdf.currentPage === doc.page(at: 3) && pdf.highlightedSelections?.count == 1 })
         else { return "second match" }
-        guard shortcut("l", 37), await wait({ window.firstResponder === pdf }) else { return "reader focus" }
+        guard await wait({ previousPageEnabled() == true }) else { return "second match menu" }
+        guard shortcut("l", 37) else { return "reader shortcut" }
+        guard await wait({ window.firstResponder === pdf }) else { return "reader focus" }
         guard let next = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: [],
             timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber, context: nil,
             characters: "\u{f703}", charactersIgnoringModifiers: "\u{f703}", isARepeat: false, keyCode: 124)
