@@ -4,6 +4,12 @@
 
 ## Native APIs
 
+- [ ] <a name="fv-58"></a>**FV-58 · Honor a system Quit request before releasing a Bun window** (medium) · **In progress**\
+  The native termination action bypassed the final unmount in both Bun execution modes. Cover Quit separately from closing a window and sending a signal. Verify normal termination after a resize and three edits, including release of the last root and the application delegate.
+
+- [ ] <a name="fv-57"></a>**FV-57 · Verify the vendored SDK from a source archive** (small) · **In progress**\
+  Run the local Swift consumer without Git metadata. Keep the remote check pinned to the current repository, including when the extracted files sit inside another checkout. Run the same checks on the source archive and verify signed bundles after extraction.
+
 - [ ] <a name="fv-56"></a>**FV-56 · Compare sustained interaction under both standalone runtimes** (medium) · **In progress**\
   Use the same Pulse source, accessibility actions and frame checks with JavaScriptCore as well as Bun. Keep the observer out of release apps. Compare update sizes, cursor steps, CPU and visible response with the handwritten SwiftUI control. Account for differences in instrumentation.
 

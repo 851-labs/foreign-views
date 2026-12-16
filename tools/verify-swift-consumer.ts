@@ -10,8 +10,18 @@ const args = process.argv.slice(2);
 const remote = args[0] === "--github";
 if (args.length > 1 || (args.length && !remote)) throw Error("Usage: bun run check:swift-consumer [--github]");
 const source = resolve(import.meta.dir,"../benchmarks/embedded");
+async function githubRevision(): Promise<string> {
+  // An extracted archive may sit inside a different project. Do not use
+  // the outer project's commit to resolve a public Swift dependency.
+  const root = resolve(import.meta.dir, "..");
+  const result = await $`git -C ${root} rev-parse --show-toplevel HEAD`.quiet().nothrow();
+  const [checkout, revision] = result.text().trim().split("\n");
+  if (result.exitCode || checkout !== root || !/^[0-9a-f]{40}$/.test(revision ?? ""))
+    throw Error("--github requires a Foreign Views Git checkout. Omit --github to test the vendored SDK from a source archive.");
+  return revision;
+}
+const head = remote ? await githubRevision() : undefined;
 const scratch = await mkdtemp(join(tmpdir(), "independent swift host "));
-const head = (await $`git rev-parse HEAD`.quiet()).text().trim();
 const repo = "https://github.com/851-labs/foreign-views.git";
 
 try {
@@ -51,7 +61,7 @@ try {
     return executable;
   }
   const local = await test("Local", manifest.replace('"../.."', '"../Sample/vendor/foreign-views/native"'));
-  const git = remote ? await test("Git", manifest
+  const git = head ? await test("Git", manifest
     .replace('.package(name: "ForeignViews", path: "../..")', '.package(url: "' + repo + '", revision: "' + head + '")')
     .replaceAll('package: "ForeignViews"', 'package: "foreign-views"')) : undefined;
   await rm(project, {recursive:true});

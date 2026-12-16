@@ -174,7 +174,7 @@ bun run check:swift-consumer
 bun run check:swift-consumer --github
 ```
 
-The first command relocates the signed Swatchbook bundle, checks the native button actions and visible hex fields, switches all three renderers, closes the last window and type-checks the exported SwiftUI. The second generates a new project, builds a Swift app from the vendored package and verifies a custom control after removing the source tree. The last command also fetches your checkout’s exact commit from GitHub into a fresh SwiftPM cache. That commit must already be public. [Swift tests](../native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) cover lifetime, message routing, retries and failed scripts.
+The first command relocates the signed Swatchbook bundle, checks the native button actions and visible hex fields, switches all three renderers, closes the last window and type-checks the exported SwiftUI. The second generates a new project, builds a Swift app from the vendored package and verifies a custom control after removing the source tree. This works from a source archive without Git metadata. The last command requires a Git checkout and also fetches the checkout’s exact commit from GitHub into a fresh SwiftPM cache. That commit must already be public. [Swift tests](../native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) cover lifetime, message routing, retries and failed scripts.
 
 ## Compare the hosts
 

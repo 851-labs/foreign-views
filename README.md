@@ -138,7 +138,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:swiftui` | Check the local SDK, exercise the generated examples, then verify the offline catalog in WebKit. |
 | `bun run check:projects` | Generate, relocate, edit, test, sign and launch the three counter projects outside the checkout. |
 | `bun run check:swiftui-projects` | Repeat with the reading tracker, regenerating and checking the linked controls. |
-| `bun run check:swift-consumer` | Build a Swift host outside the repo. Add `--github` to also fetch and test the public package at the current commit. |
+| `bun run check:swift-consumer` | Test a separate Swift host from local sources, including a ZIP. In a Git checkout, add `--github` to test the same commit from the public repository. |
 | `bun run check:embedded` | Relocate a Swift-owned app, exercise both TypeScript panels with all three renderers and type-check its exported gradient. |
 | `bun run check:folio` | Navigate a PDF, search from AppKit, verify native highlights and check thumbnail updates. |
 | `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
