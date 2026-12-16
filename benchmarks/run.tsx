@@ -4,12 +4,12 @@ import { useState } from "react";
 import { HStack, Text, Toggle, VStack, createRoot } from "@foreign-views/react";
 import { EventID } from "@foreign-views/core";
 import { measureRelay } from "./relay";
+import { buildFixture } from "./native";
 
 const sizes = [1,100,1000,5000,10000];
 const dir = ".build/bench/";
 await mkdir(dir, { recursive:true });
-const swift = ["Model", "Packet", "Schema.generated"].map(n => "native/Sources/ForeignViewsNative/"+n+".swift");
-await $`xcrun swiftc -O -swift-version 6 ${swift} benchmarks/main.swift -o .build/bench/read`;
+const fixture = await buildFixture("main.swift", "read");
 
 function Row({i}: {i: number}) {
   const [flipped, setFlipped] = useState(false);
@@ -64,7 +64,7 @@ async function workload(n: number) {
 }
 const js = [];
 for (const n of sizes) js.push(await workload(n));
-const native = await $`.build/bench/read ${sizes.map(String)}`.json();
+const native = await $`${fixture} ${sizes.map(String)}`.json();
 const results = js.map((row,i) => ({...row,...native[i]}));
 const relay = measureRelay();
 await Bun.write(dir+"results.json", JSON.stringify({results, relay},null,2)+"\n");

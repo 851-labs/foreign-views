@@ -23,7 +23,7 @@ Checks count host nodes considered for a patch. Freshly created nodes during mou
 
 ## Changing one label
 
-`bun run bench` runs the React fixture and an optimized Swift decoder. It writes `.build/bench/results.json`. Each row contains a horizontal stack, two labels, and a switch. One enclosing vertical stack holds all rows. The last switch changes its row’s four-byte label from `95.6` to `95.7` and back. The input control already has the new native value.
+`bun run bench` runs the React fixture and the optimized native package. The [fixture builder](../benchmarks/native.ts) enables test access in a separate `.build/bench/native` directory so the Swift program can call the same internal decoder as an app. It writes `.build/bench/results.json`. Each row contains a horizontal stack, two labels, and a switch. One enclosing vertical stack holds all rows. The last switch changes its row’s four-byte label from `95.6` to `95.7` and back. The input control already has the new native value.
 
 | Rows | Old JSON bytes | Old JSON decode | Patch bytes | React + encode, median | React + encode, p95 | Swift patch, median |
 | ---: | ---: | ---: | ---: | ---: | ---: | ---: |

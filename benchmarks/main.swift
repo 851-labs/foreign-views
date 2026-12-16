@@ -1,4 +1,5 @@
 import Foundation
+@testable import ForeignViewsNative
 
 // Decodable types from the former whole-tree JSON path (commit 33efdcc).
 // Measure only decoding for that path. It would also have to reconcile.

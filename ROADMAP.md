@@ -6,6 +6,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Experiments
 
+
 **P2** · Measure the benefit before adopting either change.
 
 - [ ] <a name="fv-07"></a>**FV-07 · Try compiling static JSX subtrees** (large) · **In progress**\
@@ -15,6 +16,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-19"></a>**FV-19 · Link native benchmark fixtures to the complete host**. [Swift benchmarks](benchmarks/native.ts) build an isolated, optimized copy of the complete host. The [bridge check](benchmarks/run.tsx) confirms a 23-byte patch for 1 through 10,000 rows.
 - [x] <a name="fv-06"></a>**FV-06 · Extend direct bindings beyond text**. [Control bindings](docs/bindings.md#bind-a-control) update disabled, selected and opacity directly. [Tests](packages/core/tests/property-bindings.test.tsx) verify per-property packets, ownership, errors and cleanup. [AppKit](packages/appkit/tests/views.test.ts) supports layout bindings.
 - [x] <a name="fv-05"></a>**FV-05 · Replay interactions with a controllable clock**. A [controllable test clock](docs/sdk.md#replay-time) drives [the same playback sequence](apps/pulse/tests/parity.test.ts) in React and Solid, including the 124/125 ms boundary. [Real windows](tools/verify-inspector.ts) exercise the system intervals.
 - [x] <a name="fv-04"></a>**FV-04 · Describe components and diagnose invalid props**. [Component lookup](docs/sdk.md#look-up-a-component) includes handlers, examples and wire types. [Catalog tests](packages/core/tests/describe.test.ts) mount every example in React and Solid and check development diagnostics.
