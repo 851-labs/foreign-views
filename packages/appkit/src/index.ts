@@ -6,6 +6,7 @@ export type { NativeProps, NativeLayout, NativeDefinition, NativeSlots, NativeCo
 export * from "./controls";
 export * from "./navigation";
 export * from "./table";
+export * from "./summary-list";
 export * from "./paged";
 export { createHotState, onHotDispose } from "./session";
 

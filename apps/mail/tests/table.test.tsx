@@ -7,7 +7,7 @@ import { nativeComponent as solidView } from "@foreign-views/solid";
 import { mount as react } from "@foreign-views/react/testing";
 import { mount as solid } from "@foreign-views/solid/testing";
 import Mail from "../App";
-import { MailTable, MailTableView } from "../foreign-views.generated";
+import { summaryList, SummaryListView } from "@foreign-views/appkit";
 import { initialState, reduceMail, visible, type MailEvent } from "../model";
 import { mailSnapshot, tableProps } from "../table";
 
@@ -16,25 +16,26 @@ const rows = visible(synced);
 const [first, second] = rows;
 
 test("the AppKit message data source has the same wire contract and callbacks in all three adapters", () => {
-  const ReactTable = reactView(MailTable), SolidTable = solidView(MailTable);
+  const ReactTable = reactView(summaryList), SolidTable = solidView(summaryList);
   const edits: MailEvent[] = [], selection: number[] = [];
   const props = tableProps(mailSnapshot(rows), undefined, m => selection.push(m.id), e => edits.push(e));
-  const plain = new MailTableView(props);
+  const plain = new SummaryListView(props);
   const a = appkit(plain), b = react(<ReactTable {...props} />), c = solid(() => SolidTable(props));
   try {
     expect(JSON.parse(new TextDecoder().decode(props.data))[0]).toEqual({
-      id: first.id, subject: first.subject, sender: first.name, folder: first.folder, account: first.account, date: first.date,
+      id: first.id, title: first.name, subtitle: first.subject, detail: first.folder + " - " + first.account,
+      group: first.folder, trailing: first.date,
     });
     for (const host of [a,b,c]) {
       expect(host.packets).toEqual(a.packets);
       const node = host.nodes("native")[0];
-      const send = (name: string, value = first.id, rev = props.revision) =>
+      const send = (name: string, value: unknown = first.id, rev = props.revision) =>
         host.send(node, "native", JSON.stringify({ name, value }), rev);
       send("onSelect");
       send("onSelect", -1);
       send("onSelect", first.id, 2);
       send("onSelect", 999999);
-      for (const name of ["onToggleFlag", "onToggleRead", "onArchive", "onTrash", "onInbox"]) send(name);
+      for (const action of ["flag", "read", "Archive", "Trash", "Inbox", "unknown"]) send("onAction", { id: first.id, action });
       expect(host.errors).toEqual([]);
     }
     expect(selection).toEqual([first.id,first.id,first.id]);
@@ -64,9 +65,10 @@ test("a mark, reader selection or an equivalent search keeps the same message da
 
 test("switching Mail lists retains search, message and undo, dropping obsolete native actions", () => {
   const app = react(<Mail />);
-  const table = () => app.nodes("native").find(n => n.props.nativeType === MailTable.name)!;
+  const table = () => app.nodes("native").find(n => n.props.nativeType === summaryList.name)!;
   const send = (name: string, id: number, revision = table().input.revision as number) =>
-    app.send(table(), "native", JSON.stringify({ name, value: id }), revision);
+    app.send(table(), "native", JSON.stringify(name === "onSelect" ? { name, value: id }
+      : { name: "onAction", value: { id, action: name } }), revision);
   try {
     app.send("Finish downloading messages", "press");
     app.send(second.subject, "press");
@@ -83,10 +85,10 @@ test("switching Mail lists retains search, message and undo, dropping obsolete n
     expect(app.labels()).toContain(first.body);
     expect(t.props.nativeData).toBe(data);
     expect(changes(app.packets.at(-1)!).find(op => op.id === t.id)?.keys).toEqual(["nativeConfig"]);
-    send("onToggleFlag", first.id);
+    send("flag", first.id);
     expect(app.labels()).toContain("Flagged");
     expect(t.props.nativeData).toBe(data);
-    send("onArchive", first.id);
+    send("Archive", first.id);
     expect(app.labels()).toContain("Moved to Archive");
     app.send("Undo", "press");
     expect(app.labels()).toContain(first.body);
@@ -101,7 +103,7 @@ test("switching Mail lists retains search, message and undo, dropping obsolete n
     app.send("Search", "text", "miller");
     expect(table()).toBe(t);
     expect(t.input.revision).toBeGreaterThan(rev);
-    send("onTrash", second.id, rev);
+    send("Trash", second.id, rev);
     expect(table()).toBe(t);
     expect(app.labels()).not.toContain("Moved to Trash");
     send("onSelect", second.id);
@@ -111,7 +113,7 @@ test("switching Mail lists retains search, message and undo, dropping obsolete n
     expect(app.labels()).toContain(second.body);
     expect(app.nodes("list")).toHaveLength(1);
     expect(() => t.command("focus")).toThrow("mounted");
-    app.send(t, "native", JSON.stringify({ name: "onArchive", value: second.id }));
+    app.send(t, "native", JSON.stringify({ name: "onAction", value: { action: "Archive", id: second.id } }));
     expect(app.labels()).toContain(second.body);
     expect(app.errors).toEqual([]);
   } finally { app.unmount(); }

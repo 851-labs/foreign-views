@@ -1,6 +1,6 @@
 # Does the parent slow down Mail’s AppKit table?
 
-[Mail](mail-table.md) uses a SwiftUI shell. A developer starting from scratch can also put the same [table](../apps/mail/native/MailTable.swift) directly in an AppKit stack. This experiment measures the cost of that choice. Both versions use one TypeScript worker, the same 145 synthetic messages, the same reusable AppKit cells and a native status label. The only change in the [window builder](../benchmarks/mail/window.ts) is the parent.
+These measurements used the original [Mail](mail-table.md) SwiftUI shell and its app-local module. The reusable version now ships in the SDK. A developer starting from scratch can also put the same [table](../native/Sources/ForeignViewsNative/SummaryList.swift) directly in an AppKit stack. This experiment measures the cost of that choice. Both versions use one TypeScript worker, the same 145 synthetic messages, the same reusable AppKit cells and a native status label. The only change in the [window builder](../benchmarks/mail/window.ts) is the parent.
 
 ## How to reproduce it
 
@@ -65,6 +65,6 @@ The observer then requests 120 adjacent positions on display-link ticks. It comp
 - Verify that scrolling produces no worker commits. Each accepted key updates the table and status in a single commit.
 - Select with the accessibility API, activate a cell, flag it through its menu, narrow the results, invoke a stale menu, restore the results and reverse the sort order. Verify the selected message is visible.
 
-This test exposed a full viewport of empty space after the last record when the populated table attached to an AppKit stack. [MailListView](../apps/mail/native/MailTable.swift) now remeasures its rows when the clip height changes. The [SDK table test](../native/Tests/ForeignViewsNativeTests/AppKitTests.swift) also checks the lower edge after resizing.
+This test exposed a full viewport of empty space after the last record when the populated table attached to an AppKit stack. [SummaryTableView](../native/Sources/ForeignViewsNative/SummaryList.swift) now remeasures its rows when the clip height changes. The [SDK table test](../native/Tests/ForeignViewsNativeTests/AppKitTests.swift) also checks the lower edge after resizing.
 
 These measurements isolate two parents of an AppKit table. They do not compare the demo’s default SwiftUI list, full reader layout, React or Solid rendering, or a separate handwritten app. Hands-on VoiceOver and Switch Control checks remain open before changing Mail’s default.

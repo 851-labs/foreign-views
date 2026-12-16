@@ -3,12 +3,11 @@ import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { request } from "@foreign-views/core/inspect/client";
 import { initialState, visible } from "../apps/mail/model";
-import { bindings, buildModules } from "./modules";
 import { checkWindow } from "./window-check";
 
 const [first] = visible(initialState());
-const library = await buildModules(resolve("apps/mail"), "debug");
-assert(library);
+const files = Array.from(new Bun.Glob("**/*").scanSync("apps/mail"));
+assert(!files.some(path => /\.swift$|^foreign-views\.(generated\.ts|json)$/.test(path)), "Mail must use the stock SDK");
 const capture = process.env.FOREIGN_VIEWS_SNAPSHOT;
 const env = {
   FOREIGN_VIEWS_MAIL_TABLE: "0", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1",
@@ -74,18 +73,15 @@ await checkWindow([process.execPath, "tools/dev.ts", "mail", "--inspect"], { env
   console.log("Mail · selection, commands, flag, search, empty results, 468 messages and return to SwiftUI");
 });
 
-// Compile the same module into a tiny window with each adapter. This checks
-// generated source, registration, sizing, command decoding and teardown.
+// Verify the stock SDK list, command decoding and teardown in all adapters.
 const dir = await mkdtemp(resolve(".build/mail-window-"));
 try {
-  await writeFile(join(dir, "foreign-views.json"), JSON.stringify({ modules: ["../../apps/mail/native"] }));
-  await bindings(dir, false);
   const setup = [
-    'import { MailTable, MailTableView, requiredViews } from "./foreign-views.generated";',
+    'import { summaryList, SummaryListView } from "@foreign-views/appkit";',
     'import { mailSnapshot, tableProps } from "../../apps/mail/table";',
     'import { initialState, reduceMail, visible } from "../../apps/mail/model";',
     'import type { NativeHandle } from "@foreign-views/core";',
-    'export const windowOptions = { title: "Messages", width: 400, height: 470, requires: requiredViews };',
+    'export const windowOptions = { title: "Messages", width: 400, height: 470, requires: [summaryList] };',
     'const data = mailSnapshot(visible(reduceMail(initialState(), { type: "finishSync" })));',
     'const props = tableProps(data, 1, () => {}, () => {});',
   ];
@@ -95,15 +91,15 @@ try {
     const code = name === "appkit" ? [
       'import { column, NSButton } from "@foreign-views/appkit";',
       'export default function Demo() {',
-      '  const table = new MailTableView(props);',
+      '  const table = new SummaryListView(props);',
       '  return column([new NSButton({ title: "Reveal", onPress: () => table.command("reveal", 1) }), table]);',
       '}',
     ] : [
       'import { Button, nativeComponent, VStack } from "@foreign-views/' + name + '";',
       solid ? '' : 'import { useRef } from "react";',
-      'const Rows = nativeComponent(MailTable);',
+      'const Rows = nativeComponent(summaryList);',
       'export default function Demo() {',
-      solid ? '  let table!: NativeHandle<typeof MailTable>;' : '  const table = useRef<NativeHandle<typeof MailTable>>(null);',
+      solid ? '  let table!: NativeHandle<typeof summaryList>;' : '  const table = useRef<NativeHandle<typeof summaryList>>(null);',
       '  return <VStack fill grow>',
       '    <Button label="Reveal" onPress={() => ' + (solid ? 'table' : 'table.current!') + '.command("reveal", 1)} />',
       '    <Rows ref={table} {...props} />',

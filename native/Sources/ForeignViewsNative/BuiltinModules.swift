@@ -24,6 +24,9 @@ enum SlotGroup: NativeSwiftComponent {
         try registry.register("appkit.search@2", SearchControl.self)
         try registry.register("appkit.editor@2", EditorControl.self)
         try registry.register("appkit.table@2", TableControl.self)
+        #if !FV_OMIT_SUMMARY_LIST
+        try registry.register("appkit.summary-list@1", SummaryList.self)
+        #endif
         try registry.register("appkit.paged-table@1", PagedTableControl.self)
     }
 }

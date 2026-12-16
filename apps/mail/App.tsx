@@ -4,7 +4,7 @@ import {
   VStack, ZStack, useHotState, type WindowOptions,
 } from "@foreign-views/react";
 import type { NativeHandle } from "@foreign-views/core";
-import { MailTable, requiredViews } from "./foreign-views.generated";
+import { summaryList } from "@foreign-views/appkit";
 import { Sidebar, MessageList } from "./Mailboxes";
 import { colors, Toolbar, type StartDraft } from "./controls";
 import {
@@ -14,7 +14,7 @@ import {
 
 export const windowOptions = {
   title: "Mail", width: 1512, height: 949, minWidth: 1160, minHeight: 540,
-  appearance: "dark", background: colors.content, trafficLights: "inset", requires: requiredViews,
+  appearance: "dark", background: colors.content, trafficLights: "inset", requires: [summaryList],
 } satisfies WindowOptions;
 
 function Reader({ message: m, dispatch }: { message: Message; dispatch: Dispatch<MailEvent> }) {
@@ -105,7 +105,7 @@ export default function Mail() {
   // Preserve both the local mailbox and the active editor. A draft can
   // refer to a message created since the development session started.
   const [state, setState] = useHotState("mail.box", initialState);
-  const table = useRef<NativeHandle<typeof MailTable>>(null);
+  const table = useRef<NativeHandle<typeof summaryList>>(null);
   const [native, setNative] = useHotState("mail.table", () => globalThis.process?.env?.FOREIGN_VIEWS_MAIL_TABLE === "1");
   const [sidebar, showSidebar] = useHotState("mail.sidebar", true);
   const [draft, editDraft] = useHotState<Draft | undefined>("mail.draft", undefined);

@@ -1,6 +1,6 @@
 import { Fragment, useLayoutEffect, useRef, useState, type Dispatch, type RefObject } from "react";
 import type { NativeHandle } from "@foreign-views/core";
-import { MailTable } from "./foreign-views.generated";
+import { summaryList } from "@foreign-views/appkit";
 import { mailSnapshot, rowEdit, tableProps, type MailSnapshot } from "./table";
 import { nativeComponent, Action, Button, Divider, HStack, List, Menu, ScrollView, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 import {
@@ -140,9 +140,9 @@ function MessageRow({ message: m, selected, onPress, last, dispatch }: {
   </VStack>;
 }
 
-const NativeMessages = nativeComponent(MailTable);
+const NativeMessages = nativeComponent(summaryList);
 interface Messages {
-  table: RefObject<NativeHandle<typeof MailTable> | null>;
+  table: RefObject<NativeHandle<typeof summaryList> | null>;
   rows: Message[];
   selection?: number;
   select: (m: Message) => void;

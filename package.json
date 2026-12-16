@@ -56,7 +56,7 @@
     "check:projects": "bun tools/verify-projects.ts",
     "check:swiftui-projects": "bun tools/verify-projects.ts --swiftui",
     "check:folio": "bun tools/verify-folio.ts",
-    "check:mail": "bun tools/verify-mail.ts",
+    "check:mail": "swift build --package-path native && bun tools/verify-mail.ts",
     "check:pickers": "swift build --package-path native && bun tools/verify-pickers.ts",
     "check:controls": "swift build --package-path native && bun tools/verify-controls.ts",
     "check:initializers": "swift build --package-path native && bun tools/verify-initializers.ts",

@@ -51,7 +51,7 @@ Use the existing single-window Bun process model. Support public, compiled nativ
 2. **FV-26** puts the extension boundary under load. Keep Mail’s default SwiftUI list and add an opt-in native implementation as an app module. Use one native data source for scrolling and keyboard input. Return stable message keys to the existing search and reading interface. Keep all data local and synthetic.
 3. **FV-27** runs the component with both AppKit and SwiftUI parents, checks the visible cells and selected message and records latency, memory and idle activity. Document where each timer stops. Keep physical display and assistive-device claims separate from programmatic checks.
 
-The [app module](mail-table.md) now works under both parents. Its [live comparison](mail-performance.md) found a layout failure during first attachment and confirmed the fix in 12 submission trials and 12 frame trials. All 720 expected keyboard highlights appeared. The parent choice had no resolved effect on visible highlighting in this fixture. The default Mail list remains unchanged pending hands-on assistive technology checks.
+The original app module graduated into the [SDK summary list](mail-table.md). It works under both parents. Its [live comparison](mail-performance.md) found a layout failure during first attachment and confirmed the fix in 12 submission trials and 12 frame trials. All 720 expected keyboard highlights appeared. The parent choice had no resolved effect on visible highlighting in this fixture. The default Mail list remains unchanged pending hands-on assistive technology checks.
 
 ## From a demo to an independent app
 

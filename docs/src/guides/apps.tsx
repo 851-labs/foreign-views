@@ -67,10 +67,10 @@ bun run check:folio`}</Snippet>
       <p>Click <strong>Downloading Messages</strong>, open a message, then choose <strong>… → Use AppKit List</strong> at the top of the middle column. The reader stays open. Search for <code>miller</code> and press Return to transfer focus to the results. Use the arrow keys or right-click a row. Switch back with the same menu.</p>
       <Screenshot name="AppKit list" file="mail-appkit-window.jpg" width={1800} height={1129}
         alt="A message selected in the AppKit table next to Mail’s SwiftUI reader" />
-      <p>The Swift module owns row reuse, keyboard selection and the context menu. React owns the messages. Selecting a row updates a small configuration record. Scrolling stays in AppKit.</p>
+      <p>The SDK’s AppKit summary list owns row reuse and keyboard selection. React supplies the messages and menu actions. Selecting a row updates a small configuration record. Scrolling stays in AppKit.</p>
       <Snippet>{`FOREIGN_VIEWS_MAIL_TABLE=1 bun run dev mail
 bun run check:mail`}</Snippet>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-table.md">AppKit module walkthrough</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <GuideLink id="menus">Native menus</GuideLink> · <GuideLink id="inputs">Text fields</GuideLink></p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-table.md">Summary list walkthrough</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">Mail view</a> · <GuideLink id="menus">Native menus</GuideLink> · <GuideLink id="inputs">Text fields</GuideLink></p>
 
       <h2 id="siri">Siri</h2>
       <p>Search conversation history and explore a local assistant mockup. Replies, attachments, routes, and calendar cards use built-in samples. The demo has no access to the microphone, your calendar, or location data.</p>

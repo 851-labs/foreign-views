@@ -1,6 +1,6 @@
-# A message list owned by the app
+# A native summary list from TypeScript
 
-Mail can swap just its middle column between a SwiftUI list and an AppKit table. The sidebar, search, reader, drafts and undo history all belong to the same React app. The table is a local Swift module. Its registration, data source, cells and commands live in [the Mail directory](../apps/mail). The SDK has no Mail-specific view kind.
+Mail can swap just its middle column between a SwiftUI list and an AppKit table. The [React app](../apps/mail) supplies the data, context actions and selection for both. The SDK ships a reusable two-line summary list backed by NSTableView. A project can import it directly, with no Swift files, module manifest or generated bindings.
 
 ![Mail with the AppKit list, its first message highlighted and the SwiftUI reader beside it](media/mail-appkit-window.jpg)
 
@@ -17,15 +17,36 @@ Run `bun run dev mail` from the repository root. To open directly in AppKit mode
 
 This is a local demo. It uses synthetic accounts and never opens a system mailbox. The original SwiftUI list remains the default while hands-on VoiceOver and Switch Control testing is pending.
 
+## Use the list in another app
+
+Declare the native component once, outside the render function. Use the same adapter from `@foreign-views/solid` for Solid or construct `new SummaryListView(props)` from `@foreign-views/appkit` in plain TypeScript.
+
+```tsx
+import { nativeComponent } from "@foreign-views/react";
+import { summaryList, packSummaryRows } from "@foreign-views/appkit";
+
+const Issues = nativeComponent(summaryList);
+const data = packSummaryRows([{ id: 1, title: "Layout", subtitle: "Update the preview", trailing: "Today" }]);
+
+export default function Board() {
+  return <Issues data={data} revision={1} layout={{ fill: true, grow: true }}
+    actions={[{ id: "pin", label: "Pin", icon: "pin" }]}
+    onSelect={id => console.log("Selected", id)}
+    onAction={({ id, action }) => console.log(action, id)} />;
+}
+```
+
+Use distinct positive integer IDs. Keep a revision and its buffer together until the rows change. Pass `marks={packSummaryMarks([{ id: 1, unread: true, flag: 0xff9500 }])}` to change indicators without replacing the buffer. Menu items accept `ifUnread`, `ifFlagged`, `exceptGroup` and `separatorBefore`. The host checks the original command against the current row when the menu closes.
+
 ## Where the work happens
 
 | Part | Responsibility |
 | --- | --- |
 | [React tree](../apps/mail/Mailboxes.tsx) | The View Options menu, the current result set and a typed ref to the mounted table. A changed query does not itself replace the native control. |
 | [TypeScript data source](../apps/mail/table.ts) | Project each visible message to ID, sender, date, subject, folder and account. Retain the previous buffer when those fields are unchanged. Share edit operations across both lists. |
-| [Manifest](../apps/mail/native/module.json) | Declare the binary input, state, two commands and six events. Run `bun run modules mail` to refresh the [generated interface](../apps/mail/foreign-views.generated.ts) after editing it. |
-| [AppKit table](../apps/mail/native/MailTable.swift) | Validate IDs and revisions before changing the view. Supply rows to NSTableView on the main actor, handle keyboard input, and return versioned IDs to the worker. |
-| [Reusable cell](../apps/mail/native/MessageCell.swift) | Draw the two lines, timestamp, flag and unread indicator. Refresh accessibility text and activation when a cell gets a different message. |
+| [SDK declaration](../packages/appkit/src/summary-list.ts) | Type the rows, marks and menu actions. Expose focus and reveal commands, selection and a versioned row action. |
+| [AppKit table](../native/Sources/ForeignViewsNative/SummaryList.swift) | Validate IDs and revisions before changing the view. Supply rows to NSTableView on the main actor, handle keyboard input, and return versioned IDs to the worker. |
+| [Reusable cell](../native/Sources/ForeignViewsNative/SummaryCell.swift) | Draw the two lines, timestamp, flag and unread indicator. Refresh accessibility text and activation when a cell gets a different message. |
 
 The initial buffer contains a UTF-8 JSON array of presentation records. It has no message bodies. A selection changes a small configuration record. Unread and flagged messages use a separate sparse array in that configuration. The native table updates the affected visible cells in place. Scrolling needs no worker callbacks.
 
@@ -34,7 +55,7 @@ A new membership, sort order or changed line creates a fresh data buffer and inc
 ## Verify the integration
 
 - `bun test ./apps/mail` exercises the reducer, editor, both lists, revision guards, detached refs and identical mount packets in all three adapters.
-- `bun run check:mail` mounts the full demo offscreen, changes lists with a message selected, invokes both commands and exercises searches, flags and sorting. It also compiles three small windows using the same Swift module and checks their shutdown. The smoke test invokes app controls through the local Inspector.
-- `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:mail` opens six pairs of release windows. The [benchmark](../benchmarks/mail/run.ts) links this same module and a sibling [measurement view](../benchmarks/mail/native/Probe.swift). It checks partial rows, native keys, the worker round trip and accessibility actions under both hosting modes.
+- `bun run check:mail` mounts the full demo offscreen, changes lists with a message selected, invokes both commands and exercises searches, flags and sorting. It also compiles three small windows using the built-in summary list and checks their shutdown. The smoke test invokes app controls through the local Inspector.
+- `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:mail` opens six pairs of release windows. The [benchmark](../benchmarks/mail/run.ts) uses this SDK list and a separate [measurement view](../benchmarks/mail/native/Probe.swift). It checks partial rows, native keys, the worker round trip and accessibility actions under both hosting modes.
 - `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:mail:frames` measures the first message and subsequent highlights from samples of the test window. See [the results and timing boundaries](mail-performance.md).
 - Start with the [module guide](modules.md#appkit-lifecycle) to build a different control. A single [versioned event](modules.md#tie-an-event-to-a-snapshot) can carry the key, while a [command](modules.md#native-commands) can request a reveal or focus change.
