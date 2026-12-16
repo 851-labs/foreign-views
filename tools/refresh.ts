@@ -7,7 +7,7 @@ import { dirname, relative, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { watch } from "node:fs";
 import type { ComponentType } from "react";
-import type { WindowOptions } from "../sdk/components";
+import type { WindowOptions } from "@glasswave/core";
 
 Refresh.injectIntoGlobalHook(globalThis);
 
@@ -18,7 +18,7 @@ export async function compile(entry: string) {
   const result = await Bun.build({
     entrypoints: [resolve(entry)],
     target: "node", format: "cjs",
-    external: ["react", "react/*", "glasswave", "scheduler"],
+    external: ["react", "react/*", "glasswave", "@glasswave/react", "@glasswave/core", "@glasswave/core/*", "scheduler"],
     loader: { ".metal": "text", ".html": "text" },
     plugins: [{
       name: "glasswave-fast-refresh",

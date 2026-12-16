@@ -10,7 +10,7 @@ const entry = dir + "/App.tsx";
 const child = dir + "/Readout.tsx";
 const component = (label: string) => `
 import { useState, useEffect } from "react";
-import { Text } from "glasswave";
+import { Text } from "@glasswave/react";
 export function Readout() {
   const [count, setCount] = useState(0);
   useEffect(() => { if (count === 0) setCount(42); }, []);
@@ -76,7 +76,7 @@ try {
   await Bun.write(html, page("alpha"));
   await Bun.write(child, `
     import { useState } from "react";
-    import { MetalView, WebView, HStack } from "glasswave";
+    import { MetalView, WebView, HStack } from "@glasswave/react";
     import shader from "./test.metal" with { type: "text" };
     import html from "./test.html" with { type: "text" };
     export function Readout() {

@@ -1,0 +1,63 @@
+import {
+  Instance, kindsByName, type ComponentProps, type Props,
+} from "@glasswave/core";
+import type { Component, JSX, Ref } from "solid-js";
+import { $PROXY, children, createRenderEffect, useContext } from "../client";
+import { bindChildren, Native } from "./renderer";
+
+type Views = ComponentProps<JSX.Element>;
+
+function component<Name extends keyof Views>(name: Name): Component<Views[Name] & { ref?: Ref<Instance> }> {
+  const kind = kindsByName[name];
+  return function NativeView(props) {
+    const host = useContext(Native);
+    if (!host) throw Error(name + " must be created inside a Glasswave Solid root");
+    const source = props as Props;
+    const readChildren = () => source.children as JSX.Element;
+    const label = kind === "text" || kind === "button" ? children(readChildren) : undefined;
+    let node!: Instance;
+    createRenderEffect(() => {
+      // Read all getters together. This lets dependent values like slider
+      // bounds and value validate as one update. Keep event closures in JS.
+      const input: Props = {};
+      for (const key of Object.keys(source)) {
+        if (key !== "children" && key !== "ref") input[key] = source[key];
+      }
+      if (label) input.children = label();
+      if (node) {
+        node.update(input);
+        host.invalidate();
+      } else {
+        node = new Instance(host.tree, kind, input);
+      }
+    });
+    if (!node) return null; // Solid routed an initial prop error to a boundary.
+    // A dynamic JSX spread can acquire a children prop after mount.
+    if (!label && ("children" in source || $PROXY in source)) bindChildren(host, node, readChildren);
+    if (typeof props.ref === "function") props.ref(node);
+    // Solid's JSX.Element type includes DOM nodes. At this boundary the
+    // concrete host value is a native instance instead.
+    return node as unknown as JSX.Element;
+  };
+}
+
+export const VStack = component("VStack");
+export const HStack = component("HStack");
+export const ZStack = component("ZStack");
+export const FixedRows = component("FixedRows");
+export const ScrollView = component("ScrollView");
+export const Action = component("Action");
+export const Spacer = component("Spacer");
+export const Divider = component("Divider");
+export const Text = component("Text");
+export const Symbol = component("Symbol");
+export const Button = component("Button");
+export const TextField = component("TextField");
+export const Toggle = component("Toggle");
+export const Slider = component("Slider");
+export const MeshGradient = component("MeshGradient");
+export const LinearGradient = component("LinearGradient");
+export const MetalView = component("MetalView");
+export const WebView = component("WebView");
+export const Image = component("Image");
+export const Menu = component("Menu");

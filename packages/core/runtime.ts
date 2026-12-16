@@ -1,0 +1,86 @@
+import type { WindowOptions } from "./components";
+import type { HostTree, Input, Submit } from "./tree";
+import type { startInspector } from "./inspect";
+import { runHost, startScheduler } from "./scheduler";
+
+export interface RendererRoot<View> {
+  tree: HostTree;
+  render(view: View): void;
+  dispatch(events: Input[]): void;
+  unmount(): void;
+}
+
+const metrics = { commits: 0, bytes: 0, commands: 0, nodes: 0, encodeMs: 0, nativeMs: 0 };
+export function bridgeStats() { return { ...metrics }; }
+
+/**
+ * Call once at the entry point. AppKit owns the main thread, and a Bun
+ * worker runs this entry again and invokes main. Keep side effects inside it.
+ */
+export function launch(main: () => unknown) {
+  if (Bun.isMainThread) {
+    const { openLibrary } = require("./native") as typeof import("./native");
+    runHost(openLibrary().symbols);
+  } else {
+    return main();
+  }
+}
+
+export function openRuntime<View>(
+  options: WindowOptions,
+  createRoot: (submit: Submit, report: (error: unknown) => void) => RendererRoot<View>,
+  renderer: string,
+) {
+  const { openNative } = require("./native") as typeof import("./native");
+  const native = openNative(options);
+  let inspector: ReturnType<typeof startInspector>;
+  let stopped = false;
+  const report = (error: unknown) => {
+    const message = error instanceof Error ? error.stack ?? error.message : String(error);
+    if (message) {
+      inspector?.error();
+      console.error(message);
+    }
+    native.report(message);
+  };
+  const root = createRoot(native.submit, report);
+  if (process.env.NODE_ENV !== "production" && process.env.GLASSWAVE_INSPECT === "1" &&
+      !import.meta.dir.startsWith("/$bunfs/")) {
+    const service = require("./inspect") as typeof import("./inspect");
+    inspector = service.startInspector({ tree: root.tree, dispatch: root.dispatch, renderer, title: options.title });
+  }
+  root.tree.onCommit = (s, packet) => {
+    metrics.commits++;
+    metrics.nodes = s.nodes;
+    metrics.commands += s.commands;
+    metrics.bytes += s.bytes;
+    metrics.encodeMs += s.encodeMs;
+    metrics.nativeMs += s.nativeMs;
+    inspector?.commit(s, packet);
+    if (process.env.GLASSWAVE_TRACE) console.log("commit", JSON.stringify(s));
+  };
+  const stop = startScheduler(native, () => {
+    const start = inspector ? performance.now() : 0;
+    const events = native.events();
+    try {
+      if (events) root.dispatch(events);
+    } finally {
+      if (inspector) {
+        const elapsed = performance.now() - start;
+        if (events) inspector.events(events, elapsed);
+        inspector.frame(elapsed);
+      }
+    }
+  }, close, report);
+
+  function close() {
+    if (stopped) return;
+    stopped = true;
+    stop();
+    inspector?.close();
+    try { root.unmount(); }
+    finally { native.close(); }
+    process.exit(0);
+  }
+  return { render: root.render, close, report };
+}

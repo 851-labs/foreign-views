@@ -1,0 +1,211 @@
+import { parseArgs } from "node:util";
+import {
+  listInspectors, request, type Info, type Bridge, type Dashboard, type Sample,
+  type EventLog, type Row, type Detail,
+} from "@glasswave/core/inspect/client";
+
+const help = `Glasswave inspector  •  local development windows
+
+  GLASSWAVE_INSPECT=1 bun run dev
+  bun run inspect <command> [--pid PID] [--json]
+
+  list                          Discover running inspectors
+  watch                         Live dashboard (one sample in pipes or JSON)
+  tree [--kind K] [--search S]  Mounted elements in display order
+  node ID                       Properties and supported actions
+  bridge                        Commit timings and changes by element ID
+  frames                        JS event pump timings and reported Metal FPS
+  events                        Input history and dispatch timings
+
+With GLASSWAVE_INSPECT_ACTIONS=1 on the app
+  press ID                      Activate a button or action
+  text ID VALUE                 Edit a field, using demo data only
+  submit ID                     Send Return to a field
+  toggle ID on|off              Set a switch
+  slider ID NUMBER              Set a slider within its range
+
+--limit N sets the page size or history length (1–250).
+--offset N skips matching tree rows. Use -- before negative values.
+Set GLASSWAVE_INSPECT_LABELS=1 on the app to show control labels.
+`;
+
+const ms = (n: number) => n.toFixed(2) + " ms";
+const clock = (n: number) => (n / 1000).toFixed(2).padStart(8) + "s";
+const last = <T>(items: T[], count: number) => items.slice(-count).reverse();
+
+function identity(info: Info) {
+  const name = info.title ? "  " + JSON.stringify(info.title) : "";
+  return `${info.pid}  ${info.renderer}${name}  ·  ${info.nodes} nodes  ·  ${info.commits} commits  ·  ` +
+    `${info.errors} errors  ·  ${info.actions ? "actions enabled" : "read only"}  ·  labels ${info.labels ? "on" : "off"}`;
+}
+
+function element(node: Row) {
+  const status = [node.disabled && "disabled", node.hidden && "hidden", ...node.actions].filter(Boolean);
+  return `#${node.id} ${node.kind}` + (node.label ? `  ${JSON.stringify(node.label)}` : "") +
+    (status.length ? "  ·  " + status.join(" ") : "");
+}
+
+function detail(node: Detail) {
+  return [
+    element(node),
+    `Parent ${node.parent === null ? "—" : "#" + node.parent}  ·  ${node.children} children`,
+    ...Object.entries(node.props).map(([k,v]) => "  " + k.padEnd(14) + v),
+  ].join("\n");
+}
+
+function commits(b: Bridge, count = b.recent.length) {
+  const rows = last(b.recent, count).map(c => {
+    const changes = c.changes.map(x => `${x.op} #${x.id}` + (x.keys.length ? "." + x.keys.join(",") : ""));
+    if (c.commands > changes.length) changes.push(`+${c.commands - changes.length} more`);
+    return `${clock(c.atMs)}  #${c.seq}  ${c.bytes} B  ${ms(c.encodeMs + c.nativeMs)}  ${changes.join("  ")}`;
+  });
+  return [
+    `${b.bytes} B  ·  ${b.commands} commands  ·  ${b.properties} props  ·  ${ms(b.encodeMs)} encode  ·  ${ms(b.nativeMs)} native`,
+    ...rows,
+  ].join("\n");
+}
+
+function frames(f: Sample) {
+  const metal = f.fps === undefined ? "no Metal sample" : `Metal #${f.metalId}  ${f.fps.toFixed(1)} FPS`;
+  const scale = Math.max(1, f.maxMs);
+  const bars = f.recent.slice(-60).map(n => "▁▂▃▄▅▆▇█"[Math.min(7, Math.floor(8 * n / scale))]).join("");
+  return [
+    `${f.pumps} pumps  ·  ${ms(f.pumpMs)} mean  ·  ${ms(f.p95Ms)} p95  ·  ${ms(f.maxMs)} max`,
+    `${metal}  ${bars}`,
+  ].join("\n");
+}
+
+function inputs(log: EventLog, count = log.recent.length) {
+  return [
+    `${log.count} events  ·  ${ms(log.dispatchMs)} total dispatch`,
+    ...last(log.recent, count).map(e =>
+      `${clock(e.atMs)}  #${e.id} ${e.event}  ·  ${e.source}  ·  ${ms(e.batchMs)} batch`),
+  ].join("\n");
+}
+
+function dashboard(d: Dashboard, live: boolean) {
+  const count = live ? Math.max(1, Math.floor((process.stdout.rows - 13) / 2)) : 5;
+  const title = (name: string) => live ? `\x1b[1;36m${name}\x1b[0m` : name;
+  const lines = [
+    title("GLASSWAVE") + "   " + identity(d.info),
+    "", title("JS event pump"), frames(d.frames),
+    "", title("Bridge"), commits(d.bridge, count),
+    "", title("Input"), inputs(d.events, count),
+  ];
+  if (!live) return lines.join("\n");
+  // Keep long commit summaries from scrolling the terminal between redraws.
+  return lines.join("\n").split("\n").map(line => line.slice(0, process.stdout.columns - 1)).join("\n");
+}
+
+async function watch(pid: number, limit: number, json: boolean) {
+  const read = () => request(pid, { cmd: "watch", limit });
+  if (json || !process.stdin.isTTY || !process.stdout.isTTY) {
+    const result = await read();
+    console.log(json ? JSON.stringify(result) : dashboard(result, false));
+    return;
+  }
+  let paused = false, done = false;
+  const key = (data: Buffer) => {
+    if (["q", "\x03", "\x04"].includes(data.toString())) done = true;
+    if (data.toString() === " ") paused = !paused;
+  };
+  process.stdin.setRawMode(true);
+  process.stdin.on("data", key);
+  process.stdout.write("\x1b[?1049h\x1b[?25l");
+  try {
+    let result = await read();
+    while (!done) {
+      const footer = paused ? "Paused    Space resume    q exit" : "Live    Space pause    q exit";
+      process.stdout.write("\x1b[H\x1b[2J" + dashboard(result, true) + "\n\n" + footer);
+      await Bun.sleep(500);
+      if (!paused && !done) result = await read();
+    }
+  } finally {
+    process.stdin.off("data", key);
+    process.stdin.setRawMode(false);
+    process.stdin.pause();
+    process.stdout.write("\x1b[?25h\x1b[?1049l");
+  }
+}
+
+function integer(value: string | undefined, name: string, min = 0, max = 0xffffffff) {
+  if (!value || !/^\d+$/.test(value) || +value < min || +value > max) throw Error("Invalid " + name);
+  return +value;
+}
+
+async function main() {
+  const { positionals, values } = parseArgs({
+    args: process.argv.slice(2), allowPositionals: true,
+    options: {
+      help: { type: "boolean", short: "h" }, json: { type: "boolean" },
+      pid: { type: "string" }, limit: { type: "string" },
+      offset: { type: "string" }, kind: { type: "string" }, search: { type: "string" },
+    },
+  });
+  const [cmd, idArg, value] = positionals;
+  const json = !!values.json;
+  if (values.help || !cmd || cmd === "help") return console.log(help);
+  const show = (data: unknown, format: () => string) => console.log(json ? JSON.stringify(data) : format());
+  const needsID = ["node", "press", "submit", "text", "slider", "toggle"].includes(cmd);
+  const needsValue = ["text", "slider", "toggle"].includes(cmd);
+  if (!needsID && !["list", "watch", "tree", "bridge", "frames", "events"].includes(cmd))
+    throw Error("Unknown command. Run bun run inspect --help");
+  if (positionals.length !== 1 + +needsID + +needsValue) throw Error("Expected " + cmd +
+    (needsID ? " ID" : "") + (needsValue ? " VALUE" : ""));
+  if (cmd !== "tree" && (values.search !== undefined || values.kind !== undefined || values.offset !== undefined))
+    throw Error("--search, --kind and --offset only apply to tree");
+  const id = needsID ? integer(idArg, "element ID") : 0;
+  const limit = values.limit === undefined ? undefined : integer(values.limit, "limit (1–250)", 1, 250);
+  const offset = integer(values.offset ?? "0", "offset");
+  let pid = values.pid === undefined ? undefined : integer(values.pid, "PID", 1);
+  if (pid === undefined || cmd === "list") {
+    const apps = (await listInspectors()).filter(app => pid === undefined || pid === app.pid);
+    const summary = () => apps.map(identity).join("\n") || "No inspectors. Launch with GLASSWAVE_INSPECT=1 bun run dev";
+    if (cmd === "list") return show(apps, summary);
+    if (!apps.length) throw Error(summary());
+    if (apps.length > 1) throw Error("Choose --pid PID\n" + summary());
+    pid = apps[0].pid;
+  }
+  switch (cmd) {
+    case "watch": return watch(pid, limit ?? 60, json);
+    case "tree": {
+      const page = await request(pid, { cmd, offset, limit, kind: values.kind, search: values.search });
+      return show(page, () => [
+        ...page.nodes.map(row => "  ".repeat(Math.min(30, row.depth)) + element(row)),
+        `${page.nodes.length} of ${page.total} elements` +
+          (offset + page.nodes.length < page.total ? "  ·  next --offset " + (offset + page.nodes.length) : ""),
+      ].join("\n"));
+    }
+    case "node": {
+      const row = await request(pid, { cmd, id });
+      return show(row, () => detail(row));
+    }
+    case "bridge": {
+      const result = await request(pid, { cmd, limit });
+      return show(result, () => commits(result));
+    }
+    case "frames": {
+      const result = await request(pid, { cmd, limit });
+      return show(result, () => frames(result));
+    }
+    case "events": {
+      const result = await request(pid, { cmd, limit });
+      return show(result, () => inputs(result));
+    }
+    case "press": case "submit": case "toggle": case "slider": case "text": {
+      if (cmd === "toggle" && !["on", "off"].includes(value)) throw Error("Expected on or off");
+      if (cmd === "slider" && (!value.trim() || !Number.isFinite(+value))) throw Error("Expected a finite number");
+      const result = await request(pid, { cmd, id,
+        value: cmd === "toggle" ? value === "on" : cmd === "slider" ? +value : value });
+      return show(result, () => `Sent ${cmd} to #${id}`);
+    }
+  }
+}
+
+if (import.meta.main) {
+  try { await main(); }
+  catch (error) {
+    console.error(error instanceof Error ? error.message : "Inspector failed");
+    process.exitCode = 1;
+  }
+}

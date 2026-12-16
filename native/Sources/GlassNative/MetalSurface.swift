@@ -3,7 +3,7 @@ import MetalKit
 import QuartzCore
 
 // The host supplies a full-screen triangle and a small, stable frame ABI.
-// Shader source, application parameters and all interaction live in TSX.
+// A drag updates this frame locally, even when the animation clock is paused.
 let metalPrelude = """
 #include <metal_stdlib>
 using namespace metal;
@@ -23,18 +23,92 @@ vertex GWVertex gwVertex(uint i [[vertex_id]]) {
 
 """
 
+/// Only the view owns transient input. The shader reads it from frame buffer 0
+/// on every draw, without replacing the application's uniform or point buffers.
+struct MetalInteraction {
+    enum Phase { case down, move, up }
+    private var pointer = SIMD2<Float>(repeating: 0.5)
+    private var tracking = false
+    private var wantsDrag = false
+    private var wantsDragEnd = false
+    private var sentStart = false
+    private var orbitOffset: Int?
+    private var home = SIMD2<Float>.zero
+    private var angles = SIMD2<Float>.zero
+
+    static func normalized(_ point: CGPoint, in bounds: CGRect, flipped: Bool) -> SIMD2<Float>? {
+        guard bounds.width > 0, bounds.height > 0 else { return nil }
+        let x = (point.x - bounds.minX) / bounds.width
+        let y = (point.y - bounds.minY) / bounds.height
+        return SIMD2(Float(min(1, max(0, x))), Float(min(1, max(0, flipped ? y : 1-y))))
+    }
+
+    mutating func update(from old: Props?, to next: Props) {
+        let reset = old == nil || old?.reset != next.reset || old?.interactionReset != next.interactionReset
+        if reset {
+            pointer = .init(repeating: 0.5)
+            tracking = false
+        }
+        wantsDrag = next.wantsDrag == true
+        wantsDragEnd = next.wantsDragEnd == true
+        if !wantsDrag { sentStart = false }
+
+        guard let i = next.orbitOffset, (0...14).contains(i),
+              let values = next.uniforms, values.count >= i + 2 else {
+            orbitOffset = nil
+            return
+        }
+        // A zoom, selection or palette edit must not undo the last native drag.
+        let seed = SIMD2(values[i], values[i+1])
+        if reset || orbitOffset != i || home != seed { angles = seed }
+        home = seed
+        orbitOffset = i
+    }
+
+    mutating func track(_ phase: Phase, at point: SIMD2<Float>) -> EventID? {
+        if phase == .down {
+            tracking = true
+            sentStart = false
+        } else {
+            guard tracking else { return nil }
+            if orbitOffset != nil {
+                let delta = point - pointer
+                let tau = 2 * Float.pi
+                angles.x = (angles.x - delta.x * tau).truncatingRemainder(dividingBy: tau)
+                angles.y = min(.pi/2, max(-.pi/2, angles.y + delta.y * .pi))
+            }
+        }
+        pointer = point
+        if phase == .up {
+            tracking = false
+            return wantsDragEnd ? .dragEnd : nil
+        }
+        guard wantsDrag else { return nil }
+        defer { sentStart = true }
+        return sentStart ? .drag : .dragStart
+    }
+
+    func write(to frame: inout [Float]) {
+        frame[4] = pointer.x
+        frame[5] = pointer.y
+        if let i = orbitOffset {
+            frame[8+i] = angles.x
+            frame[9+i] = angles.y
+        }
+    }
+}
+
 @MainActor
 final class Canvas: MTKView {
-    var input: ((Float, Float, Bool) -> Void)?
+    var input: ((MetalInteraction.Phase, SIMD2<Float>) -> Void)?
     override var mouseDownCanMoveWindow: Bool { false }
-    override func mouseDown(with event: NSEvent) { track(event) }
-    override func mouseDragged(with event: NSEvent) { track(event) }
-    private func track(_ event: NSEvent) {
+    override func mouseDown(with event: NSEvent) { track(.down, event) }
+    override func mouseDragged(with event: NSEvent) { track(.move, event) }
+    override func mouseUp(with event: NSEvent) { track(.up, event) }
+    private func track(_ phase: MetalInteraction.Phase, _ event: NSEvent) {
         let p = convert(event.locationInWindow, from: nil)
-        guard bounds.width > 0, bounds.height > 0 else { return }
-        let x = Float(p.x / bounds.width)
-        let y = Float(p.y / bounds.height)
-        input?(min(1,max(0,x)), min(1,max(0,isFlipped ? y : 1-y)), event.type == .leftMouseDown)
+        guard let point = MetalInteraction.normalized(p, in: bounds, flipped: isFlipped) else { return }
+        input?(phase, point)
     }
 }
 
@@ -48,6 +122,7 @@ struct MetalSurface: NSViewRepresentable {
         private var program: MetalProgram?
         private var queue: MTLCommandQueue?
         private var inputs = MetalInputs()
+        private var interaction = MetalInteraction()
         private var frame = [Float](repeating: 0, count: 24)
         private var wantsCapture = false
         private var lastTime = CACurrentMediaTime()
@@ -66,8 +141,12 @@ struct MetalSurface: NSViewRepresentable {
             if !initialized {
                 initialized = true
                 queue = device.makeCommandQueue()
-                frame[4] = 0.5
-                frame[5] = 0.5
+                view.input = { [weak self, weak view] phase, point in
+                    guard let self else { return }
+                    let event = self.interaction.track(phase, at: point)
+                    if view?.isPaused == true { view?.needsDisplay = true }
+                    if let event { self.element?.emit(event, Double(point.x), Double(point.y)) }
+                }
             }
             if old?.shader != p.shader {
                 do {
@@ -89,9 +168,10 @@ struct MetalSurface: NSViewRepresentable {
                 element.emit(.error, text: String(describing: error))
                 return
             }
+            interaction.update(from: old, to: p)
             if old?.reset != p.reset { frame[2] = 0; frame[6] = 0 }
             if old != nil, old?.capture != p.capture, (p.capture ?? 0) > 0 { wantsCapture = true }
-            if old?.paused != p.paused {
+            if old == nil || old?.paused != p.paused || old?.reset != p.reset || old?.indicator != p.indicator {
                 lastTime = CACurrentMediaTime(); sampleStart = lastTime; draws = 0
                 if p.paused == true, p.indicator == true { element.emit(.stats, 0, Double(frame[2])) }
             }
@@ -100,15 +180,11 @@ struct MetalSurface: NSViewRepresentable {
             view.isPaused = p.paused == true
             view.enableSetNeedsDisplay = view.isPaused
             if view.isPaused { view.needsDisplay = true }
-            view.input = { [weak self, weak view] x, y, start in
-                guard let self else { return }
-                self.frame[4] = x; self.frame[5] = y
-                self.element?.emit(start ? .dragStart : .drag, Double(x), Double(y))
-                if view?.isPaused == true { view?.needsDisplay = true }
-            }
         }
 
-        func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {}
+        func mtkView(_ view: MTKView, drawableSizeWillChange size: CGSize) {
+            if view.isPaused { view.needsDisplay = true }
+        }
         func draw(in view: MTKView) {
             guard let p = previous, let program,
                   let drawable = view.currentDrawable, let pass = view.currentRenderPassDescriptor,
@@ -119,7 +195,8 @@ struct MetalSurface: NSViewRepresentable {
             lastTime = now
             frame[0] = Float(drawable.texture.width); frame[1] = Float(drawable.texture.height)
             frame[2] += Float(delta); frame[3] = Float(delta)
-            frame[6] += 1
+            if p.paused != true { frame[6] += 1 }
+            interaction.write(to: &frame)
             program.encode(enc, frame: frame, inputs: inputs)
             enc.endEncoding()
             let capture = wantsCapture ? Readback(drawable.texture, command) : nil
@@ -130,9 +207,10 @@ struct MetalSurface: NSViewRepresentable {
                 command.waitUntilCompleted()
                 if let window = view.window { capture.save(in: window, element: element) }
             }
+            guard p.indicator == true, p.paused != true else { return }
             draws += 1
             if now - sampleStart >= 1 {
-                if p.indicator == true { element?.emit(.stats, Double(draws) / (now - sampleStart), Double(frame[2])) }
+                element?.emit(.stats, Double(draws) / (now - sampleStart), Double(frame[2]))
                 sampleStart = now; draws = 0
             }
         }

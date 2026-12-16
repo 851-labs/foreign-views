@@ -1,0 +1,58 @@
+import { dlopen, JSCallback, toArrayBuffer, type Pointer } from "bun:ffi";
+import { resolve } from "node:path";
+import type { WindowOptions } from "./components";
+import type { Input } from "./tree";
+import { version } from "./schema";
+
+// Keep the FFI module out of the headless renderer and the Fast Refresh bundle.
+// A development process creates exactly one native window and one callback.
+export function openLibrary() {
+  const path = import.meta.dir.startsWith("/$bunfs/")
+    ? resolve(process.execPath, "../../Frameworks/libGlassNative.dylib")
+    : resolve(import.meta.dir, "../../native/.build/debug/libGlassNative.dylib");
+  const lib = dlopen(path, {
+    ui_version: { args: [], returns: "u32" },
+    ui_open: { args: ["ptr", "function"], returns: "i32" },
+    ui_apply: { args: ["ptr", "u32"], returns: "i32" },
+    ui_wait: { args: ["u32"], returns: "i32" },
+    ui_wake_fd: { args: [], returns: "i32" },
+    ui_request_close: { args: [], returns: "i32" },
+    ui_step: { args: [], returns: "i32" },
+    ui_report: { args: ["ptr"], returns: "void" },
+    ui_close: { args: [], returns: "void" },
+  });
+  const ui = lib.symbols;
+  if (ui.ui_version() !== version) throw Error("Glasswave ABI mismatch. Rebuild the native library.");
+  return lib;
+}
+
+export function openNative(options: WindowOptions) {
+  const ui = openLibrary().symbols;
+  const queue: Input[] = [];
+  const utf8 = new TextDecoder();
+  // Do not reenter Swift while it's applying a binding. Copy the borrowed
+  // UTF-8 now and run handlers after the AppKit event batch returns.
+  const callback = new JSCallback((id: number, event: number, number: number, second: number, ptr: Pointer | null, n: number) => {
+    const text = ptr && n ? utf8.decode(toArrayBuffer(ptr, 0, n)) : "";
+    queue.push({ id, event, number, second, text });
+  }, { args: ["u32", "u32", "f64", "f64", "ptr", "u32"], returns: "void" });
+  if (!ui.ui_open(Buffer.from(JSON.stringify(options) + "\0"), callback.ptr)) {
+    callback.close();
+    throw Error("Failed to open native window");
+  }
+  return {
+    submit(packet: Uint8Array) {
+      if (!ui.ui_apply(packet, packet.byteLength)) throw Error("Swift rejected a view update. Check the wire schema.");
+    },
+    wait(ms: number) { return !!ui.ui_wait(ms); },
+    wakeFD() { return ui.ui_wake_fd(); },
+    step() { return !!ui.ui_step(); },
+    events() { return queue.length ? queue.splice(0) : undefined; },
+    report(message: string) { ui.ui_report(Buffer.from(message.slice(0, 2600) + "\0")); },
+    close() {
+      ui.ui_close();
+      callback.close();
+      // Swift class metadata stays registered until the process exits.
+    },
+  };
+}

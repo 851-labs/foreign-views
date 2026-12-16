@@ -167,6 +167,11 @@ final class Tree {
             }
         }
         if kind == .metal {
+            if let offset = p.orbitOffset {
+                guard (0...14).contains(offset), (p.uniforms?.count ?? 0) >= offset + 2 else {
+                    throw WireError.invalid("invalid orbit uniform pair")
+                }
+            }
             if let pixels = p.pixels {
                 guard let w = p.texWidth, let h = p.texHeight, (1...16384).contains(w), (1...16384).contains(h),
                       pixels.count == w*h else { throw WireError.invalid("invalid texture") }

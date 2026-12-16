@@ -28,13 +28,21 @@ private final class Host: NSObject, NSWindowDelegate {
         app.mainMenu = menus
         app.finishLaunching()
 
-        let mounted = Tree(sink: sink)
+        let mounted = Tree(sink: Scheduler.shared.start(sink))
         tree = mounted
         let rect = NSRect(x: 0, y: 0, width: spec.width, height: spec.height)
         let panel = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
         panel.title = spec.title
         panel.titleVisibility = .hidden
         panel.titlebarAppearsTransparent = true
+        if spec.trafficLights == "inset" {
+            // Use AppKit's full-height toolbar to place the standard, clickable
+            // window buttons at the same inset as a native split-view window.
+            let toolbar = NSToolbar(identifier: "GlasswaveInset")
+            panel.toolbarStyle = .unified
+            panel.toolbar = toolbar
+            panel.titlebarSeparatorStyle = .none
+        }
         panel.appearance = NSAppearance(named: spec.appearance == "dark" ? .darkAqua : .aqua)
         panel.isMovableByWindowBackground = true
         panel.isReleasedWhenClosed = false
@@ -56,63 +64,84 @@ private final class Host: NSObject, NSWindowDelegate {
     }
 
     @objc func closeWindow() { window?.close() }
-    func windowWillClose(_ notification: Notification) { running = false }
+    func windowWillClose(_ notification: Notification) {
+        running = false
+        Scheduler.shared.wake()
+    }
 }
 
 @_cdecl("ui_version")
 public func uiVersion() -> UInt32 { schemaVersion }
 
-// Bun invokes this C ABI on the main thread. No blocking NSApp.run() call.
-@MainActor @_cdecl("ui_open")
-public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: @escaping EventSink) -> Int32 {
-    autoreleasepool {
-        do {
-            let spec = try JSONDecoder().decode(WindowSpec.self, from: Data(bytes: json, count: strlen(json)))
-            guard spec.width > 0, spec.height > 0, (spec.minWidth ?? 1) > 0, (spec.minHeight ?? 1) > 0
-            else { return 0 }
+@_cdecl("ui_open")
+public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping EventSink) -> Int32 {
+    do {
+        let spec = try JSONDecoder().decode(WindowSpec.self, from: Data(bytes: json, count: strlen(json)))
+        guard spec.width > 0, spec.height > 0, (spec.minWidth ?? 1) > 0, (spec.minHeight ?? 1) > 0
+        else { return 0 }
+        return onMain {
+            guard Host.shared.window == nil else { return 0 }
             Host.shared.open(spec, sink: sink)
             return 1
-        } catch { print(error); return 0 }
-    }
-}
-
-@MainActor @_cdecl("ui_apply")
-public func uiApply(_ bytes: UnsafeRawPointer, _ count: UInt32) -> Int32 {
-    autoreleasepool {
-        guard let tree = Host.shared.tree, count <= 64 * 1024 * 1024 else { return 0 }
-        do {
-            try tree.apply(UnsafeRawBufferPointer(start: bytes, count: Int(count)))
-            return 1
-        } catch { print("Rejected Glasswave packet", error); return 0 }
-    }
-}
-
-@MainActor @_cdecl("ui_report")
-public func uiReport(_ message: UnsafePointer<CChar>) {
-    Host.shared.notice.message = String(cString: message)
-}
-
-@MainActor @_cdecl("ui_step")
-public func uiStep() -> Int32 {
-    autoreleasepool {
-        let app = NSApplication.shared
-        // Bound the work so Bun's timers can run even under heavy mouse input.
-        for _ in 0..<64 {
-            guard let event = app.nextEvent(matching: .any, until: .distantPast, inMode: .default, dequeue: true) else { break }
-            app.sendEvent(event)
         }
-        app.updateWindows()
-        return Host.shared.running ? 1 : 0
+    } catch { print(error); return 0 }
+}
+
+@_cdecl("ui_apply")
+public func uiApply(_ bytes: sending UnsafeRawPointer, _ count: UInt32) -> Int32 {
+    guard count <= 64 * 1024 * 1024 else { return 0 }
+    return onMain {
+        autoreleasepool {
+            guard let tree = Host.shared.tree else { return 0 }
+            do {
+                try tree.apply(UnsafeRawBufferPointer(start: bytes, count: Int(count)))
+                return 1
+            } catch { print("Rejected Glasswave packet", error); return 0 }
+        }
     }
 }
 
-@MainActor @_cdecl("ui_close")
-public func uiClose() {
+@_cdecl("ui_report")
+public func uiReport(_ message: UnsafePointer<CChar>) {
+    let text = String(cString: message)
+    onMain { Host.shared.notice.message = text }
+}
+
+@MainActor @_cdecl("ui_wait")
+public func uiWait(_ milliseconds: UInt32) -> Int32 {
     autoreleasepool {
-        let host = Host.shared
-        host.window?.close()
-        host.window?.contentView = nil
-        host.window = nil
-        host.tree = nil
+        Scheduler.shared.wait(milliseconds: milliseconds, launched: Host.shared.window != nil)
+    }
+}
+
+@MainActor @_cdecl("ui_request_close")
+public func uiRequestClose() -> Int32 {
+    guard let window = Host.shared.window else { return 0 }
+    window.close()
+    return 1
+}
+
+@_cdecl("ui_wake_fd")
+public func uiWakeFD() -> Int32 {
+    onMain { Scheduler.shared.connect(running: Host.shared.running) }
+}
+
+@_cdecl("ui_step")
+public func uiStep() -> Int32 {
+    let batch = onMain { Scheduler.shared.take(running: Host.shared.running) }
+    return batch.deliver()
+}
+
+@_cdecl("ui_close")
+public func uiClose() {
+    onMain {
+        autoreleasepool {
+            let host = Host.shared
+            Scheduler.shared.stop()
+            host.window?.close()
+            host.window?.contentView = nil
+            host.window = nil
+            host.tree = nil
+        }
     }
 }

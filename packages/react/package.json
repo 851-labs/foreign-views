@@ -1,0 +1,17 @@
+{
+  "name": "@glasswave/react",
+  "version": "0.2.0",
+  "private": true,
+  "type": "module",
+  "exports": {
+    ".": "./index.ts"
+  },
+  "dependencies": {
+    "@glasswave/core": "workspace:*",
+    "react-reconciler": "0.34.0",
+    "scheduler": "0.28.0"
+  },
+  "peerDependencies": {
+    "react": "^19.3.1"
+  }
+}

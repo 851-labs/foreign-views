@@ -10,6 +10,7 @@ struct WindowSpec: Decodable {
     let appearance: String?
     let minWidth, minHeight: CGFloat?
     let background: Int?
+    let trafficLights: String?
 }
 
 enum GlassShape: Equatable { case capsule, rect(CGFloat) }

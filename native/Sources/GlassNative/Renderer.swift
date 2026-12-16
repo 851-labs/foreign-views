@@ -67,27 +67,9 @@ struct NativeView: View {
         case .list:
             FixedRows(element: element, props: p)
         case .scroll:
-            ScrollView(.vertical, showsIndicators: p.indicator ?? true) {
-                if p.lazy == false {
-                    VStack(alignment: horizontal, spacing: p.spacing) { children }
-                } else {
-                    LazyVStack(alignment: horizontal, spacing: p.spacing) { children }
-                }
-            }
+            NativeScroll(element: element)
         case .action:
-            Button { element.emit(.press) } label: {
-                HStack(alignment: vertical, spacing: p.spacing) { children }
-                    .padding(.leading, p.leading ?? p.insetX ?? 0)
-                    .padding(.trailing, p.trailing ?? p.insetX ?? 0)
-                    .padding(.top, p.top ?? 0)
-                    .padding(.bottom, p.bottom ?? 0)
-                    .frame(maxWidth: p.fill == true ? .infinity : nil)
-                    .frame(width: p.width, height: p.height)
-                    .contentShape(Rectangle())
-            }
-            .buttonStyle(.plain)
-            .accessibilityLabel(p.label ?? "")
-            .accessibilityAddTraits(p.selected == true ? .isSelected : [])
+            NativeAction(element: element, vertical: vertical)
         case .divider:
             if p.vertical == true { Rectangle().fill(.quaternary).frame(width: 1) }
             else { Divider() }
@@ -96,17 +78,15 @@ struct NativeView: View {
         case .text:
             StyledText(p: p)
         case .symbol:
-            Image(systemName: p.icon ?? "").font(.system(size: p.symbolSize ?? 13))
+            Image(systemName: p.icon ?? "").font(.system(size: p.symbolSize ?? 13, weight: p.fontWeight))
+        case .image:
+            EmbeddedImage(source: p.source ?? "", fill: p.fit == "fill")
+        case .menu:
+            NativeMenu(element: element)
         case .button:
             NativeButton(element: element)
         case .field:
-            let field = TextField(p.label ?? "", text: element.binding(\.text, fallback: ""))
-                .onSubmit {
-                    NSApp.keyWindow?.makeFirstResponder(nil)
-                    element.emit(.submit)
-                }
-            if p.variant == "rounded" { field.textFieldStyle(.roundedBorder) }
-            else { field.textFieldStyle(.plain) }
+            NativeField(element: element)
         case .toggle:
             Toggle(p.label ?? "", isOn: element.binding(\.checked, fallback: false))
                 .toggleStyle(.switch).tint(p.tint.map(Color.init(rgb:)) ?? .blue).fixedSize()
@@ -130,24 +110,16 @@ struct NativeView: View {
 
 private struct StyledText: View {
     let p: Props
-    private var weight: Font.Weight {
-        switch p.weight {
-        case "medium": .medium
-        case "semibold": .semibold
-        case "bold": .bold
-        case "heavy": .heavy
-        case "light": .light
-        default: .regular
-        }
-    }
     var body: some View {
         let value = p.text ?? ""
         let design: Font.Design = p.mono == true ? .monospaced : p.rounded == true ? .rounded : .default
-        let font = Font.system(size: p.size ?? 13, weight: weight, design: design)
+        let font = Font.system(size: p.size ?? 13, weight: p.fontWeight, design: design)
         let text = Text(verbatim: value)
             .font(p.digits == true ? font.monospacedDigit() : font)
             .italic(p.italic == true)
             .tracking(p.tracking ?? 0)
+            .lineSpacing(p.lineSpacing ?? 0)
+            .multilineTextAlignment(p.textAlign == "center" ? .center : p.textAlign == "trailing" ? .trailing : .leading)
             .lineLimit(p.singleLine == true ? 1 : p.lineLimit)
             .minimumScaleFactor(p.scale ?? (p.numeric == true ? 0.38 : 1))
             .contentTransition(p.numeric == true ? .numericText(value: Double(value) ?? 0) : .identity)
@@ -178,6 +150,7 @@ private struct NativeButton: View {
         .controlSize(p.large == true ? .large : .regular)
         .accessibilityLabel(p.label ?? "")
         .help(p.help ?? p.label ?? "")
+        .keyboardShortcut(p.keyboardShortcut)
         if p.variant == "plain" { button.buttonStyle(.plain) }
         else if p.variant == "borderless" { button.buttonStyle(.borderless) }
         else if p.prominent == true { button.buttonStyle(.glassProminent).tint(p.tint.map(Color.init(rgb:)) ?? .blue) }
@@ -192,7 +165,7 @@ private struct Style: ViewModifier {
     func body(content: Content) -> some View {
         let p = props
         let action = kind == .action
-        let sized = kind == .button || action
+        let sized = kind == .button || kind == .menu || action
         let alignment = Alignment(
             horizontal: p.align == "leading" ? .leading : p.align == "trailing" ? .trailing : .center,
             vertical: p.alignY == "top" ? .top : p.alignY == "bottom" ? .bottom : .center)
@@ -215,10 +188,22 @@ private struct Style: ViewModifier {
         let radius = p.radius ?? 0
         let shape = RoundedRectangle(cornerRadius: radius, style: .continuous)
         let painted = styled
-            .background { if let bg = p.background { shape.fill(Color(rgb: bg)) } }
-            .overlay { if let border = p.border { shape.strokeBorder(Color(rgb: border), lineWidth: 1) } }
+            .background {
+                if let material = p.material {
+                    VisualMaterial(name: material).allowsHitTesting(false).accessibilityHidden(true)
+                }
+                if let bg = p.background, p.tail == nil {
+                    shape.fill(Color(rgb: bg).opacity(p.backgroundOpacity ?? 1))
+                }
+            }
+            .overlay {
+                if let border = p.border, p.tail == nil {
+                    shape.strokeBorder(Color(rgb: border), lineWidth: 1)
+                }
+            }
         let clipped = Group {
             if p.radius != nil { painted.clipShape(shape) }
+            else if kind == .image { painted.clipped() }
             else { painted }
         }
         let colored = Group {
@@ -227,9 +212,15 @@ private struct Style: ViewModifier {
             else { clipped }
         }
         let finished = colored
+            .background {
+                if let tail = p.tail {
+                    let bubble = MessageBubble(radius: p.radius ?? 16, leading: tail == "leading")
+                    if let bg = p.background { bubble.fill(Color(rgb: bg).opacity(p.backgroundOpacity ?? 1)) }
+                    if let border = p.border { bubble.stroke(Color(rgb: border), lineWidth: 1) }
+                }
+            }
             .disabled(p.disabled == true)
-            .opacity(p.opacity ?? 1)
-            .animation(p.fade.map { .easeInOut(duration: $0) }, value: p.opacity)
+            .modifier(NativeMotion(p: p))
             .transition(p.transition == true ? .scale(scale: 0.6, anchor: .leading).combined(with: .opacity) : .identity)
         let labelled = Group {
             if let label = p.accessible { finished.accessibilityLabel(label) }

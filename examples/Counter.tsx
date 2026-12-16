@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Button, Text, VStack } from "glasswave";
+import { Button, Text, VStack } from "@glasswave/react";
 
 export const windowOptions = {
   title: "Counter", width: 340, height: 240,
