@@ -482,3 +482,35 @@ private enum BoundControl: NativeSwiftComponent {
         _ = try NativeBindingBatch([NativeBindingUpdate("count", Int.max, event: "onCount", revision: nil)], previous: nil)
     }
 }
+
+@Test @MainActor func embeddedSurfacesOwnTheirEventsButNeverTheWindowMenu() throws {
+    var log: [String] = []
+    func surface(_ label: String) throws -> EmbeddedSurface {
+        try EmbeddedSurface { id, kind, _, _, text in
+            log.append("\(label) #\(id) \(kind) \(text)")
+        }
+    }
+    let a = try surface("left"), b = try surface("right")
+    #expect(a.version == schemaVersion)
+    #expect(a.capabilities.contains("appkit.table@2"))
+    let mount = Data(packet(create(1, .field, [text("original")]), splice(0,0,0,[1])))
+    try a.apply(mount)
+    try b.apply(mount)
+    let left = try #require(a.tree.elements[1])
+    let right = try #require(b.tree.elements[1])
+    left.emit(.text, text: "café\0🎚")
+    right.emit(.text, text: "two")
+    #expect(log == ["left #1 3 café\0🎚", "right #1 3 two"])
+    let change = Data(packet(patch(1,[text("after"), field(.menuBar, #"{"generation":1,"menus":[]}"#)])))
+    #expect(throws: WireError.self) { try a.apply(change) }
+    #expect(left.props.text == "original")
+    #expect(a.isMounted && b.isMounted)
+    a.dispose()
+    a.dispose()
+    #expect(!a.isMounted && b.isMounted)
+    #expect(throws: WireError.self) { try a.apply(mount) }
+    left.emit(.text, text: "late")
+    right.emit(.text, text: "three")
+    #expect(log.count == 3 && log.last == "right #1 3 three")
+    b.dispose()
+}

@@ -7,7 +7,7 @@ import Testing
     _ = NSApplication.shared
     let registry = NativeRegistry()
     try BuiltinModules.install(in: registry)
-    let sink: EventSink = { _,_,_,_,_,_ in }
+    let sink: ElementSink = { _,_,_,_,_,_ in }
     func native(_ id: UInt32, _ name: String, _ config: String) throws -> Element {
         let e = Element(id: id, kind: .native,
                         props: Props(nativeType: name, nativeConfig: config), sink: sink)

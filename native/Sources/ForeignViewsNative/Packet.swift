@@ -79,8 +79,10 @@ final class Tree {
     private let registry: NativeRegistry
     weak var content: WindowContent?
     var menus: ApplicationMenus?
+    private let allowsMenus: Bool
 
-    init(registry: NativeRegistry = NativeRegistry(), sink: @escaping EventSink) {
+    init(registry: NativeRegistry = NativeRegistry(), allowsMenus: Bool = true, sink: @escaping ElementSink) {
+        self.allowsMenus = allowsMenus
         self.registry = registry
         root = Element(id: 0, kind: .root, sink: sink)
         elements = [0: root]
@@ -103,6 +105,7 @@ final class Tree {
         var nextRoots: [Element]?
         func stageMenu(_ el: Element, _ value: String?) throws {
             if let value {
+                guard allowsMenus else { throw WireError.invalid("Swift owns the menus for an embedded view") }
                 guard menu == nil else { throw WireError.invalid("multiple menu owners") }
                 menu = (el, try MenuSpec.decode(value))
             } else { clearedMenu = el }

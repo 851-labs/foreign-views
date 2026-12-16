@@ -58,3 +58,12 @@ The next checks address three remaining limits of the design.
 - **FV-35**. Some applications already have a SwiftUI entry point. Give those projects a way to host a TypeScript subtree while SwiftUI keeps control of scenes and menus. Start with a separately testable integration and the existing tree protocol. Keep the one-window Bun entry point available. Compare an actual mounted subtree and an interaction with their Bun-owned equivalents. If their trade-offs differ, document when to pick each one.
 
 The existing plan's delivery boundaries still hold. These changes use bundled local code. A Swift-owned scene is an additional integration path, independent of the normal Bun window.
+
+### Embedding choices for FV-35
+
+Keep the FFI host as the default for a Bun application. Add a separate SwiftPM product for an existing Swift executable. The executable owns its scenes, menus and process lifetime. It can use a SwiftUI value for one TypeScript component. Each mount has a private tree, event callback and JavaScriptCore context. Bun bundles the code at build time. No second executable, localhost server or network download is needed.
+
+- Reuse the renderer, registry, transaction validation and native controls. Input and output values use small typed JSON messages. Tree updates keep the binary format and get a synchronous acceptance result. The script runs on a serial background queue. SwiftUI never synchronously waits for the script.
+- Bind the surface to the host's lifetime. A disappeared view drops events, clears timers and unmounts. A failure affects only that surface. Replacing a script starts a fresh context. Swift owns the failure UI and decides whether to retry.
+- Ship local bundled code only. Document which runtime facilities the embedded script has. Verify a mixed-control panel in an independent SwiftUI executable with both JSX adapters and an imperative implementation. Test simultaneous panels, a delayed callback after removal, malformed input, handler replacement and release of retained objects.
+- Compare the same UI and action through a Bun-owned window and a Swift-owned window. Separate launch from the first programmatic action, later actions and screen presentation. Record overhead, package size and limitations. These measurements guide the choice of host.

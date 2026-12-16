@@ -4,6 +4,10 @@ import SwiftUI
 // only for the duration of the callback, including UTF-8 with embedded NULs.
 public typealias EventSink = @convention(c) (UInt32, UInt32, Double, Double, UnsafeRawPointer?, UInt32) -> Void
 
+// Each Swift-owned surface has its own route. The C callback is reserved
+// for the FFI entry point and scheduler.
+typealias ElementSink = @MainActor (UInt32, UInt32, Double, Double, UnsafeRawPointer?, UInt32) -> Void
+
 struct WindowSpec: Decodable {
     let title: String
     let width, height: CGFloat
@@ -34,9 +38,9 @@ final class Element: Identifiable {
     @ObservationIgnored var inspecting = false
     @ObservationIgnored var measuredFrame: CGRect?
     #endif
-    let sink: EventSink
+    let sink: ElementSink
 
-    init(id: UInt32, kind: Kind, props: Props = Props(), children: [Element] = [], sink: @escaping EventSink) {
+    init(id: UInt32, kind: Kind, props: Props = Props(), children: [Element] = [], sink: @escaping ElementSink) {
         self.id = id
         self.kind = kind
         self.props = props

@@ -7,10 +7,12 @@ let package = Package(
     products: [
         .library(name: "ForeignViewsNative", type: .dynamic, targets: ["ForeignViewsNative"]),
         .library(name: "ForeignViewsModules", targets: ["ForeignViewsModules"]),
+        .library(name: "ForeignViewsEmbedded", targets: ["ForeignViewsEmbedded"]),
     ],
     targets: [
         .target(name: "ForeignViewsModules"),
         .target(name: "ForeignViewsNative", dependencies: ["ForeignViewsModules"]),
+        .target(name: "ForeignViewsEmbedded", dependencies: ["ForeignViewsNative", "ForeignViewsModules"]),
         .testTarget(name: "ForeignViewsNativeTests", dependencies: ["ForeignViewsNative", "ForeignViewsModules"]),
     ]
 )

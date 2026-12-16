@@ -42,19 +42,16 @@ struct EventBatch: Sendable {
     private var signalled = false
     private var finished = false
 
-    func start(_ sink: @escaping EventSink) -> EventSink {
+    func start(_ sink: @escaping EventSink) -> ElementSink {
         finished = false
         callback = sink
         // SwiftUI borrows the string bytes only for the call. Make a copy
         // before returning to SwiftUI, including embedded nulls.
-        return { id, kind, first, second, ptr, count in
+        return { [weak self] id, kind, first, second, ptr, count in
+            guard let self, callback != nil else { return }
             let text = ptr.map { Data(bytes: $0, count: Int(count)) } ?? Data()
-            MainActor.assumeIsolated {
-                let queue = Scheduler.shared
-                guard queue.callback != nil else { return }
-                queue.pending.append(PendingInput(id: id, kind: kind, first: first, second: second, text: text))
-                queue.wake()
-            }
+            pending.append(PendingInput(id: id, kind: kind, first: first, second: second, text: text))
+            wake()
         }
     }
 

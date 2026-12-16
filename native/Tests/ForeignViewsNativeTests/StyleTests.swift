@@ -5,7 +5,7 @@ import Testing
 struct StyleTests {
     #if DEBUG
     @Test @MainActor func inspectorKeepsSpacersFlexible() throws {
-        let sink: EventSink = { _, _, _, _, _, _ in }
+        let sink: ElementSink = { _, _, _, _, _, _ in }
         func image(vertical: Bool, inspect: Bool) throws -> Data {
             let leading = Element(id: 1, kind: .vstack,
                                   props: Props(width: 20, height: 20, background: 0xcc0000), sink: sink)
@@ -126,7 +126,7 @@ struct StyleTests {
     }
 
     @Test @MainActor func toolbarAndContextMenuLayout() {
-        let sink: EventSink = { _, _, _, _, _, _ in }
+        let sink: ElementSink = { _, _, _, _, _, _ in }
         let item = Element(id: 1, kind: .button, props: Props(label: "Unread", selected: true), sink: sink)
         let menu = Element(id: 2, kind: .menu, props: Props(width: 36, height: 36, label: "Filter",
                            icon: "line.3.horizontal.decrease", variant: "plain"), children: [item], sink: sink)
