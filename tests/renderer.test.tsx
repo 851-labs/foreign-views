@@ -1,32 +1,40 @@
 import { expect, test } from "bun:test";
 import { useState, useEffect, useRef, createContext, useContext, memo } from "react";
-import { Button, Text, Slider, ScrollView, VStack, TextField, WebView, MetalView } from "glasswave";
-import Glasswave from "../apps/glasswave/App";
+import { Button, Text, Slider, ScrollView, VStack, TextField, Toggle, WebView, MetalView } from "@glasswave/react";
 import { mount } from "./harness";
 import { fieldID, version } from "../sdk/schema";
 import { Packet } from "../sdk/wire";
 
-test("the original window is native and text, buttons, switches and sliders round-trip", () => {
-  const app = mount(<Glasswave />);
+function Mixer() {
+  const [name, setName] = useState("");
+  const [volume, setVolume] = useState(0);
+  const [muted, setMuted] = useState(false);
+  const [track, setTrack] = useState("");
+  return <VStack>
+    <TextField label="Track" value={name} onChange={setName} onSubmit={() => setTrack(name)} />
+    <Button label="Reset" onPress={() => { setName(""); setTrack(""); setVolume(0); setMuted(false); }} />
+    <Toggle label="Mute" value={muted} onChange={setMuted} />
+    <Slider label="Volume" value={volume} onChange={setVolume} />
+    <Text>{track || "Untitled"}</Text>
+    <Text>{muted ? "Muted" : Math.round(volume * 100) + "%"}</Text>
+  </VStack>;
+}
+
+test("native text, buttons, switches and sliders round-trip without a web view", () => {
+  const app = mount(<Mixer />);
   try {
     expect(app.nodes("web")).toHaveLength(0);
-    expect(app.labels()).toContain("0");
-    const field = app.control("Your name");
-    app.send("Increase", "press");
+    const field = app.control("Track");
     app.send(field, "text", "Joël 🌊");
     app.send(field, "submit");
-    app.send("Sunset backdrop", "toggle", true);
-    app.send("Demo volume", "slider", 0.64);
-    expect(app.labels()).toContain("1");
-    expect(app.labels()).toContain("Hello, Joël 🌊!");
-    expect(app.labels()).toContain("64%");
-    expect(app.nodes("mesh")[1].props.opacity).toBe(1);
-    expect(app.control("Your name")).toBe(field);
-    app.send(field, "text", "");
-    app.send("Decrease", "press");
-    app.send("Say hello", "press");
-    expect(app.labels()).toContain("Hello from Bun!");
-    expect(app.labels()).toContain("0");
+    app.send("Volume", "slider", 0.64);
+    expect(app.labels()).toEqual(["Joël 🌊", "64%"]);
+    app.send("Mute", "toggle", true);
+    expect(app.labels()).toContain("Muted");
+    expect(app.control("Track")).toBe(field);
+    app.send("Reset", "press");
+    expect(app.labels()).toEqual(["Untitled", "0%"]);
+    expect(app.control("Track").props.text).toBe("");
     expect(app.errors).toEqual([]);
   } finally { app.unmount(); }
 });
@@ -142,14 +150,14 @@ test("wire growth, embedded null, emoji and invalid property checks", () => {
 });
 
 test("the last edit is committed before Return arrives in the same native event batch", () => {
-  const app = mount(<Glasswave />);
+  const app = mount(<Mixer />);
   try {
-    const id = app.control("Your name").id;
+    const id = app.control("Track").id;
     app.dispatch([
       {id, event:3, number:0, text:"Ada"},
       {id, event:2, number:0, text:""},
     ]);
-    expect(app.labels()).toContain("Hello, Ada!");
+    expect(app.labels()).toContain("Ada");
   } finally { app.unmount(); }
 });
 

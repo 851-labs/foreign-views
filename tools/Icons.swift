@@ -1,6 +1,10 @@
-// Draw the three application marks with macOS frameworks at each icon size.
+// Draw the application marks with macOS frameworks at each icon size.
 // The artwork lives in source so building does not require an asset service.
 import AppKit
+
+enum Mark: String {
+    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay
+}
 
 func color(_ rgb: Int, _ alpha: CGFloat = 1) -> CGColor {
     CGColor(red: CGFloat(rgb >> 16)/255, green: CGFloat((rgb >> 8) & 255)/255,
@@ -21,14 +25,194 @@ func stroke(_ g: CGContext, _ path: CGPath, width: CGFloat, tint: CGColor) {
 func circle(_ x: CGFloat, _ y: CGFloat, _ r: CGFloat) -> CGPath {
     CGPath(ellipseIn: CGRect(x: x-r, y: y-r, width: 2*r, height: 2*r), transform: nil)
 }
-func wave(_ height: CGFloat) -> CGPath {
-    let p = CGMutablePath()
-    p.move(to: CGPoint(x: 192, y: height-47))
-    p.addCurve(to: CGPoint(x: 512,y:height), control1: CGPoint(x: 315,y:height+144),control2: CGPoint(x: 412,y:height+85))
-    p.addCurve(to: CGPoint(x: 832,y:height+47), control1: CGPoint(x: 619,y:height-90),control2: CGPoint(x: 738,y:height-107))
-    return p
+func rounded(_ x: CGFloat, _ y: CGFloat, _ width: CGFloat, _ height: CGFloat, _ radius: CGFloat) -> CGPath {
+    CGPath(roundedRect: CGRect(x: x, y: y, width: width, height: height),
+           cornerWidth: radius, cornerHeight: radius, transform: nil)
 }
-func draw(_ g: CGContext, _ name: String) {
+func fill(_ g: CGContext, _ shape: CGPath, _ tint: CGColor) {
+    g.addPath(shape)
+    g.setFillColor(tint)
+    g.fillPath()
+}
+func shade(_ g: CGContext, _ shape: CGPath, _ palette: [Int], from: CGPoint, to: CGPoint) {
+    g.saveGState()
+    g.addPath(shape)
+    g.clip()
+    wash(g, palette, from: from, to: to)
+    g.restoreGState()
+}
+func halo(_ g: CGContext, _ center: CGPoint, _ radius: CGFloat, _ rgb: Int, _ alpha: CGFloat) {
+    let colors = [color(rgb,alpha), color(rgb,0)] as CFArray
+    let fade = CGGradient(colorsSpace: CGColorSpaceCreateDeviceRGB(), colors: colors, locations: nil)!
+    g.drawRadialGradient(fade, startCenter: center, startRadius: 0, endCenter: center, endRadius: radius, options: [])
+}
+func shadow(_ g: CGContext, _ shape: CGPath, _ tint: CGColor, drop: CGFloat, blur: CGFloat) {
+    // Quartz shadow distances are measured in device pixels, even for a scaled context.
+    let scale = CGFloat(g.width) / 1024
+    g.saveGState()
+    g.setShadow(offset: CGSize(width: 0, height: -drop * scale), blur: blur * scale, color: tint)
+    fill(g, shape, tint)
+    g.restoreGState()
+}
+
+func mail(_ g: CGContext) {
+    wash(g, [0x24d2ff,0x0085ff,0x1041e8], from: CGPoint(x:390,y:916), to: CGPoint(x:585,y:112))
+    halo(g, CGPoint(x:243,y:875), 500, 0xb7fffc, 0.52)
+    halo(g, CGPoint(x:766,y:118), 482, 0x3f1ada, 0.45)
+
+    // A slightly tilted envelope, with the front pocket tucked under a curved flap.
+    g.saveGState()
+    g.translateBy(x:512,y:512)
+    g.rotate(by:0.105)
+    let paper = rounded(-307,-214,614,428,55)
+    shadow(g, paper, color(0x002078,0.78), drop:22, blur:42)
+    fill(g, paper, color(0xd3e7ff))
+    g.addPath(paper)
+    g.clip()
+    wash(g, [0xffffff,0xb9ddff,0xfcffff], from: CGPoint(x:-307,y:0), to: CGPoint(x:307,y:0))
+    let pocket = CGMutablePath()
+    pocket.move(to: CGPoint(x:-348,y:-220))
+    pocket.addLine(to: CGPoint(x:-38,y:24))
+    pocket.addQuadCurve(to: CGPoint(x:38,y:24), control: CGPoint(x:0,y:54))
+    pocket.addLine(to: CGPoint(x:348,y:-220))
+    pocket.closeSubpath()
+    shadow(g,pocket,color(0x2a65c0,0.54),drop:0,blur:12)
+    shade(g,pocket,[0xd8eaff,0xffffff],from:CGPoint(x:0,y:3),to:CGPoint(x:0,y:-206))
+    let flap = CGMutablePath()
+    flap.move(to: CGPoint(x:-360,y:246))
+    flap.addLine(to: CGPoint(x:-45,y:-24))
+    flap.addQuadCurve(to: CGPoint(x:45,y:-24), control: CGPoint(x:0,y:-63))
+    flap.addLine(to: CGPoint(x:360,y:246))
+    flap.closeSubpath()
+    shadow(g,flap,color(0x1053ad,0.86),drop:12,blur:27)
+    if g.width <= 64 {
+        // Keep the fold legible at Finder's small list and sidebar sizes.
+        stroke(g,flap,width:1700/CGFloat(g.width),tint:color(0x165aca,0.82))
+    }
+    shade(g,flap,[0xffffff,0xf5fbff,0xe1f2ff],from:CGPoint(x:0,y:203),to:CGPoint(x:0,y:-70))
+    stroke(g,flap,width:5,tint:color(0xffffff,0.90))
+    stroke(g,paper,width:10,tint:color(0xffffff,0.70))
+    g.restoreGState()
+}
+
+func siri(_ g: CGContext) {
+    let center = CGPoint(x:512,y:512)
+    wash(g,[0x242637,0x060717,0x190d29],from:CGPoint(x:148,y:900),to:CGPoint(x:850,y:124))
+    halo(g,CGPoint(x:189,y:640),435,0x006bb4,0.32)
+    halo(g,CGPoint(x:788,y:322),435,0x8a165f,0.30)
+    let pearl = circle(512,512,354)
+    shadow(g,pearl,color(0x00000d,0.94),drop:24,blur:44)
+    g.saveGState()
+    g.addPath(pearl)
+    g.clip()
+    wash(g,[0x171f43,0x07031d,0x19072f],from:CGPoint(x:345,y:856),to:CGPoint(x:682,y:170))
+    halo(g,CGPoint(x:316,y:594),278,0x00b9e6,0.37)
+    halo(g,CGPoint(x:665,y:434),287,0xeb008d,0.42)
+
+    // Each band sweeps through a family of three-lobed loops. Screen blending
+    // lights up their crossings and preserves the deep color in the center.
+    g.translateBy(x:center.x,y:center.y)
+    g.setBlendMode(.screen)
+    let bands = [[0x20ffdd,0x008aff,0xb433ff,0xff74df],
+                 [0x00caff,0x335bff,0xff207d,0xff935b],
+                 [0x57ffde,0x00cff9,0x965eff,0xff24c9]]
+    let count = g.width < 128 ? 10 : 30
+    let segments = max(144, g.width / 2)
+    for (index,palette) in bands.enumerated() {
+        let spectrum = gradient(palette)
+        for i in 0...count {
+            let t = CGFloat(i)/CGFloat(count)
+            let phase = CGFloat(index)*2.1 + t*1.45
+            let path = CGMutablePath()
+            for step in 0..<segments {
+                let angle = CGFloat(step) * 2 * .pi / CGFloat(segments)
+                let radius = 163 + 78*t + 79*cos(3*angle + phase) + 19*sin(2*angle - phase)
+                let point = CGPoint(x:radius*cos(angle),y:radius*sin(angle))
+                if step == 0 { path.move(to:point) } else { path.addLine(to:point) }
+            }
+            path.closeSubpath()
+            g.saveGState()
+            let edge = i == 0 || i == count
+            g.setAlpha(edge ? 0.93 : 0.43)
+            g.addPath(path)
+            g.setLineWidth((edge ? 5.5 : 2.4) * 30/CGFloat(count))
+            g.replacePathWithStrokedPath()
+            g.clip()
+            g.drawLinearGradient(spectrum,start:CGPoint(x:-235,y:90),end:CGPoint(x:230,y:-90),
+                                 options:[.drawsBeforeStartLocation,.drawsAfterEndLocation])
+            g.restoreGState()
+        }
+    }
+    g.restoreGState()
+    let rim = pearl.copy(strokingWithWidth:7,lineCap:.round,lineJoin:.round,miterLimit:1)
+    shade(g,rim,[0x84ffff,0x354473,0x3a2f57,0xf785cd],from:CGPoint(x:236,y:801),to:CGPoint(x:808,y:216))
+}
+
+func pulse(_ g: CGContext, solid: Bool) {
+    let start = CGPoint(x:200,y:930), end = CGPoint(x:830,y:99)
+    wash(g,solid ? [0x8e4eff,0x4b1fc5,0x260661] : [0x0b9ee6,0x0843b8,0x170c67],from:start,to:end)
+    let accents = solid ? [0xf7caff,0xe792ff,0xc097ff] : [0xbaffff,0x4cfff4,0x39bfff]
+    halo(g,CGPoint(x:244,y:857),522,accents[1],0.58)
+    halo(g,CGPoint(x:831,y:202),445,0xc733fc,0.42)
+    // A five-step sequencer. Both renderers share the same pattern of lit pads.
+    let levels = [2,4,3,5,2]
+    for (column,level) in levels.enumerated() {
+        for row in 0..<5 {
+            if g.width <= 32 {
+                // Align the gaps between pads to physical pixels.
+                let pixel = 1024/CGFloat(g.width)
+                let side = 128-pixel
+                let pad = rounded(CGFloat(3+2*column)*64,CGFloat(3+2*row)*64,side,side,8)
+                fill(g,pad,row >= level ? color(0x0c033d,0.34) : color(row == level-1 ? 0xffffff : accents[1]))
+                continue
+            }
+            let x = 213 + CGFloat(column)*124, y = 232 + CGFloat(row)*117
+            let pad = rounded(x,y,102,92,24)
+            if row >= level {
+                fill(g,pad,color(0x0c033d,0.27))
+                stroke(g,pad,width:3,tint:color(0xffffff,0.17))
+                continue
+            }
+            shadow(g,pad,color(0x12034b,0.75),drop:9,blur:16)
+            let palette = row == level - 1 ? [0xffffff,0xeaf5ff] : accents
+            shade(g,pad,palette,from:CGPoint(x:x+16,y:y+100),to:CGPoint(x:x+86,y:y-35))
+            stroke(g,pad,width:4,tint:color(0xffffff,0.52))
+        }
+    }
+}
+
+func inspector(_ g: CGContext) {
+    wash(g,[0x31d4ba,0x00888e,0x063658],from:CGPoint(x:183,y:875),to:CGPoint(x:787,y:115))
+    halo(g,CGPoint(x:224,y:876),524,0xacffda,0.58)
+    halo(g,CGPoint(x:800,y:158),520,0x0b265d,0.53)
+    let handle = CGMutablePath()
+    handle.move(to:CGPoint(x:603,y:418))
+    handle.addLine(to:CGPoint(x:766,y:255))
+    let grip = handle.copy(strokingWithWidth:105,lineCap:.round,lineJoin:.round,miterLimit:1)
+    shadow(g,grip,color(0x062039,0.8),drop:14,blur:29)
+    shade(g,grip,[0xfffffe,0xf0fffc,0x9ce8ec],from:CGPoint(x:716,y:375),to:CGPoint(x:653,y:300))
+    let rim = circle(453,573,252)
+    shadow(g,rim,color(0x04334c,0.88),drop:22,blur:38)
+    shade(g,rim,[0xffffff,0xecfffd,0xb6e9f3],from:CGPoint(x:393,y:805),to:CGPoint(x:550,y:340))
+    let lens = circle(453,573,194)
+    shade(g,lens,[0x06445d,0x057988,0x00bfb9],from:CGPoint(x:440,y:762),to:CGPoint(x:482,y:372))
+    stroke(g,lens,width:8,tint:color(0x04354f,0.31))
+    let branch = CGMutablePath()
+    branch.move(to:CGPoint(x:363,y:500))
+    branch.addLine(to:CGPoint(x:363,y:568))
+    branch.addLine(to:CGPoint(x:543,y:568))
+    branch.addLine(to:CGPoint(x:543,y:500))
+    branch.move(to:CGPoint(x:453,y:568))
+    branch.addLine(to:CGPoint(x:453,y:642))
+    g.setLineJoin(.round)
+    stroke(g,branch,width:max(23,900/CGFloat(g.width)),tint:color(0xd5fffc))
+    for (x,y) in [(453,656),(363,496),(543,496)] {
+        let node = rounded(CGFloat(x)-40,CGFloat(y)-40,80,80,22)
+        fill(g,node,color(y > 500 ? 0xffffff : 0x8cffe2))
+    }
+}
+
+func draw(_ g: CGContext, _ mark: Mark) {
     let density = CGFloat(g.width) / 1024
     let base = CGPath(roundedRect: CGRect(x: 100,y:100,width:824,height:824),cornerWidth:182,cornerHeight:182,transform:nil)
     g.saveGState()
@@ -40,15 +224,12 @@ func draw(_ g: CGContext, _ name: String) {
     g.clip()
     let a = CGPoint(x: 147,y:890), b = CGPoint(x: 884,y:115)
     g.setLineCap(.round)
-    if name == "glasswave" {
-        wash(g,[0x66fcf8,0x047cff,0x763fff,0xfb4fba],from:a,to:b)
-        for (i,h) in [670,512,354].enumerated() {
-            g.saveGState()
-            g.setShadow(offset: CGSize(width:1,height:-18*density),blur:32*density,color:color(0x161669,0.34))
-            stroke(g,wave(CGFloat(h)),width:96,tint:color(0xffffff,[0.98,0.82,0.58][i]))
-            g.restoreGState()
-        }
-    } else if name == "lumen" {
+    switch mark {
+    case .mail: mail(g)
+    case .siri: siri(g)
+    case .pulse, .pulseSolid: pulse(g,solid:mark == .pulseSolid)
+    case .inspector: inspector(g)
+    case .lumen:
         wash(g,[0x331149,0x130f28,0x300a28],from:a,to:b)
         for i in 0...34 {
             let t = CGFloat(i)/34
@@ -69,7 +250,7 @@ func draw(_ g: CGContext, _ name: String) {
                  from:CGPoint(x:105,y:320),to:CGPoint(x:925,y:730))
             g.restoreGState()
         }
-    } else {
+    case .relay:
         wash(g,[0x123656,0x09162c,0x0f1020],from:a,to:b)
         g.saveGState()
         g.translateBy(x:512,y:512)
@@ -97,6 +278,10 @@ func draw(_ g: CGContext, _ name: String) {
 }
 
 for name in CommandLine.arguments.dropFirst() {
+    guard let mark = Mark(rawValue:name) else {
+        FileHandle.standardError.write(Data("Unknown icon target '\(name)'\n".utf8))
+        exit(1)
+    }
     let folder = URL(fileURLWithPath: ".build/" + name + ".iconset")
     try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
     for size in [16,32,128,256,512] {
@@ -105,7 +290,7 @@ for name in CommandLine.arguments.dropFirst() {
             let g = CGContext(data:nil,width:n,height:n,bitsPerComponent:8,bytesPerRow:n*4,
                               space:CGColorSpaceCreateDeviceRGB(),bitmapInfo:CGImageAlphaInfo.premultipliedLast.rawValue)!
             g.scaleBy(x:CGFloat(n)/1024,y:CGFloat(n)/1024)
-            draw(g,name)
+            draw(g,mark)
             let data = NSBitmapImageRep(cgImage:g.makeImage()!).representation(using:.png,properties:[:])!
             let filename = "icon_\(size)x\(size)" + (scale == 2 ? "@2x" : "") + ".png"
             try data.write(to:folder.appendingPathComponent(filename))

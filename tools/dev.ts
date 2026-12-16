@@ -3,7 +3,7 @@ import { launch } from "@glasswave/core";
 
 await launch(async () => {
   const args = process.argv.slice(2);
-  const name = args.find(arg => !arg.startsWith("-")) ?? (args.includes("--solid") ? "examples/SolidCounter.tsx" : "glasswave");
+  const name = args.find(arg => !arg.startsWith("-")) ?? (args.includes("--solid") ? "pulse-solid" : "pulse");
   const entry = resolve(name.endsWith(".tsx") ? name : `apps/${name}/App.tsx`);
   const file = Bun.file(entry);
   if (!(await file.exists())) throw Error("Missing entry " + entry);
