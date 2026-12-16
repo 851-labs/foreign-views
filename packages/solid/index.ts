@@ -24,4 +24,4 @@ export function runApp(options: WindowOptions, factory: View) {
 }
 
 export * from "./session";
-export type { AppCommand, AppMenu, MenuBar } from "@foreign-views/core";
+export type { AppCommand, AppMenu, MenuBar, NativeEdit } from "@foreign-views/core";

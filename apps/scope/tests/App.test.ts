@@ -26,7 +26,7 @@ test("AppKit, SwiftUI and Metal update together without remounting or resending 
     expect(surface.props.paused).toBe(true);
     const rate = app.nodes("native").find(n => n.props.nativeType === PlaybackRate.name)!;
     expect(rate.children.map(n => n.children[0].props.text)).toEqual(["1×", "Playback speed"]);
-    app.send(rate, "native", JSON.stringify({ name: "onRate", value: 1.5 }));
+    app.send(rate, "native", JSON.stringify({ name: "onRate", value: 1.5 }), 1);
     expect(rate.children.map(n => n.children[0].props.text)).toEqual(["1.5×", "Playback speed"]);
     expect(surface.props.speed).toBe(1.5);
     const before = app.commits.length;

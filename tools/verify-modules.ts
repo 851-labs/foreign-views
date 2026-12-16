@@ -113,6 +113,60 @@ try {
         console.log(renderer, "· ⌘G → NSLevelIndicator reported 3, 6, 0, 7 ·", commits[1].bytes, "bytes");
       });
   }
+  const controls = [
+    'import type { NativeEdit } from "@foreign-views/core";',
+    'import { ProbeAdjust, requiredViews } from "./foreign-views.generated";',
+    options,
+    'const log: string[] = [];',
+    'let first: NativeEdit, toggle: NativeEdit, last: NativeEdit;',
+    'let immediate = false;',
+    'function handlers(level: (n: number) => void, enable: (b: boolean) => void, done: () => void) {',
+    '  return {',
+    '    onLevel(n: number, edit: NativeEdit) {',
+    '      log.push(n + "@" + edit.revision);',
+    '      if (edit.revision === 1) first = edit; else last = edit;',
+    '      level(Math.min(n, 3));',
+    '    },',
+    '    onToggle(b: boolean, edit: NativeEdit) { toggle = edit; log.push(b + "@" + edit.revision); enable(b); },',
+    '    onImmediate() { immediate = true; },',
+    '    onCorrected() {',
+    '      if (immediate && log.join() === "2@1,true@1,4@2" && !first.isCurrent() && toggle.isCurrent() && last.isCurrent()) done();',
+    '    },',
+    '  };',
+    '}',
+  ];
+  for (const renderer of ["appkit","react","solid"]) {
+    const entry = file(renderer === "appkit" ? "Edits.ts" : renderer === "solid" ? "SolidEdits.tsx" : "Edits.tsx");
+    const isReact = renderer === "react";
+    await writeFile(entry, [renderer === "solid" ? "/** @jsxImportSource @foreign-views/solid */" : "", ...controls,
+      ...(renderer === "appkit" ? [
+        'import { column } from "@foreign-views/appkit";',
+        'import { Text } from "@foreign-views/swiftui";',
+        'import { ProbeAdjustView } from "./foreign-views.generated";',
+        'export default function Demo() {',
+        '  const root = column([]);',
+        '  const panel = new ProbeAdjustView({ level: 0, enabled: false,',
+        '    ...handlers(level => panel.set({level}), enabled => panel.set({enabled}), () => root.setChildren([panel, new Text("Done")])) });',
+        '  root.setChildren([panel]); return root;',
+        '}',
+      ] : [
+        isReact ? 'import { useState as state } from "react";' : 'import { createSignal as state } from "solid-js";',
+        'import { nativeComponent, Text, VStack } from "@foreign-views/' + renderer + '";',
+        'const Adjust = nativeComponent(ProbeAdjust);',
+        'export default function Demo() {',
+        '  const [level, setLevel] = state(0), [enabled, setEnabled] = state(false), [done, finish] = state(false);',
+        '  return <VStack><Adjust level={' + (isReact ? "level" : "level()") + '} enabled={' + (isReact ? "enabled" : "enabled()") + '}',
+        '    {...handlers(setLevel, setEnabled, () => finish(true))} />',
+        '    {' + (isReact ? "done" : "done()") + ' && <Text>Done</Text>}</VStack>;',
+        '}',
+      ])].join("\n"));
+    await checkWindow([process.execPath, "tools/dev.ts", ...(renderer === "solid" ? ["--solid"] : []), entry],
+      {}, async ({ commits, until }) => {
+        assert.equal(commits[0].nodes, 2);
+        await until(() => commits.some(c => c.nodes === 3), "two-way SwiftUI bindings in " + renderer);
+        console.log(renderer, "· Stepper & Toggle · 3 immediate writes · worker corrected 4 to 3");
+      });
+  }
   // The stock host does not include this module. Preflight should fail before
   // opening a window or accepting any command.
   await writeFile(file("Missing.ts"), [

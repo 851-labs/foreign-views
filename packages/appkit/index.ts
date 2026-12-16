@@ -30,4 +30,4 @@ export function runApp(options: WindowOptions, build: () => View) {
     return window;
   });
 }
-export type { AppCommand, AppMenu, MenuBar } from "@foreign-views/core";
+export type { AppCommand, AppMenu, MenuBar, NativeEdit } from "@foreign-views/core";

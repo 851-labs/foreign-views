@@ -1,6 +1,6 @@
 {
   "module": "BridgeProbe",
-  "sources": ["ProbeBadge.swift", "ProbeMeter.swift"],
+  "sources": ["ProbeBadge.swift", "ProbeMeter.swift", "ProbeAdjust.swift"],
   "views": [{
     "name": "test.probe-badge@2", "kind": "swiftui", "type": "ProbeBadge", "slots": ["heading", "detail"],
     "props": { "seed": "integer", "prefix": "string?" },
@@ -10,5 +10,10 @@
     "props": { "limit": "integer" },
     "events": { "onReady": "void", "onLevel": "integer" },
     "commands": { "increment": "integer", "reset": "void" }
+  }, {
+    "name": "test.probe-adjust@1", "kind": "swiftui", "type": "ProbeAdjust",
+    "props": { "level": "integer", "enabled": "boolean" },
+    "bindings": { "level": "onLevel", "enabled": "onToggle" },
+    "events": { "onLevel": "integer", "onToggle": "boolean", "onImmediate": "void", "onCorrected": "void" }
   }]
 }

@@ -9,6 +9,8 @@ export interface NativeDefinition {
   name: string;
   props: Readonly<Record<string, PropType>>;
   events: Readonly<Record<string, EventType>>;
+  /** SwiftUI prop → edit event. Each pair tracks native edits independently. */
+  bindings?: Readonly<Record<string, string>>;
   /** Fire-and-forget operations on a retained native object. */
   commands?: Readonly<Record<string, EventType>>;
   children?: boolean;
@@ -44,13 +46,16 @@ type Value<T> = T extends `${infer K}?` ? Value<K> :
   T extends "string" ? string : T extends "boolean" ? boolean : T extends "void" ? void : number;
 type Options<T> = { [K in keyof T as T[K] extends `${string}?` ? never : K]: Value<T[K]> } &
   { [K in keyof T as T[K] extends `${string}?` ? K : never]?: Value<T[K]> };
-export interface TextEdit {
+export interface NativeEdit {
   readonly revision: number;
   /** False after another edit, an explicit reset or unmount. */
   isCurrent(): boolean;
 }
-type Handlers<D extends NativeDefinition> = { [K in keyof D["events"]]?: D extends { textInput: true }
-  ? K extends "onChange" ? (value: string, edit: TextEdit) => void : (value: Value<D["events"][K]>) => void
+export type TextEdit = NativeEdit;
+type EditEvent<D extends NativeDefinition> = D extends { textInput: true } ? "onChange" :
+  D extends { bindings: infer B } ? B[keyof B] : never;
+type Handlers<D extends NativeDefinition> = { [K in keyof D["events"]]?: K extends EditEvent<D>
+  ? (value: Value<D["events"][K]>, edit: NativeEdit) => void
   : (value: Value<D["events"][K]>) => void };
 export type NativeCommand<D extends NativeDefinition> = D extends { commands: infer C }
   ? { [K in keyof C & string]: C[K] extends "void" ? [name: K] : [name: K, value: Value<C[K]>] }[keyof C & string]
@@ -71,7 +76,7 @@ export type NativeProps<D extends NativeDefinition, Child = never> =
     : D extends { children: true } ? { children?: Child } : {});
 
 const reserved = new Set(["children", "slots", "key", "ref", "definition", "data", "layout", "bind", "sourceLocation",
-  "prototype", "constructor", "__proto__", "editSequence", "menuBar"]);
+  "prototype", "constructor", "__proto__", "editSequence", "editSequences", "menuBar"]);
 const sizes = new Set(["width","height","minWidth","minHeight","maxWidth","maxHeight"]);
 
 /** Describe compiled functionality. Definitions have no process-global side effects. */
@@ -97,6 +102,19 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
     if (!/^on[A-Z]\w*$/.test(key) || !/^(string|boolean|integer|number|void)$/.test(value))
       throw TypeError("Invalid native event " + key);
   }
+  if (spec.bindings !== undefined) {
+    if (!spec.bindings || typeof spec.bindings !== "object" || Array.isArray(spec.bindings) ||
+        spec.textInput || spec.binary || spec.commands || "revision" in spec.props)
+      throw TypeError("Bindings require an unversioned SwiftUI value");
+    const pairs = Object.entries(spec.bindings);
+    if (!pairs.length || pairs.length > 64 || new Set(Object.values(spec.bindings)).size !== pairs.length)
+      throw TypeError("Declare 1–64 bindings using distinct events");
+    for (const [name, event] of pairs) {
+      if (!Object.hasOwn(spec.props, name) || typeof event !== "string" ||
+          !Object.hasOwn(spec.events, event) || spec.props[name] !== spec.events[event])
+        throw TypeError("Binding " + name + " needs a required prop and an event of the same type");
+    }
+  }
   if (spec.commands !== undefined) {
     if (!spec.commands || typeof spec.commands !== "object" || Array.isArray(spec.commands))
       throw TypeError("Invalid native commands");
@@ -106,6 +124,7 @@ export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
       typeof type !== "string" || !/^(string|boolean|integer|number|void)$/.test(type))) throw TypeError("Invalid native commands");
   }
   return Object.freeze({ ...spec, ...(spec.commands && { commands: Object.freeze({ ...spec.commands }) }),
+    ...(spec.bindings && { bindings: Object.freeze({ ...spec.bindings }) }),
     ...(spec.slots && { slots: Object.freeze([...spec.slots]) }),
     props: Object.freeze({ ...spec.props }), events: Object.freeze({ ...spec.events }) });
 }
@@ -171,12 +190,13 @@ export function nativeLayout(layout: NativeLayout = {}): Props {
 
 /** Small configuration records and large typed buffers travel in separate fields.
  * A selection or layout patch must never resend an unchanged dataset. */
-export function encodeModule(input: Props, editSequence = 0): Props {
+export function encodeModule(input: Props, editSequence = 0, editSequences?: Record<string, number>): Props {
   const spec = input.definition as NativeDefinition;
   if (!spec?.name) throw TypeError("Missing native component definition");
   const config: Props = Object.create(null);
   if (spec.contract) config.$contract = spec.contract;
   if (spec.textInput && editSequence) config.editSequence = editSequence;
+  if (spec.bindings && editSequences) config.editSequences = editSequences;
   for (const [key, type] of Object.entries(spec.props)) {
     const value = input[key], optional = type.endsWith("?");
     if (optional && value === undefined) continue;
@@ -203,7 +223,7 @@ export function encodeModule(input: Props, editSequence = 0): Props {
 }
 
 /** The native emitter cannot call an arbitrary JavaScript method by name. */
-export function dispatchModule(input: Props, payload: string, acceptEdit?: () => TextEdit | undefined) {
+export function dispatchModule(input: Props, payload: string, acceptEdit?: (binding?: string) => NativeEdit | undefined) {
   const spec = input.definition as NativeDefinition;
   const event: unknown = JSON.parse(payload);
   if (typeof event !== "object" || !event || !("name" in event) || typeof event.name !== "string" ||
@@ -212,8 +232,9 @@ export function dispatchModule(input: Props, payload: string, acceptEdit?: () =>
   const type = spec.events[event.name];
   if (!matches(type, value)) throw TypeError("Invalid " + spec.name + " event value for " + event.name);
   // Validate before advancing any revision. onSubmit never advances an edit.
-  const editing = spec.textInput && event.name === "onChange";
-  const edit = editing ? acceptEdit?.() : undefined;
+  const binding = spec.bindings && Object.keys(spec.bindings).find(key => spec.bindings![key] === event.name);
+  const editing = binding !== undefined || (spec.textInput && event.name === "onChange");
+  const edit = editing ? acceptEdit?.(binding) : undefined;
   if (editing && !edit) return;
   const handler = input[event.name];
   if (typeof handler === "function") {

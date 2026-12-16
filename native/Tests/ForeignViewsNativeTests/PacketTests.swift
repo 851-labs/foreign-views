@@ -397,3 +397,88 @@ private enum SlotPanel: NativeSwiftComponent {
     bar.item(withTitle: "Window")?.submenu?.performActionForItem(at: 0)
     #expect(closed == 1)
 }
+
+private enum BoundControl: NativeSwiftComponent {
+    struct Options: Decodable {
+        let gain: Double
+        let active: Bool
+        let editSequences: [String: Int]?
+    }
+    static let acceptsChildren = false
+    static func bindings(_ options: Options) -> [NativeBindingUpdate] {
+        [NativeBindingUpdate("gain", options.gain, event: "onGain", revision: options.editSequences?["gain"]),
+         NativeBindingUpdate("active", options.active, event: "onToggle", revision: options.editSequences?["active"])]
+    }
+    static func body(_ options: Options, context: NativeContext, children: NativeChildren) -> some SwiftUI.View {
+        Slider(value: context.binding("gain", fallback: options.gain))
+    }
+}
+
+@Test @MainActor func nativeBindingRejectsStaleWritesAndReleasesItsElement() throws {
+    let registry = NativeRegistry()
+    try registry.registerSwiftUI("test.mix@1", BoundControl.self)
+    let tree = Tree(registry: registry) { _,_,_,_,_,_ in }
+    defer { tree.dispose() }
+    let first = field(.nativeConfig, #"{"gain":0,"active":false}"#)
+    let before = field(.nativeConfig, #"{"gain":0.25,"active":true,"editSequences":{"gain":1,"active":1}}"#)
+    let latest = field(.nativeConfig, #"{"gain":0.45,"active":true,"editSequences":{"gain":2,"active":1}}"#)
+    let invalid = field(.nativeConfig, #"{"gain":0.6,"active":false,"editSequences":{"gain":3,"active":1}}"#)
+    let start = field(.nativeType, "test.mix@1")
+    #expect(throws: (any Error).self) {
+        try apply(packet(create(1, .native, [start, before]), splice(0,0,0,[1])), to: tree)
+    }
+    try apply(packet(create(1, .native, [start, first]), splice(0,0,0,[1])), to: tree)
+    let original = { [weak element = tree.elements[1]] in element }
+    let context = NativeContext(try #require(original()))
+    let gain = context.binding("gain", fallback: -1.0)
+    let active = context.binding("active", fallback: true)
+    #expect(gain.wrappedValue == 0)
+    #expect(!active.wrappedValue)
+    gain.wrappedValue = 0.25
+    active.wrappedValue = true
+    gain.wrappedValue = 0.56
+    gain.wrappedValue = 0.56
+    gain.wrappedValue = .nan
+    #expect(gain.wrappedValue == 0.56)
+    // An old acknowledgement updates its own field but cannot erase a
+    // newer drag. A failed multi-operation transaction cannot affect either.
+    try apply(packet(patch(1, [before])), to: tree)
+    #expect(gain.wrappedValue == 0.56)
+    #expect(active.wrappedValue)
+    #expect(throws: (any Error).self) { try apply(packet(patch(1,[latest]), patch(999,[first])), to: tree) }
+    #expect(gain.wrappedValue == 0.56)
+    #expect(throws: (any Error).self) { try apply(packet(patch(1, [invalid])), to: tree) }
+    #expect(active.wrappedValue)
+    try apply(packet(patch(1,[latest])), to: tree)
+    #expect(gain.wrappedValue == 0.45)
+    let secondContext = NativeContext(try #require(original()))
+    let another = secondContext.binding("gain", fallback: -1.0)
+    another.wrappedValue = 0.85
+    #expect(gain.wrappedValue == 0.85)
+    try apply(packet(splice(0,0,1,[])), to: tree)
+    #expect(!context.isMounted)
+    #expect(original() == nil)
+    another.wrappedValue = 0.1
+    #expect(gain.wrappedValue == 0.85)
+}
+
+@Test @MainActor func nativeBindingValidatesValuesAndEmitsMonotonicRevisions() throws {
+    let updates = [NativeBindingUpdate("level", 1, event: "onLevel", revision: nil),
+                   NativeBindingUpdate("caption", "", event: "onCaption", revision: nil)]
+    let batch = try NativeBindingBatch(updates, previous: nil)
+    var messages: [(String, Int)] = []
+    let context = NativeContext(mounted: { true }, bindings: batch) { messages.append(($0,$1)) }
+    let level = context.binding("level", fallback: 0)
+    let caption = context.binding("caption", fallback: "")
+    level.wrappedValue = Int.max
+    level.wrappedValue = 2
+    level.wrappedValue = 2
+    caption.wrappedValue = "🌱\0💡"
+    level.wrappedValue = 0
+    #expect(messages.map(\.1) == [1,1,2])
+    #expect(messages[1].0.contains("onCaption"))
+    #expect(caption.wrappedValue == "🌱\0💡")
+    #expect(throws: NativeModuleError.invalidBinding) {
+        _ = try NativeBindingBatch([NativeBindingUpdate("count", Int.max, event: "onCount", revision: nil)], previous: nil)
+    }
+}

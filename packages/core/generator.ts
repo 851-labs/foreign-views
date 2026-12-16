@@ -11,7 +11,7 @@ export interface NativeModule { module: string; sources: string[]; views: Extens
 const types = { string: "String", number: "Double", integer: "Int", boolean: "Bool", void: "Void" };
 const swift = (t: PropType | EventType) => types[t.replace("?", "") as keyof typeof types] + (t.endsWith("?") ? "?" : "");
 const reserved = new Set(["ForeignViewsModules", "ForeignViewsNative", "SwiftUI", "AppKit", "Swift", "Foundation",
-  "NativeContext","NativeRegistrar","NativeChildren","NativeComponent","NativeSwiftComponent","ForeignViewsBindings",
+  "NativeContext","NativeBindingUpdate","Binding","NativeRegistrar","NativeChildren","NativeComponent","NativeSwiftComponent","ForeignViewsBindings",
   "String","Int","Double","Bool","Optional","Decoder","NativeCall","NativeModuleError","View","AnyView","ModuleView","NativeSlots","SlottedView","NativeProps","NativeDefinition","Any","Type","Self","Protocol"]);
 
 function object(raw: unknown, name: string): Record<string, unknown> {
@@ -48,12 +48,14 @@ export function parseModule(raw: unknown): NativeModule {
   if (!Array.isArray(m.views) || !m.views.length) throw Error("Expected views in " + module);
   const views = m.views.map((item): Extension => {
     const v = object(item, "view");
-    keys(v, ["type","kind","name","props","events","children","binary","slots","commands"]);
+    keys(v, ["type","kind","name","props","events","children","binary","slots","commands","bindings"]);
     const type = identifier(v.type);
     if (v.kind !== "appkit" && v.kind !== "swiftui") throw Error("Expected appkit or swiftui for " + type);
     if ((v.children !== undefined && typeof v.children !== "boolean") ||
         (v.binary !== undefined && typeof v.binary !== "boolean") || (v.kind === "swiftui" && v.binary))
       throw Error("Invalid child or binary options for " + type);
+    if (v.bindings !== undefined && v.kind !== "swiftui")
+      throw Error("Bindings require a SwiftUI view");
     if (v.commands !== undefined && v.kind !== "appkit")
       throw Error("Commands require a retained AppKit component");
     if (v.slots !== undefined && (v.kind !== "swiftui" || !Array.isArray(v.slots) || v.children !== undefined))
@@ -62,6 +64,7 @@ export function parseModule(raw: unknown): NativeModule {
     const spec = defineNativeView({ name: v.name, props: dictionary<PropType>(v.props),
       events: dictionary<EventType>(v.events), children: v.slots !== undefined || v.children === true, binary: v.binary === true,
       ...(v.slots !== undefined && { slots: v.slots as string[] }),
+      ...(v.bindings !== undefined && { bindings: dictionary<string>(v.bindings) }),
       ...(v.commands !== undefined && { commands: dictionary<EventType>(v.commands) }) });
     const contract = createHash("sha256").update(JSON.stringify([v.kind, spec])).digest("hex").slice(0,32);
     return { type, kind: v.kind, ...spec, contract };
@@ -79,7 +82,7 @@ export function checkNames(modules: NativeModule[]) {
     unique(targets, m.module.toLowerCase());
     for (const v of m.views) {
       unique(components, v.name);
-      for (const suffix of ["","View","Props","Options","Events","Factory","Slots","Command"]) unique(types, v.type + suffix);
+      for (const suffix of ["","View","Props","Options","Events","Factory","Slots","Command","Bindings"]) unique(types, v.type + suffix);
     }
   }
 }
@@ -106,11 +109,14 @@ export function generateTypeScript(modules: NativeModule[]) {
 export function generateSwift(m: NativeModule) {
   checkNames([m]);
   const lines = [header, "import ForeignViewsModules", "import SwiftUI"];
-  for (const { type, kind, children, slots, props, events, commands } of m.views) {
+  for (const { type, kind, children, slots, props, events, commands, bindings } of m.views) {
     lines.push("", "struct " + type + "Options: Decodable, Sendable {");
     for (const [key, value] of Object.entries(props)) lines.push("    let `" + key + "`: " + swift(value));
+    if (bindings) lines.push("    let editSequences: [String: Int]?");
     lines.push("}", "", "@MainActor struct " + type + "Events {", "    let context: NativeContext");
     for (const [key,value] of Object.entries(events)) {
+      // Only the generated Binding can produce a revisioned edit.
+      if (bindings && Object.values(bindings).includes(key)) continue;
       const input = value === "void" ? "" : "_ value: " + swift(value);
       // A module that declares an integer revision can tag events with the
       // snapshot it read. The worker drops events from an obsolete snapshot.
@@ -143,11 +149,25 @@ export function generateSwift(m: NativeModule) {
       slots.forEach((name, index) => lines.push("        self.`" + name + "` = children.content(at: " + index + ")"));
       lines.push("    }", "}");
     }
+    if (bindings) {
+      lines.push("", "@MainActor struct " + type + "Bindings {");
+      for (const key of Object.keys(bindings)) lines.push("    let `" + key + "`: Binding<" + swift(props[key]) + ">");
+      lines.push("    init(_ context: NativeContext, _ options: " + type + "Options) {");
+      for (const key of Object.keys(bindings))
+        lines.push("        self.`" + key + "` = context.binding(" + JSON.stringify(key) + ", fallback: options.`" + key + "`)");
+      lines.push("    }", "}");
+    }
     if (kind === "swiftui") lines.push("", "@MainActor private enum " + type + "Factory: NativeSwiftComponent {",
       "    static let acceptsChildren = " + !!children,
       ...(slots ? ["    static let slotNames = " + JSON.stringify(slots)] : []),
+      ...(bindings ? ["    static func bindings(_ options: " + type + "Options) -> [NativeBindingUpdate] {", "        [",
+        ...Object.entries(bindings).map(([key, event]) =>
+          "            NativeBindingUpdate(" + JSON.stringify(key) + ", options.`" + key + "`, event: " +
+          JSON.stringify(event) + ", revision: options.editSequences?[" + JSON.stringify(key) + "]),"),
+        "        ]", "    }"] : []),
       "    static func body(_ options: " + type + "Options, context: NativeContext, children: NativeChildren) -> some View {",
       "        " + type + "(options: options, events: " + type + "Events(context: context)" +
+        (bindings ? ", bindings: " + type + "Bindings(context, options)" : "") +
         (slots ? ", slots: " + type + "Slots(children)" : children ? ", children: children" : "") + ")",
       "    }", "}");
   }

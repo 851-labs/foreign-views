@@ -83,3 +83,25 @@ test("an integer revision exposes the native event queue's version check", () =>
   expect(swift).toContain('onClear(revision: Int = 0) { context.emit("onClear", Optional<Int>.none, revision: revision) }');
   expect(generateSwift(parseModule(input))).not.toContain("revision:");
 });
+
+test("SwiftUI bindings must match required scalar props one to one", () => {
+  const base = { ...view, props: { zoom: "number", active: "boolean", label: "string?" },
+    events: { onZoom: "number", onLevel: "number", onActive: "boolean", onLabel: "string" } };
+  const parse = (bindings: unknown, extra = {}) => parseModule({ ...input, views: [{ ...base, bindings, ...extra }] });
+  const mod = parse({ zoom: "onZoom", active: "onActive" });
+  expect(generateTypeScript([mod])).toBe(generateTypeScript([parse({active:"onActive", zoom:"onZoom"})]));
+  const swift = generateSwift(mod);
+  expect(swift).toContain("struct MapPanelBindings");
+  expect(swift).toContain("let `zoom`: Binding<Double>");
+  expect(swift).toContain("let `active`: Binding<Bool>");
+  expect(swift).toContain("func onLevel");
+  expect(swift).not.toContain("func onZoom");
+  expect(mod.views[0].contract).not.toBe(parse(undefined).views[0].contract);
+  expect(mod.views[0].contract).not.toBe(parse({zoom:"onLevel", active:"onActive"}).views[0].contract);
+  for (const bad of [null, {}, [], { zoom: false }, { zoom: "onActive" }, { zoom: "onMissing" },
+    { missing: "onZoom" }, { label: "onLabel" }, { zoom: "onZoom", active: "onZoom" }])
+    expect(() => parse(bad)).toThrow();
+  for (const extra of [{ kind: "appkit" }, {props: {...base.props, revision:"integer"}},
+    {props: {...base.props, editSequences:"number"}}])
+    expect(() => parse({zoom:"onZoom"}, extra)).toThrow();
+});

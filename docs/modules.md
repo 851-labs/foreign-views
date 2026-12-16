@@ -164,6 +164,45 @@ Declare 1–64 unique names beginning with a lowercase letter. Supply every key 
 
 Run `bun run check:modules` to build [the probe](../packages/core/tests/fixtures/native), exercise each renderer and check rejection by a host missing the extension.
 
+## Two-way SwiftUI bindings
+
+A SwiftUI slider needs to read its latest value synchronously while the user drags. The control in [Scope](../apps/scope/native/PlaybackRate.swift) uses this declaration in `module.json`.
+
+```json
+{
+  "type": "PlaybackRate",
+  "name": "scope.playback-rate@3",
+  "kind": "swiftui",
+  "props": { "speed": "number" },
+  "events": { "onRate": "number" },
+  "bindings": { "speed": "onRate" },
+  "slots": ["label", "heading"]
+}
+```
+
+After regenerating, declare `let bindings: PlaybackRateBindings` immediately after `events` in Swift. The generated type gives you a normal `Binding<Double>`.
+
+```swift
+Slider(value: bindings.speed, in: 0.25...2, step: 0.05)
+Button("Normal speed") { bindings.speed.wrappedValue = 1 }
+```
+
+The [TypeScript owner](../apps/scope/App.ts) accepts the edit by setting the prop in its event handler. In JSX, update the corresponding state or signal. You can clamp the value or decline an edit by leaving the prop unchanged. The worker acknowledges all three outcomes. To run an asynchronous lookup, update the controlled value first and call `edit.isCurrent()` before using the result.
+
+```ts
+onRate(value, edit) {
+  const speed = Math.round(value * 100) / 100;
+  rate.set({ speed });
+  loadPreview(speed).then(preview => {
+    if (edit.isCurrent()) showPreview(preview);
+  });
+}
+```
+
+Each pair has its own edit number. If an older acknowledgement arrives during a drag, the newer native value survives. A correction for another field in that packet still applies. Removing the view invalidates its edits and disables writes through old Swift bindings. The revision counts edits made by the native control. If your app starts a separate asynchronous operation when it sets the prop programmatically, also guard that operation with your own request ID.
+
+Declare up to 64 pairs per SwiftUI view. Each must match a required scalar prop with a distinct event of the same type. The generated binding emits that event automatically. Ordinary events remain available through `events`. The snapshot `revision` convention below is separate and cannot be combined with these bindings on the same component. [ProbeAdjust](../packages/core/tests/fixtures/native/ProbeAdjust.swift) shows independent integer and Boolean bindings in one view.
+
 ## AppKit lifecycle
 
 [Mail’s message list](mail-table.md) uses this API for a real data source, including native selection, keyboard input and recycled cells.
@@ -215,8 +254,8 @@ The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swi
 
 ## Compatibility and build boundary
 
-The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, commands, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
+The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, binding pairs, commands, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
 [The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the named sources enter the build. Treat the selected sources as trusted native code. They run with the app's permissions. The first version supports source targets with Apple frameworks and the ForeignViewsModules contracts. External binary imports, arbitrary SwiftPM manifests, resources, entitlements and runtime plug-in loading are outside this path. Check Apple API availability in the Swift implementation.
 
-Run `bun run check:modules` to compile two local targets, receive a SwiftUI event and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.
+Run `bun run check:modules` to compile two local targets, receive a SwiftUI event, make three edits through a stepper and toggle, correct the last edit and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.

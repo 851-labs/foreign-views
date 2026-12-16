@@ -225,6 +225,7 @@ final class Tree {
         for (el, props, recipe) in patches {
             if el.props != props { el.props = props }
             el.recipe = recipe
+            recipe?.bindings?.commit()
         }
         for (el, range, children) in edits { el.children.replaceSubrange(range, with: children) }
         while let el = removed.popLast() {

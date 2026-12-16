@@ -4,13 +4,12 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-31"></a>**FV-31 · Give SwiftUI modules a typed two-way binding** (large) · **In progress**\
-  Drive a real SwiftUI control through the same generated interface in all three adapters. Verify immediate native edits, delayed worker replies, deliberate corrections and disposal.
-- [ ] <a name="fv-32"></a>**FV-32 · Reuse an existing local Swift package** (medium)\
+- [ ] <a name="fv-32"></a>**FV-32 · Reuse an existing local Swift package** (medium) · **In progress**\
   Let a module depend on an explicitly selected local SwiftPM product. Test a package outside the app, a changed dependency, a failed build and a standalone bundle moved away from the source.
 
 ## Shipped
 
+- [x] <a name="fv-31"></a>**FV-31 · Give SwiftUI modules a typed two-way binding**. [Generated SwiftUI bindings](docs/modules.md#two-way-swiftui-bindings) let [Scope](apps/scope/native/PlaybackRate.swift) use a native slider. [Three live adapters](tools/verify-modules.ts) edit and correct two fields independently. [Swift tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) cover rollback, delayed acknowledgements and removal.
 - [x] <a name="fv-30"></a>**FV-30 · Own native application menus from TypeScript**. [Native menus](docs/appkit.md#application-menus) support submenus, keyboard shortcuts and changing checked and enabled states. [Three live adapters](tools/verify-modules.ts) activate the same AppKit shortcut. [Logbook](apps/logbook/App.ts) includes File and View menus.
 - [x] <a name="fv-29"></a>**FV-29 · Start a project outside this checkout**. [Portable starters](docs/sdk.md#start-an-independent-project) come with their own SDK source. [Real window checks](tools/verify-projects.ts) move, edit and build each project, then verify and launch its bundle after removing the original.
 - [x] <a name="fv-27"></a>**FV-27 · Measure a complete native interaction**. [Window measurements](docs/mail-performance.md) include six pairs per pass. The [frame sampler](benchmarks/mail/frames/native/WindowFrames.swift) confirmed 720 selections. The [submission check](benchmarks/mail/native/Probe.swift) caught a blank viewport after the last message, now fixed in both layouts.

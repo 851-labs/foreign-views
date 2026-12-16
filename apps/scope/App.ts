@@ -69,7 +69,8 @@ export default function App() {
   });
   const multiplier = new Text(state.speed + "×", { size: 13, digits: true });
   const rate = new PlaybackRateView({
-    speed: state.speed, onRate(speed) {
+    speed: state.speed, onRate(value) {
+      const speed = Math.round(value * 100) / 100;
       state.speed = speed;
       rate.set({ speed });
       surface.set({ speed });

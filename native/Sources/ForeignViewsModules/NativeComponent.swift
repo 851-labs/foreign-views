@@ -7,7 +7,10 @@ import SwiftUI
     private let mounted: () -> Bool
     private let enqueue: (String, Int) -> Void
 
-    package init(mounted: @escaping () -> Bool, enqueue: @escaping (String, Int) -> Void) {
+    package let bindings: NativeBindingBatch?
+
+    package init(mounted: @escaping () -> Bool, bindings: NativeBindingBatch? = nil, enqueue: @escaping (String, Int) -> Void) {
+        self.bindings = bindings
         self.mounted = mounted
         self.enqueue = enqueue
     }
@@ -67,7 +70,7 @@ public extension NativeComponent where State == Options {
     }
 }
 
-public enum NativeModuleError: Error { case unexpectedData, invalidCommand }
+public enum NativeModuleError: Error { case unexpectedData, invalidCommand, invalidBinding }
 
 /// The generated command enum decodes a single, bounded request. Only the
 /// declared argument type is accepted. Raw selectors never reach AppKit.
@@ -116,11 +119,13 @@ public struct NativeCall {
     associatedtype Body: View
     static var acceptsChildren: Bool { get }
     static var slotNames: [String] { get }
+    static func bindings(_ options: Options) -> [NativeBindingUpdate]
     @ViewBuilder static func body(_ options: Options, context: NativeContext, children: NativeChildren) -> Body
 }
 
 public extension NativeSwiftComponent {
     static var slotNames: [String] { [] }
+    static func bindings(_ options: Options) -> [NativeBindingUpdate] { [] }
 }
 
 /// Generated Swift modules see this small interface. The registry itself,

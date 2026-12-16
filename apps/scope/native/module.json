@@ -4,10 +4,11 @@
   "views": [
     {
       "type": "PlaybackRate",
-      "name": "scope.playback-rate@2",
+      "name": "scope.playback-rate@3",
       "kind": "swiftui",
       "props": { "speed": "number" },
       "events": { "onRate": "number" },
+      "bindings": { "speed": "onRate" },
       "slots": ["label", "heading"]
     },
     {

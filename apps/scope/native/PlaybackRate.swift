@@ -5,6 +5,7 @@ import SwiftUI
 struct PlaybackRate: View {
     let options: PlaybackRateOptions
     let events: PlaybackRateEvents
+    let bindings: PlaybackRateBindings
     let slots: PlaybackRateSlots
     @State private var showing = false
 
@@ -21,16 +22,22 @@ struct PlaybackRate: View {
         .popover(isPresented: $showing) {
             VStack(alignment: .leading, spacing: 12) {
                 slots.heading
+                HStack {
+                    Slider(value: bindings.speed, in: 0.25...2, step: 0.05)
+                        .accessibilityLabel("Multiplier")
+                    Text(bindings.speed.wrappedValue.formatted(.number.precision(.fractionLength(2))) + "×")
+                        .monospacedDigit()
+                }
                 HStack(spacing: 6) {
                     ForEach([0.25, 0.5, 1, 1.5, 2] as [Double], id: \.self) { rate in
                         Button {
-                            events.onRate(rate)
+                            bindings.speed.wrappedValue = rate
                             showing = false
                         } label: {
                             Text(rate.formatted() + "×").monospacedDigit()
                         }
                         .buttonStyle(.bordered)
-                        .tint(rate == options.speed ? .accentColor : .secondary)
+                        .tint(rate == bindings.speed.wrappedValue ? .accentColor : .secondary)
                     }
                 }
             }.padding(16)

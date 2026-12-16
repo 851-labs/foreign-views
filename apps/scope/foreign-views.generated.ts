@@ -2,7 +2,7 @@
 import { defineNativeView, ModuleView, SlottedView, type NativeSlots, type NativeProps, type View } from "@foreign-views/core";
 
 export const PlaybackRate = defineNativeView({
-  "name": "scope.playback-rate@2",
+  "name": "scope.playback-rate@3",
   "props": {
     "speed": "number"
   },
@@ -15,7 +15,10 @@ export const PlaybackRate = defineNativeView({
     "label",
     "heading"
   ],
-  "contract": "05b1692b62c491e0865efef2d146a82b"
+  "bindings": {
+    "speed": "onRate"
+  },
+  "contract": "a061a8bdba28c4321df5f215823e2497"
 });
 export type PlaybackRateProps = NativeProps<typeof PlaybackRate>;
 export type PlaybackRateSlots = NativeSlots<typeof PlaybackRate, View>;

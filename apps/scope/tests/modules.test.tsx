@@ -19,7 +19,7 @@ test("generated SwiftUI wrappers place named content and callbacks in both JSX r
     for (const host of [a,b]) {
       const node = host.nodes("native").find(n => n.props.nativeType === PlaybackRate.name)!;
       expect(node.children.map(n => n.children[0].props.text)).toEqual(["1×", "Speed"]);
-      host.send(node, "native", '{"name":"onRate","value":1.5}');
+      host.send(node, "native", '{"name":"onRate","value":1.5}', 1);
       expect(host.errors).toEqual([]);
     }
     expect(speeds).toEqual([1.5,1.5]);
@@ -31,7 +31,7 @@ test("generated events update the clock and grid without replacing the surface",
   try {
     const node = (name: string) => app.nodes("native").find(n => n.props.nativeType === name)!;
     const surface = app.nodes("metal")[0];
-    app.send(node(PlaybackRate.name), "native", '{"name":"onRate","value":0.5}');
+    app.send(node(PlaybackRate.name), "native", '{"name":"onRate","value":0.5}', 1);
     expect(surface.props.speed).toBe(.5);
     expect(app.labels()).toContain("0.5×");
     app.send(node(GridInk.name), "native", '{"name":"onColor","value":16711680}');

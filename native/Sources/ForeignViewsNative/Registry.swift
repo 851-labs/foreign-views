@@ -4,7 +4,7 @@ import ForeignViewsModules
 
 extension NativeContext {
     convenience init(_ element: Element) {
-        self.init(mounted: { [weak element] in element?.live == true }) { [weak element] text, revision in
+        self.init(mounted: { [weak element] in element?.live == true }, bindings: element.recipe?.bindings) { [weak element] text, revision in
             element?.emit(.native, 0, Double(revision), text: text)
         }
     }
@@ -21,6 +21,7 @@ extension NativeContext {
     let implementation: Implementation
     let acceptsChildren: Bool
     var slotNames: [String] = []
+    var bindings: NativeBindingBatch?
     typealias Operation = @MainActor (any NativeObject) -> Void
     var prepareCommand: ((Data) throws -> Operation)?
 
@@ -40,7 +41,7 @@ struct NativeCapability: Encodable {
 }
 
 @MainActor final class NativeRegistry: NativeRegistrar {
-    private typealias Prepare = (Data, Data?, Any?) throws -> NativeRecipe
+    private typealias Prepare = (Data, Data?, NativeRecipe?) throws -> NativeRecipe
     private var factories: [String: Prepare] = [:]
     private var metadata: [String: NativeCapability] = [:]
     var capabilities: [NativeCapability] { metadata.values.sorted { $0.name < $1.name } }
@@ -66,7 +67,7 @@ struct NativeCapability: Encodable {
         }
         try add(name, "appkit", C.acceptsChildren, contract) { config, data, previous in
             let options = try JSONDecoder().decode(C.Options.self, from: config)
-            let state = try C.prepare(options, data: data, previous: previous as? C.State)
+            let state = try C.prepare(options, data: data, previous: previous?.state as? C.State)
             let implementation = NativeRecipe.Implementation.appKit(
                 create: { C(context: $0) }, update: { ($0 as! C).update(state) })
             var recipe = NativeRecipe(state: state, implementation: implementation, acceptsChildren: C.acceptsChildren)
@@ -83,13 +84,17 @@ struct NativeCapability: Encodable {
     func registerSwiftUI<C: NativeSwiftComponent>(_ name: String, _ type: C.Type, contract: String? = nil) throws {
         guard C.slotNames.isEmpty || (C.acceptsChildren && C.slotNames.count <= 64 &&
               Set(C.slotNames).count == C.slotNames.count) else { throw WireError.invalid("invalid slot names") }
-        try add(name, "swiftui", C.acceptsChildren, contract) { config, data, _ in
+        try add(name, "swiftui", C.acceptsChildren, contract) { config, data, previous in
             guard data == nil else { throw NativeModuleError.unexpectedData }
             let options = try JSONDecoder().decode(C.Options.self, from: config)
             let implementation = NativeRecipe.Implementation.swiftUI { context, children in
                 AnyView(C.body(options, context: context, children: children))
             }
-            return NativeRecipe(state: options, implementation: implementation, acceptsChildren: C.acceptsChildren, slotNames: C.slotNames)
+            let updates = C.bindings(options)
+            let batch = updates.isEmpty && previous?.bindings == nil ? nil
+                : try NativeBindingBatch(updates, previous: previous?.bindings)
+            return NativeRecipe(state: options, implementation: implementation, acceptsChildren: C.acceptsChildren,
+                                slotNames: C.slotNames, bindings: batch)
         }
     }
 
@@ -109,7 +114,7 @@ struct NativeCapability: Encodable {
         if let stamp = metadata[name]?.contract, try JSONDecoder().decode(Stamp.self, from: bytes).contract != stamp {
             throw WireError.invalid("incompatible component interface " + name)
         }
-        let recipe = try make(bytes, p.nativeData, previous?.state)
+        let recipe = try make(bytes, p.nativeData, previous)
         if let old = previous?.state as? SlotGroup.Options, (recipe.state as? SlotGroup.Options)?.name != old.name {
             throw WireError.invalid("a mounted slot cannot change its name")
         }

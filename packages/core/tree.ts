@@ -27,8 +27,8 @@ function label(value: unknown): string {
   return String(value);
 }
 
-function nativeProps(kind: Kind, props: Props, editSequence = 0) {
-  if (kind === "native") return encodeModule(props, editSequence);
+function nativeProps(kind: Kind, props: Props, editSequence = 0, editSequences?: Record<string, number>) {
+  if (kind === "native") return encodeModule(props, editSequence, editSequences);
   validate?.(kind, props);
   const result: Props = {};
   for (const name in props) {
@@ -95,6 +95,7 @@ export class Instance {
   private next?: Instance;
   private order?: Instance[];
   private editSequence = 0;
+  private declare editSequences?: Record<string, number>;
   private pointer?: { x: number; y: number };
   get children() {
     if (!this.order) {
@@ -130,7 +131,7 @@ export class Instance {
     this.stageMenu(input, this.props);
   }
   update(input: Props) {
-    const next = nativeProps(this.kind, input, this.editSequence);
+    const next = nativeProps(this.kind, input, this.editSequence, this.editSequences);
     if (this.kind === "native" && this.props.nativeType !== next.nativeType)
       throw Error("Remount to change native component type");
     const group = readers(this.kind, input);
@@ -206,9 +207,22 @@ export class Instance {
         return;
       case EventID.native:
         if (this.kind === "native") {
-          if ((this.input.definition as NativeDefinition).textInput) {
-            return dispatchModule(this.input, text, () => {
-              if (!Number.isSafeInteger(second) || second <= this.editSequence) return;
+          const spec = this.input.definition as NativeDefinition;
+          if (spec.textInput || spec.bindings) {
+            return dispatchModule(this.input, text, key => {
+              if (!Number.isSafeInteger(second) || !this.isMounted()) return;
+              if (key !== undefined) {
+                const edits = this.editSequences ??= Object.create(null) as Record<string, number>;
+                if (second <= (edits[key] ?? 0)) return;
+                edits[key] = second;
+                // A controlled view may decline an edit without re-rendering.
+                // Acknowledge it even if the original value is unchanged.
+                const { nativeConfig } = encodeModule(this.input, 0, edits);
+                this.props = { ...this.props, nativeConfig };
+                this.tree.changed.add(this);
+                return { revision: second, isCurrent: () => edits[key] === second && this.isMounted() };
+              }
+              if (second <= this.editSequence) return;
               this.editSequence = second;
               const reset = this.input.reset;
               return { revision: second, isCurrent: () =>
