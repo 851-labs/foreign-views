@@ -68,7 +68,9 @@ Open `docs/index.html` for searchable offline documentation. See the [performanc
 
 ## Verify and package
 
-Packages and apps keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. The [core test utilities](packages/core/testing.ts) power both [React](packages/react/testing.ts) and [Solid](packages/solid/testing.ts) tests without opening a window.
+Packages and apps keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. Run `bun test ./packages/tests` for the [integration suite](packages/tests), which exercises both renderers.
+
+[React](packages/react/testing.ts) and [Solid](packages/solid/testing.ts) use the same [core utilities](packages/core/testing.ts) to [test views without a window](docs/sdk.md#test-a-view-without-a-window).
 
 | Command | What it does |
 | --- | --- |

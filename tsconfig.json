@@ -22,7 +22,6 @@
     "*.ts",
     "*.tsx",
     "apps",
-    "tests",
     "tools",
     "benchmarks",
     "packages"

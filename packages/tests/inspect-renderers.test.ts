@@ -3,8 +3,8 @@ import { createElement, useState } from "react";
 import { TextField as ReactField, createRoot as reactRoot } from "@foreign-views/react";
 import { TextField as SolidField, createComponent, createRoot as solidRoot } from "@foreign-views/solid";
 import { createSignal } from "@foreign-views/solid/client";
-import { monitor } from "../../packages/core/inspect/monitor";
-import { changes } from "../../packages/core/inspect/changes";
+import { monitor } from "../core/inspect/monitor";
+import { changes } from "../core/inspect/changes";
 
 for (const renderer of ["react", "solid"]) {
   test(renderer + " inspector respects controlled input, handler replacement and native patching", () => {

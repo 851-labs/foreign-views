@@ -10,7 +10,7 @@
     "build": "bun run build.ts",
     "build:all": "bun run build.ts --all",
     "dev": "swift build --package-path native && bun run tools/dev.ts",
-    "test": "bun test ./packages ./apps ./tests",
+    "test": "bun test ./packages ./apps",
     "check": "bun tools/schema.ts --check && tsc --noEmit && bun run test && bun tools/scenes.ts && swift test --package-path native",
     "check:refresh": "swift build --package-path native && bun tools/verify-refresh.ts",
     "bench": "NODE_ENV=production bun benchmarks/run.tsx",

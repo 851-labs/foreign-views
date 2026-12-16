@@ -10,7 +10,7 @@ Follow the [Pulse walkthrough](pulse.md) to try both windows side by side. The t
 
 ## Verify the same output
 
-Run `bun test ./tests/integration/parity.test.ts`. The [tests](../tests/integration/parity.test.ts) dispatch renderer events to all 64 pads and all 16 columns. They check the layout, accepted native properties, text, handler names, node identity within each tree and packet sizes. The renderers can assign different numerical IDs, so comparison follows parent and child order. Window titles identify the frameworks. The other window settings must match.
+Run `bun test ./packages/tests/parity.test.ts`. The [tests](../packages/tests/parity.test.ts) dispatch renderer events to all 64 pads and all 16 columns. They check the layout, accepted native properties, text, handler names, node identity within each tree and packet sizes. The renderers can assign different numerical IDs, so comparison follows parent and child order. Window titles identify the frameworks. The other window settings must match.
 
 The tests also exercise mute, tempo rounding, shift, clear and reset. One check feeds two slider values and a button press into a single event batch. Repeating the resulting values must emit zero packets. A separate check starts playback at step 16, captures each timer's first update at step 1 and pauses. The timers can fire at different instants.
 

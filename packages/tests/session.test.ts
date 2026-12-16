@@ -5,7 +5,7 @@ import { EventID, hotSlot, startHotSession, withHotReload } from "@foreign-views
 import { createElement } from "react";
 import { createRoot as reactRoot, useHotState, Button } from "@foreign-views/react";
 import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
-import { createSolidReload } from "../../packages/solid/tools/refresh";
+import { createSolidReload } from "../solid/tools/refresh";
 
 const dev = test.skipIf(process.env.NODE_ENV === "production");
 

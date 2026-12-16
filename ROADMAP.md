@@ -23,7 +23,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 - [ ] <a name="fv-04"></a>**FV-04 · Describe components and diagnose invalid props** (small)\
   Generate human-readable and JSON descriptions from the [component definitions](packages/core/components.ts) and [schema](packages/core/schema.ts). A lookup for `Button` should show accepted props, handlers and a working example. A development build should suggest `onPress` for an unsupported `onClick`.
 - [ ] <a name="fv-05"></a>**FV-05 · Replay interactions with a controllable clock** (medium)\
-  Run the same [Pulse test](tests/integration/parity.test.ts) in React and Solid without real waits. At 120 BPM, start on step 16, stay there for 124 ms, wrap to step 1 after one more millisecond and hold steady while paused. Keep live window checks for native behavior.
+  Run the same [Pulse test](packages/tests/parity.test.ts) in React and Solid without real waits. At 120 BPM, start on step 16, stay there for 124 ms, wrap to step 1 after one more millisecond and hold steady while paused. Keep live window checks for native behavior.
 - [ ] <a name="fv-06"></a>**FV-06 · Extend direct bindings beyond text** (medium)\
   Start with `disabled`, `selected` and `opacity`. In each renderer, verify that changing a [binding](docs/bindings.md) patches only its target property, repeated values produce no packet, competing writers are rejected and unmounting releases subscriptions.
 
@@ -41,7 +41,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 - [x] <a name="fv-12"></a>**FV-12 · License Foreign Views under MIT**. All workspace manifests declare [MIT](LICENSE). The [bundle check](tools/verify-bundles.ts) verifies the license in each signed app.
 - [x] <a name="fv-11"></a>**FV-11 · Keep runnable demos in apps and snippets in the guides**. The [React and Solid counters](docs/sdk.md#run-the-same-counter) live in the docs. [Waveform](apps/waveform) has its own [tests](apps/waveform/tests/App.test.tsx) and standalone build.
 - [x] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points**. Use the [scoped packages](README.md#how-the-packages-fit-together) directly. [Waveform](apps/waveform/App.tsx) uses the React adapter directly.
-- [x] <a name="fv-09"></a>**FV-09 · Colocate package and app tests**. Each suite runs independently. [Shared integration tests](tests/integration) exercise both renderers. See [test commands](README.md#verify-and-package).
+- [x] <a name="fv-09"></a>**FV-09 · Colocate package and app tests**. Each suite runs independently. [Shared integration tests](packages/tests) exercise both renderers. See [test commands](README.md#verify-and-package).
 - [x] [Shared core and binary updates](docs/architecture.md) with React and Solid adapters, event-driven scheduling and a SwiftUI host.
 - [x] [Pulse in both renderers](docs/comparison.md) with parity tests and a comparison benchmark.
 - [x] [Direct text bindings](docs/bindings.md), [native animations and Metal interactions](docs/metal.md), and [hybrid SwiftUI and WebKit views](apps/waveform/App.tsx).

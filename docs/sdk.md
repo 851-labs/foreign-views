@@ -225,6 +225,33 @@ Treat arrays as immutable and keep unchanged buffers stable. The native side rep
 
 See [native Metal interaction](metal.md) for Lumen and Relay.
 
+## Test a view without a window
+
+Import `mount` from [`@foreign-views/react/testing`](../packages/react/testing.ts) or [`@foreign-views/solid/testing`](../packages/solid/testing.ts). Both use [`@foreign-views/core/testing`](../packages/core/testing.ts) to capture the updates a window would receive. These tests cover view state, event handlers and bridge packets. Use a [window snapshot](#window-snapshots) to check native layout and drawing.
+
+Save the [React counter](#react-counter) as `Counter.tsx` and this test as `Counter.test.tsx` in the repository root. Run `bun test ./Counter.test.tsx`.
+
+```tsx
+import { expect, test } from "bun:test";
+import { mount } from "@foreign-views/react/testing";
+import Counter from "./Counter";
+
+test("pressing Add one changes just the label", () => {
+  const app = mount(<Counter />);
+  try {
+    expect(app.labels()).toEqual(["0"]);
+    app.send("Add one", "press");
+    expect(app.labels()).toEqual(["1"]);
+    expect(app.commits.at(-1)).toMatchObject({ commands: 1, properties: 1 });
+    expect(app.errors).toEqual([]);
+  } finally {
+    app.unmount();
+  }
+});
+```
+
+For Solid, pass a view function to `mount`. See the [Solid renderer tests](../packages/solid/tests/renderer.test.ts) for compiled JSX and the [shared binding test](../packages/tests/bindings.test.tsx) for both renderers in one test. Run `bun test ./packages/tests` to check all cross-renderer behavior.
+
 ## Window snapshots
 
 Run `bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
