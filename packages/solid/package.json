@@ -10,7 +10,8 @@
     "./compiler": "./compiler.ts",
     "./dev": "./dev.ts",
     "./jsx-runtime": "./jsx-runtime.ts",
-    "./jsx-dev-runtime": "./jsx-runtime.ts"
+    "./jsx-dev-runtime": "./jsx-runtime.ts",
+    "./testing": "./testing.ts"
   },
   "dependencies": {
     "@foreign-views/core": "workspace:*"

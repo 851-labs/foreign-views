@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mount } from "../../../tests/helpers/harness";
+import { mount } from "@foreign-views/react/testing";
 import Lumen from "../App";
 import { looks, readPoint } from "../model";
 

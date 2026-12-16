@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { mount } from "../../../tests/helpers/harness";
+import { mount } from "@foreign-views/react/testing";
 import Waveform from "../App";
 
 test("native controls update just the hybrid chart and its label", () => {

@@ -68,7 +68,7 @@ Open `docs/index.html` for searchable offline documentation. See the [performanc
 
 ## Verify and package
 
-Packages and apps keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. [Test helpers](tests/helpers) support multiple suites.
+Packages and apps keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. The [core test utilities](packages/core/testing.ts) power both [React](packages/react/testing.ts) and [Solid](packages/solid/testing.ts) tests without opening a window.
 
 | Command | What it does |
 | --- | --- |

@@ -4,7 +4,7 @@ import { Button, List, Text, VStack, createRoot } from "@foreign-views/react";
 import {
   batchBindings, binding, EventID, fieldID, signal, type BoundText,
 } from "@foreign-views/core";
-import { mount } from "../../../tests/helpers/harness";
+import { mount } from "@foreign-views/react/testing";
 
 function store<T>(initial: T) {
   let value = initial;

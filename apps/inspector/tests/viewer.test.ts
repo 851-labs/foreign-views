@@ -7,7 +7,7 @@ import { monitor } from "../../../packages/core/inspect/monitor";
 import Inspector from "../App";
 import { visibleRows } from "../Hierarchy";
 import { nameOf, pageSize, type Client } from "../model";
-import { mount } from "../../../tests/helpers/harness";
+import { mount } from "@foreign-views/react/testing";
 
 async function until(ready: () => boolean) {
   const end = performance.now() + 1500;

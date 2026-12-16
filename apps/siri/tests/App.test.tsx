@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { startHotSession, withHotReload } from "@foreign-views/core";
-import { mount } from "../../../tests/helpers/harness";
+import { mount } from "@foreign-views/react/testing";
 import Siri from "../App";
 import { filterHistory, initialThreads, mockReply, sendMessage, toggleEvent } from "../model";
 

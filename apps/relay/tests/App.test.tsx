@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { EventID } from "@foreign-views/core";
-import { mount } from "../../../tests/helpers/harness";
+import { mount } from "@foreign-views/react/testing";
 import Relay from "../App";
 import { SignalFeed } from "../feed";
 import { createCatalog, coordinates, filtered, initialCamera, particleBuffer, satellite, series } from "../simulation";

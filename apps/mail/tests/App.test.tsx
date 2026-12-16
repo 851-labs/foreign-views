@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { startHotSession, withHotReload } from "@foreign-views/core";
 import Mail from "../App";
 import { accounts, compose, initialState, reduceMail, unreadCount, visible } from "../model";
-import { mount } from "../../../tests/helpers/harness";
+import { mount } from "@foreign-views/react/testing";
 
 const [first, second] = visible(initialState());
 

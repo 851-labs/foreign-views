@@ -1,31 +1,17 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { EventID, type CommitStats, type Input, type Instance } from "@foreign-views/core";
+import { event } from "@foreign-views/core/testing";
 import {
   Button, createComponent, createRoot, List, MetalView, Slider, Text, TextField,
-  Toggle, VStack, WebView, type View,
+  Toggle, VStack, WebView,
 } from "@foreign-views/solid";
 import { batch, createSignal, onCleanup } from "@foreign-views/solid/client";
 import { compileSolid } from "@foreign-views/solid/compiler";
+import { mount } from "@foreign-views/solid/testing";
 
 const { app: fixture } = await compileSolid<typeof import("./fixtures/Renderer")>(
   resolve(import.meta.dir, "fixtures/Renderer.tsx"),
 );
-
-function mount(view: View) {
-  const commits: CommitStats[] = [];
-  const errors: unknown[] = [];
-  const packets: Uint8Array[] = [];
-  const root = createRoot(bytes => packets.push(bytes.slice()), error => errors.push(error));
-  root.tree.onCommit = stats => commits.push(stats);
-  root.render(view);
-  if (errors.length) throw errors[0];
-  return { ...root, commits, errors, packets };
-}
-
-function event(node: Instance, type: keyof typeof EventID, number = 0, text = "", second = 0): Input {
-  return { id: node.id, event: EventID[type], number, text, second };
-}
 
 test("Solid TSX keeps component owners and refs, batches updates and disposes conditional controls", () => {
   const scene = fixture.scene();
@@ -94,7 +80,7 @@ test("Solid List windows, moves and replaces keyed data without remounting retai
   expect(list.sent).toMatchObject({ first: 0, itemCount: 200, rowHeight: 24, fill: true });
   expect(list.children).toHaveLength(64);
   const row = list.children[60];
-  app.dispatch([event(list, "range", 59, "", 8)]);
+  app.dispatch([event(list, "range", 59, 8)]);
   expect(list.children).toHaveLength(8);
   expect(list.children[1]).toBe(row);
   expect(data.disposed.size).toBe(59);
@@ -134,10 +120,10 @@ test("Solid accepts edits without an echo, corrects rejected edits and flushes b
     Toggle({ value: true, label: "Enabled", onChange() {} }),
   ]);
   const [field, slider, toggle] = app.tree.root.children;
-  app.dispatch([event(field, "text", 0, "Ada"), event(field, "submit")]);
+  app.dispatch([event(field, "text", "Ada"), event(field, "submit")]);
   expect(submitted).toEqual(["Ada"]);
   expect(app.commits).toHaveLength(1);
-  app.dispatch([event(field, "text", 0, "Ada9")]);
+  app.dispatch([event(field, "text", "Ada9")]);
   expect(field.sent.text).toBe("Ada");
   expect(app.commits[1]).toMatchObject({ commands: 1, properties: 1, bytes: 22 });
   app.dispatch([event(slider, "slider", 0.7), event(toggle, "toggle", 0)]);
@@ -204,7 +190,7 @@ test("Solid batches related props, keeps resources and forwards native surface e
   expect(slider.sent).toMatchObject({ min: 2, max: 3, value: 2.5 });
   setTint(undefined);
   expect(app.commits[2]).toMatchObject({ commands: 1, properties: 1, bytes: 15 });
-  app.dispatch([event(page, "message", 0, "hello"), event(metal, "dragStart", 0.5), event(metal, "drag", 0.75)]);
+  app.dispatch([event(page, "message", "hello"), event(metal, "dragStart", 0.5), event(metal, "drag", 0.75)]);
   expect(messages).toEqual(["hello", "0", "0.25"]);
   expect(app.tree.root.children[1]).toBe(page);
   expect(app.tree.root.children[2]).toBe(metal);

@@ -7,6 +7,7 @@
   "exports": {
     ".": "./index.ts",
     "./inspect/client": "./inspect/client.ts",
-    "./watch": "./watch.ts"
+    "./watch": "./watch.ts",
+    "./testing": "./testing.ts"
   }
 }
