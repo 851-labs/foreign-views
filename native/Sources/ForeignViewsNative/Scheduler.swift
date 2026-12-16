@@ -41,8 +41,10 @@ struct EventBatch: Sendable {
     private var writer: Int32 = -1
     private var signalled = false
     private var finished = false
+    private var hasWorker = false
 
-    func start(_ sink: @escaping EventSink) -> ElementSink {
+    func start(worker: Bool, _ sink: @escaping EventSink) -> ElementSink {
+        hasWorker = worker
         finished = false
         callback = sink
         // SwiftUI borrows the string bytes only for the call. Make a copy
@@ -111,7 +113,11 @@ struct EventBatch: Sendable {
         if !launched {
             // Before ui_open, service the worker's first DispatchQueue.main.sync.
             CFRunLoopRunInMode(.defaultMode, seconds, true)
+        } else if hasWorker && seconds > 0 {
+            runAppKit(for: seconds)
         } else {
+            // In a direct main-thread window Bun also owns UI callbacks.
+            // Yield on the first batch of input so it can deliver them.
             let app = NSApplication.shared
             // nextEvent services run-loop sources, timers, display links and
             // the main queue while asleep. Input ends the wait immediately.
@@ -127,5 +133,26 @@ struct EventBatch: Sendable {
             app.updateWindows()
         }
         return finished ? 0 : 1
+    }
+
+    // Let AppKit drive animated layout and display. Return often enough
+    // for the Bun launcher to service process signals and worker exits.
+    // The default-mode timer stays out of tracking and modal event loops.
+    private func runAppKit(for seconds: TimeInterval) {
+        let timer = Timer.scheduledTimer(withTimeInterval: seconds, repeats: true) { _ in
+            MainActor.assumeIsolated {
+                let app = NSApplication.shared
+                guard app.modalWindow == nil else { return }
+                // stop() only takes effect after an event is dispatched.
+                // A windowless application event also wakes an idle app.
+                guard let wake = NSEvent.otherEvent(with: .applicationDefined, location: .zero,
+                    modifierFlags: [], timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: 0,
+                    context: nil, subtype: 0, data1: 0, data2: 0) else { return }
+                app.stop(nil)
+                app.postEvent(wake, atStart: true)
+            }
+        }
+        defer { timer.invalidate() }
+        NSApplication.shared.run()
     }
 }

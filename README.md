@@ -127,6 +127,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
 | `bun run check:appkit-refresh` | Edit TypeScript and Metal in real windows, reject a bad build and verify handler replacement and cleanup. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
+| `bun run check:loop` | Verify AppKit launch, focus, button actions, window teardown and worker exits. |
 | `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
 | `bun run check:modules` | Compile local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
 | `bun run check:pickers` | Edit [date and color pickers](docs/modules.md#bind-dates-and-colors) in both AppKit and SwiftUI with plain TypeScript, React and Solid. |

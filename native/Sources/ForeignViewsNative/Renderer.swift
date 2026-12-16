@@ -166,6 +166,13 @@ private struct StyledText: View {
     }
 }
 
+extension Props {
+    var contentInsets: EdgeInsets {
+        EdgeInsets(top: top ?? 0, leading: leading ?? insetX ?? 0,
+                   bottom: bottom ?? 0, trailing: trailing ?? insetX ?? 0)
+    }
+}
+
 private struct Style: ViewModifier {
     let props: Props
     let kind: Kind
@@ -177,15 +184,19 @@ private struct Style: ViewModifier {
         let alignment = Alignment(
             horizontal: p.align == "leading" ? .leading : p.align == "trailing" ? .trailing : .center,
             vertical: p.alignY == "top" ? .top : p.alignY == "bottom" ? .bottom : .center)
-        let frame = content
-            .padding(.leading, action ? 0 : p.leading ?? p.insetX ?? 0)
-            .padding(.trailing, action ? 0 : p.trailing ?? p.insetX ?? 0)
-            .padding(.top, action ? 0 : p.top ?? 0)
-            .padding(.bottom, action ? 0 : p.bottom ?? 0)
-            .frame(minWidth: p.minWidth, maxWidth: p.fill == true ? .infinity : p.maxWidth,
-                   minHeight: p.minHeight, maxHeight: p.grow == true ? .infinity : p.maxHeight,
-                   alignment: alignment)
-            .frame(width: sized ? nil : p.width, height: sized ? nil : p.height, alignment: alignment)
+        // Actions pad their hit target inside the button. Keep these branches
+        // tied to the immutable kind so changing an inset preserves focus.
+        let padded = Group {
+            if action { content }
+            else { content.padding(p.contentInsets) }
+        }
+        .frame(minWidth: p.minWidth, maxWidth: p.fill == true ? .infinity : p.maxWidth,
+               minHeight: p.minHeight, maxHeight: p.grow == true ? .infinity : p.maxHeight,
+               alignment: alignment)
+        let frame = Group {
+            if sized { padded }
+            else { padded.frame(width: p.width, height: p.height, alignment: alignment) }
+        }
         let styled = Group {
             switch p.glass {
             case .capsule: frame.glassEffect(in: .capsule)

@@ -12,16 +12,16 @@ private final class Host: NSObject, NSWindowDelegate {
     var firstFrame = true
     #endif
 
-    func open(_ spec: WindowSpec, registry: NativeRegistry, sink: @escaping EventSink) {
+    func open(_ spec: WindowSpec, registry: NativeRegistry, sink: @escaping EventSink, worker: Bool) {
         NSApplication.shared.setActivationPolicy(.regular)
-        let mounted = Tree(registry: registry, sink: Scheduler.shared.start(sink))
+        let mounted = Tree(registry: registry, sink: Scheduler.shared.start(worker: worker, sink))
         #if DEBUG
         firstFrame = true
         mounted.root.inspecting = spec.inspect == true
         #endif
         tree = mounted
         let panel = WindowPresentation.make(spec, tree: mounted, delegate: self, notice: notice,
-                                            finishLaunching: true) { [weak self] in self?.window?.close() }
+                                            finishLaunching: !worker) { [weak self] in self?.window?.close() }
         window = panel
         running = true
         WindowPresentation.show(panel)
@@ -52,12 +52,14 @@ public func uiModules(_ destination: sending UnsafeMutableRawPointer?, _ capacit
 public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping EventSink) -> Int32 {
     do {
         let spec = try WindowSpec.decode(Data(bytes: json, count: strlen(json)))
+        // Check the callback's owner before crossing to the main actor.
+        let worker = !Thread.isMainThread
         return onMain {
             guard Host.shared.window == nil else { return 0 }
             let registry: NativeRegistry
             do { registry = try Host.shared.registry.get() }
             catch { print("Failed to register native modules", error); return 0 }
-            Host.shared.open(spec, registry: registry, sink: sink)
+            Host.shared.open(spec, registry: registry, sink: sink, worker: worker)
             return 1
         }
     } catch { print(error); return 0 }

@@ -20,6 +20,8 @@ type Variant = keyof typeof programs;
 const variants = Object.keys(programs) as Variant[];
 const env = await environment(["options.ts","swiftui.ts","appkit.ts","solid.tsx","react.tsx",
   "Reference.swift","Measure.swift","run.ts","label.ts"].map(f=>"benchmarks/launch/"+f)
+  .concat(["native/Sources/ForeignViewsNative/Scheduler.swift","native/Sources/ForeignViewsNative/Bridge.swift",
+    "native/Sources/ForeignViewsNative/WindowPresentation.swift"])
   .concat(jsc ? ["benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
     "native/Sources/ForeignViewsEmbedded/Standalone.swift","packages/core/embedded/window.ts"] : []));
 const smoke = process.argv.includes("--smoke");

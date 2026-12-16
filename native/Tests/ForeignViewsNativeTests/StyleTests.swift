@@ -3,6 +3,38 @@ import Testing
 @testable import ForeignViewsNative
 
 struct StyleTests {
+    @Test @MainActor func insetsMatchPerEdgePadding() throws {
+        let sink: ElementSink = { _, _, _, _, _, _ in }
+        let accent = Element(id: 1, kind: .vstack, props: Props(width: 44, height: 16, background: 0x58ccaa), sink: sink)
+        var props = Props(width: 83, height: 41, align: "leading", alignY: "top")
+        props.insetX = 7
+        props.top = 5
+        props.bottom = 3
+        let row = Element(id: 2, kind: .hstack, children: [accent], sink: sink)
+
+        func pixels(_ content: some View) throws -> Data {
+            let renderer = ImageRenderer(content: content)
+            renderer.scale = 2
+            let bytes = try #require(renderer.cgImage?.dataProvider?.data)
+            return bytes as Data
+        }
+        for direction in [LayoutDirection.leftToRight, .rightToLeft] {
+            for edge in [nil, 13.0, 0, 2.5] as [CGFloat?] {
+                props.leading = edge
+                props.trailing = edge.map { $0 + 2 }
+                row.props = props
+                let actual = NativeView(element: row).environment(\.layoutDirection, direction)
+                let reference = HStack { NativeView(element: accent) }
+                    .padding(.leading, edge ?? 7).padding(.trailing, props.trailing ?? 7)
+                    .padding(.top, 5).padding(.bottom, 3)
+                    .frame(width: 83, height: 41, alignment: .topLeading)
+                    .environment(\.layoutDirection, direction)
+                let expected = try pixels(reference)
+                #expect(try pixels(actual) == expected)
+            }
+        }
+    }
+
     #if DEBUG
     @Test @MainActor func inspectorKeepsSpacersFlexible() throws {
         let sink: ElementSink = { _, _, _, _, _, _ in }

@@ -63,6 +63,7 @@
     "check:modules": "swift build --package-path native && bun tools/verify-modules.ts",
     "docs:export": "bun tools/export-docs.ts",
     "check:docs": "swift build --package-path native && bun tools/verify-docs.ts --windows",
+    "check:loop": "swift build --package-path native && bun tools/verify-loop.ts",
     "check:native": "swift build --package-path native && bun tools/verify-native.ts",
     "check:jsc": "bun run build:all --jsc && bun tools/verify-bundles.ts --jsc",
     "check:bundles": "bun run build:all && bun tools/verify-bundles.ts",

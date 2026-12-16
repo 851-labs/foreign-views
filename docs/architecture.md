@@ -47,7 +47,9 @@ For a compiled Solid entry, pass the component function to `runApp` from `@forei
 | Bun worker | Runs components, effects, timers, development watchers, event handlers, and packet encoding in the same process. |
 | Shared interface | Window options cross once as JSON. The initial mount and later changes use typed packets. Events return through a C callback. |
 
-[The launcher](../packages/core/scheduler.ts) uses a native wait for AppKit events. The idle wait is bounded so process signals and worker termination can also be serviced. A private Unix socket pair signals the worker when a batch is ready. Only a wake byte crosses this socket. The events themselves stay in memory. Native callbacks run on the thread that registered them.
+[The launcher](../packages/core/scheduler.ts) lets [AppKit run the event loop](https://developer.apple.com/documentation/appkit/nsapplication/run()) on the main thread. AppKit schedules layout, animation and display. [The native scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) yields to the launcher every 500 ms in the default run loop mode so Bun can handle process signals and worker termination. It calls [stop](https://developer.apple.com/documentation/appkit/nsapplication/stop(_:)) and posts a wake event for an idle window. The timer stays out of tracking and modal loops. Only the first run finishes launching the application.
+
+Input reaches the worker independently of that timer. A private Unix socket pair signals the worker when a batch is ready. Only a wake byte crosses this socket. The events themselves stay in memory. Native callbacks run on the thread that registered them.
 
 Long JavaScript work can delay new state and input handlers while AppKit keeps servicing the display. Applying a large packet synchronously still occupies the main thread. If you call `openWindow` directly on the main thread without `launch`, the compatibility path shares the thread with Bun and limits idle waits to 16 ms. Prefer the launcher for the worker-based event loop.
 

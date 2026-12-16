@@ -8,7 +8,7 @@ import Testing
 @Test @MainActor func schedulerOwnsInputAndCoalescesWakeups() throws {
     let queue = Scheduler.shared
     delivered.removeAll()
-    let emit = queue.start { id, _, _, _, _, _ in
+    let emit = queue.start(worker: true) { id, _, _, _, _, _ in
         MainActor.assumeIsolated { delivered.append(id) }
     }
     defer { queue.stop() }
@@ -41,7 +41,7 @@ import Testing
 
 @Test @MainActor func schedulerPreservesCloseBeforeConnection() throws {
     let queue = Scheduler.shared
-    _ = queue.start { _, _, _, _, _, _ in }
+    _ = queue.start(worker: true) { _, _, _, _, _, _ in }
     defer { queue.stop() }
     let fd = queue.connect(running: false)
     try #require(fd >= 0)

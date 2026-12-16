@@ -141,10 +141,7 @@ struct NativeAction: View {
                     if child !== menu { NativeView(element: child) }
                 }
             }
-            .padding(.leading, p.leading ?? p.insetX ?? 0)
-            .padding(.trailing, p.trailing ?? p.insetX ?? 0)
-            .padding(.top, p.top ?? 0)
-            .padding(.bottom, p.bottom ?? 0)
+            .padding(p.contentInsets)
             .frame(maxWidth: p.fill == true ? .infinity : nil)
             .frame(width: p.width, height: p.height)
             .contentShape(Rectangle())
