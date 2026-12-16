@@ -1,5 +1,5 @@
-import { createRoot } from "../sdk/reconciler";
-import { EventID } from "../sdk/schema";
+import { createRoot } from "@glasswave/react";
+import { EventID } from "@glasswave/core";
 import Relay from "../apps/relay/App";
 
 export function measureRelay() {

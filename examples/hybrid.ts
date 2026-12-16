@@ -1,3 +1,4 @@
+import { launch } from "@glasswave/core";
 import { runWindow, VStack, HStack, Text, Spacer, WebView, Button, Toggle } from "../ui";
 
 let cycles = 3;
@@ -48,6 +49,7 @@ export function hybrid() {
   ], { spacing: 20, top: 48, bottom: 24, insetX: 24 });
 }
 
-if (import.meta.main) {
-  runWindow({ title: "Waveform", width: 548, height: 396, appearance: "dark" }, hybrid);
+// Bun also evaluates the entry on the app worker, where import.meta.main is false.
+if (import.meta.path === Bun.main) {
+  launch(() => runWindow({ title: "Waveform", width: 548, height: 396, appearance: "dark" }, hybrid));
 }

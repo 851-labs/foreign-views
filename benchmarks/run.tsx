@@ -1,9 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { $ } from "bun";
 import { useState } from "react";
-import { HStack, Text, Toggle, VStack } from "glasswave";
-import { createRoot } from "../sdk/reconciler";
-import { EventID } from "../sdk/schema";
+import { HStack, Text, Toggle, VStack, createRoot } from "@glasswave/react";
+import { EventID } from "@glasswave/core";
 import { measureRelay } from "./relay";
 
 const sizes = [1,100,1000,5000,10000];

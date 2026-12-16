@@ -1,7 +1,6 @@
 import type { ReactNode } from "react";
-import { createRoot } from "../sdk/reconciler";
-import { EventID, type Kind } from "../sdk/schema";
-import type { CommitStats, Instance } from "../sdk/tree";
+import { createRoot } from "@glasswave/react";
+import { EventID, type Kind, type CommitStats, type Instance } from "@glasswave/core";
 
 export function mount(element: ReactNode) {
   const commits: CommitStats[] = [];

@@ -1,7 +1,7 @@
 // Compatibility adapter for the original constructor-based UI. Both APIs
 // share the React host, binary protocol, native renderer and event pump.
 import { createElement, type ReactElement } from "react";
-import { openWindow } from "../sdk";
+import { openWindow } from "@glasswave/react";
 import type { View, WindowOptions } from "./views";
 export * from "./views";
 
