@@ -7,8 +7,12 @@ let appearance = NSAppearance.Name.darkAqua
 @MainActor let background = NSColor(rgb(0x131417))
 
 @MainActor func content(_ bounds: NSRect) -> NSView {
-    let host = NSHostingView(rootView: Pulse().environment(\.accessibilityEnabled, true)
-        .frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea())
+    let view = Pulse()
+        #if !PULSE_STANDALONE || PULSE_CONTROLS
+        .environment(\.accessibilityEnabled, true)
+        #endif
+        .frame(maxWidth: .infinity, maxHeight: .infinity).ignoresSafeArea()
+    let host = NSHostingView(rootView: view)
     host.safeAreaRegions = []
     return host
 }
@@ -25,12 +29,17 @@ private let colors = [0xff836f, 0xfec96d, 0x63debb, 0xaf9bfd].map(rgb)
 private let initial = ["x...x...x...x...", "..x...xx..x...x.", "x.x.x.x.x.x.x.x.", ".x..xx...x.xx..x"]
     .map { line in line.map { $0 == "x" } }
 
+#if PULSE_STANDALONE
+// The optimizer removes the instrumentation at each call site.
+@inline(__always) private func mark() {}
+#else
 // The reference reports native state writes. It doesn't create bridge packets.
 @MainActor private let mark: @convention(c) () -> Void = {
     let url = Bundle.main.privateFrameworksURL!.appending(path: "libWindowProbe.dylib")
     let lib = dlopen(url.path, RTLD_NOW)!
     return unsafeBitCast(dlsym(lib, "fv_state")!, to: (@convention(c) () -> Void).self)
 }()
+#endif
 
 private struct Pulse: View {
     @State private var score = initial
@@ -81,7 +90,9 @@ private struct Pulse: View {
         .onChange(of: playing) { tick() }
         .onChange(of: tempo) { tick() }
         .onDisappear { timer?.invalidate() }
+        #if !PULSE_STANDALONE
         .onAppear { mark() }
+        #endif
     }
 
     private var header: some View {

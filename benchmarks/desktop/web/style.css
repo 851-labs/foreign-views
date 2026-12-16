@@ -1,0 +1,124 @@
+:root {
+  color-scheme: dark;
+  --canvas: #131417;
+  --ink: #f4f5f7;
+  --muted: #a5a9b2;
+  --pad: #2c2e34;
+  --accent: #adf5cf;
+  background: var(--canvas);
+  color: var(--ink);
+  font: 13px system-ui, sans-serif;
+  font-variant-numeric: tabular-nums;
+  user-select: none;
+  -webkit-user-select: none;
+}
+body { margin: 0; display: grid; align-items: center; min-height: 100vh; }
+[data-tauri-drag-region] { position: absolute; inset: 0 0 auto; height: 36px; -webkit-app-region: drag; }
+main {
+  box-sizing: border-box;
+  width: min(100%, 1040px);
+  margin: auto;
+  padding: 40px 27px 24px;
+  display: grid;
+  gap: 22px;
+}
+header, footer, button, #meter, #bpm { display: flex; align-items: center; }
+button {
+  justify-content: center;
+  gap: 6px;
+  padding: 0;
+  border: 0;
+  font: inherit;
+  color: inherit;
+  background: transparent;
+}
+button:active { filter: brightness(.82); }
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+svg {
+  width: 16px;
+  height: 16px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.2;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+}
+
+header { height: 48px; gap: 15px; }
+#meter { width: 43px; gap: 4px; justify-content: center; }
+#meter i { width: 7px; border-radius: 4px; transition: height .13s ease-out; }
+h1 { margin: 0 0 1px; font: bold 25px ui-rounded, system-ui, sans-serif; }
+#subtitle { color: var(--muted); font-size: 12px; }
+#tempo { margin: 0 0 0 auto; width: 135px; accent-color: var(--accent); }
+@supports selector(input::-webkit-slider-thumb) {
+  #tempo { appearance: none; height: 20px; background: none; }
+  #tempo::-webkit-slider-runnable-track {
+    height: 6px;
+    background: linear-gradient(to right, var(--accent) var(--position), #3a3a3e var(--position));
+    border-radius: 3px;
+  }
+  #tempo::-webkit-slider-thumb {
+    appearance: none;
+    width: 20px;
+    height: 16px;
+    margin-top: -5px;
+    border-radius: 8px;
+    background: white;
+    box-shadow: 0 1px 5px #0003;
+  }
+}
+#bpm { gap: 5px; margin-right: 9px; font-weight: 500; font-size: 11px; color: var(--muted); }
+#bpm output { width: 36px; text-align: center; font-size: 18px; font-weight: 600; color: var(--ink); }
+#play {
+  width: 105px;
+  height: 40px;
+  border-radius: 20px;
+  gap: 8px;
+  font-size: 14px;
+  font-weight: bold;
+  background: var(--accent);
+  color: var(--canvas);
+}
+#play svg { width: 14px; height: 14px; stroke: none; fill: currentColor; }
+#play[aria-label="Play"] path:last-child, #play[aria-label="Pause"] path:first-child { display: none; }
+
+#score { display: grid; gap: 8px; }
+.row { display: grid; grid-template-columns: 94px repeat(4, 1fr); gap: 14px; align-items: center; }
+.beat { display: grid; grid-template-columns: repeat(4, 1fr); gap: 6px; transition: opacity .15s ease-in-out; }
+#steps { color: var(--muted); font: 10px ui-monospace, monospace; }
+#steps span { letter-spacing: 1.3px; }
+#steps button { height: 24px; border-radius: 8px; font-size: 11px; font-weight: 600; }
+#steps [aria-pressed="true"] { background: var(--ink); color: var(--canvas); }
+.row > button { height: 46px; justify-content: start; gap: 9px; font-size: 14px; font-weight: 500; }
+.row svg { width: 19px; color: var(--track); }
+.row:not(.muted) .slash { display: none; }
+.muted, .muted svg { color: var(--muted); }
+.muted .beat { opacity: .32; }
+.pad {
+  height: 46px;
+  border-radius: 9px;
+  background: var(--pad);
+  border: 1px solid transparent;
+  transition: background-color .1s ease-out, border-color .1s ease-out, transform .1s ease-out;
+}
+.pad::after {
+  content: "";
+  width: 5px;
+  height: 5px;
+  border-radius: 50%;
+  background: var(--canvas);
+  opacity: 0;
+  transition: opacity .1s ease-out;
+}
+.pad[aria-pressed="true"] { background: var(--track); }
+.pad[aria-pressed="true"]::after { opacity: .6; }
+.pad.current { border-color: var(--ink); }
+.playing .current { transform: scale(.88); }
+
+footer { height: 36px; gap: 18px; }
+#count { margin-right: auto; color: var(--muted); }
+footer button { height: 32px; }
+#reset { height: 34px; padding: 0 15px; border-radius: 17px; background: var(--pad); font-weight: 500; }
+@media (prefers-reduced-motion: reduce) {
+  *, .pad::after { transition: none !important; }
+}

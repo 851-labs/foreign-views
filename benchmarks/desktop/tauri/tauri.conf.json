@@ -1,0 +1,20 @@
+{
+  "productName": "Pulse",
+  "identifier": "local.foreign-views.desktop.tauri",
+  "build": { "frontendDist": "web" },
+  "app": {
+    "windows": [],
+    "security": {
+      "csp": "default-src 'none'; script-src 'self'; style-src 'self'; connect-src ipc:; base-uri 'none'; form-action 'none'",
+      "capabilities": [{
+        "identifier": "pulse-titlebar",
+        "windows": ["main"],
+        "permissions": [
+          "core:window:allow-start-dragging",
+          "core:window:allow-internal-toggle-maximize"
+        ]
+      }]
+    }
+  },
+  "bundle": { "macOS": { "minimumSystemVersion": "26.0" } }
+}

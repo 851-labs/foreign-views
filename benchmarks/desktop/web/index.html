@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Pulse</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="app.js" defer></script>
+</head>
+<body>
+  <div data-tauri-drag-region aria-hidden="true"></div>
+  <main>
+    <header>
+      <div id="meter" aria-hidden="true"></div>
+      <div>
+        <h1>Pulse</h1>
+        <div id="subtitle">Light sequencer</div>
+      </div>
+      <input id="tempo" aria-label="Tempo" type="range" min="60" max="180" value="108">
+      <div id="bpm"><output for="tempo"></output> BPM</div>
+      <button id="play" aria-keyshortcuts="Space">
+        <svg aria-hidden="true" viewBox="0 0 16 16">
+          <path d="M3 2Q3 0.5 4.5 1.3L14 7Q15.5 8 14 9L4.5 14.7Q3 15.5 3 14Z"/>
+          <path d="M3 1h4v14H3zM10 1h4v14h-4z"/>
+        </svg>
+        <span></span>
+      </button>
+    </header>
+    <section id="score" aria-label="Pattern">
+      <div class="row" id="steps"><span>TRACK</span></div>
+    </section>
+    <footer>
+      <output id="count"></output>
+      <button id="shift" aria-label="Shift" title="Move all pads one step right">
+        <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1 8h11M8 3l5 5-5 5M15 3v10"/></svg>
+        Shift
+      </button>
+      <button id="clear" aria-label="Clear" title="Turn all pads off">
+        <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M1.5 9.5l8-8q1-1 2 0l3 3q1 1 0 2l-8 8q-1 1-2 0l-3-3q-1-1 0-2ZM5 6l5 5"/></svg>
+        Clear
+      </button>
+      <button id="reset" aria-label="Reset" aria-keyshortcuts="Meta+Shift+R">
+        <svg aria-hidden="true" viewBox="0 0 16 16"><path d="M7.5 1 5 3.5 7.5 6M5 3.5h3a5.7 5.7 0 1 1-5.7 5.7"/></svg>
+        Reset
+      </button>
+    </footer>
+  </main>
+  <template id="track">
+    <div class="row">
+      <button>
+        <svg aria-hidden="true" viewBox="0 0 20 16">
+          <path d="M1 8C5 1 15 1 19 8C15 15 5 15 1 8Z"/>
+          <circle cx="10" cy="8" r="2.5" stroke-width="2.5"/>
+          <path class="slash" d="M3 1l14 14"/>
+        </svg>
+      </button>
+    </div>
+  </template>
+</body>
+</html>
