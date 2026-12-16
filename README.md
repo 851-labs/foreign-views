@@ -27,6 +27,7 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 
 | App | Build and open | Things to try |
 | --- | --- | --- |
+| [Scope](docs/hybrid.md) | `bun run scope` | Rotate a Metal knot, choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
 | [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 generated entries, navigate by keyboard or open a local log with ⌘O. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
 | [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Search, read, flag, archive, undo a change or save a draft in a three-pane inbox. |
@@ -50,6 +51,7 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 
 - [`@foreign-views/core`](packages/core) owns the mounted tree, [direct text bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
 - [`@foreign-views/appkit`](packages/appkit) exposes AppKit controls, tables and windows directly to TypeScript. See [the counter and Logbook](docs/appkit.md).
+- [`@foreign-views/swiftui`](packages/swiftui) and [`@foreign-views/metal`](packages/metal) add typed SwiftUI and Metal views to [mixed windows](docs/hybrid.md).
 - [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
 - [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.

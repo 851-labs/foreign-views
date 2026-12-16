@@ -1,3 +1,4 @@
+import { strands, parameters as knotParameters, startWidth } from "../apps/scope/model";
 import { resolve } from "node:path";
 import { mkdir } from "node:fs/promises";
 import { createCatalog, initialCamera, parameters, particleBuffer } from "../apps/relay/simulation";
@@ -17,4 +18,6 @@ const globes = [1000,10000].map(n => {
     time: 90, values: parameters(fleet[0], initialCamera, true, n),
     texture, texWidth: world.width, texHeight: world.height, particles: [...particleBuffer(fleet)] };
 });
-await Bun.write(".build/frames/manifest.json", JSON.stringify([...scenes, ...globes]));
+const scope = { name: "scope", file: resolve("apps/scope/knot.metal"), width: 1512, height: 1300,
+  time: 1, values: knotParameters(0, startWidth, 0, true), particles: [...strands()] };
+await Bun.write(".build/frames/manifest.json", JSON.stringify([...scenes, ...globes, scope]));

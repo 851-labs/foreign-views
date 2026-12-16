@@ -7,8 +7,10 @@
       "dependencies": {
         "@foreign-views/appkit": "workspace:*",
         "@foreign-views/core": "workspace:*",
+        "@foreign-views/metal": "workspace:*",
         "@foreign-views/react": "workspace:*",
         "@foreign-views/solid": "workspace:*",
+        "@foreign-views/swiftui": "workspace:*",
         "react": "19.3.1",
         "react-reconciler": "0.34.0",
         "scheduler": "0.28.0",
@@ -36,6 +38,13 @@
       "name": "@foreign-views/core",
       "version": "0.2.0",
     },
+    "packages/metal": {
+      "name": "@foreign-views/metal",
+      "version": "0.2.0",
+      "dependencies": {
+        "@foreign-views/core": "workspace:*",
+      },
+    },
     "packages/react": {
       "name": "@foreign-views/react",
       "version": "0.2.0",
@@ -62,6 +71,13 @@
       },
       "peerDependencies": {
         "solid-js": "^1.9.17",
+      },
+    },
+    "packages/swiftui": {
+      "name": "@foreign-views/swiftui",
+      "version": "0.2.0",
+      "dependencies": {
+        "@foreign-views/core": "workspace:*",
       },
     },
   },
@@ -122,9 +138,13 @@
 
     "@foreign-views/core": ["@foreign-views/core@workspace:packages/core"],
 
+    "@foreign-views/metal": ["@foreign-views/metal@workspace:packages/metal"],
+
     "@foreign-views/react": ["@foreign-views/react@workspace:packages/react"],
 
     "@foreign-views/solid": ["@foreign-views/solid@workspace:packages/solid"],
+
+    "@foreign-views/swiftui": ["@foreign-views/swiftui@workspace:packages/swiftui"],
 
     "@jridgewell/gen-mapping": ["@jridgewell/gen-mapping@0.3.13", "", { "dependencies": { "@jridgewell/sourcemap-codec": "^1.5.0", "@jridgewell/trace-mapping": "^0.3.24" } }, "sha512-2kkt/7niJ6MgEPxF0bYdQ6etZaA+fQvDcLKckhy1yIQOzaoKjBBjSj63/aLVjYE3qhRt5dvM+uUyfCg6UKCBbA=="],
 

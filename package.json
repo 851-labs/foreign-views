@@ -5,6 +5,7 @@
   "scripts": {
     "start": "bun run build.ts pulse --open",
     "logbook": "bun run build.ts logbook --open",
+    "scope": "bun run build.ts scope --open",
     "lumen": "bun run build.ts lumen --open",
     "relay": "bun run build.ts relay --open",
     "waveform": "bun run build.ts waveform --open",
@@ -24,6 +25,7 @@
     "bench:compare": "NODE_ENV=production bun benchmarks/compare.ts",
     "check:solid-refresh": "swift build --package-path native && bun tools/verify-solid-refresh.ts",
     "snapshot": "swift build --package-path native && bun tools/snapshot.ts",
+    "check:native": "swift build --package-path native && bun tools/verify-native.ts",
     "check:bundles": "bun run build:all && bun tools/verify-bundles.ts",
     "check:inspector": "swift build --package-path native && bun tools/verify-inspector.ts"
   },
@@ -34,6 +36,8 @@
     "solid-js": "^1.9.17",
     "@foreign-views/core": "workspace:*",
     "@foreign-views/appkit": "workspace:*",
+    "@foreign-views/metal": "workspace:*",
+    "@foreign-views/swiftui": "workspace:*",
     "@foreign-views/react": "workspace:*",
     "@foreign-views/solid": "workspace:*"
   },

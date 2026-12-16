@@ -32,6 +32,7 @@ import SwiftUI
     private var dimensions: [CGFloat?] = []
     private var metal: MetalSurface.Driver?
     private var expanded: Bool?
+    private var hadLabel = false
 
     init(_ element: Element, appKitParent: Bool) {
         self.appKitParent = appKitParent
@@ -65,10 +66,14 @@ import SwiftUI
         // An NSViewRepresentable's outer frame is controlled by SwiftUI.
         guard appKitParent else { return }
         view.isHidden = p.hidden == true
-        view.alphaValue = p.opacity ?? 1
+        // The hosted SwiftUI subtree applies its own foreground and opacity.
+        if control != nil || metal != nil { view.alphaValue = p.opacity ?? 1 }
         view.toolTip = p.help
         if let control = view as? NSControl { control.isEnabled = p.disabled != true }
-        if let label = p.accessible { view.setAccessibilityLabel(label) }
+        if p.accessible != nil || hadLabel {
+            view.setAccessibilityLabel(p.accessible)
+            hadLabel = p.accessible != nil
+        }
         let grow = p.grow == true || p.fill == true
         if expanded != grow {
             expanded = grow
