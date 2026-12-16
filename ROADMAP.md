@@ -4,6 +4,11 @@
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
+## In progress
+
+- [ ] <a name="fv-09"></a>**FV-09 · Colocate package and app tests** (small) · **In progress**\
+  Keep cross-renderer checks and shared helpers at the root. Compare the test inventory before and after the move and run each package suite independently.
+
 ## Up next
 
 **P0** · Trace a native interaction back to its source in React or Solid.
