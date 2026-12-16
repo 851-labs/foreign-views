@@ -13,6 +13,8 @@ Run `bun run dev scope` or `bun run scope`. [Scope](../apps/scope/App.ts) draws 
 | Palette | NSSegmentedControl inside NSViewRepresentable | An AppKit control participates in the hosted SwiftUI layout. |
 | Artwork | MTKView and a retained Metal delegate | The GPU draws a [shader](../apps/scope/knot.metal). Native input updates rotation even when the animation is paused. |
 
+The speed popover and grid color well are [app-owned modules](modules.md), defined outside the SDK. Click **1×** to choose a rate or the swatch to change grid color.
+
 A parent owns its child’s outer bounds. An AppKit parent uses constraints and a SwiftUI parent proposes sizes. Foreign Views bridges at the boundary between them. A continuous SwiftUI subtree under AppKit uses one hosting view. Use an explicit size or a flexible layout for views that have no intrinsic size, such as scrollable tables.
 
 ## A mixed screen

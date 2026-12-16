@@ -1,0 +1,21 @@
+{
+  "module": "ScopeControls",
+  "sources": ["PlaybackRate.swift", "GridInk.swift"],
+  "views": [
+    {
+      "type": "PlaybackRate",
+      "name": "scope.playback-rate@1",
+      "kind": "swiftui",
+      "props": { "speed": "number" },
+      "events": { "onRate": "number" },
+      "children": true
+    },
+    {
+      "type": "GridInk",
+      "name": "scope.grid-ink@1",
+      "kind": "appkit",
+      "props": { "rgb": "integer" },
+      "events": { "onColor": "integer" }
+    }
+  ]
+}

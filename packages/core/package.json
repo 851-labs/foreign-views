@@ -8,6 +8,7 @@
     ".": "./index.ts",
     "./inspect/client": "./inspect/client.ts",
     "./watch": "./watch.ts",
+    "./generator": "./generator.ts",
     "./testing": "./testing.ts"
   }
 }

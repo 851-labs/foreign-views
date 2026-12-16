@@ -24,7 +24,8 @@ export function strands(samples = 4096, lines = 19) {
   return buffer;
 }
 
-export function parameters(index: number, width: number, palette: number, grid: boolean) {
+export function parameters(index: number, width: number, palette: number, grid: boolean, rgb = 0xaad3ff) {
   const [,p,q] = knots[index];
-  return [p, q, width, palette, grid ? 1 : 0, -0.18, 0.32];
+  return [p, q, width, palette, grid ? 1 : 0, -0.18, 0.32,
+    ((rgb >> 16) & 255) / 255, ((rgb >> 8) & 255) / 255, (rgb & 255) / 255];
 }

@@ -1,0 +1,9 @@
+{
+  "module": "BridgeProbe",
+  "sources": ["ProbeBadge.swift"],
+  "views": [{
+    "name": "test.probe-badge@1", "kind": "swiftui", "type": "ProbeBadge", "children": true,
+    "props": { "seed": "integer", "prefix": "string?" },
+    "events": { "onReady": "integer" }
+  }]
+}

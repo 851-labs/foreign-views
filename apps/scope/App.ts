@@ -6,10 +6,12 @@ import { Button, HStack, Slider, Spacer, Symbol, Text, Toggle, VStack } from "@f
 import { MetalView } from "@foreign-views/metal";
 import shader from "./knot.metal" with { type: "text" };
 import { knots, colors, startWidth, strands, parameters } from "./model";
+import { GridInkView, PlaybackRateView, requiredViews } from "./foreign-views.generated";
 
 export const windowOptions: WindowOptions = {
   title: "Scope", width: 1120, height: 755, minWidth: 820, minHeight: 552,
   background: 0x191a22, appearance: "dark", trafficLights: "inset",
+  requires: requiredViews,
 };
 
 const accent = 0x83e8f0;
@@ -17,13 +19,13 @@ const panel = 0x202128;
 const heading = { weight: "semibold", size: 11, secondary: true, tracking: 1 } as const;
 
 export default function App() {
-  let preset = 0, width = startWidth, palette = 0, grid = true;
+  let preset = 0, width = startWidth, palette = 0, grid = true, gridRGB = 0xaad3ff;
   const name = new Text(knots[0][0], { weight: "semibold", size: 16 });
   const ratioText = new Text("2 : 3", { size: 12, mono: true, color: accent });
   const ratio = ratioText.modifier({ insetX: 9, top: 4, bottom: 4 }).background(0x253e49, 8);
   const readout = new Text("64%", { size: 12, mono: true, color: accent });
   const status = new NSTextField({ text: "Drag to rotate", size: 12, secondary: true });
-  const update = () => surface.set({ uniforms: parameters(preset, width, palette, grid) });
+  const update = () => surface.set({ uniforms: parameters(preset, width, palette, grid, gridRGB) });
   const surface = new MetalView({
     fill: true, grow: true, shader, particles: strands(), uniforms: parameters(preset, width, palette, grid),
     orbitOffset: 5, fps: 60, accessible: "Interactive torus knot",
@@ -55,8 +57,16 @@ export default function App() {
       play.set({ label: paused ? "Play" : "Pause", icon: paused ? "play.fill" : "pause.fill" });
     },
   });
+  const multiplier = new Text("1×", { size: 13, digits: true });
+  const rate = new PlaybackRateView({
+    speed: 1, onRate(speed) {
+      rate.set({ speed });
+      surface.set({ speed });
+      multiplier.setText(speed + "×");
+    },
+  }, [multiplier]);
   const controls = new HStack([
-    name, ratio, new Spacer(), play,
+    name, ratio, new Spacer(), rate, play,
     new Button({ label: "Center", variant: "glass", large: true, icon: "scope", shortcut: "cmd+0", onPress() {
       surface.center();
       status.stringValue = "Drag to rotate";
@@ -81,11 +91,21 @@ export default function App() {
     label: "Grid", value: grid, tint: accent,
     onChange(value) { grid = value; gridButton.set({ value }); update(); },
   });
+  const well = new GridInkView({
+    rgb: gridRGB, layout: { width: 27, height: 24, help: "Grid color" },
+    onColor(rgb) {
+      gridRGB = rgb;
+      well.set({ rgb });
+      grid = true;
+      gridButton.set({ value: true });
+      update();
+    },
+  });
   const settings = new VStack([
     new Text("PALETTE", heading), ink,
     new HStack([new Text("Ribbon width"), new Spacer(), readout], { fill: true, top: 5 }),
     scrub,
-    new HStack([new Symbol({ icon: "square.grid.3x3", color: accent }), gridButton, new Spacer()], { spacing: 8 }),
+    new HStack([new Symbol({ icon: "square.grid.3x3", color: accent }), gridButton, new Spacer(), well], { spacing: 8 }),
   ], { fill: true, align: "leading", spacing: 11, insetX: 19, height: 197 });
   const side = column([
     row([new NSSpacer({ width: 74, grow: false }), new NSImageView({ icon: "waveform.path", color: accent, size: 20 }),

@@ -1,14 +1,19 @@
-import { resolve } from "node:path";
+import { dirname, resolve } from "node:path";
 import { launch, startHotSession } from "@foreign-views/core";
 
+const args = process.argv.slice(2);
+const name = args.find(arg => !arg.startsWith("-")) ?? (args.includes("--solid") ? "pulse-solid" : "pulse");
+const entry = resolve(/\.tsx?$/.test(name) ? name :
+  (await Bun.file(`apps/${name}/App.ts`).exists()) ? `apps/${name}/App.ts` : `apps/${name}/App.tsx`);
+const file = Bun.file(entry);
+if (!(await file.exists())) throw Error("Missing entry " + entry);
+if (Bun.isMainThread) {
+  const { buildModules } = await import("./modules");
+  const library = await buildModules(dirname(entry), "debug");
+  if (library) process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY = library;
+}
 await launch(async () => {
   startHotSession();
-  const args = process.argv.slice(2);
-  const name = args.find(arg => !arg.startsWith("-")) ?? (args.includes("--solid") ? "pulse-solid" : "pulse");
-  const entry = resolve(/\.tsx?$/.test(name) ? name :
-    (await Bun.file(`apps/${name}/App.ts`).exists()) ? `apps/${name}/App.ts` : `apps/${name}/App.tsx`);
-  const file = Bun.file(entry);
-  if (!(await file.exists())) throw Error("Missing entry " + entry);
   if (name === "inspector") delete process.env.FOREIGN_VIEWS_INSPECT;
   else if (args.includes("--inspect")) process.env.FOREIGN_VIEWS_INSPECT = "1";
   if (entry.endsWith(".ts")) {

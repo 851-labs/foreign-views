@@ -1,21 +1,15 @@
 # Foreign Views roadmap
 
-[Up next](#up-next) · [Planned](#planned) · [Experiments](#experiments) · [Shipped](#shipped) · [Benchmark plan](docs/benchmark-plan.md)
+[Up next](#up-next) · [Planned](#planned) · [Experiments](#experiments) · [Shipped](#shipped) · [Benchmark plan](docs/benchmark-plan.md) · [Native implementation plan](docs/native-plan.md)
 
 Open items are grouped by priority. Each has a stable ID, a rough size and a way to verify the result.
 
 ## Up next
 
-**P0** · Build a useful AppKit app entirely in TypeScript. Follow the [implementation plan](docs/native-plan.md).
-
-- [ ] <a name="fv-14"></a>**FV-14 · Register native components and retain view instances** (large) · **In progress**\
-  Resolve versioned factories once, apply validated binary updates to live instances and release removed views. Cover unsupported types, malformed packets, identity, events, teardown and a real extension outside the host.
-- [ ] <a name="fv-18"></a>**FV-18 · Generate bindings for app-owned modules** (large) · **In progress**\
-  Build an opt-in Swift module outside the SDK, generate its typed bindings, and use it in development and a standalone app without changing the core schema.
 
 **P0** · Trace a native interaction back to its source in React or Solid.
 
-- [ ] <a name="fv-03"></a>**FV-03 · Explain an update in the Inspector** (medium)\
+- [ ] <a name="fv-03"></a>**FV-03 · Explain an update in the Inspector** (medium) · **In progress**\
   From a point in the window or a node ID, show the mounted view, its bounds and the originating TSX file and line in both renderers. Connect an input to changed props, remounts and packet size. Verify with a deliberate list key change. Preserve the [Inspector’s opt-in controls and redaction](docs/inspector.md).
 
 ## Planned
@@ -40,6 +34,8 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-18"></a>**FV-18 · Generate bindings for app-owned modules**. [The module guide](docs/modules.md) builds an app from local Swift sources and generated TypeScript. [Live checks](tools/verify-modules.ts) link multiple modules, verify React and Solid events and reject an incompatible host.
+- [x] <a name="fv-14"></a>**FV-14 · Register native components and retain view instances**. [Native factories](native/Sources/ForeignViewsNative/Registry.swift) support versioned SwiftUI and AppKit views. [Packet tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) exercise rollback and lifecycle. [Scope](apps/scope/native) adds real external controls.
 - [x] <a name="fv-17"></a>**FV-17 · Compose SwiftUI, AppKit and Metal**. [Scope](docs/hybrid.md) combines both hosting directions and a native Metal loop. [Live checks](tools/verify-native.ts) cover both roots. [Table parity](packages/appkit/tests/adapters.test.tsx) covers all three TypeScript entry points.
 - [x] <a name="fv-16"></a>**FV-16 · Ship Logbook**. [Logbook](docs/appkit.md) runs entirely from TypeScript against AppKit. [Tests](apps/logbook/tests/App.test.ts) cover local files, invalid input, concurrent loads and a 100,000-row search.
 - [x] <a name="fv-15"></a>**FV-15 · Expose AppKit directly from TypeScript**. [TypeScript views](packages/appkit) use AppKit controls and a reusable table. [Native tests](native/Tests/ForeignViewsNativeTests/AppKitTests.swift) cover keyboard navigation, bounds and identity. [Worker tests](packages/appkit/tests/views.test.ts) cover batching and stale events.

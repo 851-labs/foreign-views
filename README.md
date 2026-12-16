@@ -2,7 +2,7 @@
 
 Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Bun runs application code on a worker. A shared host sends binary changes through `bun:ffi` to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
-[SDK reference](docs/sdk.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
+[SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
 
 ## Run Pulse
 
@@ -56,7 +56,7 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
 - [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
-Import the scoped packages directly. Bun resolves them through local workspaces. Each process hosts one window.
+Import the scoped packages directly. Bun resolves them through local workspaces. Each process hosts one window. To ship an Apple API the SDK does not expose, [build an app-owned native module](docs/modules.md) and reuse it from TypeScript, React and Solid.
 
 ## Develop and inspect
 
@@ -81,10 +81,12 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run test` | Run all package and app tests, including cross-renderer checks. |
 | `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
+| `bun run check:native` | Launch both hosting configurations and verify a native Metal clock and the Logbook table. |
+| `bun run check:modules` | Compile two local Swift modules and test real callbacks from React and Solid. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
 | `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
-| `bun run build:all` | Build all eight standalone apps in the checkout. |
+| `bun run build:all` | Build all ten standalone apps in the checkout. |
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |
 
 Standalone apps include Bun, dependencies, the Swift library and the Foreign Views license. They use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.

@@ -10,7 +10,7 @@ fragment float4 fvFragment(FVVertex v [[stage_in]], constant FVFrame &f [[buffer
         float line = 1.0 - smoothstep(.25,1.15,min(d.x,d.y));
         float dotMark = 1.0 - smoothstep(1.3,2.3,length(d));
         float axes = 1.0 - smoothstep(.5,1.5,min(abs(px.x),abs(px.y)));
-        bg += (.036*line + .085*dotMark + .032*axes) * float3(.7,.82,1.);
+        bg += (.036*line + .085*dotMark + .032*axes) * float3(f.params[7],f.params[8],f.params[9]);
     }
     return float4(bg,1.);
 }

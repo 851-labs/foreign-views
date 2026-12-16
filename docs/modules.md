@@ -1,0 +1,141 @@
+# Ship a native control without changing Foreign Views
+
+A native module adds one or more SwiftUI views or AppKit objects to a specific application. [Scope](../apps/scope) uses [a SwiftUI popover](../apps/scope/native/PlaybackRate.swift) to control playback and [an AppKit color well](../apps/scope/native/GridInk.swift) to color its grid. Both are compiled from source in the app directory. Logbook and other apps keep using the stock host.
+
+## Run the working module
+
+```sh
+bun run modules scope
+bun run dev scope
+```
+
+Click **1×**, change the rate, then click the color well beside **Grid**. Run `bun run scope` for a standalone build. To exercise the standalone path for a project outside the demo catalog, use `bun run build --project apps/scope`. It writes `.build/apps/scope.app`. Add `--solid` for a Solid entry and `--open` to launch. The project directory supplies the bundle name and must start with a letter and contain just letters, digits and hyphens. The project entry is `main.ts`.
+
+## Build a new module
+
+The following files work under a directory called `apps/BadgeLab` in this checkout. App authors can also point at a trusted directory inside a local package.
+
+### 1. Choose the source directories
+
+Create `foreign-views.json` beside `App.ts`. Module directories resolve relative to the manifest.
+
+```json
+{ "modules": ["./native"] }
+```
+
+In `native/module.json`, give the Swift target a distinct name, list the Swift files and describe each component.
+
+```json
+{
+  "module": "BadgeControls",
+  "sources": ["Badge.swift"],
+  "views": [{
+    "name": "studio.badge@1",
+    "type": "Badge",
+    "kind": "swiftui",
+    "props": { "title": "string" },
+    "events": { "onClear": "void" },
+    "children": true
+  }]
+}
+```
+
+Names end with a major version. A property can be a `string`, `boolean`, finite `number` or safe `integer`. Add `?` to make it optional. Events carry one of those values or `void`. Use `binary: true` on an AppKit module for a separate optional byte buffer. The generator validates identifiers and only accepts explicitly listed Swift filenames in the module folder.
+
+### 2. Write the missing SwiftUI behavior
+
+Create `native/Badge.swift`. The generated options and events compile in the same SwiftPM target as this file. The body has normal SwiftUI state, environment and layout. A wrapper can apply a new Apple modifier directly to `children`.
+
+```swift
+import ForeignViewsModules
+import SwiftUI
+
+struct Badge: View {
+    let options: BadgeOptions
+    let events: BadgeEvents
+    let children: NativeChildren
+
+    var body: some View {
+        GroupBox(options.title) {
+            HStack {
+                children
+                Button("Clear") { events.onClear() }
+            }.padding()
+        }
+    }
+}
+```
+
+Omit the `children` field for a leaf. For a custom layout, `children.items` exposes individually identifiable items with SwiftUI content. Within a SwiftUI parent the module participates directly in that parent's environment. Only an AppKit parent creates an NSHostingView for a SwiftUI subtree.
+
+### 3. Call the generated view from TypeScript
+
+Create `App.ts` beside the manifest.
+
+```ts
+import { column } from "@foreign-views/appkit";
+import { Text } from "@foreign-views/swiftui";
+import { BadgeView, requiredViews } from "./foreign-views.generated";
+
+export const windowOptions = {
+  title: "BadgeLab", width: 360, height: 200, requires: requiredViews,
+};
+
+export default function App() {
+  const label = new Text("12 items");
+  const badge = new BadgeView({
+    title: "Inbox", onClear: () => label.setText("Empty"),
+  }, [label]);
+  return column([badge], { padding: 38 });
+}
+```
+
+Create `main.ts` for the standalone build.
+
+```ts
+import { runApp } from "@foreign-views/appkit";
+import App, { windowOptions } from "./App";
+runApp(windowOptions, App);
+```
+
+Generate the bindings and open the app.
+
+```sh
+bun run modules BadgeLab
+bun run dev BadgeLab
+bun run build --project apps/BadgeLab --open
+```
+
+Commit `foreign-views.generated.ts` with the manifest and Swift files. Regenerate after a manifest change and restart after a Swift change. `bun run modules --check` fails on stale bindings. The standalone bundle contains the linked library. Its loader ignores the development library override.
+
+### Use JSX instead
+
+The generated `Badge` definition is the same for all renderers. Import `nativeComponent` and `Text` from `@foreign-views/react` or `@foreign-views/solid`.
+
+```tsx
+import { nativeComponent, Text } from "@foreign-views/react";
+import { Badge } from "./foreign-views.generated";
+
+const NativeBadge = nativeComponent(Badge);
+
+export function Inbox({ clear }: { clear: () => void }) {
+  return <NativeBadge title="Inbox" onClear={clear}><Text>12 items</Text></NativeBadge>;
+}
+```
+
+## AppKit lifecycle
+
+For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViewsModules/NativeComponent.swift). Set `typealias Options = YourTypeOptions`, initialize `YourTypeEvents(context: context)` and expose the retained NSView. The host owns each instance from mount through teardown.
+
+1. During validation, `prepare(_:data:previous:)` converts options and bytes into a state value. Keep this function pure. A later command in the same packet can still fail. The default accepts plain options with no buffer.
+2. After validation, the main actor creates the instance, calls `update` and passes children to `setChildren` when supported. Container classes must declare `static var acceptsChildren: Bool { true }` and provide their own layout.
+3. Native code answers synchronous layout, drawing and data-source requests. Events queue work for Bun. A context becomes inactive on removal. A removed control cannot dispatch to its replacement.
+4. `dismantle()` should disconnect delegates, cancel tasks and stop any timers. Native object addresses never enter the TypeScript tree.
+
+## Compatibility and build boundary
+
+The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, events, child support and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
+
+[The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the named sources enter the build. Treat the selected sources as trusted native code. They run with the app's permissions. The first version supports source targets with Apple frameworks and the ForeignViewsModules contracts. External binary imports, arbitrary SwiftPM manifests, resources, entitlements and runtime plug-in loading are outside this path. Check Apple API availability in the Swift implementation.
+
+Run `bun run check:modules` to compile two local targets and receive a SwiftUI event in real React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.
