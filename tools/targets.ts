@@ -2,6 +2,7 @@ export const targets = {
   logbook: "Logbook",
   scope: "Scope",
   tidepool: "Tidepool",
+  folio: "Folio",
   swatchbook: "Swatchbook",
   pulse: "Pulse React",
   "pulse-solid": "Pulse Solid",

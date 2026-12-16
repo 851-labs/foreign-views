@@ -74,7 +74,7 @@ export interface NativeHandle<D extends NativeDefinition> {
   command(...args: NativeCommand<D>): void;
 }
 export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHeight" | "maxWidth" |
-  "maxHeight" | "grow" | "fill" | "opacity" | "disabled" | "accessible" | "accessibilityHidden" | "help" | "bindProps">;
+  "maxHeight" | "grow" | "fill" | "opacity" | "hidden" | "disabled" | "accessible" | "accessibilityHidden" | "help" | "bindProps">;
 export type NativeSlots<D extends NativeDefinition, Child> =
   D extends { slots: readonly (infer S extends string)[] } ? { [K in S]: Child } : never;
 export type NativeProps<D extends NativeDefinition, Child = never> =
@@ -184,7 +184,7 @@ export function nativeLayout(layout: NativeLayout = {}): Props {
     if (sizes.has(name) ? typeof val !== "number" || !Number.isFinite(val) || val < 0 :
         name === "opacity" ? typeof val !== "number" || !(val >= 0 && val <= 1) :
         name === "accessible" || name === "help" ? typeof val !== "string" :
-        !["grow", "fill", "disabled", "accessibilityHidden"].includes(name) || typeof val !== "boolean")
+        !["grow", "fill", "hidden", "disabled", "accessibilityHidden"].includes(name) || typeof val !== "boolean")
       throw TypeError("Invalid native layout " + name);
     result[name] = val;
   }

@@ -3,7 +3,7 @@
 import AppKit
 
 enum Mark: String {
-    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform, logbook, scope, tidepool, swatchbook
+    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform, logbook, scope, tidepool, swatchbook, folio
 }
 
 func color(_ rgb: Int, _ alpha: CGFloat = 1) -> CGColor {
@@ -250,6 +250,30 @@ func draw(_ g: CGContext, _ mark: Mark) {
             }
             g.restoreGState()
         }
+    case .folio:
+        wash(g, [0x0d2636, 0x146974], from: a, to: b)
+        g.saveGState()
+        g.translateBy(x:512, y:512)
+        g.rotate(by:-0.16)
+        for offset in [16, 8, 0] {
+            let page = rounded(CGFloat(-262 + offset), CGFloat(-324 - offset), 526, 662, 47)
+            shadow(g, page, color(0x001c26,0.43), drop:14, blur:24)
+            shade(g, page, offset == 0 ? [0xff733f,0xffbaa3] : [0xc4ddd9,0xfffcdb], from:.init(x:-196,y:-300), to:.init(x:255,y:325))
+        }
+        let binding = rounded(-213,-323,13,658,6)
+        fill(g,binding,color(0x9e2c17,0.42))
+        fill(g,rounded(-199,-323,3,658,1),color(0xfff2b9,0.63))
+        g.translateBy(x:32,y:0)
+        for _ in 0..<12 {
+            g.rotate(by:.pi/6)
+            let leaf = CGMutablePath()
+            leaf.move(to:.init(x:0,y:0))
+            leaf.addQuadCurve(to:.init(x:0,y:176),control:.init(x:91,y:124))
+            leaf.addQuadCurve(to:.init(x:0,y:0),control:.init(x:20,y:108))
+            fill(g, leaf, color(0xfff9db,0.97))
+        }
+        fill(g,circle(0,0,37),color(0x0c5963))
+        g.restoreGState()
     case .tidepool:
         wash(g, [0x9cdaeb, 0xffd99b, 0xfe8c69], from: CGPoint(x:512,y:955), to: CGPoint(x:512,y:460))
         let sun = CGPoint(x:606, y:621)

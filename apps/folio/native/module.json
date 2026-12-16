@@ -1,0 +1,31 @@
+{
+  "module": "FolioReader",
+  "sources": ["Atlas.swift", "Specimens.swift", "Reader.swift", "Index.swift"],
+  "services": [{
+    "name": "folio.index@1", "type": "FolioIndex",
+    "records": {
+      "Page": { "index": "integer", "preview": "string" },
+      "Range": { "book": "string", "indices": "integer[]" },
+      "Query": { "book": "string", "text": "string" },
+      "Match": { "index": "integer", "occurrences": "integer" }
+    },
+    "methods": {
+      "thumbnails": { "input": "Range", "output": "Page[]" },
+      "search": { "input": "Query", "output": "Match[]" }
+    }
+  }],
+  "views": [{
+    "name": "folio.reader@1", "type": "Reader", "kind": "controller",
+    "records": {
+      "Book": { "id": "string", "title": "string", "sample": "boolean", "titles": "string[]" },
+      "Destination": { "book": "string", "index": "integer" },
+      "Position": { "book": "string", "index": "integer", "scale": "integer", "fit": "boolean" }
+    },
+    "props": { "highlight": "string?" },
+    "events": { "onBook": "Book", "onPosition": "Position", "onError": "string", "onSave": "void" },
+    "commands": {
+      "show": "Destination", "zoomIn": "void", "zoomOut": "void", "fit": "void", "focus": "void",
+      "saveCopy": "void", "open": "void", "sample": "void"
+    }
+  }]
+}

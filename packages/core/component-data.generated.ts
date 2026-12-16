@@ -29,6 +29,7 @@ export const style = {
   fade: {"type":"number","required":false},
   transition: {"type":"boolean","required":false},
   disabled: {"type":"boolean","required":false},
+  hidden: {"type":"boolean","required":false,"doc":"Omit from layout while retaining the node and its TypeScript state."},
   help: {"type":"string","required":false},
   accessible: {"type":"string","required":false},
   accessibilityHidden: {"type":"boolean","required":false,"doc":"Hide purely decorative content from assistive technology without changing its layout."},

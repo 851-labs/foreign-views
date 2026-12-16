@@ -494,6 +494,13 @@ export default function Draft() {
         <pre><code>bun run tidepool</code></pre>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/App.ts">TypeScript view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/native/TidePlot.swift">Swift Chart</a> · <a href="#module-records">Records and arrays</a></p>
 
+        <h2 id="folio">Folio</h2>
+        <p>Open an illustrated PDF in a TypeScript reader. Press <kbd>⌘ F</kbd>, enter <strong>current</strong> and press Return to step through three matches. Bookmark a page with <kbd>⌘ D</kbd>. Press <kbd>⌘ L</kbd> to focus PDFKit and turn the page with the arrow keys. Use <kbd>⇧ ⌘ S</kbd> to save a copy of the sample.</p>
+        <figure data-app="Folio"><img src="media/folio-window.jpg" alt="An illustrated sea nettle inside a PDFKit reader with six thumbnail previews" width="1800" height="1180" loading="lazy"></figure>
+        <pre><code>bun run folio
+bun run check:folio</code></pre>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/folio.md">Reader architecture</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/App.ts">TypeScript view</a> · <a href="#module-services">Swift service</a></p>
+
         <h2 id="pulse">Pulse</h2>
         <p>React and Solid both implement this silent light sequencer. Each version starts paused with 24 of 64 pads lit and the tempo set to 108 BPM. Both versions produced the same window snapshot.</p>
         <figure data-app="Pulse"><img src="media/pulse-window.jpg" alt="Pulse’s four colored tracks, 16 steps, tempo slider, and transport controls" width="1680" height="907" loading="lazy"></figure>
@@ -793,6 +800,7 @@ bun run dev BadgeLab</code></pre>
         <h2 id="module-services">Call a Swift service</h2>
         <p>Declare a service and its method inputs and outputs in <code>native/module.json</code>. Write static <code>async throws</code> methods in Swift. Generate the bindings, use <code>requires: requiredNative</code> and call <code>await BookIndex.search({ text: "harbor" }, { signal, timeoutMs: 3000 })</code> inside an event handler. The result is a typed array. A service adds no views.</p>
         <p>Cancel obsolete work with <code>AbortController</code>. Each panel or window has its own 64-request limit. The request and response are capped at 256 KiB each. Swift can return a specific error via <code>NativeServiceFailure</code>. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#call-a-swift-service">See both sides of the call</a>.</p>
+        <p>In <a href="#folio">Folio</a>, a Swift actor searches a PDF while PDFKit keeps displaying the current page. The service sends matching page numbers and counts to TypeScript. A separate method fetches thumbnails in batches of six.</p>
         <h2 id="module-commands">Send a command</h2>
         <p>A meter’s limit is a property. An increment is a request. Declare <code>"commands": { "increment": "integer", "reset": "void" }</code> in the AppKit view’s manifest. Implement <code>perform</code> in Swift with the generated command enum. Use <code>meter.command("increment", 3)</code> on a mounted view or JSX ref. Two calls advance the meter twice.</p>
         <p>The native host validates the whole packet before applying state changes and running requests in order. A rejected packet drops its commands. A detached ref throws. Use an event for a result. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#native-commands">Try the working meter</a> with all three renderers.</p>

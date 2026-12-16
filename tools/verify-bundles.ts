@@ -33,6 +33,10 @@ try {
       if (id === "lumen" || id === "relay") {
         await until(() => commits.some((row, i) => i > 0 && row.nodes > 0), "live update");
       }
+      if (id === "folio") {
+        await until(() => commits.some(c => c.bytes > 30_000 && c.nodes >= 90), "Folio previews");
+        assert(commits.every(c => c.bytes < 128 * 1024), "Document crossed the bridge");
+      }
       await Bun.sleep(550);
       await assert.rejects(request(pid, { cmd: "info" }), /No private inspector|No running Foreign Views/);
       const { nodes, bytes } = commits[0];

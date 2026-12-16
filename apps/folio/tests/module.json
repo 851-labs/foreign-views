@@ -1,0 +1,10 @@
+{
+  "module": "ReaderChecks",
+  "sources": ["FolioChecks.swift"],
+  "views": [{
+    "name": "test.reader@1", "type": "FolioChecks", "kind": "appkit",
+    "props": {},
+    "commands": { "verify": "void" },
+    "events": { "onResult": "string" }
+  }]
+}

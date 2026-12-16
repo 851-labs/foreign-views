@@ -14,6 +14,8 @@ export interface Style {
   material?: "sidebar" | "popover" | "headerView" | "underWindowBackground";
   tail?: "leading" | "trailing";
   opacity?: number; fade?: number; transition?: boolean; disabled?: boolean;
+  /** Omit from layout while retaining the node and its TypeScript state. */
+  hidden?: boolean;
   help?: string; accessible?: string;
   /** Hide purely decorative content from assistive technology without changing its layout. */
   accessibilityHidden?: boolean;

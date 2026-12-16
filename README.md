@@ -62,6 +62,7 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 | --- | --- | --- |
 | [Scope](docs/hybrid.md) | `bun run scope` | Rotate a Metal knot, choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
 | [Swatchbook](apps/swatchbook) | `bun run swatchbook` | Keep the same Swift gradient while switching two embedded color editors between TypeScript, React and Solid. Press ⇧⌘C to copy the SwiftUI code. |
+| [Folio](docs/folio.md) | `bun run folio` | Search a PDF with ⌘F, bookmark a page with ⌘D and save a copy of the illustrated guide with ⇧⌘S. |
 | [Tidepool](docs/modules.md#records-and-arrays) | `bun run tidepool` | Drag across a Swift Chart, switch fictional harbors with ⌘1–3 and jump to a tide with ⌥⌘1–4. |
 | [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 entries, open a log with ⌘O or browse [one million rows](docs/appkit.md#paging-on-demand) with ⇧⌘M. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
@@ -124,6 +125,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:projects` | Generate, relocate, edit, test, sign and launch all three project templates outside the checkout. |
 | `bun run check:swift-consumer` | Build a Swift host outside the repo. Add `--github` to also fetch and test the public package at the current commit. |
 | `bun run check:embedded` | Relocate a Swift-owned app, exercise both TypeScript panels with all three renderers and type-check its exported gradient. |
+| `bun run check:folio` | Navigate a PDF, search from AppKit, verify native highlights and check thumbnail updates. |
 | `bun run check:mail` | Exercise the AppKit list in the full Mail demo and mount it in three standalone test windows. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
