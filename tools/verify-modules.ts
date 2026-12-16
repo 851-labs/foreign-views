@@ -2,8 +2,15 @@ import { $ } from "bun";
 import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { relative, resolve } from "node:path";
+import { parseArgs } from "node:util";
 import { bindings, buildModules } from "./modules";
 import { checkWindow } from "./window-check";
+
+const { values } = parseArgs({ args: process.argv.slice(2), options: {
+  "binding-rounds": { type: "string", default: "1" },
+} });
+const rounds = Number(values["binding-rounds"]);
+assert(Number.isSafeInteger(rounds) && rounds >= 1, "Expected a positive integer for --binding-rounds");
 
 await mkdir(".build", { recursive: true });
 const dir = await mkdtemp(resolve(".build/foreign-modules-"));
@@ -163,12 +170,14 @@ try {
         '    {' + (isReact ? "done" : "done()") + ' && <Text>Done</Text>}</VStack>;',
         '}',
       ])].join("\n"));
-    await checkWindow([process.execPath, "tools/dev.ts", ...(renderer === "solid" ? ["--solid"] : []), entry],
-      {}, async ({ commits, until }) => {
+    const command = [process.execPath, "tools/dev.ts", ...(renderer === "solid" ? ["--solid"] : []), entry];
+    for (let round = 1; round <= rounds; round++) {
+      await checkWindow(command, {}, async ({ commits, until }) => {
         assert.equal(commits[0].nodes, 2);
-        await until(() => commits.some(c => c.nodes === 3), "two-way SwiftUI bindings in " + renderer);
-        console.log(renderer, "· Stepper & Toggle · 3 immediate writes · worker corrected 4 to 3");
+        await until(() => commits.some(c => c.nodes === 3), `two-way SwiftUI bindings in ${renderer} (round ${round})`);
       });
+    }
+    console.log(renderer, "· Stepper & Toggle · 3 immediate writes · worker corrected 4 to 3 · windows", rounds);
   }
   // No hidden view is required to call a service. The success label only
   // appears once valid results, cancellation and typed errors agree.

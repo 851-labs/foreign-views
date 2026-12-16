@@ -6,6 +6,13 @@ struct ProbeAdjust: View {
     let bindings: ProbeAdjustBindings
     @State private var started = false
 
+    // SwiftUI can suppress a third call to the same onChange in one
+    // display frame. Observe the single transition the test needs. The
+    // worker still checks the order of every edit, including the first one.
+    private var acknowledged: Bool {
+        options.editSequences?["level"] == 2 && options.editSequences?["enabled"] == 1
+    }
+
     var body: some View {
         VStack {
             Stepper("Level \(bindings.level.wrappedValue)", value: bindings.level, in: 0...8)
@@ -24,9 +31,8 @@ struct ProbeAdjust: View {
             guard bindings.enabled.wrappedValue, bindings.level.wrappedValue == 4 else { return }
             events.onImmediate()
         }
-        .onChange(of: options.editSequences) { _, edits in
-            if edits?["level"] == 2, edits?["enabled"] == 1,
-               bindings.level.wrappedValue == 3, bindings.enabled.wrappedValue {
+        .onChange(of: acknowledged) { _, ready in
+            if ready, bindings.level.wrappedValue == 3, bindings.enabled.wrappedValue {
                 events.onCorrected()
             }
         }

@@ -411,6 +411,8 @@ Each pair has its own edit number. If an older acknowledgement arrives during a 
 
 Declare up to 64 pairs per SwiftUI view. Each must match a required scalar prop with a distinct event of the same type. The generated binding emits that event automatically. Ordinary events remain available through `events`. The snapshot `revision` convention below is separate and cannot be combined with these bindings on the same component. [ProbeAdjust](../packages/core/tests/fixtures/native/ProbeAdjust.swift) shows independent integer and Boolean bindings in one view.
 
+For a burst of edits, handle each write with the generated event in TypeScript. SwiftUI can suppress repeated `onChange` callbacks in one frame. If the view needs to know when both fields have been acknowledged, observe that Boolean condition. The fixture writes a level, flips a toggle and writes a second level in one turn. The worker sees all three edits in order and clamps the last level from 4 to 3. The view checks both native bindings after the final reply. Run `bun run check:modules --binding-rounds 12` to repeat this check in 12 fresh windows per adapter.
+
 ## Bind dates and colors
 
 These controls use the same two numbers in plain TypeScript, React and Solid. Run each command separately to see its declaration. The [combined manifest](../packages/core/tests/fixtures/pickers/module.json) exports all four together, with no project Swift files.
