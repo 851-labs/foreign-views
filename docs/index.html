@@ -1091,6 +1091,11 @@ console.log(sizes);</code></pre>
 bun run bench:recycling</code></pre>
         <p>Measure a one-row change in a table of up to 100,000 records. In the recorded run the largest edit was 291 bytes, compared with about 7 MB for the full dataset. The second benchmark replays the same Mail inbox with and without AppKit cell reuse. It checks visible rows, selection, keyboard input and accessible labels. Display submission time is separate from physical screen presentation.</p>
         <p>See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/recycling.md">recycling experiment</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/static-jsx.md">static JSX experiment</a> for the adoption decisions.</p>
+        <h2 id="mail-metrics">When does a selection appear?</h2>
+        <pre><code>bun run bench:mail
+bun run bench:mail:frames</code></pre>
+        <p>Both commands run Mail’s AppKit table with two different parents. The first measures submission and checks already mounted cells. The second samples only the fixture window to identify the frame containing the requested highlight. It does not save a recording.</p>
+        <p>In six pairs on a 120 Hz display, the AppKit and SwiftUI parents reached the expected highlight in 7.59 ms and 7.46 ms at the median after the first key. The difference is smaller than a refresh interval. All 720 selections appeared. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-performance.md">the measurements and limits</a>.</p>
         <h2 id="patch-size">What travels across FFI</h2>
         <p>In a separate benchmark, changing one four-byte label in a 10,000-row tree sent 23 bytes. The former whole-tree JSON path sent 3,269,512 bytes. Both incremental delivery and binary encoding contributed to the difference. The first mount still sends the entire tree.</p>
         <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a> or the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/benchmark-plan.md">plan for comparing Foreign Views with handwritten SwiftUI</a>.</p>

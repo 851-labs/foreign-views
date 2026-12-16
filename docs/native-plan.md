@@ -33,3 +33,16 @@ Use the existing single-window Bun process model. Support public, compiled nativ
 1. **FV-25** covers one-shot operations. A prop describes current state. A request to reveal an item or advance a control can legitimately repeat with the same argument. Generate a typed command surface, validate every operation before applying a batch and tie each request to one live instance. Exercise ordering, rollback, disposal and mixed updates in real windows.
 2. **FV-26** puts the extension boundary under load. Keep Mail’s default SwiftUI list and add an opt-in native implementation as an app module. Use one native data source for scrolling and keyboard input. Return stable message keys to the existing search and reading interface. Keep all data local and synthetic.
 3. **FV-27** runs the component with both AppKit and SwiftUI parents, checks the visible cells and selected message and records latency, memory and idle activity. Document where each timer stops. Keep physical display and assistive-device claims separate from programmatic checks.
+
+The [app module](mail-table.md) now works under both parents. Its [live comparison](mail-performance.md) found a layout failure during first attachment and confirmed the fix in 12 submission trials and 12 frame trials. All 720 expected keyboard highlights appeared. The parent choice had no resolved effect on visible highlighting in this fixture. The default Mail list remains unchanged pending hands-on assistive technology checks.
+
+## From a demo to an independent app
+
+Testing the Mail module exposed four practical gaps for a developer building their own app. Track them on the [roadmap](../ROADMAP.md#native-apis).
+
+- **FV-29** removes the dependency on a development checkout. A small starter should be movable and have its own dependency manifest, source, tests, hot reload and build entry. Use local SDK source while packages are private.
+- **FV-30** gives TypeScript control over menu commands. AppKit must be able to decide whether a command is available without waiting for a worker response. Preserve the responder chain for system text operations.
+- **FV-31** supports controls that expect a SwiftUI binding. Keep synchronous reads and writes on the main actor. Treat delayed acknowledgements, explicit changes and the end of a view’s lifetime as distinct operations.
+- **FV-32** lets an existing Swift library participate without copying its implementation into the app. Keep dependencies explicit and exercise a real build outside the repository.
+
+All four should be usable independently. The existing demos, preflight checks and development loop must continue to work.

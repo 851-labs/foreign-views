@@ -4,11 +4,18 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-27"></a>**FV-27 · Measure a complete native interaction** (large) · **In progress**\
-  Compare the same Mail table under AppKit and SwiftUI hosting. Check first layout, visible text, keyboard and scroll consistency, CPU and memory. Record what can be observed locally and separate submission from presentation.
+- [ ] <a name="fv-29"></a>**FV-29 · Start a project outside this checkout** (medium) · **In progress**\
+  Create a portable AppKit, React or Solid project. Copy each to a new location, run its tests, edit the open window, build and launch the standalone app. Keep the TypeScript starter independent of both JSX renderers.
+- [ ] <a name="fv-30"></a>**FV-30 · Own native application menus from TypeScript** (medium)\
+  Let an app provide commands with shortcuts, checked state and enabled state. Exercise native menu actions, replacement, typing shortcuts and cleanup without stealing the system Edit menu.
+- [ ] <a name="fv-31"></a>**FV-31 · Give SwiftUI modules a typed two-way binding** (large)\
+  Drive a real SwiftUI control through the same generated interface in all three adapters. Verify immediate native edits, delayed worker replies, deliberate corrections and disposal.
+- [ ] <a name="fv-32"></a>**FV-32 · Reuse an existing local Swift package** (medium)\
+  Let a module depend on an explicitly selected local SwiftPM product. Test a package outside the app, a changed dependency, a failed build and a standalone bundle moved away from the source.
 
 ## Shipped
 
+- [x] <a name="fv-27"></a>**FV-27 · Measure a complete native interaction**. [Window measurements](docs/mail-performance.md) include six pairs per pass. The [frame sampler](benchmarks/mail/frames/native/WindowFrames.swift) confirmed 720 selections. The [submission check](benchmarks/mail/native/Probe.swift) caught a blank viewport after the last message, now fixed in both layouts.
 - [x] <a name="fv-26"></a>**FV-26 · Make an external AppKit list work inside Mail**. The [Mail module](docs/mail-table.md) swaps an AppKit data source into the existing reader. [Four real windows](tools/verify-mail.ts) exercise the menu switch, commands and all three adapters. [Tests](apps/mail/tests/table.test.tsx) check unchanged searches, data reuse, stale actions and drafts.
 - [x] <a name="fv-28"></a>**FV-28 · Keep SwiftUI layout stable under inspection**. The Inspector measures the background of a spacer to avoid changing its size. [SwiftUI pixel checks](native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare horizontal and vertical layouts with inspection on and off.
 - [x] <a name="fv-25"></a>**FV-25 · Send typed commands to a mounted native view**. [Typed commands](docs/modules.md#native-commands) reach a retained AppKit object. [Tests](packages/core/tests/commands.test.tsx) cover stale refs and failed batches. [Real windows](tools/verify-modules.ts) return all four level changes from plain TypeScript, React and Solid.
