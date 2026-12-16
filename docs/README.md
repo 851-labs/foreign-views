@@ -2,6 +2,8 @@
 
 [Read the guides](https://foreign-views-docs.851.workers.dev/) or use the [SDK reference](sdk.md) here on GitHub.
 
+The [site plan](site-plan.md) describes the proposed API reference, task guides and example finder. Track delivery in the [documentation roadmap](../ROADMAP.md#documentation).
+
 ## Run locally
 
 From the repository root, install the locked workspace dependencies with Bun. Vite also uses Node.js. The site builds independently of Swift, Xcode and the macOS SDK.
