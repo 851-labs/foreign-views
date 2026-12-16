@@ -25,6 +25,8 @@ Press ⌘1–6 to choose a preset, ⌘R to reverse, ⌘P for a clean preview or 
 
 Pick Bun for a TypeScript application that needs file access, workers, the inspector or hot reload. Pick a Swift host to add a feature to an existing app, use its own scene lifecycle or keep the JavaScript runtime in the system frameworks. A Swift host needs Bun only during development and bundling.
 
+To keep TypeScript in charge of the whole window while using JavaScriptCore, use [the standalone build](standalone.md). This uses the same entry as the Bun application and generates a Swift executable.
+
 ## Mount a counter
 
 Use macOS 26 or newer and Swift 6.2 or newer. Follow [setup](../README.md#open-a-native-window). The SDK TypeScript packages are local workspaces. For an independent app, follow [the starter guide](sdk.md#start-an-independent-project) and create the panel inside that project.

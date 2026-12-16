@@ -98,3 +98,14 @@ test("a Swift-owned project can regenerate both languages and protect handwritte
     await expect(bindings(base, false, true)).rejects.toThrow("Swift source filenames");
   } finally { await rm(base, { recursive:true, force:true }); }
 });
+
+test("a JavaScriptCore app links a Swift executable to the same module contracts", () => {
+  const linked = packageSource(["Editor"], [], true);
+  expect(linked).toContain('.executableTarget(name: "ForeignViewsWindow"');
+  expect(linked).toContain('.target(name: "ForeignViewsNative", dependencies: ["ForeignViewsModules","Editor"])');
+  expect(linked).not.toContain(".dynamic");
+  expect(packageSource([], [], true)).toContain("@executable_path/../Frameworks");
+  expect(packageSource(["Editor"])).not.toContain("ForeignViewsEmbedded");
+  for (const target of ["ForeignViewsEmbedded", "ForeignViewsWindow", "ForeignViewsNative", "foreignviewsmodules"])
+    expect(() => packageSource([target], [], true)).toThrow("collides");
+});

@@ -11,6 +11,8 @@ Use `open docs/index.html` from the repo root for the searchable, offline versio
 | [`@foreign-views/swiftui`](../packages/swiftui) | [Imperative SwiftUI](hybrid.md) with ordered modifiers and AppKit hosting. |
 | [`@foreign-views/metal`](../packages/metal) | [Metal rendering](metal.md) under a native container. |
 
+Run `bun run build --jsc` in a starter to try a [smaller standalone build](standalone.md). Keep the default Bun release for Node imports, filesystem access and other Bun APIs.
+
 To use a panel in an existing Swift app, follow [Embed TypeScript in SwiftUI](embedded.md). Each renderer exposes an `/embedded` entry point. The Swift package supplies `ForeignViewsEmbedded` for the host and `ForeignViewsModules` for custom components.
 
 ## Look up a component
@@ -331,7 +333,9 @@ test("wrap on the next sixteenth note", () => {
 });
 ```
 
-The clock starts at zero and advances synchronously. Callbacks scheduled for the same time run in registration order. `advanceTo(ms)` uses absolute time. Only tasks registered with this clock advance. System timers, promises, native display links and animations still follow their own schedules. Run `bun run check:inspector` to exercise the real Pulse intervals in native windows.
+The system clock schedules repeated work on a monotonic timeline. A 125 ms timer that first runs at 128 ms still targets 250 ms for its second callback. A delayed app runs once when it wakes and skips any further expired deadlines. Use a native animation or display link for frame timing.
+
+The test clock starts at zero and advances synchronously. Callbacks scheduled for the same time run in registration order. `advanceTo(ms)` uses absolute time. Only tasks registered with this clock advance. System timers, promises, native display links and animations still follow their own schedules. Run `bun run check:inspector` to exercise the real Pulse intervals in native windows.
 
 ## Window snapshots
 

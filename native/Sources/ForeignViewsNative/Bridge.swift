@@ -1,5 +1,4 @@
 import AppKit
-import SwiftUI
 
 @MainActor
 private final class Host: NSObject, NSWindowDelegate {
@@ -14,58 +13,18 @@ private final class Host: NSObject, NSWindowDelegate {
     #endif
 
     func open(_ spec: WindowSpec, registry: NativeRegistry, sink: @escaping EventSink) {
-        let app = NSApplication.shared
-        app.setActivationPolicy(.regular)
-        let menus = ApplicationMenus(title: spec.title) { [weak self] in self?.window?.close() }
-        app.mainMenu = menus.bar
-        app.finishLaunching()
-
-        #if DEBUG
-        firstFrame = true
-        #endif
+        NSApplication.shared.setActivationPolicy(.regular)
         let mounted = Tree(registry: registry, sink: Scheduler.shared.start(sink))
         #if DEBUG
+        firstFrame = true
         mounted.root.inspecting = spec.inspect == true
         #endif
-        mounted.menus = menus
         tree = mounted
-        let rect = NSRect(x: 0, y: 0, width: spec.width, height: spec.height)
-        let panel = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
-        panel.title = spec.title
-        panel.titleVisibility = .hidden
-        panel.titlebarAppearsTransparent = true
-        if spec.trafficLights == "inset" {
-            // Use AppKit's full-height toolbar to place the standard, clickable
-            // window buttons at the same inset as a native split-view window.
-            let toolbar = NSToolbar(identifier: "ForeignViewsInset")
-            panel.toolbarStyle = .unified
-            panel.toolbar = toolbar
-            panel.titlebarSeparatorStyle = .none
-        }
-        panel.appearance = NSAppearance(named: spec.appearance == "dark" ? .darkAqua : .aqua)
-        panel.isMovableByWindowBackground = true
-        panel.isReleasedWhenClosed = false
-        panel.delegate = self
-        if let background = spec.background {
-            panel.backgroundColor = NSColor(Color(rgb: background))
-        }
-        if spec.host == "appkit" {
-            let content = WindowContent(frame: rect)
-            mounted.content = content
-            panel.contentViewController = content.makeController()
-        } else {
-            let hosting = NSHostingView(rootView: SceneHost(root: mounted.root, notice: notice))
-            hosting.safeAreaRegions = []
-            panel.contentView = hosting
-        }
-        panel.contentMinSize = NSSize(width: spec.minWidth ?? spec.width, height: spec.minHeight ?? spec.height)
-        panel.setContentSize(rect.size)
-        panel.center()
+        let panel = WindowPresentation.make(spec, tree: mounted, delegate: self, notice: notice,
+                                            finishLaunching: true) { [weak self] in self?.window?.close() }
         window = panel
         running = true
-        panel.makeKeyAndOrderFront(nil)
-        panel.makeFirstResponder(nil)
-        app.activate(ignoringOtherApps: true)
+        WindowPresentation.show(panel)
     }
 
     func windowWillClose(_ notification: Notification) {
@@ -92,9 +51,7 @@ public func uiModules(_ destination: sending UnsafeMutableRawPointer?, _ capacit
 @_cdecl("ui_open")
 public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping EventSink) -> Int32 {
     do {
-        let spec = try JSONDecoder().decode(WindowSpec.self, from: Data(bytes: json, count: strlen(json)))
-        guard spec.width > 0, spec.height > 0, (spec.minWidth ?? 1) > 0, (spec.minHeight ?? 1) > 0
-        else { return 0 }
+        let spec = try WindowSpec.decode(Data(bytes: json, count: strlen(json)))
         return onMain {
             guard Host.shared.window == nil else { return 0 }
             let registry: NativeRegistry

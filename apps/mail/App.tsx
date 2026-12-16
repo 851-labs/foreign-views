@@ -106,7 +106,7 @@ export default function Mail() {
   // refer to a message created since the development session started.
   const [state, setState] = useHotState("mail.box", initialState);
   const table = useRef<NativeHandle<typeof MailTable>>(null);
-  const [native, setNative] = useHotState("mail.table", () => process.env.FOREIGN_VIEWS_MAIL_TABLE === "1");
+  const [native, setNative] = useHotState("mail.table", () => globalThis.process?.env?.FOREIGN_VIEWS_MAIL_TABLE === "1");
   const [sidebar, showSidebar] = useHotState("mail.sidebar", true);
   const [draft, editDraft] = useHotState<Draft | undefined>("mail.draft", undefined);
   function dispatch(event: MailEvent) {

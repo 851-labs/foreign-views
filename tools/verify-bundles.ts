@@ -6,21 +6,32 @@ import { tmpdir } from "node:os";
 import { resolve } from "node:path";
 import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
-import { targets } from "./targets";
+import { targets, windowTargets } from "./targets";
 import { verifyEmbedded } from "./verify-embedded";
 import { checkWindow } from "./window-check";
 
-const source = resolve(process.argv[2] ?? ".");
+const jsc = process.argv.includes("--jsc");
+const source = resolve(process.argv.slice(2).find(x=>x !== "--jsc") ?? (jsc ? ".build/jsc" : "."));
+const included = jsc ? windowTargets : Object.keys(targets) as (keyof typeof targets)[];
 const scratch = await mkdtemp(resolve(tmpdir(), "foreign-views-test-"));
 const license = await Bun.file(new URL("../LICENSE", import.meta.url)).text();
 const sizes: number[][] = [];
 try {
-  for (const [id, name] of Object.entries(targets)) {
+  for (const id of included) {
+    const name = targets[id];
     const app = resolve(scratch, name + ".app");
     await $`ditto --norsrc --noextattr ${resolve(source, name + ".app")} ${app}`;
     await $`codesign --verify --strict --deep ${app}`;
     assert.equal(await Bun.file(resolve(app, "Contents/Resources/LICENSE")).text(), license, name + " license");
     const exe = resolve(app, "Contents/MacOS", name);
+    if (jsc) {
+      const script = await Bun.file(resolve(app, "Contents/Resources/Main.js")).text();
+      assert(script.includes("__foreignHost") && !script.includes("bun:ffi"), "Standalone entry");
+      const products = (await $`otool -L ${exe}`.quiet()).text();
+      assert.match(products, /JavaScriptCore\.framework/);
+      assert.doesNotMatch(products, /libForeignViewsNative/);
+      assert(!await Bun.file(resolve(app,"Contents/Frameworks/libForeignViewsNative.dylib")).exists());
+    }
     if (id === "swatchbook") {
       await verifyEmbedded(exe, scratch);
       console.log(name, "· strict signature · two Swift-hosted panels per renderer");
@@ -47,7 +58,7 @@ try {
   }
   assert.equal(sizes.length, 2);
   assert.deepEqual(sizes[0], sizes[1]);
-  console.log("All standalone apps launched, unmounted and exited cleanly.");
+  console.log(included.length, jsc ? "JavaScriptCore" : "default", "apps launched, unmounted and exited cleanly.");
 } finally {
   await rm(scratch, { force: true, recursive: true });
 }

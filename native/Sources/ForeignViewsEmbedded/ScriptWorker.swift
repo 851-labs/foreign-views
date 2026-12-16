@@ -7,6 +7,13 @@ final class ScriptWorker: @unchecked Sendable {
     private let queue = DispatchQueue(label: "org.foreign-views.panel", qos: .userInitiated)
     typealias Accept = @MainActor @Sendable (Data) -> String
     typealias Output = @MainActor @Sendable (String) -> Void
+    struct WindowHooks: Sendable {
+        let open: @MainActor @Sendable (String) -> String
+        let close: @MainActor @Sendable () -> Void
+        let trace: Bool
+    }
+    private let window: WindowHooks?
+    private var opened = false
     private let accept: Accept
     private let output, failure: Output
     private var context: JSContext?
@@ -15,7 +22,9 @@ final class ScriptWorker: @unchecked Sendable {
     private var stopped = false
     private var failed = false
 
-    init(accept: @escaping Accept, output: @escaping Output, failure: @escaping Output) {
+    init(window: WindowHooks? = nil, accept: @escaping Accept, output: @escaping Output,
+         failure: @escaping Output) {
+        self.window = window
         self.accept = accept
         self.output = output
         self.failure = failure
@@ -26,7 +35,7 @@ final class ScriptWorker: @unchecked Sendable {
             autoreleasepool {
                 do {
                     try load(url, version: version, capabilities: capabilities)
-                    call("update", [input])
+                    if window == nil { call("update", [input]) }
                 } catch { fail(error.localizedDescription) }
             }
         }
@@ -40,13 +49,15 @@ final class ScriptWorker: @unchecked Sendable {
         queue.async { [self] in call("event", [id, kind, first, second, text]) }
     }
 
-    func close() {
+    func close(after: (@MainActor @Sendable () -> Void)? = nil) {
         queue.async { [self] in
+            defer { if let after { DispatchQueue.main.async(execute: after) } }
             guard !stopped else { return }
-            stopped = true
-            // Disposers may release references or clear timers. Their events
-            // and commits belong to a surface which has already closed.
+            // Swift-owned panels have already lost their surface. A standalone
+            // app keeps the native tree alive until the final unmount commits.
+            if window == nil { stopped = true }
             panel?.invokeMethod("dispose", withArguments: [])
+            stopped = true
             for timer in timers.values { timer.cancel() }
             timers.removeAll()
             panel = nil
@@ -138,6 +149,28 @@ final class ScriptWorker: @unchecked Sendable {
         let log: @convention(block) (String) -> Void = { text in
             FileHandle.standardError.write(Data((String(text.prefix(4096)) + "\n").utf8))
         }
+        let uuid: @convention(block) () -> String = { UUID().uuidString.lowercased() }
+        set("uuid", uuid)
+        if let window {
+            let open: @convention(block) (String) -> String = { [weak self] json in
+                guard let self, !self.stopped, !self.failed, !self.opened,
+                      json.utf8.count <= 4 * 1024 * 1024 else { return "Expected a single window under 4 MiB" }
+                let problem = DispatchQueue.main.sync { window.open(json) }
+                self.opened = problem.isEmpty
+                return problem
+            }
+            let close: @convention(block) () -> Void = {
+                DispatchQueue.main.async(execute: window.close)
+            }
+            set("open", open)
+            set("close", close)
+            if window.trace {
+                let trace: @convention(block) (String) -> Void = { stats in
+                    FileHandle.standardOutput.write(Data(("commit " + String(stats.prefix(4096)) + "\n").utf8))
+                }
+                set("trace", trace)
+            }
+        }
         set("now", now)
         set("submit", submit)
         set("send", send)
@@ -148,7 +181,11 @@ final class ScriptWorker: @unchecked Sendable {
         js.setObject(host, forKeyedSubscript: "__foreignHost" as NSString)
         js.evaluateScript(source, withSourceURL: url)
         guard let value = js.objectForKeyedSubscript("__foreignPanel"), value.isObject, !failed
-        else { throw ForeignViewError("Missing embedded view. Call embed() once at the top level.") }
+        else {
+            throw ForeignViewError(window == nil ? "Missing embedded view. Call embed() once at the top level."
+                : "Call runApp or open a window synchronously at the entry point.")
+        }
+        if window != nil && !opened { throw ForeignViewError("The script did not open a window.") }
         panel = value
     }
 }

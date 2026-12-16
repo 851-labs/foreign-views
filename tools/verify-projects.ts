@@ -79,14 +79,34 @@ try {
       });
     await Bun.write(file, original);
     await $`bun run build`.cwd(project);
-    const app = join(dir, name + ".app");
-    await $`ditto --norsrc --noextattr ${join(project, "dist", name + ".app")} ${app}`;
-    await $`codesign --verify --strict --deep ${app}`;
+    await $`bun run build --jsc`.cwd(project);
+    const apps = [join(dir, name + ".app"), join(dir, "jsc", name + ".app")];
+    const dist = join(project, "dist");
+    const lightweight = join(dist,"jsc",name + ".app", "Contents/Resources/Main.js");
+    const script = await Bun.file(lightweight).text();
+    // A bad runtime dependency must never replace the previous JSC build.
+    if (adapter === "appkit" && !swiftui) {
+      await Bun.write(file, 'import "node:fs";\n' + original);
+      const failed = await $`bun run build --jsc`.cwd(project).quiet().nothrow();
+      assert.notEqual(failed.exitCode, 0);
+      assert.match(failed.text()+failed.stderr.toString(), /JavaScriptCore/);
+      assert.equal(await Bun.file(lightweight).text(), script);
+    }
+    for (const [i, app] of apps.entries()) {
+      await $`ditto --norsrc --noextattr ${join(dist,i ? "jsc" : "", name + ".app")} ${app}`;
+      await $`codesign --verify --strict --deep ${app}`;
+    }
     await rm(project, { recursive: true });
-    await checkWindow([join(app, "Contents/MacOS", name)], { cwd: dir }, async ({ commits }) => {
-      assert(commits[0].nodes >= (swiftui ? 16 : 3));
-    });
-    console.log(name, "· types, button, live edit, standalone signature and launch after source removal");
+    const mounts: number[][] = [];
+    for (const app of apps) {
+      await checkWindow([join(app, "Contents/MacOS", name)], { cwd: dir }, async ({ commits }) => {
+        const { nodes, bytes, properties } = commits[0];
+        assert(nodes >= (swiftui ? 16 : 3));
+        mounts.push([nodes, bytes, properties]);
+      });
+    }
+    assert.deepEqual(mounts[1], mounts[0], "Bun and JavaScriptCore produced different mount sizes");
+    console.log(name, "· types, button, live edit, signed Bun and JSC launches after source removal");
   }
 } finally {
   await rm(dir, { recursive: true, force: true });

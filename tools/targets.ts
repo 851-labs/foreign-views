@@ -13,3 +13,10 @@ export const targets = {
   mail: "Mail Demo",
   siri: "Siri Demo",
 };
+
+// These demos use only the portable runtime and their native modules.
+// Logbook and Inspector use Node APIs, Relay uses Bun's gzip decoder, and
+// Swatchbook is already a Swift app containing two embedded panels.
+export const windowTargets: (keyof typeof targets)[] = [
+  "scope", "tidepool", "folio", "pulse", "pulse-solid", "lumen", "waveform", "mail", "siri",
+];

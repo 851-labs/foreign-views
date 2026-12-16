@@ -4,7 +4,7 @@ Foreign Views has three ways to build a window. [Plain TypeScript](../packages/c
 
 ## Who owns the window
 
-A Bun application hands the main thread to AppKit and runs TypeScript on a worker. A [SwiftUI application](embedded.md) can keep its scenes and mount one or more independent TypeScript panels instead. Each panel uses a bundled script, a private JavaScriptCore context and a native tree. Both hosts use the same TypeScript renderers and validate the same binary packets. Only the Bun host uses `bun:ffi`. See the [comparison](embedded.md#compare-the-hosts) for measured size, startup and input costs.
+A Bun application hands the main thread to AppKit and runs TypeScript on a worker. A [standalone JavaScriptCore build](standalone.md) runs the same entry on a private serial queue and links the Swift runtime into the executable. A [SwiftUI application](embedded.md) can keep its scenes and mount one or more independent TypeScript panels instead. Each panel uses a bundled script, a private JavaScriptCore context and a native tree. All three use the same TypeScript renderers and validate the same binary packets. Only the Bun host uses `bun:ffi`. See the [comparison](embedded.md#compare-the-hosts) for measured size, startup and input costs.
 
 ## Follow an AppKit update
 
@@ -26,9 +26,9 @@ In these JSX counters the first change, from `0` to `1`, takes 20 bytes of packe
 
 A [direct binding](../packages/core/bindings.ts) can also drive a mounted text label. The core subscribes to the bound source, projects its current value, and patches just the changed fields. The renderer can flush this work at its next commit. A microtask drains pending updates from external sources that change independently of a render. A synchronous `batchBindings` flushes when its outermost call returns. The host releases the subscription when the binding changes or the label unmounts.
 
-## The application and its worker
+## The Bun application and its worker
 
-The [AppKit entry point](../packages/appkit/index.ts) calls `launch` for you in `runApp`. For JSX apps, call `launch` once from the entry point. The launcher loads [the native library](../packages/core/native.ts) and checks its protocol fingerprint. The main thread starts a Bun worker using the same entry file. Put side effects in the callback because top-level module code can run on both threads.
+The [AppKit entry point](../packages/appkit/index.ts) calls `launch` for you in `runApp`. For JSX apps, call `launch` once from the entry point. With the default runtime, the launcher loads [the native library](../packages/core/native.ts) and checks its protocol fingerprint. The main thread starts a Bun worker using the same entry file. Put side effects in the callback because top-level module code can run on both threads.
 
 ```ts
 import { launch } from "@foreign-views/core";

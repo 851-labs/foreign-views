@@ -71,7 +71,9 @@ export async function bindings(app: string, check: boolean, swift = false) {
   return sources;
 }
 
-export function packageSource(names: string[], links: readonly Link[] = []) {
+export function packageSource(names: string[], links: readonly Link[] = [], jsc = false) {
+  if (names.some(name => /^ForeignViews(?:Native|Modules|Embedded|Window)$/i.test(name)))
+    throw Error("Swift target name collides with the Foreign Views runtime");
   const dependencies = JSON.stringify(["ForeignViewsModules", ...names]);
   // Link by an explicit SwiftPM alias. A manifest's package display name,
   // product name, target name and checkout directory can all be different.
@@ -95,12 +97,18 @@ export function packageSource(names: string[], links: readonly Link[] = []) {
     "// swift-tools-version: 6.2",
     "import PackageDescription",
     'let package = Package(name: "LinkedHost", platforms: [.macOS(.v26)],',
-    '    products: [.library(name: "ForeignViewsNative", type: .dynamic, targets: ["ForeignViewsNative"])],',
+    jsc ? '    products: [.executable(name: "ForeignViewsWindow", targets: ["ForeignViewsWindow"])],'
+      : '    products: [.library(name: "ForeignViewsNative", type: .dynamic, targets: ["ForeignViewsNative"])],',
     ...(packages.length ? ["    dependencies: [", ...packages, "    ],"] : []),
     "    targets: [",
     '        .target(name: "ForeignViewsModules"),',
     ...names.map(target),
     '        .target(name: "ForeignViewsNative", dependencies: ' + dependencies + "),",
+    ...(jsc ? [
+      '        .target(name: "ForeignViewsEmbedded", dependencies: ["ForeignViewsNative", "ForeignViewsModules"]),',
+      '        .executableTarget(name: "ForeignViewsWindow", dependencies: ["ForeignViewsEmbedded"],',
+      '            linkerSettings: [.unsafeFlags(["-Xlinker", "-rpath", "-Xlinker", "@executable_path/../Frameworks"])]),',
+    ] : []),
     "    ])", "",
   ].join("\n");
 }
@@ -116,11 +124,26 @@ function installSource(names: string[]) {
  * Every extension is a separate target with access only to the public contracts. */
 export async function buildModules(app: string, configuration: "debug" | "release") {
   const sources = await bindings(app, true);
-  if (!sources.length) return;
+  if (sources.length) return buildHost(sources, configuration, false);
+}
+
+/** The Swift executable links the same generated module registry as the
+ * Bun library. Plain apps with no custom modules share one cached host. */
+export async function buildWindowHost(app: string, main?: URL) {
+  return buildHost(await bindings(app, true), "release", true, main);
+}
+
+async function buildHost(sources: Source[], configuration: "debug" | "release", jsc: boolean, main?: URL) {
   const names = sources.map(s => s.definition.module);
   const files = new Map<string, string>();
-  files.set("Package.swift", packageSource(names, sources.flatMap(s => s.links)));
-  for (const target of ["ForeignViewsNative", "ForeignViewsModules"]) {
+  files.set("Package.swift", packageSource(names, sources.flatMap(s => s.links), jsc));
+  const targets = ["ForeignViewsNative", "ForeignViewsModules"];
+  if (jsc) {
+    targets.push("ForeignViewsEmbedded");
+    files.set("Sources/ForeignViewsWindow/main.swift", main ? await readFile(main, "utf8") :
+      "import ForeignViewsEmbedded\nStandalone.run()\n");
+  }
+  for (const target of targets) {
     const path = resolve(root, "native/Sources", target);
     for (const file of (await readdir(path)).sort()) {
       if (!file.endsWith(".swift") || file === "LinkedModules.swift") continue;
@@ -144,7 +167,7 @@ export async function buildModules(app: string, configuration: "debug" | "releas
     await rename(temporary, output);
   }
   await $`swift build --package-path ${stage} -c ${configuration}`;
-  return resolve(stage, ".build", configuration, "libForeignViewsNative.dylib");
+  return resolve(stage, ".build", configuration, jsc ? "ForeignViewsWindow" : "libForeignViewsNative.dylib");
 }
 
 if (import.meta.main) {

@@ -35,8 +35,17 @@ export async function stageBundle(target: string, identifier: string, build: (pa
 /** SwiftPM builds the linked host in a package dedicated to this app.
  * Stage sibling dynamic products and resources in the app's standard paths. */
 export async function stageHost(host: string, contents: string, linked: boolean) {
+  await stageProducts(host, contents, linked, [basename(host)]);
+}
+
+export async function stageWindow(host: string, exe: string, contents: string, js: string) {
+  await $`ditto --norsrc --noextattr ${host} ${exe}`;
+  await Bun.write(join(contents, "Resources", "Main.js"), js);
+  await stageProducts(host, contents, true, []);
+}
+
+async function stageProducts(host: string, contents: string, linked: boolean, libs: string[]) {
   const dir = dirname(host);
-  const libs = [basename(host)];
   if (linked) {
     for (const item of await readdir(dir, { withFileTypes: true })) {
       if (item.isFile() && item.name.endsWith(".dylib") && item.name !== basename(host)) libs.push(item.name);

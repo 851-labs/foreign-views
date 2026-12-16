@@ -1,12 +1,13 @@
 import { $ } from "bun";
 import { mkdir } from "node:fs/promises";
 import { basename, resolve } from "node:path";
-import { targets } from "./tools/targets";
-import { stageBundle, stageHost } from "./tools/bundle";
-import { buildModules } from "./tools/modules";
+import { targets, windowTargets } from "./tools/targets";
+import { stageBundle, stageHost, stageWindow } from "./tools/bundle";
+import { buildModules, buildWindowHost } from "./tools/modules";
 
 const args = process.argv.slice(2);
 const custom = args.includes("--project");
+const jsc = args.includes("--jsc");
 const input = args[args.indexOf("--project") + 1];
 if (custom && (!input || input.startsWith("-") || args.includes("--all")))
   throw Error("Use --project <app-directory> with a main.ts entry");
@@ -18,7 +19,11 @@ if (preview && (project || args.length !== 2 || !args.includes("swatchbook")))
   throw Error("Use bun run snapshot swatchbook for a Swift host preview");
 if (dist && !project) throw Error("--dist requires --project <app-directory>");
 const names = args.filter(arg => !arg.startsWith("-"));
-const selected = project ? [basename(project)] : args.includes("--all") ? Object.keys(targets) : names.length ? names : ["pulse"];
+const all = jsc ? windowTargets : Object.keys(targets);
+const selected = project ? [basename(project)] : args.includes("--all") ? all : names.length ? names : ["pulse"];
+if (jsc && !project && selected.includes("swatchbook")) throw Error("Swatchbook already uses Swift and JavaScriptCore");
+if (jsc && args.includes("--all"))
+  console.log("Building JavaScriptCore windows. Skipping the Bun-only demos and Swatchbook.");
 if (project) {
   if (names.length !== 1 || !/^[A-Za-z][A-Za-z0-9-]{0,79}$/.test(selected[0]))
     throw Error("Choose one project directory with a name containing letters, digits and hyphens");
@@ -35,14 +40,16 @@ for (const key of selected) {
   const dir = project ?? "apps/" + key;
   const entry = dir + "/main.ts";
   const embedded = !project && key === "swatchbook";
-  const host = embedded ? undefined : await buildModules(dir, "release");
+  const solid = project ? args.includes("--solid") : key === "pulse-solid";
+  const script = jsc ? await (await import("./tools/embed")).bundleWindow(entry, solid) : undefined;
+  const host = jsc ? await buildWindowHost(dir) : embedded ? undefined : await buildModules(dir, "release");
   if (!embedded && !host && !stockHostBuilt) {
     await $`swift build --package-path native -c release`;
     stockHostBuilt = true;
   }
-  const id = (project ? "local.foreign-views.project." : "local.foreign-views.") + key;
-  const app = dist && project ? resolve(project, "dist", name + ".app")
-    : (project ? ".build/apps/" : preview ? ".build/preview/" : "") + name + ".app";
+  const id = (project ? "local.foreign-views.project." : "local.foreign-views.") + key + (jsc ? ".jsc" : "");
+  const app = dist && project ? resolve(project, "dist", jsc ? "jsc" : "", name + ".app")
+    : (jsc ? ".build/jsc/" : project ? ".build/apps/" : preview ? ".build/preview/" : "") + name + ".app";
   await stageBundle(app, id, async staged => {
     const contents = staged + "/Contents";
     const exe = contents + "/MacOS/" + name;
@@ -50,7 +57,9 @@ for (const key of selected) {
     await Bun.write(contents + "/Resources/LICENSE", Bun.file("LICENSE"));
     const icon = project ? "waveform" : key;
     await $`iconutil -c icns .build/${icon}.iconset -o ${contents}/Resources/AppIcon.icns`;
-    if (embedded) {
+    if (jsc) {
+      await stageWindow(host!, exe, contents, script!);
+    } else if (embedded) {
       const { writePanel } = await import("./tools/embed");
       const mode = preview ? "debug" : "release";
       await $`swift build --package-path ${dir} -c ${mode} --product ${name}`;
@@ -60,7 +69,7 @@ for (const key of selected) {
         const script = contents + "/Resources/" + input.split(".")[0] + ".js";
         await writePanel(resolve(dir, "panels", input), script);
       }
-    } else if (project ? args.includes("--solid") : key === "pulse-solid") {
+    } else if (solid) {
       const { buildSolid } = await import("@foreign-views/solid/compiler");
       await buildSolid(entry, exe);
     } else {
@@ -69,7 +78,7 @@ for (const key of selected) {
     const plist = (await Bun.file("Info.plist").text())
       .replaceAll("Foreign Views", name).replace("local.foreign-views.demo", id);
     await Bun.write(contents + "/Info.plist", plist);
-    if (!embedded) await stageHost(host ?? "native/.build/release/libForeignViewsNative.dylib", contents, !!host);
+    if (!embedded && !jsc) await stageHost(host ?? "native/.build/release/libForeignViewsNative.dylib", contents, !!host);
     await $`codesign -fs - --no-strict ${staged}`.quiet();
     await $`codesign --verify --deep ${staged}`;
   });

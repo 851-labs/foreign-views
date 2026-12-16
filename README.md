@@ -1,6 +1,6 @@
 # Foreign Views
 
-Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Bun runs application code on a worker. A shared host sends binary changes through `bun:ffi` to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
+Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Develop with Bun and ship with Bun or [system JavaScriptCore](docs/standalone.md). Both runtimes send binary updates to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
 [SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Swift services](docs/modules.md#call-a-swift-service) · [Embed in SwiftUI](docs/embedded.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Roadmap](ROADMAP.md)
 
@@ -35,6 +35,8 @@ bun run dev
 ```
 
 Edit the button in `App.ts` or `App.tsx`. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
+
+To package the same counter with system JavaScriptCore, run `bun run build --jsc` and `open dist/jsc/MyCounter.app`. Both versions use the same `main.ts`. See [runtime choices and limits](docs/standalone.md#choose-a-runtime).
 
 For a [reading tracker](docs/sdk.md#try-generated-swiftui-controls) with a native Stepper, Gauge and Toggle, start with `bun run create-app ../Reading --swiftui`. Add `--react` or `--solid` for JSX.
 
@@ -153,6 +155,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
 | `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
 | `bun run build:all` | Build all thirteen standalone apps in the checkout. |
+| `bun run check:jsc` | Build and launch the nine [JavaScriptCore apps](docs/standalone.md), including both versions of Pulse. |
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |
 
 Twelve apps include Bun, their dependencies and the Swift library. Swatchbook uses a Swift executable and local scripts with JavaScriptCore. All thirteen include the Foreign Views license and use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.

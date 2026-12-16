@@ -108,12 +108,20 @@ struct SwatchPanel: View {
   await screen([exe], project, "last working release after dependency error");
   await version(3, "plum");
   await $`bun run build`.cwd(project);
-  await $`ditto --norsrc --noextattr ${built} ${moved}`;
+  await $`bun run build --jsc`.cwd(project);
+  const products = [moved, join(base,"jsc",name + ".app")];
+  for (const [i, app] of products.entries()) {
+    const output = i === 0 ? built : join(project, "dist", "jsc", name + ".app");
+    await $`ditto --norsrc --noextattr ${output} ${app}`;
+  }
   await rm(src, { recursive: true });
-  assert((await readdir(join(moved, "Contents/Frameworks"))).includes("libInkLabels.dylib"));
-  assert((await readdir(join(moved, "Contents/Resources"))).some(file => file.endsWith(".bundle")));
-  await $`codesign --verify --strict --deep ${moved}`;
-  await screen([join(moved, "Contents/MacOS", name)], base, "signed standalone app after removing project and package");
+  for (const [i, app] of products.entries()) {
+    assert((await readdir(join(app, "Contents/Frameworks"))).includes("libInkLabels.dylib"));
+    assert((await readdir(join(app, "Contents/Resources"))).some(file => file.endsWith(".bundle")));
+    await $`codesign --verify --strict --deep ${app}`;
+    await screen([join(app, "Contents/MacOS", name)], base,
+      (i === 0 ? "Bun" : "JavaScriptCore") + " release after removing project and package");
+  }
 } finally {
   await rm(base, { recursive: true, force: true });
 }

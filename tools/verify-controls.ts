@@ -1,6 +1,6 @@
 import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
-import { resolve, join } from "node:path";
+import { basename, resolve, join } from "node:path";
 import { $ } from "bun";
 import { generateSwift, parseModule } from "@foreign-views/core/generator";
 import { request } from "@foreign-views/core/inspect/client";
@@ -18,6 +18,8 @@ const settings = { minValue:0, maxValue:100, isContinuous:true, layout:{width:20
 function check() {
   if (supportsNativeView(api.FutureStepper,nativeCapabilities())) throw Error("Future stepper should be absent");
 }
+let onResult = (_status:string) => {};
+export function onCompletion(fn: (status:string) => void) { onResult = fn; }
 function summary(value: number, active: boolean) { return value + (active ? " on" : " off"); }
 `;
 const plain = common + `
@@ -29,7 +31,7 @@ export default function App() {
   const power = new api.ActiveView({state:false,onChange: value => change(gain.props.level,value)});
   const clear = new api.ClearView({title:"Clear",onPress: () => change(0,false)});
   const result = new NSButton({title:"Waiting",onPress() {}});
-  const checks = new api.MixerChecksView({layout:{height:1},onResult: title => result.set({title})});
+  const checks = new api.MixerChecksView({layout:{height:1},onResult(title) { result.set({title}); onResult(title); }});
   function change(level:number,state:boolean) {
     batch(() => {
       gain.set({level});
@@ -62,7 +64,7 @@ export default function App() {
     <Clear title="Clear" onPress={() => { setGain(0); setPower(false); }}/>
     <Readout isEditable={false} stringValue={summary(${gain},${power})} layout={{width:160}}/>
     <Button label={${label}} onPress={() => {}} />
-    <Checks layout={{height:1}} onResult={setLabel}/>
+    <Checks layout={{height:1}} onResult={status=>{setLabel(status); onResult(status)}}/>
   </VStack>;
 }
 `;
@@ -107,6 +109,37 @@ try {
       assert(commits.length >= 4 && commits.every(c=>c.nodes===commits[0].nodes));
       console.log(name, "· 68 slider actions · corrected value · switch · clear · stable identity · verified");
     });
+    const solid = name === "Solid.tsx", plain = name === "App.ts";
+    const main = `
+import App, { windowOptions, onCompletion } from "./${name.slice(0,name.lastIndexOf("."))}";
+import { launch } from "@foreign-views/core";
+${plain ? 'import { NSWindow } from "@foreign-views/appkit"' :
+    solid ? 'import { openWindow } from "@foreign-views/solid"' :
+    'import { openWindow } from "@foreign-views/react"; import { createElement } from "react"'}
+launch(() => {
+  const win = ${plain ? "new NSWindow" : "openWindow"}(windowOptions);
+  onCompletion(status => {
+    if (status !== "verified") throw Error("Mixer failure " + status);
+    setTimeout(() => {
+      console.log("Native mixer verified", crypto.randomUUID());
+      win.close();
+    }, 20);
+  });
+  ${plain ? "win.contentView = App()" : solid ? "win.render(App)" : "win.render(createElement(App))"}
+});
+`;
+    await writeFile(file("main.ts"),main);
+    await $`bun run build.ts --project ${dir} --dist --jsc ${solid ? ["--solid"] : []}`;
+    const app = basename(dir);
+    const cmd = file("dist/jsc/" + app + ".app/Contents/MacOS/" + app);
+    const child = Bun.spawnSync([cmd],{timeout:15_000,env:{...process.env,FOREIGN_VIEWS_TRACE:"1"}});
+    assert(child.success,child.stderr.toString());
+    assert.match(child.stderr.toString(),/Native mixer verified [0-9a-f-]{36}/);
+    const mounts = child.stdout.toString().trim().split("\n").filter(s=>s.startsWith("commit {"))
+      .map(s=>JSON.parse(s.slice(7)).nodes as number);
+    assert(mounts.length >= 5 && mounts.at(-1) === 0 && mounts[0] > 0);
+    assert(mounts.slice(0,-1).every(n=>n===mounts[0]));
+    console.log(name,"· JavaScriptCore target-action, timer, UUID and requested close verified");
   }
 } finally {
   await rm(dir,{recursive:true,force:true});

@@ -6,6 +6,11 @@ export interface ScriptHost {
   protocol: number;
   schema: number;
   capabilities: string;
+  // Swift-owned subtrees cannot open, close or take over their host window.
+  open?(json: string): string;
+  close?(): void;
+  uuid?(): string;
+  trace?(stats: string): void;
   now(): number;
   timer(id: number, delay: number, repeats: boolean): boolean;
   clear(id: number): void;
@@ -70,6 +75,7 @@ if (host) {
   if (host.protocol !== 1) throw Error("Incompatible Foreign Views script host. Rebuild this bundle.");
   Object.assign(globalThis, {
     TextEncoder: UTF8Encoder,
+    ...(host.uuid ? { crypto: { randomUUID: () => host.uuid!() } } : {}),
     performance: { now: () => host.now() },
     queueMicrotask: (callback: () => void) => { Promise.resolve().then(callback).catch(report); },
     setTimeout: timer(false), clearTimeout: clear, setInterval: timer(true), clearInterval: clear,

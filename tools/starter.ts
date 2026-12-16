@@ -122,7 +122,7 @@ This is a native macOS project using ${adapter === "appkit" ? swiftui ? "SwiftUI
 Use macOS 26 or newer with Bun and a Swift toolchain that includes the macOS 26 SDK.
 
 \`\`\`sh
-bun install
+bun install --ignore-scripts
 bun run check
 bun run dev
 \`\`\`
@@ -134,7 +134,11 @@ bun run build
 open dist/*.app
 \`\`\`
 
-The bundle is signed locally for development. To change its name, use a project
+To package the same app using the system JavaScriptCore framework, run
+\`bun run build --jsc\` and \`open dist/jsc/*.app\`. Keep the Bun build for Node
+imports and Bun APIs. See [the runtime guide](https://github.com/851-labs/foreign-views/blob/main/docs/standalone.md).
+
+Each bundle is signed locally for development. To change its name, use a project
 directory named with letters, digits and hyphens, starting with a letter. The
 window title is set in \`${file}\`. Commit your Bun lockfile and the source under
 \`vendor/foreign-views\`. Those local workspaces include the native runtime and

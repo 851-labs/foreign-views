@@ -205,6 +205,9 @@ bun run dev</code></pre>
         <p>Click <strong>Add one</strong>, edit its caption in <code>App.ts</code> or <code>App.tsx</code> and save. The count survives the edit. Close the window and make a local bundle.</p>
         <pre><code>bun run build
 open dist/MyCounter.app</code></pre>
+        <p>Try a smaller build from the same source with <a href="#jsc">system JavaScriptCore</a>. Both bundles can coexist.</p>
+        <pre><code>bun run build --jsc
+open dist/jsc/MyCounter.app</code></pre>
         <p>The project includes a headless test and the SDK source it uses in <code>vendor/foreign-views</code>. Commit that directory and your lockfile. You can move the project independently. The commands in the rest of this guide run in the original checkout.</p>
         <h2 id="reading-project">Try generated SwiftUI controls</h2>
         <p>Create a reading tracker in plain TypeScript. Add <code>--react</code> or <code>--solid</code> on the first line for JSX. The same three SwiftUI controls work in each version.</p>
@@ -248,6 +251,12 @@ export default function Hello() {
         <p>Build all thirteen <a href="#apps">apps</a> in the project root. For your own app with a <code>main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <a href="#module-build">module build</a> for an example.</p>
         <pre><code>bun run build:all</code></pre>
         <p>Twelve apps include Bun, the JavaScript dependencies and the Swift dynamic library. <a href="#swatchbook">Swatchbook</a> links the SDK into a Swift app and loads local scripts with JavaScriptCore. Every bundle includes the <a href="https://github.com/851-labs/foreign-views/blob/main/LICENSE">Foreign Views MIT license</a>. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
+        <h2 id="jsc">Choose a release runtime</h2>
+        <p>Use Bun for development and for apps that call Node or Bun APIs. To ship a local interface with the system JavaScript engine, pass <code>--jsc</code>. Bun compiles the same entry into a script. A Swift executable runs it on a serial queue and keeps native views on the main thread.</p>
+        <pre><code>bun run build pulse --jsc --open
+bun run check:jsc</code></pre>
+        <p>The smaller app lives in <code>.build/jsc</code>. It supports all three renderers, native components, menus, timers and Swift services. Open the window synchronously. For files or network access, use a <a href="#module-services">Swift service</a> or keep the default Bun build. The JavaScriptCore context has no DOM.</p>
+        <p>For an existing SwiftUI application, use an <a href="#embedded">embedded panel</a>. It shares the same JavaScript engine and keeps the enclosing window under Swift control.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
         <p>The development-only snapshot helper launches a temporary app, captures its own window, writes a PNG, and closes that process. It includes SwiftUI controls and any embedded Metal or WebKit views.</p>
         <pre><code>bun run snapshot pulse</code></pre>

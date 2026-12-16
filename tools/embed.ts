@@ -7,21 +7,21 @@ const embedded = join(core, "embedded");
 
 /** Produce a single script for JavaScriptCore. Queue and encoding facilities
  * must exist before the wire schema and React scheduler initialize. */
-export async function bundlePanel(input: string, solid = false) {
+async function bundleProgram(input: string, solid: boolean, kind: "panel" | "window") {
   const entry = resolve(input);
   const source = Bun.file(entry);
-  if (!/\.[jt]sx?$/.test(entry) || !await source.exists()) throw Error("Missing TypeScript panel " + entry);
+  if (!/\.[jt]sx?$/.test(entry) || !await source.exists()) throw Error("Missing TypeScript " + kind + " " + entry);
   const jsx = solid || /@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)\b/.test(await source.slice(0,1024).text());
   const runner = join(embedded, "bootstrap.ts");
   const plugins: Bun.BunPlugin[] = [{
     name: "foreign-views-embedded",
     setup(builder) {
       builder.onResolve({filter: /^\.\/runtime$/}, ({ importer }) => {
-        if (dirname(importer) === core) return { path: join(embedded, "runtime.ts") };
+        if (dirname(importer) === core) return { path: join(embedded, kind === "panel" ? "runtime.ts" : "window.ts") };
       });
       builder.onResolve({filter: /^[a-z]/}, ({ path }) => {
         if (isBuiltin(path) || /^(node:|bun:|bun$)/.test(path)) {
-          throw Error("Embedded panels use JavaScriptCore. Move " + path + " to the Swift host or use a Bun window.");
+          throw Error("JavaScriptCore does not provide " + path + ". Use a native service or build with Bun.");
         }
       });
     },
@@ -40,6 +40,45 @@ export async function bundlePanel(input: string, solid = false) {
   if (build.outputs.length !== 1 || build.outputs[0].size > 16 * 1024 * 1024)
     throw Error("Expected one self-contained script up to 16 MiB");
   return await build.outputs[0].text();
+}
+
+export const bundlePanel = (input: string, solid = false) => bundleProgram(input, solid, "panel");
+/** Report common missing globals that can survive tree shaking without
+ * an import (for example Bun.file). This is a compatibility diagnostic,
+ * not a security check. It never runs the application's JavaScript. */
+async function checkGlobals(script: string) {
+  const { default: ts } = await import("typescript");
+  const id = "Main.js";
+  const file = ts.createSourceFile(id, script, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
+  const options = { allowJs: true, noLib: true, noResolve: true, types: [] };
+  const compiler = ts.createCompilerHost(options);
+  compiler.getSourceFile = path => path === id ? file : undefined;
+  const program = ts.createProgram([id], options, compiler);
+  const checker = program.getTypeChecker();
+  const missing = new Set<string>();
+  function visit(node: import("typescript").Node) {
+    // The script includes quoted markup and shaders. Only flag unresolved
+    // expressions in executable JS, never strings, comments or local names.
+    if (ts.isPropertyAccessExpression(node) || ts.isElementAccessExpression(node) ||
+        ts.isCallExpression(node) || ts.isNewExpression(node)) {
+      const target = node.expression;
+      if (ts.isIdentifier(target) && !checker.getSymbolAtLocation(target)) {
+        if (/^(Bun|Buffer|fetch|XMLHttpRequest|WebSocket)$/.test(target.text)) missing.add(target.text);
+        if (target.text === "process" && ts.isPropertyAccessExpression(node) && node.name.text === "env")
+          missing.add("process.env");
+      }
+    }
+    ts.forEachChild(node, visit);
+  }
+  visit(file);
+  if (missing.size) throw Error("JavaScriptCore does not provide " + [...missing].sort().join(", ") +
+    ". Use a native service or build with Bun.");
+}
+
+export async function bundleWindow(input: string, solid = false) {
+  const script = await bundleProgram(input, solid, "window");
+  await checkGlobals(script);
+  return script;
 }
 
 export async function writePanel(input: string, output: string, solid = false) {

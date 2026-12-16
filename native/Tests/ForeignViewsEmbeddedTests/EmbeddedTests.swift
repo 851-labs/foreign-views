@@ -238,3 +238,68 @@ private enum EchoService: NativeService {
     #expect(a.problem?.message.contains("test.service@1") == true)
     #expect(a.surface == nil)
 }
+
+@MainActor @Test func onlyTheStandaloneWorkerCanPresentAndFinishOneWindow() async throws {
+    let file = try script("""
+        const host = __foreignHost;
+        if (host.open("window") || !host.open("second")) throw Error("window contract");
+        if (host.trace || host.uuid() === host.uuid()) throw Error("window capabilities");
+        globalThis.__foreignPanel = {
+          update() { throw Error("A window has no panel input") },
+          event() { host.close() },
+          dispose() { host.submit(new Uint8Array(8)) }
+        };
+        """)
+    defer { try? FileManager.default.removeItem(at: file) }
+    var log = [String]()
+    let hooks = ScriptWorker.WindowHooks(open: { log.append($0); return "" },
+        close: { log.append("close") }, trace: false)
+    let worker = ScriptWorker(window: hooks, accept: { packet in
+        log.append("end \(packet.count)")
+        return ""
+    }, output: { log.append($0) }, failure: { log.append("error " + $0) })
+    worker.start(url: file, version: 1, capabilities: "[]", input: "")
+    worker.event(id: 2, kind: 1, first: 0, second: 0, text: "")
+    worker.close { log.append("disposed") }
+    worker.event(id: 2, kind: 1, first: 0, second: 0, text: "")
+    worker.close { log.append("done") }
+    try await until { log.last == "done" }
+    #expect(log == ["window", "close", "end 8", "disposed", "done"])
+
+    let panel = try script("""
+        const host = __foreignHost;
+        if (host.open || host.close || host.trace) throw Error("Window API in panel");
+        globalThis.__foreignPanel = { update: () => host.send("true"), dispose() {} };
+        """)
+    defer { try? FileManager.default.removeItem(at: panel) }
+    let session = PanelSession<Bool, Bool>()
+    let sub = session.messages.sink { log.append(String($0)) }
+    defer { sub.cancel(); session.stop() }
+    session.start(ForeignProgram(script: panel), input: false)
+    try await until { log.last == "true" || session.problem != nil }
+    #expect(session.problem == nil)
+}
+
+@MainActor @Test func standaloneRejectsPanelOnlyProgramsAndBadOptions() async throws {
+    let file = try script("globalThis.__foreignPanel = { dispose() {} };")
+    defer { try? FileManager.default.removeItem(at: file) }
+    var issue: String?
+    let hooks = ScriptWorker.WindowHooks(open: { _ in "" }, close: {}, trace: false)
+    let worker = ScriptWorker(window: hooks, accept: { _ in "" }, output: { _ in }, failure: { issue = $0 })
+    defer { worker.close() }
+    worker.start(url: file, version: 1, capabilities: "[]", input: "")
+    try await until { issue != nil }
+    #expect(issue?.contains("did not open a window") == true)
+
+    final class Delegate: NSObject, NSWindowDelegate {}
+    let delegate = Delegate()
+    let panel = try EmbeddedSurface { _,_,_,_,_ in }
+    let window = try EmbeddedSurface(ownsWindow: true) { _,_,_,_,_ in }
+    defer { panel.dispose(); window.dispose() }
+    #expect(throws: (any Error).self) {
+        _ = try panel.makeWindow(#"{"title":"Try","width":300,"height":120}"#, delegate: delegate) {}
+    }
+    #expect(throws: (any Error).self) {
+        _ = try window.makeWindow(#"{"title":"Try","width":0,"height":120}"#, delegate: delegate) {}
+    }
+}
