@@ -6,8 +6,8 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## In progress
 
-- [ ] <a name="fv-09"></a>**FV-09 · Colocate package and app tests** (small) · **In progress**\
-  Keep cross-renderer checks and shared helpers at the root. Compare the test inventory before and after the move and run each package suite independently.
+- [ ] <a name="fv-10"></a>**FV-10 · Remove the old UI and SDK entry points** (small) · **In progress**\
+  Port Waveform to React TSX and use the scoped packages directly. Verify the native controls, WebKit chart and hot reload.
 
 ## Up next
 
@@ -38,6 +38,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 
 ## Shipped
 
+- [x] <a name="fv-09"></a>**FV-09 · Colocate package and app tests**. Each suite runs independently. [Shared integration tests](tests/integration) and [helpers](tests/helpers) stay at the root. See [test commands](README.md#verify-and-package).
 - [x] [Shared core and binary updates](docs/architecture.md) with React and Solid adapters, event-driven scheduling and a SwiftUI host.
 - [x] [Pulse in both renderers](docs/comparison.md) with parity tests and a comparison benchmark.
 - [x] [Direct text bindings](docs/bindings.md), [native animations and Metal interactions](docs/metal.md), and [hybrid SwiftUI and WebKit views](examples/hybrid.ts).
