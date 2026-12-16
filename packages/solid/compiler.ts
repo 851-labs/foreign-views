@@ -118,10 +118,13 @@ export async function compileSolid<T = SolidApp>(entry: string, options: {
 } = {}): Promise<{ app: T; files: Set<string> }> {
   const path = resolve(entry);
   const { hot, files = new Set<string>(), cache } = options;
-  const dependencies = hot ? new Set<string>() : undefined;
+  // An inherited production environment has no Solid dev hooks. In that
+  // case the watcher can still reload by mounting a fresh component.
+  const refresh = !!hot && process.env.NODE_ENV !== "production";
+  const dependencies = refresh ? new Set<string>() : undefined;
   const [bundle] = await build({
     entrypoints: [path], target: "node", format: "cjs",
-    plugins: [solidPlugin({ files, refresh: !!hot, dependencies })],
+    plugins: [solidPlugin({ files, refresh, dependencies })],
   });
   const code = await bundle.text();
   const cached = cache?.get(path);
@@ -144,6 +147,7 @@ export async function compileSolid<T = SolidApp>(entry: string, options: {
 export async function buildSolid(entry: string, outfile: string) {
   await build({
     entrypoints: [resolve(entry)], target: "bun", compile: { outfile: resolve(outfile) },
+    minify: true, define: { "process.env.NODE_ENV": JSON.stringify("production") },
     plugins: [solidPlugin({ standalone: true })],
   });
 }

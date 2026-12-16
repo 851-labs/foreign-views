@@ -5,8 +5,9 @@ import { createRoot, type View } from "./src/renderer";
 export * from "./src/components";
 export * from "./src/list";
 export { createRoot, type View };
+export type { JSX } from "./jsx-runtime";
 export { bridgeStats } from "@glasswave/core";
-export type { CommitStats, MetalProps, Style, Wave, WebProps, WindowOptions } from "@glasswave/core";
+export type { CommitStats, Instance, MetalProps, Style, Wave, WebProps, WindowOptions } from "@glasswave/core";
 
 // Helpers emitted by babel-preset-solid in universal mode.
 export { createComponent, createRenderEffect as effect, mergeProps } from "./client";
@@ -21,3 +22,5 @@ export function runApp(options: WindowOptions, factory: View) {
   app.render(factory);
   return app;
 }
+
+export * from "./session";

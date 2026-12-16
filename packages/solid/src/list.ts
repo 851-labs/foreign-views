@@ -1,12 +1,14 @@
-import type { Accessor, JSX } from "solid-js";
+import type { Accessor } from "solid-js";
+import type { JSX } from "../jsx-runtime";
 import type { Style } from "@glasswave/core";
-import { createComponent, createMemo, createSignal, mapArray, mergeProps, splitProps } from "../client";
+import { createComponent, createMemo, createRenderEffect, createSignal, mapArray, mergeProps, splitProps } from "../client";
 import { FixedRows } from "./components";
 
+type Key = string | number | bigint;
 export type ListProps<T> = Style & {
   data: readonly T[];
   rowHeight: number;
-  keyOf: (item: T) => string | number | bigint;
+  keyOf: (item: T) => Key;
   /** Both accessors follow the same key across replacements and moves. */
   children: (item: Accessor<T>, index: Accessor<number>) => JSX.Element;
   indicator?: boolean;
@@ -18,27 +20,29 @@ export type ListProps<T> = Style & {
 export function List<T>(props: ListProps<T>): JSX.Element {
   const [local, style] = splitProps(props, ["data", "rowHeight", "keyOf", "children", "windowed"]);
   const [range, setRange] = createSignal({ first: 0, count: 64 });
-  const page = createMemo(() => {
-    const { data, keyOf, windowed = true } = local;
+  const [page, display] = createSignal<{
+    first?: number; total: number; height: number; items: readonly T[]; keys: Key[];
+  }>({ total: 0, height: 1, items: [], keys: [] });
+  // Publish the count, range and items together so a rejected update cannot
+  // leave the old rows paired with a new scroll extent.
+  createRenderEffect(() => {
+    const { data, keyOf, rowHeight, windowed = true } = local;
+    if (!Number.isFinite(rowHeight) || rowHeight < 1) throw Error("List needs a rowHeight of at least one point");
     const first = windowed ? Math.min(range().first, Math.max(0, data.length - range().count)) : 0;
     const items = windowed ? data.slice(first, first + range().count) : data;
     const keys = items.map(keyOf);
     if (new Set(keys).size !== keys.length) throw Error("List keys must be unique");
-    return { first, items, keys };
+    display({ first: windowed ? first : undefined, total: data.length, height: rowHeight, items, keys });
   });
   const rows = createMemo(mapArray(() => page().keys, (_, offset) => {
     const item = createMemo(() => page().items[offset()]);
-    const index = createMemo(() => page().first + offset());
+    const index = createMemo(() => (page().first ?? 0) + offset());
     return local.children(item, index);
   }));
   return createComponent(FixedRows, mergeProps(style, {
-    get rowHeight() {
-      const height = local.rowHeight;
-      if (!Number.isFinite(height) || height < 1) throw Error("List needs a rowHeight of at least one point");
-      return height;
-    },
-    get itemCount() { return local.data.length; },
-    get first() { return local.windowed === false ? undefined : page().first; },
+    get rowHeight() { return page().height; },
+    get itemCount() { return page().total; },
+    get first() { return page().first; },
     onRange: setRange,
     get children() { return rows(); },
   }));

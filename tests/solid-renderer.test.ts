@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { EventID, type CommitStats, type Input, type Instance } from "@glasswave/core";
 import {
-  Button, createComponent, createRoot, MetalView, Slider, Text, TextField,
+  Button, createComponent, createRoot, List, MetalView, Slider, Text, TextField,
   Toggle, VStack, WebView, type View,
 } from "@glasswave/solid";
 import { batch, createSignal, onCleanup } from "@glasswave/solid/client";
@@ -261,4 +261,47 @@ test("Solid fragments flatten in order, update inline text and support condition
   expect(spread.children).toHaveLength(0);
   expect(app.errors).toEqual([]);
   app.unmount();
+});
+
+test("Solid List preserves its previous page through invalid keys or height", () => {
+  const [data, set] = createSignal([1, 2]);
+  const [height, resize] = createSignal(32);
+  const app = mount(() => List({
+    get data() { return data(); }, get rowHeight() { return height(); }, keyOf: n => n,
+    children: n => Text({ get children() { return n(); } }),
+  }));
+  const list = app.tree.root.children[0];
+  const second = list.children[1];
+  set([2, 2, 2]);
+  expect(app.errors.map(String)).toEqual(["Error: List keys must be unique"]);
+  expect(list.sent.itemCount).toBe(2);
+  expect(app.commits).toHaveLength(1);
+  set([2, 3, 4]);
+  expect(list.children[0]).toBe(second);
+  resize(0);
+  expect(String(app.errors[1])).toContain("rowHeight");
+  expect(list.sent.rowHeight).toBe(32);
+  resize(28);
+  expect(list.sent.rowHeight).toBe(28);
+  expect(app.commits).toHaveLength(3);
+  app.unmount();
+});
+
+test("a nested Solid child edit retries a rejected initial native commit", () => {
+  const [visible, show] = createSignal(false);
+  let attempts = 0;
+  const errors: unknown[] = [];
+  const root = createRoot(() => {
+    if (++attempts === 1) throw Error("rejected");
+  }, error => errors.push(error));
+  root.render(() => VStack({
+    get children() { return visible() ? Text({ children: "visible" }) : null; },
+  }));
+  expect(root.tree.mounted.size).toBe(1);
+  show(true);
+  expect(attempts).toBe(2);
+  expect(root.tree.mounted.size).toBe(3);
+  expect(root.tree.root.children[0].children[0].sent.text).toBe("visible");
+  expect(errors.map(String)).toEqual(["Error: rejected"]);
+  root.unmount();
 });

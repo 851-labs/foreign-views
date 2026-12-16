@@ -7,7 +7,7 @@ import { dirname, relative, resolve } from "node:path";
 import { createRequire } from "node:module";
 import { watch } from "node:fs";
 import type { ComponentType } from "react";
-import type { WindowOptions } from "@glasswave/core";
+import { withHotReload, type WindowOptions } from "@glasswave/core";
 
 Refresh.injectIntoGlobalHook(globalThis);
 
@@ -87,8 +87,10 @@ export function watchApp(entry: string, apply: (mod: DemoModule) => void, report
       const next = await compile(entry);
       for (const file of next.files) observe(dirname(file));
       report("");
-      next.apply();
-      apply(next.app);
+      withHotReload(() => {
+        next.apply();
+        apply(next.app);
+      });
       console.log(`[refresh] ${relative(process.cwd(), entry)} · ${Math.round(performance.now()-start)} ms · pid ${process.pid}`);
     } catch (error) {
       report(error);

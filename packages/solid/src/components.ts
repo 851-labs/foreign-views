@@ -1,15 +1,16 @@
 import {
   Instance, kindsByName, type ComponentProps, type Props,
 } from "@glasswave/core";
-import type { Component, JSX, Ref } from "solid-js";
+import type { Ref } from "solid-js";
+import type { JSX } from "../jsx-runtime";
 import { $PROXY, children, createRenderEffect, useContext } from "../client";
 import { bindChildren, Native } from "./renderer";
 
 type Views = ComponentProps<JSX.Element>;
 
-function component<Name extends keyof Views>(name: Name): Component<Views[Name] & { ref?: Ref<Instance> }> {
+function component<Name extends keyof Views>(name: Name) {
   const kind = kindsByName[name];
-  return function NativeView(props) {
+  return function NativeView(props: Views[Name] & { ref?: Ref<Instance> }): JSX.Element {
     const host = useContext(Native);
     if (!host) throw Error(name + " must be created inside a Glasswave Solid root");
     const source = props as Props;

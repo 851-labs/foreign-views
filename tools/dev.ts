@@ -1,7 +1,8 @@
 import { resolve } from "node:path";
-import { launch } from "@glasswave/core";
+import { launch, startHotSession } from "@glasswave/core";
 
 await launch(async () => {
+  startHotSession();
   const args = process.argv.slice(2);
   const name = args.find(arg => !arg.startsWith("-")) ?? (args.includes("--solid") ? "pulse-solid" : "pulse");
   const entry = resolve(name.endsWith(".tsx") ? name : `apps/${name}/App.tsx`);

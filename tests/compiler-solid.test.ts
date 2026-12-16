@@ -66,12 +66,15 @@ test("Solid TSX shares the client graph with stores, reactive props, children an
 test("Solid refresh keeps signal state and handlers across JSX changes and broken saves", () => fixture(async dir => {
   const entry = dir + "/App.tsx";
   const child = dir + "/Counter.tsx";
+  const model = dir + "/model.ts";
+  await Bun.write(model, "export const initial = () => 0;");
   const component = (label: string) => `
     import { createSignal } from "solid-js";
     import { createStore } from "solid-js/store";
     import { Button } from "@glasswave/solid";
+    import { initial } from "./model";
     export function Counter() {
-      const [count, set] = createSignal(0);
+      const [count, set] = createSignal(initial());
       const [state, update] = createStore({ mode: "idle" });
       return <Button onPress={() => { set(count() + 1); update("mode", "on"); }}>
         ${label} {count()} {state.mode}
@@ -94,6 +97,15 @@ test("Solid refresh keeps signal state and handlers across JSX changes and broke
     expect(label()).toBe("before 1 on");
     await Bun.write(child, component("edited"));
     await reload();
+    if (process.env.NODE_ENV === "production") {
+      // Production Solid has no refresh proxies. A full replacement must
+      // still work when the parent shell exports NODE_ENV=production.
+      expect(label()).toBe("edited 0 idle");
+      ui.press();
+      expect(label()).toBe("edited 1 on");
+      expect(ui.errors).toEqual([]);
+      return;
+    }
     expect(label()).toBe("edited 1 on");
     await Bun.write(child, "export function Counter() { return <Button>unfinished");
     await expect(reload()).rejects.toThrow("Counter.tsx");
@@ -107,6 +119,70 @@ test("Solid refresh keeps signal state and handlers across JSX changes and broke
     expect(label()).toBe("recovered 2 on");
     ui.press();
     expect(label()).toBe("recovered 3 on");
+    // A changed helper must take effect. The new owner should then
+    // survive subsequent compatible JSX edits like the original one.
+    await Bun.write(model, "export const initial = () => 10;");
+    await reload();
+    expect(label()).toBe("recovered 10 idle");
+    ui.press();
+    await Bun.write(child, component("updated"));
+    await reload();
+    expect(label()).toBe("updated 11 on");
     expect(ui.errors).toEqual([]);
   } finally { ui.unmount(); }
+}));
+
+test("unregistered Solid roots remount, invalid exports leave the previous view usable", () => fixture(async dir => {
+  const entry = dir + "/App.tsx";
+  const app = (title: string) => `
+    import { Text } from "@glasswave/solid";
+    export const windowOptions = { title: "Example", width: 240, height: 180 };
+    export default () => {
+      const title = "${title}";
+      return <Text>{title}</Text>;
+    };
+  `;
+  const ui = host();
+  const reload = createSolidReload(entry, ui.mount);
+  try {
+    await Bun.write(entry, app("first"));
+    await reload();
+    await Bun.write(entry, "export default () => null;");
+    await expect(reload()).rejects.toThrow("windowOptions");
+    expect(ui.find("text").props.text).toBe("first");
+    await Bun.write(entry, app("second"));
+    await reload();
+    expect(ui.find("text").props.text).toBe("second");
+    expect(ui.errors).toEqual([]);
+  } finally { ui.unmount(); }
+}));
+
+test("a failed Solid setup is never used as the patch target for a later save", () => fixture(async dir => {
+  const entry = dir + "/App.tsx";
+  let ui: ReturnType<typeof createRoot> | undefined;
+  const reload = createSolidReload(entry, (app, onError) => {
+    ui ??= createRoot(() => {}, onError);
+    ui.render(() => createComponent(app.default, {}));
+  });
+  const save = async (body: string) => {
+    await Bun.write(entry, `
+      import { Text } from "@glasswave/solid";
+      export const windowOptions = { title: "Recovery", width: 240, height: 180 };
+      export default function Demo() { ${body} }
+    `);
+    await reload();
+  };
+  const fail = 'throw Error("bad setup");';
+  const text = () => ui?.tree.root.children[0]?.props.text;
+  try {
+    await expect(save(fail)).rejects.toThrow("bad setup");
+    await save("return <Text>first</Text>;");
+    expect(text()).toBe("first");
+    await expect(save(fail)).rejects.toThrow("bad setup");
+    expect(text()).toBe("first");
+    await save("return <Text>recovered</Text>;");
+    expect(text()).toBe("recovered");
+    await save("return <Text>updated</Text>;");
+    expect(text()).toBe("updated");
+  } finally { ui?.unmount(); }
 }));

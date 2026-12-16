@@ -16,3 +16,5 @@ export function runApp(options: WindowOptions, node: ReactNode) {
   app.render(node);
   return app;
 }
+
+export * from "./session";

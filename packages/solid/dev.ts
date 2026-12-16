@@ -1,4 +1,5 @@
-import { createComponent, openWindow } from "./index";
+import { openRuntime } from "@glasswave/core";
+import { createComponent, createRoot, openWindow, type View } from "./index";
 import { compileSolid } from "./compiler";
 import { validate, watchSolid } from "./tools/refresh";
 
@@ -14,8 +15,8 @@ export async function runSolid(entry: string) {
 /** Open one native window and keep it through edits. Returns the watcher cleanup. */
 export function devSolid(entry: string) {
   let window: ReturnType<typeof openWindow> | undefined;
-  return watchSolid(entry, app => {
-    window ??= openWindow(app.windowOptions);
+  return watchSolid(entry, (app, onError) => {
+    window ??= openRuntime<View>(app.windowOptions, submit => createRoot(submit, onError), "solid");
     window.render(() => createComponent(app.default, {}));
   }, error => {
     if (window) window.report(error);

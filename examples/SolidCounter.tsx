@@ -1,4 +1,4 @@
-/** @jsxImportSource solid-js */
+/** @jsxImportSource @glasswave/solid */
 import { createSignal } from "solid-js";
 import { Button, Text, VStack } from "@glasswave/solid";
 

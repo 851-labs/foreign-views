@@ -5,7 +5,7 @@ import {
   batch, catchError, children, createComponent, createContext, createEffect,
   createRenderEffect, createRoot as solidRoot, createSignal, untrack,
 } from "../client";
-import type { JSX } from "solid-js";
+import type { JSX } from "../jsx-runtime";
 
 export interface Host {
   tree: HostTree;
@@ -50,7 +50,9 @@ function reconcile(host: Host, parent: Instance, values: readonly unknown[]) {
   for (let i = start; i < a; i++) if (!keep.has(prev[i])) parent.remove(prev[i]);
   const initial = !host.tree.mounted.has(parent.id);
   for (let i = b - 1; i >= start; i--) parent.add(next[i], next[i + 1], initial);
-  if (!initial) host.invalidate();
+  // An unmounted parent may be waiting for a rejected initial packet to
+  // retry. A nested structural edit alone must wake that transaction too.
+  host.invalidate();
 }
 
 export function bindChildren(host: Host, parent: Instance, read: () => JSX.Element) {
@@ -86,9 +88,18 @@ export function createRoot(submit: Submit, onError: (error: unknown) => void = c
           const [revision, request] = createSignal(undefined, { equals: false });
           // Render effects run before user effects, so a signal update (or a
           // Solid batch) affecting many nodes produces a single native packet.
-          const host = { tree, invalidate() { if (!depth) request(); } };
+          let queued = false;
+          const host = {
+            tree,
+            invalidate() {
+              if (depth || queued) return;
+              queued = true;
+              request();
+            },
+          };
           createEffect(() => {
             revision();
+            queued = false;
             if (!depth) untrack(() => tree.flush());
           });
           catchError(() => {

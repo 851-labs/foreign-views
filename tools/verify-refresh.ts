@@ -59,6 +59,29 @@ try {
   console.log("Live refresh passed · pid", proc.pid, "· state 42 survived edits, error and recovery ·",
     commits.map(c => c.bytes).join(", "), "bytes per commit");
 
+  // Changing hook order normally remounts this component. An explicit,
+  // versioned state slot opts the draft into development restoration.
+  const draft = (phase: string, version: number, extra: boolean) => `
+    import { useState, useEffect } from "react";
+    import { Text, useHotState } from "@glasswave/react";
+    export function Readout() {
+      ${extra ? "useState(1);" : ""}
+      const [value, set] = useHotState("draft", "empty", ${version});
+      useEffect(() => {
+        console.log("draft", "${phase}", value);
+        if ("${phase}" === "seed") set("saved");
+      }, [value]);
+      return <Text>{value}</Text>;
+    }
+  `;
+  await Bun.write(child, draft("seed", 1, false));
+  await until(() => stdout.includes("draft seed saved"), "keyed initialization");
+  await Bun.write(child, draft("remount", 1, true));
+  await until(() => stdout.includes("draft remount saved"), "keyed state after a hook change");
+  await Bun.write(child, draft("newVersion", 2, true));
+  await until(() => stdout.includes("draft newVersion empty"), "keyed state reset");
+  console.log("Keyed React state survived a remount and reset with its version");
+
   // Use the same real window for a hybrid edit. A shader compile failure
   // should leave the old pipeline running and the document loaded exactly once.
   const shader = (red: number) => `

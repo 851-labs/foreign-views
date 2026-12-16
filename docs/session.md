@@ -1,0 +1,45 @@
+# Keep a draft through a development remount
+
+Run `bun run dev` with a React or Solid entry. Compatible edits already preserve framework state. When an edit changes React’s hook order or replaces a Solid component owner, opt in to restoring individual data values.
+
+## React
+
+```tsx
+import { TextField, useHotState } from "@glasswave/react";
+
+export default function Draft() {
+  const [body, setBody] = useHotState("compose/body", "", 1);
+  return <TextField label="Draft" multiline value={body} onChange={setBody} />;
+}
+
+export const windowOptions = { title: "Draft", width: 420, height: 220 };
+```
+
+Save as `examples/Draft.tsx` and run `bun run dev examples/Draft.tsx`. Type a sentence. Import `useState` from React, insert `useState(0)` above the draft hook and save. React remounts the component, and the marked body comes back. Change the last argument from `1` to `2` and save again to start with an empty body.
+
+## Solid
+
+```tsx
+/** @jsxImportSource @glasswave/solid */
+import { TextField, createHotSignal } from "@glasswave/solid";
+
+export default function Draft() {
+  const [body, setBody] = createHotSignal("compose/body", "", 1);
+  return <TextField label="Draft" multiline value={body()} onChange={setBody} />;
+}
+
+export const windowOptions = { title: "Draft", width: 420, height: 220 };
+```
+
+Save as `examples/SolidDraft.tsx`, run `bun run dev examples/SolidDraft.tsx`, and type a sentence. Rename the function and save. The new owner restores the draft under the same key and version.
+
+## Lifetime and resets
+
+- Use a stable, unique key per mounted value. For repeated editors include the record ID, for example `compose/${message.id}/body`. A key with multiple live readers is skipped during capture.
+- The version defaults to `1`. Increment it when the data shape or meaning changes. The renderer, key and version must all match.
+- State stays in the current development worker. During a synchronous refresh, the adapters read a temporary snapshot taken just before applying the edit. A React layout effect tracks committed state. Solid reads its current signal under an owner and unregisters on cleanup.
+- Normal unmounts release their slots. Navigating away and back, closing the app, or restarting the worker starts fresh. A deliberate key change during normal interaction keeps its usual reset behavior.
+- Use small, immutable data values. Objects transfer by reference. Avoid callbacks, native handles and objects tied to a disposed owner. Focus, caret position, undo history and scroll position remain subject to native view identity.
+- Production and standalone builds disable restoration. No data goes to disk or over the inspector connection as part of this feature.
+
+Run `bun test tests/session.test.ts` to exercise both compilers, ordinary unmounts, renderer isolation and explicit resets.
