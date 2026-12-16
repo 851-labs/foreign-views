@@ -35,6 +35,17 @@ Checks count host nodes considered for a patch. Freshly created nodes during mou
 
 The measurements exclude FFI call overhead, SwiftUI layout, compositing, and display latency. Incremental delivery and binary encoding both contribute to the difference. The benchmark cannot isolate the effect of either change alone. Initial transfers still scale with content. For the 10,000-row fixture the first packet was 1,158,939 bytes and Swift applied it in 23.7 ms.
 
+## Mail search baseline
+
+At [`3fa98be`](https://github.com/851-labs/foreign-views/commit/3fa98bed9df432e344e6c3f6effbaad05b8ec781), the [test harness](../tests/harness.ts) loaded the mock inbox with **Finish downloading messages** and dispatched each edit at the top of the list. The experiment removed only the search query from the list key.
+
+| Search edit | Matches | Baseline outbound bytes | Experimental outbound bytes |
+| --- | ---: | ---: | ---: |
+| `wor` → `work` | 145 → 145 | 56,167 | 0 |
+| `nin` → `nina` | 72 → 24 | 20,952 | 2,748 |
+
+Both versions produced the same host content at the top. Starting at row index 64, the first edit reset the original range to 0 and preserved 64 in the experiment. These headless measurements cover outbound packets only.
+
 ## Relay
 
 The benchmark also mounts the actual [Relay component](../apps/relay/App.tsx). These single headless samples include JavaScript work and packet generation. The default list keeps 64 rows in the initial window. At the 10K setting, Metal receives all 10,000 points regardless of the catalog’s visible range.
