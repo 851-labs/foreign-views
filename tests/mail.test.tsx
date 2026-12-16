@@ -1,0 +1,170 @@
+import { expect, test } from "bun:test";
+import Mail from "../apps/mail/App";
+import { accounts, compose, initialState, reduceMail, unreadCount, visible } from "../apps/mail/model";
+import { mount } from "./harness";
+
+const [first, second] = visible(initialState());
+
+test("Mail starts with synthetic accounts, pending headers and no selection", () => {
+  const state = initialState();
+  expect(accounts.map(account => state.messages.filter(m => m.account === account).length)).toEqual([136, 454, 2]);
+  expect(state.messages.every(m => [m.from, m.to].every(address => address.endsWith("@example.com")))).toBe(true);
+  expect(state.selected).toBeUndefined();
+  expect(unreadCount(state, state.box)).toBe(4);
+  expect(visible(state)).toHaveLength(2);
+  const synced = reduceMail(state, { type: "finishSync" });
+  expect(visible(synced)).toHaveLength(145);
+  expect(unreadCount(synced, state.box)).toBe(4);
+  expect(reduceMail(synced, { type: "finishSync" })).toBe(synced);
+  expect(new Set(synced.messages.map(m => m.id)).size).toBe(synced.messages.length);
+  const marked = reduceMail(state, { type: "markRead" });
+  expect(unreadCount(reduceMail(marked, { type: "finishSync" }), marked.box)).toBe(0);
+});
+
+test("Mail filters, searches, sorts and pages large mailboxes natively", () => {
+  const app = mount(<Mail />);
+  try {
+    expect(app.nodes("web")).toHaveLength(0);
+    expect(app.labels()).toContain("2 messages, 4 unread");
+    expect(app.labels()).toContain("No Message Selected");
+    app.send("Hide Sidebar", "press");
+    expect(app.labels()).not.toContain("Favorites");
+    app.send("Show Sidebar", "press");
+    app.send("Work", "press");
+    app.send("Inbox - Work", "press");
+    app.send("Oldest", "press");
+    expect(app.labels().indexOf(second.name)).toBeLessThan(app.labels().indexOf(first.name));
+    app.send("Filter", "press");
+    expect(app.labels()).not.toContain(second.name);
+    app.send("Filter", "press");
+    app.send("Focus Search", "press");
+    expect(app.control("Search").props.focusToken).toBe(1);
+    app.send("Search", "text", "MILLER");
+    expect(app.labels()).not.toContain(first.name);
+    expect(app.labels()).toContain(second.name);
+    app.send("Search", "text", "not present");
+    expect(app.labels()).toContain("No Results");
+    app.send("Clear Search", "press");
+    app.send("All Junk", "press");
+    const list = app.nodes("list")[0];
+    expect(list.props.itemCount).toBe(468);
+    expect(list.children).toHaveLength(64);
+    app.send(list, "range", 404, 64);
+    expect(list.props.first).toBe(404);
+    expect(list.children).toHaveLength(64);
+    app.send("Expand All Inboxes", "press");
+    app.send("Inbox - iCloud", "press");
+    expect(app.labels()).toContain("No Messages");
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+});
+
+test("Mail reads, flags, moves, restores and undoes without changing external state", () => {
+  const app = mount(<Mail />);
+  try {
+    app.send(first.subject, "press");
+    expect(app.labels()).toContain(first.body);
+    expect(app.labels()).toContain("2 messages, 3 unread");
+    app.send("Mark as Unread", "press");
+    expect(app.labels()).toContain("2 messages, 4 unread");
+    app.send("Blue", "press");
+    app.send("Flagged", "press");
+    expect(app.labels()).toContain(first.subject);
+    app.send(first.subject, "press");
+    app.send("Unflag", "press");
+    expect(app.labels()).not.toContain(first.subject);
+    app.send("All Inboxes", "press");
+    app.send(first.subject, "press");
+    app.send("Archive", "press");
+    expect(app.labels()).not.toContain(first.subject);
+    app.send("Undo", "press");
+    expect(app.labels()).toContain(first.body);
+    app.send("Delete", "press");
+    app.send("All Trash", "press");
+    app.send(first.subject, "press");
+    app.send("Restore", "press");
+    app.send("All Inboxes", "press");
+    app.send("Archive Message", "press"); // context menu can act without selection
+    expect(app.labels()).not.toContain(first.subject);
+    app.send("Undo", "press");
+    expect(app.labels()).toContain(first.subject);
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+});
+
+test("Mail editor saves, reopens and sends a draft to local Sent only", () => {
+  const app = mount(<Mail />);
+  try {
+    app.send("New Message", "press");
+    expect(app.control("Send").props.disabled).toBe(true);
+    app.send("To", "text", "friend@example.com");
+    app.send("To", "submit");
+    app.send("Subject", "text", "Next weekend");
+    app.send("Subject", "submit");
+    app.send("Message", "text", "Hi!\n\nIs Saturday good for you?");
+    app.send("Save Draft", "press");
+    app.send("All Drafts", "press");
+    expect(app.labels()).toContain("3 messages");
+    app.send("Next weekend", "press");
+    expect(app.control("Message").props.text).toContain("Saturday");
+    expect(app.control("To").props.text).toBe("friend@example.com");
+    app.send("Send", "press");
+    expect(app.labels()).toContain("2 messages");
+    expect(app.labels()).not.toContain("Next weekend");
+    app.send("All Sent", "press");
+    app.send("Next weekend", "press");
+    expect(app.labels()).toContain("Hi!\n\nIs Saturday good for you?");
+    app.send("Forward", "press");
+    expect(app.control("To").props.text).toBe("");
+    expect(app.control("Subject").props.text).toBe("Fwd: Next weekend");
+    app.send("Cancel", "press");
+    app.send("All Inboxes", "press");
+    app.send(second.subject, "press");
+    app.send("Reply", "press");
+    expect(app.control("To").props.text).toBe(second.from);
+    expect(app.control("Subject").props.text).toBe("Re: " + second.subject);
+    expect(app.control("Message").props.text).toContain("> Hi there,");
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+});
+
+test("Reply All excludes the active account and does not duplicate recipients", () => {
+  const message = { ...second, to: "work@example.com, pal@example.com, pal@example.com" };
+  expect(compose("Work", message, "Reply All").to).toBe(second.from + ", pal@example.com");
+});
+
+test("Switching messages preserves unfinished mail and cancellation discards only the edit", () => {
+  const app = mount(<Mail />);
+  try {
+    expect(app.control("New Message").props.shortcut).toBe("cmd+n");
+    app.send("New Message", "press");
+    app.send("Subject", "text", "A work in progress");
+    app.send("Message", "text", "Not finished yet.");
+    app.send(first.subject, "press");
+    expect(app.labels()).toContain(first.body);
+    app.send("All Drafts", "press");
+    app.send("A work in progress", "press");
+    expect(app.control("Message").props.text).toBe("Not finished yet.");
+    app.send("Subject", "text", "Discard this change");
+    app.send("Cancel", "press");
+    expect(app.labels()).toContain("A work in progress");
+    expect(app.labels()).not.toContain("Discard this change");
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+});
+
+test("Finishing the local download keeps pending header counts consistent with the filter", () => {
+  const app = mount(<Mail />);
+  try {
+    app.send("Finish downloading messages", "press");
+    expect(app.labels()).toContain("145 messages, 4 unread");
+    expect(app.labels()).not.toContain("Downloading Messages");
+    app.send("Filter", "press");
+    expect(app.nodes("list")[0].props.itemCount).toBe(4);
+    app.send("Mark All as Read", "press");
+    expect(app.labels()).toContain("No Unread Messages");
+    app.send("Undo", "press");
+    expect(app.nodes("list")[0].props.itemCount).toBe(4);
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+});
