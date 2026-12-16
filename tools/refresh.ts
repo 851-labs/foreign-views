@@ -17,7 +17,7 @@ export async function compile(entry: string, files = new Set<string>()) {
   const result = await Bun.build({
     entrypoints: [resolve(entry)],
     target: "node", format: "cjs",
-    external: ["react", "react/*", "foreign-views", "@foreign-views/react", "@foreign-views/core", "@foreign-views/core/*", "scheduler"],
+    external: ["react", "react/*", "@foreign-views/react", "@foreign-views/core", "@foreign-views/core/*", "scheduler"],
     loader: { ".metal": "text", ".html": "text" },
     plugins: [{
       name: "foreign-views-fast-refresh",

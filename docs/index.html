@@ -198,7 +198,7 @@ export default function Hello() {
         <pre><code>bun run snapshot pulse .build/snapshots/first-pattern.png</code></pre>
         <p>For an animated scene, use <code>FOREIGN_VIEWS_SNAPSHOT_DELAY=3</code> to wait three seconds after the first successful native commit. Use <a href="#export">MetalView capture</a> for just the artwork.</p>
         <h2 id="checks">Check your setup</h2>
-        <p>Run <code>bun run test</code> for the package, app and integration suites. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>.</p>
+        <p>Run <code>bun run test</code> for the package, app, example and integration suites. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>.</p>
         <p><code>bun run check</code> verifies generated types, TypeScript, Bun tests, Swift tests, and offscreen GPU frames. <code>bun run check:refresh</code> and <code>bun run check:solid-refresh</code> verify reload and recovery in temporary windows.</p>
       </article>
 
@@ -597,6 +597,7 @@ export default function Catalog() {
         <h1>WebView</h1>
         <p>Embed a trusted local HTML document in a native stack. Only the <code>WebView</code> creates a WebKit page. Neighboring views keep their native behavior.</p>
         <h2 id="local-html">Local HTML</h2>
+        <p>Run <code>bun run hybrid</code> to open <a href="https://github.com/851-labs/foreign-views/blob/main/examples/Waveform.tsx">Waveform</a>. Toggle Harmonics or change the cycle count. SwiftUI handles the controls and WebKit displays the updated SVG with page scripts disabled.</p>
         <p>Pass a string to <code>html</code>. Scripts are off by default. Set <code>interactive</code> to run trusted inline scripts and enable messages. Choose a height or use <code>grow</code> so the page has room to draw.</p>
         <h2 id="web-messages">Two-way messages</h2>
         <p>Save this file and run <code>bun run dev examples/Hybrid.tsx</code>. The native label and HTML button display the same count. Clicking the web button updates both through React.</p>

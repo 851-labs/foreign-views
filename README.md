@@ -51,7 +51,9 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. Try [SolidCounter.tsx](examples/SolidCounter.tsx) with `bun run dev examples/SolidCounter.tsx`.
 - [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
-All three packages resolve locally through Bun workspaces. The root `foreign-views` entry re-exports the React adapter. The [constructor example](examples/hybrid.ts) still runs with `bun run hybrid`. Each process hosts one window.
+Import the scoped packages directly. Bun resolves them through local workspaces. Each process hosts one window.
+
+Run `bun run hybrid` to open [Waveform](examples/Waveform.tsx). Its native toggle and buttons update an SVG chart in a single WebKit view.
 
 ## Develop and inspect
 
@@ -67,11 +69,11 @@ Open `docs/index.html` for searchable offline documentation. See the [performanc
 
 ## Verify and package
 
-Each package and demo keeps its own tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. [Test helpers](tests/helpers) support multiple suites.
+Packages, apps and examples keep their tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. [Test helpers](tests/helpers) support multiple suites.
 
 | Command | What it does |
 | --- | --- |
-| `bun run test` | Run all Bun tests across packages, apps and integrations. |
+| `bun run test` | Run all Bun tests across packages, apps, examples and integrations. |
 | `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |

@@ -41,6 +41,6 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 - [x] <a name="fv-09"></a>**FV-09 · Colocate package and app tests**. Each suite runs independently. [Shared integration tests](tests/integration) and [helpers](tests/helpers) stay at the root. See [test commands](README.md#verify-and-package).
 - [x] [Shared core and binary updates](docs/architecture.md) with React and Solid adapters, event-driven scheduling and a SwiftUI host.
 - [x] [Pulse in both renderers](docs/comparison.md) with parity tests and a comparison benchmark.
-- [x] [Direct text bindings](docs/bindings.md), [native animations and Metal interactions](docs/metal.md), and [hybrid SwiftUI and WebKit views](examples/hybrid.ts).
+- [x] [Direct text bindings](docs/bindings.md), [native animations and Metal interactions](docs/metal.md), and [hybrid SwiftUI and WebKit views](examples/Waveform.tsx).
 - [x] [Hot reload with opt-in state restoration](docs/session.md) and a [live Inspector](docs/inspector.md).
 - [x] [Mail, Siri, Lumen, Relay, Pulse and Inspector demos](README.md#try-the-apps), [SDK guides](docs/sdk.md) and [standalone app builds](README.md#verify-and-package).

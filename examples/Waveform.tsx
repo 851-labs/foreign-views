@@ -1,12 +1,13 @@
-import { launch } from "@foreign-views/core";
-import { runWindow, VStack, HStack, Text, Spacer, WebView, Button, Toggle } from "../ui";
+import { useState } from "react";
+import { Button, HStack, Spacer, Text, Toggle, VStack, WebView, type WindowOptions } from "@foreign-views/react";
 
-let cycles = 3;
-let harmonics = true;
+export const windowOptions = {
+  title: "Waveform", width: 548, height: 396, appearance: "dark",
+} satisfies WindowOptions;
 
 // This is the only web content in the example. Bun calculates the path and
 // WebKit renders a local SVG. No JavaScript runs inside the page.
-function chart() {
+function chart(cycles: number, harmonics: boolean) {
   const lines = Array.from({ length: 15 }, (_, line) => {
     const d = Array.from({ length: 501 }, (_, x) => {
       const t = x / 500 * Math.PI * 2;
@@ -31,25 +32,27 @@ function chart() {
   </svg><footer>WEBKIT · SVG</footer>`;
 }
 
-export function hybrid() {
-  return VStack([
-    HStack([
-      Text("Waveform", { size: 23, weight: "bold" }),
-      Spacer(),
-      Text("SwiftUI + WebKit", { secondary: true }),
-    ]),
-    WebView(chart(), { height: 218, fill: true }),
-    HStack([
-      Toggle("Harmonics", harmonics, value => harmonics = value),
-      Spacer(),
-      Button("Fewer cycles", () => cycles = Math.max(1, cycles - 1), { icon: "minus", height: 18 }),
-      Text(cycles === 1 ? "1 cycle" : `${cycles} cycles`, { width: 60, digits: true }),
-      Button("More cycles", () => cycles = Math.min(9, cycles + 1), { icon: "plus", height: 18, prominent: true }),
-    ], { spacing: 10 }),
-  ], { spacing: 20, top: 48, bottom: 24, insetX: 24 });
-}
+export default function Waveform() {
+  const [cycles, setCycles] = useState(3);
+  const [harmonics, setHarmonics] = useState(true);
 
-// Bun also evaluates the entry on the app worker, where import.meta.main is false.
-if (import.meta.path === Bun.main) {
-  launch(() => runWindow({ title: "Waveform", width: 548, height: 396, appearance: "dark" }, hybrid));
+  return (
+    <VStack spacing={20} top={48} bottom={24} insetX={24}>
+      <HStack>
+        <Text size={23} weight="bold">Waveform</Text>
+        <Spacer />
+        <Text secondary>SwiftUI + WebKit</Text>
+      </HStack>
+      <WebView html={chart(cycles, harmonics)} height={218} fill />
+      <HStack spacing={10}>
+        <Toggle label="Harmonics" value={harmonics} onChange={setHarmonics} />
+        <Spacer />
+        <Button label="Fewer cycles" icon="minus" height={18}
+          onPress={() => setCycles(n => Math.max(1, n - 1))} />
+        <Text width={60} digits>{cycles === 1 ? "1 cycle" : `${cycles} cycles`}</Text>
+        <Button label="More cycles" icon="plus" height={18} prominent
+          onPress={() => setCycles(n => Math.min(9, n + 1))} />
+      </HStack>
+    </VStack>
+  );
 }

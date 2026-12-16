@@ -11,7 +11,7 @@ const entry = dir + "/App.tsx";
 const child = dir + "/Readout.tsx";
 const component = (label: string) => `
 import { useState, useEffect } from "react";
-import { Text } from "foreign-views";
+import { Text } from "@foreign-views/react";
 export function Readout() {
   const [count, setCount] = useState(0);
   useEffect(() => { if (count === 0) setCount(42); }, []);

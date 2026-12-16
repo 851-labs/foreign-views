@@ -150,6 +150,8 @@ SwiftUI reports the visible range. The renderer mounts a slice with extra rows o
 
 ## Interactive web views
 
+`bun run hybrid` opens [Waveform](../examples/Waveform.tsx). SwiftUI renders the controls, React holds the cycle count and harmonic setting, and WebKit draws the SVG that Bun generates. The chart runs with page scripts disabled.
+
 `WebView` embeds one local `WKWebView` in SwiftUI. Static markup is the default. Set `interactive` for trusted inline scripts. A string `payload` arrives as the detail of a `foreignViews` event. Send a string back using the page’s message handler.
 
 ```tsx

@@ -20,8 +20,6 @@
   },
   "include": [
     "*.ts",
-    "sdk",
-    "ui",
     "apps",
     "examples",
     "tests",
