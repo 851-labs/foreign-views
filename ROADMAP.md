@@ -4,9 +4,6 @@
 
 ## Native APIs
 
-- [ ] <a name="fv-55"></a>**FV-55 · Browse AppKit setters and assemble a control offline** (medium) · **In progress**\
-  Export a searchable page from the same SDK scan as the CLI. Show property order, bindings, actions, availability and skipped fields. Compare the page’s manifest with the CLI for every checked setter. Test both desktop and mobile layouts, then use an export in a detached app.
-
 - [ ] <a name="fv-52"></a>**FV-52 · Find and reduce sustained SwiftUI rendering work** (large) · **In progress**\
   Pulse’s first live comparison showed heavy main-thread work during edits with either JSX renderer. Profile a private benchmark process, isolate a cause, and compare capture and CPU runs before adopting a fix. Preserve layout, timing, state, focus, accessibility and the wire protocol.
 
@@ -17,6 +14,7 @@ The first [implementation plan](docs/native-plan.md) is complete. Start with [Ap
 
 ## Shipped
 
+- [x] <a name="fv-55"></a>**FV-55 · Browse AppKit setters and assemble a control offline**. The [offline AppKit editor](docs/modules.md#discover-appkit-controls) compiled 1,458 TypeScript and JSX samples. [WebKit checks](tools/verify-appkit-samples.ts) matched all 479 single-property declarations at both widths. Four controls ran in a relocated app after its project was removed.
 - [x] <a name="fv-54"></a>**FV-54 · Keep repeating timers on tempo**. [Pulse timing](docs/window-benchmarks.md#keeping-time) confirmed every cursor step in all nine windows. The 32nd step landed within 10 ms of its target in every captured React and Solid trial. [Deadline tests](packages/core/tests/clock.test.ts) cover missed beats, cancellation and fractional periods.
 - [x] <a name="fv-51"></a>**FV-51 · Compare Pulse against a handwritten SwiftUI implementation**. [All 18 Pulse trials](docs/window-benchmarks.md#pulse-baseline) passed. The two adapters sent matching edits. The sampler observed all 426 steps written during the recorded pass.
 - [x] <a name="fv-50"></a>**FV-50 · Measure startup and memory against native windows**. [Six matching release apps](docs/window-benchmarks.md#a-measured-run) passed 168 launches. The 252 samples matched the SwiftUI label pixel mask. Uncaptured processes measured activation, footprint and idle CPU separately. [Runner](benchmarks/launch/run.ts) and [builds](benchmarks/windows/build.ts).

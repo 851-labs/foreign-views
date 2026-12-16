@@ -42,7 +42,7 @@ For a [reading tracker](docs/sdk.md#try-generated-swiftui-controls) with a nativ
 
 Run `bun run swiftui Toggle` to [discover calls that compile with your SDK](docs/modules.md#discover-swiftui-controls). Use `bun run swiftui --html > SwiftUI.html` for a searchable offline catalog with examples in all three renderers. Add `--emit` to generate a declaration for `native/module.json`. The [generator](docs/modules.md#generate-a-swiftui-initializer) maps TypeScript props, bindings, actions and slots to the Swift call.
 
-Run `bun run appkit NSSlider` to [inspect writable properties](docs/modules.md#discover-appkit-controls). Add `--props minValue,maxValue --bind doubleValue --emit` for a slider with a typed `onChange` handler.
+Run `bun run appkit NSSlider` to [inspect writable properties](docs/modules.md#discover-appkit-controls). Use `bun run appkit --html > AppKit.html` to pick properties, adjust setter order and preview typed handlers offline. The page gives you a command to verify the selection with Swift.
 
 ## Add TypeScript to an existing SwiftUI app
 
@@ -132,7 +132,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run check:modules` | Compile local Swift modules and test named content, two-way bindings, commands and callbacks from TypeScript, React and Solid. |
 | `bun run check:pickers` | Edit [date and color pickers](docs/modules.md#bind-dates-and-colors) in both AppKit and SwiftUI with plain TypeScript, React and Solid. |
 | `bun run check:controls` | Exercise [generated AppKit controls](docs/modules.md#generate-an-appkit-control), real target-action and delayed worker corrections. |
-| `bun run check:appkit` | Discover local NSControl properties and exercise four exports in a separate, relocated app. |
+| `bun run check:appkit` | Exercise the offline AppKit catalog, check each sample and run four exported controls in a relocated app. |
 | `bun run check:initializers` | Verify [SwiftUI declarations](docs/modules.md#generate-a-swiftui-initializer), availability, native actions and two-way updates in all three renderers. |
 | `bun run check:swiftpm` | Link [local Swift libraries](docs/modules.md#reuse-a-local-swift-package), change code and resources, recover from build failure and verify the moved app. |
 | `bun run check:swiftui` | Check the local SDK, exercise the generated examples, then verify the offline catalog in WebKit. |

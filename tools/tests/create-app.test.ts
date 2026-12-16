@@ -17,7 +17,9 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       expect(await Bun.file(join(sdk, "LICENSE")).text()).toContain("MIT License");
       expect(await Bun.file(join(sdk, "native/Sources/ForeignViewsNative/Bridge.swift")).exists()).toBe(true);
       expect(await Bun.file(join(sdk, "tools/swiftui/compiler.ts")).exists()).toBe(true);
-      expect(await Bun.file(join(sdk, "tools/swiftui/catalog.html")).exists()).toBe(true);
+      for (const piece of ["sdk/catalog.html","sdk/catalog.ts","sdk/catalog.js","swiftui/catalog.html",
+        "swiftui/catalog.js","appkit/catalog.js","appkit/catalog.html","appkit/catalog.css","appkit/selection.ts"])
+        expect(await Bun.file(join(sdk, "tools", piece)).exists()).toBe(true);
       expect(manifest.scripts.swiftui).toContain("tools/swiftui.ts");
       expect(manifest.scripts.appkit).toContain("tools/appkit.ts");
       expect(await Bun.file(join(sdk, "tools/appkit/properties.ts")).exists()).toBe(true);

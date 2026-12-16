@@ -1,3 +1,4 @@
+import { draft } from "./selection";
 import { controlMember, parseModule } from "@foreign-views/core/generator";
 import type { ValueType } from "@foreign-views/core";
 import { availability, type Graph, type Symbol } from "../sdk/symbols";
@@ -85,33 +86,9 @@ export function controls(graph: Graph): Control[] {
 }
 
 export interface Selection { props?: string[]; bind?: string; press?: boolean }
-const version = (s: string) => {
-  const [major,minor] = s.split(".").map(Number);
-  return major * 100 + minor;
-};
 
-export function declaration(entry: Control, { props=[], bind, press }: Selection) {
-  if (bind && press) throw Error("Use one binding or a press action");
-  if (new Set(props).size !== props.length) throw Error("Choose each property once");
-  const keys = bind && !props.includes(bind) ? props.concat(bind) : props;
-  if (!keys.length && !press) throw Error("Select properties to emit with --props or --bind");
-  const fields = keys.map(key => {
-    const found = entry.fields.find(f => f.name === key);
-    if (!found) throw Error(entry.name + "." + key + " · " + (Object.hasOwn(entry.skipped,key) ?
-      entry.skipped[key] : "No verified scalar property in this SDK"));
-    return found;
-  });
-  const minimumMacOS = fields.map(f => f.minimumMacOS).filter((v):v is string => !!v)
-    .sort((a,b) => version(b) - version(a))[0];
-  const values = Object.fromEntries(fields.map(f => [f.name,f.type]));
-  const adapters = Object.fromEntries(fields.filter(f => f.adapter).map(f => [f.name,f.adapter!]));
-  const manifest = { module:"SystemControls", views:[{
-    type:"System" + entry.name, kind:"appkit", name:"system." + entry.name.toLowerCase() + "@1",
-    props:values, events:bind ? {onChange:values[bind]} : press ? {onPress:"void"} : {},
-    ...(bind && {bindings:{[bind]:"onChange"}}),
-    ...(Object.keys(adapters).length && {adapters}),
-    control:{type:entry.name, properties:keys,...(press && {action:"onPress"}),...(minimumMacOS && {minimumMacOS})},
-  }] };
+export function declaration(entry: Control, selection: Selection) {
+  const manifest = draft(entry, selection);
   parseModule(manifest);
   return manifest;
 }

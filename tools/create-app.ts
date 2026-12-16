@@ -80,9 +80,11 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   const manifestSource = await readFile(join(sdk, "native/Package.swift"), "utf8");
   files.set(vendor + "/native/Package.swift", manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
   for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/dev.ts", "tools/Icons.swift",
+                      "tools/sdk/catalog.ts", "tools/sdk/catalog.js", "tools/sdk/catalog.html",
+                      "tools/appkit/selection.ts", "tools/appkit/catalog.html", "tools/appkit/catalog.js", "tools/appkit/catalog.css",
                       "tools/appkit.ts", "tools/appkit/compiler.ts", "tools/appkit/properties.ts",
                       "tools/sdk/compiler.ts", "tools/sdk/symbols.ts", "tools/swiftui.ts", "tools/swiftui/compiler.ts", "tools/swiftui/signatures.ts",
-                      "tools/swiftui/examples.ts", "tools/swiftui/catalog.html",
+                      "tools/swiftui/examples.ts", "tools/swiftui/catalog.html", "tools/swiftui/catalog.js",
                       "tools/schema.ts", "tools/modules.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
   if (adapter === "react") await include("tools/refresh.ts");
   return files;

@@ -1,4 +1,5 @@
 import { parseArgs } from "node:util";
+import { catalog } from "./sdk/catalog";
 import { combine, scan } from "./swiftui/compiler";
 import { examples } from "./swiftui/examples";
 
@@ -28,11 +29,9 @@ async function main() {
   const result = await scan({names,form:values.form,emit:values.emit});
   if (values.json) return console.log(JSON.stringify(result,null,2));
   if (values.html) {
-    const template = await Bun.file(import.meta.dir + "/swiftui/catalog.html").text();
-    const data = JSON.stringify({ ...result, samples:Object.fromEntries(
+    return console.log(await catalog("SwiftUI", { ...result, samples:Object.fromEntries(
       result.views.flatMap(view => view.forms.map(form => [form.id,examples(form)]))
-    ) }).replaceAll("<","\\u003c");
-    return console.log(template.replace("__SWIFTUI_DATA__", () => data));
+    ) }));
   }
   if (values.emit) {
     const missing = result.views.find(v => !v.forms.length);

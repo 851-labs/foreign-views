@@ -1,9 +1,11 @@
 import { parseArgs } from "node:util";
+import { catalog } from "./sdk/catalog";
 import { scan } from "./appkit/compiler";
 
-const help = `bun run appkit [NSControlSubclass] [--json | --emit [--props a,b] [--bind key | --press]]
+const help = `bun run appkit [NSControlSubclass] [--json | --html | --emit [--props a,b] [--bind key | --press]]
 
   bun run appkit                                  List controls on this Mac
+  bun run appkit --html > AppKit.html            Browse setters and prepare a module offline
   bun run appkit NSSlider                         Show checked properties and their owners
   bun run appkit NSSlider --props minValue,maxValue,isContinuous --bind doubleValue --emit
   bun run appkit NSSwitch --bind state --emit
@@ -14,17 +16,18 @@ valid values and any control-specific setup. Use layout for enabled state.`;
 
 async function main() {
   const {positionals,values} = parseArgs({args:process.argv.slice(2),allowPositionals:true,
-    options:{ json:{type:"boolean"}, emit:{type:"boolean"}, help:{type:"boolean"}, props:{type:"string"},
+    options:{ json:{type:"boolean"}, html:{type:"boolean"}, emit:{type:"boolean"}, help:{type:"boolean"}, props:{type:"string"},
       bind:{type:"string"}, press:{type:"boolean"} }});
   if (values.help) return console.log(help);
   const [name] = positionals;
   const props = values.props === undefined ? [] : values.props.split(",");
   const member = /^[a-z][A-Za-z0-9_]{0,63}$/;
   if (positionals.length > 1 || name !== undefined && !/^[a-zA-Z][a-zA-Z0-9]{0,63}$/.test(name) ||
-      values.emit && (values.json || !name) || values.press && values.bind !== undefined ||
+      [values.json,values.html,values.emit].filter(Boolean).length > 1 || values.emit && !name || values.press && values.bind !== undefined ||
       !values.emit && (values.press || values.props !== undefined || values.bind !== undefined) ||
       values.bind !== undefined && !member.test(values.bind) || props.some(k => !member.test(k))) throw Error(help);
   const index = await scan(name,values.emit ? {props,bind:values.bind,press:values.press} : undefined);
+  if (values.html) return console.log(await catalog("AppKit", index));
   if (values.json || values.emit) return console.log(JSON.stringify(values.emit ? index.module : index,null,2));
   console.log("macOS " + index.sdk + " SDK · " + index.target);
   if (!name) {

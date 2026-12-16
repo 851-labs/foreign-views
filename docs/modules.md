@@ -11,10 +11,15 @@ Run `bun run appkit` in the SDK checkout or a generated project. Pick a class, i
 ```sh
 bun run appkit NSSlider
 bun run appkit NSSlider --json
+bun run appkit --html > AppKit.html
 bun run appkit NSSlider --props minValue,maxValue,isContinuous --bind doubleValue --emit
 bun run appkit NSSwitch --bind state --emit
 bun run appkit NSButton --props title --press --emit
 ```
+
+Open `AppKit.html` in a browser. Search by class or property, filter setters by name or declaring class, and select the properties to expose. Move them into order, then choose the event to receive. The page keeps each selection while you switch controls. Choose a tab for a module preview or a typed factory or component. Each example accepts initial values from your app.
+
+The catalog runs offline. The scanner checked each setter individually. Copy the command to compile the full combination against the SDK on your build machine before saving the result. For a smaller catalog, run `bun run appkit NSSlider --html > Slider.html`.
 
 `--props` sets the assignment order. `--bind` appends the property if needed and routes its current value to `onChange`. Use `--press` for an `onPress` event without a value. Omit both for a display. Each `--emit` command prints one complete module after Swift checks the selected combination. A failed command leaves stdout empty.
 
@@ -22,7 +27,7 @@ Copy the first export into a new `native/module.json`. To add another control, m
 
 The [scanner](../tools/appkit/properties.ts) follows public subclasses up to `NSControl`, uses the most specific declaration and includes each field’s owner. `--json` lists the properties it skipped and why. The [Swift check](../tools/appkit/compiler.ts) tests `init(frame:)` and the generated property reads and writes for a macOS 26 target. SDKs 27.2 and 27.3 each accepted **479 combinations across 25 of 26 classes** on this Mac. A property inherited by five classes counts five times.
 
-Compilation cannot tell you which values a control accepts at runtime or when it sends its action. For instance, set a slider’s limits before its value. Run `bun run check:appkit` in the SDK checkout to [build a separate app](../tools/verify-appkit.ts), remove its source and exercise the exported slider, switch, button and readout in the relocated binary.
+Compilation cannot tell you which values a control accepts at runtime or when it sends its action. For instance, set a slider’s limits before its value. In the SDK checkout, `bun run check:appkit` [compares the offline output](../tools/verify-appkit-samples.ts) with CLI declarations at two window widths and type-checks every single-property example. It also mounts the seven presets in all three renderers. Finally, it [builds a separate app](../tools/verify-appkit.ts), removes the source and exercises the exported slider, switch, button and readout in the relocated binary.
 
 ## Generate an AppKit control
 

@@ -145,7 +145,9 @@ window title is set in \`${file}\`. Commit your Bun lockfile and the source unde
 build tools so the original SDK checkout is no longer needed.
 
 Use [a native module](https://github.com/851-labs/foreign-views/blob/main/docs/modules.md)
-to add a control. Place \`foreign-views.json\` beside main.ts, then run
+to add a control. Run \`bun run appkit --html > AppKit.html\` to select AppKit
+properties and preview code offline. For SwiftUI calls, use
+\`bun run swiftui --html > SwiftUI.html\`. Place \`foreign-views.json\` beside main.ts, then run
 \`bun run modules\` after changing a module declaration.
 `,
   };

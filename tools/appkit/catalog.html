@@ -1,0 +1,47 @@
+  <section id="available">
+    <div id="editor">
+      <section id="fields" aria-labelledby="setters">
+        <div class="heading"><h2 id="setters">Writable properties</h2><button id="clear">Clear</button></div>
+        <input type="search" id="find" aria-label="Filter properties" placeholder="Filter properties" autocomplete="off" spellcheck="false">
+        <div id="options"></div>
+      </section>
+      <section id="config" aria-labelledby="orderTitle">
+        <div class="heading"><h2 id="orderTitle">Assignment order</h2><button id="reset">Reset</button></div>
+        <ol id="order"></ol>
+        <p id="hint" class="muted">Select properties in the order AppKit should set them.</p>
+        <label for="action">When AppKit sends an action</label>
+        <select id="action"></select>
+        <p id="feedback"></p>
+        <p id="error" role="status"></p>
+      </section>
+    </div>
+    <section id="export">
+      <h2>Check the combination</h2>
+      <p>Swift checked each setter separately. Run this command in your project to compile the full declaration against your SDK.</p>
+      <div id="cmd"><pre id="command" tabindex="0"></pre><button data-copy="command">Copy command</button></div>
+      <div class="box">
+        <div class="bar">
+          <div id="tabs" role="group" aria-label="Output">
+            <button data-tab="json" aria-pressed="true">module.json</button><button data-tab="ts" aria-pressed="false">TypeScript</button><button data-tab="react" aria-pressed="false">React</button><button data-tab="solid" aria-pressed="false">Solid</button>
+          </div>
+          <button class="copy" data-copy="output">Copy code</button>
+        </div>
+        <pre id="output" tabindex="0"></pre>
+      </div>
+      <span id="message" role="status"></span>
+      <p id="usage"></p>
+    </section>
+  </section>
+  <section id="missing" hidden>
+    <h2>This class needs a Swift module</h2>
+    <p>The scan found no setter it could use with the generated initializer. An app-owned native component can supply its own initializer, delegates and data source.</p>
+  </section>
+  <details id="why">
+    <summary>What the scanner skipped</summary>
+    <ul id="reasons"></ul>
+  </details>
+  <footer>
+    <p id="stats"></p>
+    <p>This file works offline. Compiler checks cover public scalar assignments. Some classes still need a data source or other native setup. Test the control’s behavior in your app.</p>
+    <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#discover-appkit-controls">Read the module guide</a>
+  </footer>

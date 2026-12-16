@@ -7,6 +7,7 @@ import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
 import { createProject } from "./create-app";
 import { checkWindow } from "./window-check";
+import { verifySamples } from "./verify-appkit-samples";
 import { scan } from "./appkit/compiler";
 import { declaration } from "./appkit/properties";
 import pickers from "../packages/core/tests/fixtures/pickers/module.json";
@@ -80,16 +81,28 @@ try {
     assert.notEqual(result.exitCode,0);
     assert.equal(result.stdout.length,0,"invalid selection produced output");
   }
+  for (const args of [["--json","--html"],["--props","title","--html"]]) {
+    const result = await run(...args);
+    assert.notEqual(result.exitCode,0);
+    assert.equal(result.stdout.length,0);
+  }
+  const page = await run("--html");
+  assert.equal(page.exitCode,0,page.stderr.toString());
+  const html = join(scratch,"AppKit controls.html");
+  await writeFile(html,page.stdout);
+  const presets = await verifySamples(html,index.controls);
   const level = await run("NSSlider","--props","minValue,maxValue,isContinuous","--bind","doubleValue","--emit");
   assert.equal(level.exitCode,0,level.stderr.toString());
   assert.deepEqual(level.json().views[0].bindings,{doubleValue:"onChange"});
-  const combined = level.json();
+  assert.deepEqual(presets.NSSlider.manifest, level.json());
+  const combined = presets.NSSlider.manifest;
   for (const args of [["NSSwitch","--bind","state"],["NSButton","--props","title","--press"],
     ["NSTextField","--props","isEditable,stringValue"]]) {
     const result = await run(...args,"--emit");
     assert.equal(result.exitCode,0,result.stderr.toString());
     assert.equal(result.json().views[0].control.type,args[0]);
-    combined.views.push(result.json().views[0]);
+    assert.deepEqual(presets[args[0]].manifest, result.json());
+    combined.views.push(presets[args[0]].manifest.views[0]);
   }
   await mkdir(join(project,"native"));
   await writeFile(join(project,"native/module.json"),JSON.stringify(combined));

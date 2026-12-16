@@ -1,0 +1,134 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<meta name="color-scheme" content="light dark">
+<meta http-equiv="Content-Security-Policy" content="default-src 'none'; style-src 'unsafe-inline'; script-src 'unsafe-inline'; base-uri 'none'; form-action 'none'">
+<title>__FRAMEWORK__ · Foreign Views</title>
+<style>
+:root {
+  --bg:#fff; --text:#191921; --body:#464650; --muted:#666674; --line:#e4e4ec;
+  --paper:#f8f8fb; --tint:#eeeaff; --accent:#6345c5; --good:#167354; --orange:#945710;
+  --value:#14684b; --keyword:#844293; --num:#9d4014; --mono:ui-monospace,SFMono-Regular,Menlo,monospace;
+  font:15px/1.55 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif; color:var(--text); background:var(--bg)
+}
+@media(prefers-color-scheme:dark) {
+  :root {
+    --bg:#111116; --text:#f6f5fa; --body:#ceced9; --muted:#a8a8ba; --line:#30303b;
+    --paper:#191920; --tint:#312951; --accent:#beb2ff; --good:#82dfb8; --orange:#ecc07b;
+    --value:#9ee3c0; --keyword:#d5a4ff; --num:#f6b39a
+  }
+}
+* {box-sizing:border-box}
+body,h1,h2,p,pre {margin:0}
+button,input,select {font:inherit;color:inherit}
+button,select {cursor:pointer}
+button {border:0;background:none;padding:6px 10px;border-radius:7px}
+button:hover {background:var(--paper)}
+:focus-visible {outline:2px solid var(--accent);outline-offset:2px}
+[hidden] {display:none!important}
+a,button[aria-pressed=true] {color:var(--accent)}
+a {text-underline-offset:3px}
+header {position:sticky;top:0;border-bottom:1px solid var(--line);background:var(--bg);z-index:1}
+header div,main {width:min(100%,1340px);margin:auto}
+header div {display:flex;align-items:center;gap:12px;height:66px;padding:0 30px}
+header strong {font-size:17px;letter-spacing:-.35px}
+svg {width:32px;height:32px}
+aside,article {min-width:0}
+header span,small,.muted {color:var(--muted)}
+header span {font-size:16px}
+#sdk {font:12px var(--mono);margin-left:auto;color:var(--muted)}
+main {display:grid;grid-template-columns:310px 1fr}
+aside {display:flex;flex-direction:column;padding:22px 16px 0;border-right:1px solid var(--line);position:sticky;top:66px;height:calc(100vh - 66px)}
+#filter {margin:0 6px}
+input,select {width:100%;min-width:0;border:1px solid var(--line);border-radius:9px;background:var(--paper);padding:9px}
+select {font:13px var(--mono);color:var(--text);height:40px}
+#choices,#tabs {display:flex;align-items:center;flex-wrap:wrap;gap:2px;font-size:13px;font-weight:550}
+#choices {margin:12px 0}
+[aria-pressed=true],[aria-current=true],[aria-pressed=true]:hover,[aria-current=true]:hover {background:var(--tint);color:var(--accent)}
+#list {overflow:auto;padding:0 6px 24px;margin-top:7px;scrollbar-width:thin}
+#list button {align-items:center;display:flex;width:100%;text-align:left;gap:10px;overflow-wrap:anywhere;font-size:14px}
+#list small {font:11px var(--mono);margin-left:auto}
+.ok,.missing {width:7px;height:7px;flex:none;border-radius:100%}
+.ok {background:var(--good)} .missing {border:1px solid var(--muted)}
+#status {font-size:12px;display:block;padding:2px 9px}
+article {padding:30px clamp(20px,4vw,56px) 60px}
+h1 {overflow-wrap:anywhere;font-size:clamp(30px,3.2vw,42px);letter-spacing:-.045em;line-height:1.15;margin:8px 0}
+h2 {font-size:17px;letter-spacing:-.3px}
+p {font-size:14px;color:var(--body);margin:8px 0}
+section {margin-top:24px}
+#scope {font-size:13px}
+#eyebrow {font:600 12px var(--mono);letter-spacing:.04em;color:var(--accent)}
+#title,#picker,.bar {display:flex;align-items:center;gap:12px;justify-content:space-between}
+#title {flex-wrap:wrap}
+#headline {color:var(--good);font-weight:550;font-size:14px}
+#picker {margin:22px 0 12px;font-size:13px}
+label {white-space:nowrap;color:var(--muted)}
+code,pre {font:13px/1.65 var(--mono)}
+p code,li code {color:var(--accent)}
+pre {white-space:pre-wrap;overflow-wrap:anywhere;color:var(--text)}
+#swift {color:var(--body);border-left:2px solid var(--accent);padding-left:12px}
+.box {background:var(--paper);border:1px solid var(--line);border-radius:14px;margin-top:16px;overflow:hidden}
+.bar {border-bottom:1px solid var(--line);padding:10px;flex-wrap:wrap;gap:6px}
+.bar button:hover,#cmd button:hover {color:var(--accent)}
+.bar button {font-size:13px}
+#output {padding:18px 20px;tab-size:2}
+#message {font-size:13px;color:var(--good)}
+#cmd {display:flex;align-items:center;gap:10px;justify-content:space-between;padding:8px 10px 8px 16px;border:1px solid var(--line);border-radius:10px;margin:14px 0}
+#cmd button {font-size:13px;flex:none;color:var(--accent)}
+#usage {font-size:13px}
+.string {color:var(--value)} .kw {color:var(--keyword)} .num {color:var(--num)}
+details,footer {font-size:13px;margin-top:22px;border-top:1px solid var(--line);padding-top:16px;color:var(--muted)}
+summary {cursor:pointer;font-weight:550;color:var(--body)}
+ul {padding-left:1.4em}
+li {margin:.3em 0}
+.copy {font-weight:550;color:var(--accent)}
+@media(max-width:850px){
+  main{grid-template-columns:262px 1fr} aside{padding:18px 7px 0} header div{padding:0 18px}
+  #choices button{padding:6px 7px} #picker{flex-direction:column;align-items:start;gap:6px}
+}
+@media(max-width:685px){
+  header div{height:54px;gap:9px} header span{display:none} #sdk{font-size:11px}
+  main{display:block} aside{position:static;height:auto;padding:14px 12px 12px;border:0;border-bottom:1px solid var(--line)}
+  #list{display:none}
+  #choices {margin:8px 0} #status{position:absolute;left:-10000px}
+  article{padding:20px 18px 40px} #title{gap:0} #output{padding:14px} #cmd {align-items:start}
+  #tabs button{padding:6px 7px} code,pre{font-size:12px} #headline{font-size:12px}
+}
+__EXTRA__
+</style>
+</head>
+<body>
+<header><div>
+<svg viewBox="0 0 36 36" aria-hidden="true" fill="none" stroke-linejoin="round" stroke-linecap="round">
+<rect width="36" height="36" rx="10" fill="#7454d3"/>
+<path d="M7 22l11 6 11-6M7 17l11 6 11-6" stroke="#ddd3ff" stroke-width="2"/>
+<path d="M7 12l11-6 11 6-11 6Z" stroke="white" stroke-width="2" fill="#9476f6"/>
+</svg>
+<strong>Foreign Views</strong><span>__FRAMEWORK__ catalog</span><small id="sdk"></small>
+</div></header>
+<noscript>Enable JavaScript to explore this offline catalog, or run bun run __CLI__ in your project.</noscript>
+<main>
+<aside aria-label="__FRAMEWORK__ controls">
+  <div id="filter">
+    <input type="search" id="search" aria-label="Find a control or __MEMBER__" placeholder="Find a control or __MEMBER__" autocomplete="off" spellcheck="false">
+    <div id="choices" role="group" aria-label="Filter by compiler result">
+      <button data-filter="all" aria-pressed="true">All</button><button data-filter="ok" aria-pressed="false">Checked</button><button data-filter="other" aria-pressed="false">Needs Swift</button>
+    </div>
+    <span class="muted" id="status" role="status"></span>
+    <select id="compact" aria-label="Matching controls" hidden></select>
+  </div>
+  <nav id="list" aria-label="Matching controls"></nav>
+</aside>
+<article aria-labelledby="name">
+  <p id="eyebrow">__UPPER__</p>
+  <div id="title"><h1 id="name"></h1><span id="headline"></span></div>
+  <p id="scope"></p>
+__BODY__
+</article>
+</main>
+<script type="application/json" id="data">__DATA__</script>
+<script>__SCRIPT__</script>
+</body>
+</html>

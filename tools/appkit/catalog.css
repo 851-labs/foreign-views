@@ -1,0 +1,37 @@
+#editor {display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:28px}
+#editor > section {min-width:0;margin-top:0}
+.heading {display:flex;align-items:center;justify-content:space-between;gap:10px;margin-bottom:9px}
+.heading button,#order button {font-size:13px;color:var(--accent)}
+#find {font-size:14px}
+#options {max-height:292px;overflow-y:auto;margin-top:10px;overscroll-behavior:contain;scrollbar-width:thin}
+#options label {
+  cursor:pointer;display:flex;gap:10px;align-items:center;border-radius:9px;
+  padding:7px 10px;color:var(--body);white-space:normal
+}
+#options label:hover {background:var(--paper)}
+#options label:has(:checked) {color:var(--accent);background:var(--tint)}
+#options label:focus-within {outline:2px solid var(--accent);outline-offset:-2px}
+input[type=checkbox] {width:16px;height:16px;flex:none;margin:0;accent-color:var(--accent)}
+#options small {display:block;font-size:12px}
+#options span,#options code,#order code,#reasons {overflow-wrap:anywhere;min-width:0}
+#options code,#order code {font-size:13px}
+#order {counter-reset:step;padding:0;margin:0;max-height:208px;overflow:auto}
+#order li {display:flex;align-items:center;gap:6px;counter-increment:step;margin:0;border-bottom:1px solid var(--line);min-height:38px}
+#order li:before {content:counter(step,decimal-leading-zero);font:11px var(--mono);color:var(--muted);margin-right:3px}
+#order code {margin-right:auto}
+#order button {padding:4px;min-width:24px;font-size:15px}
+#order button:disabled {cursor:default;opacity:.25}
+#config label {display:block;margin:18px 0 6px;font-size:13px}
+#config p {font-size:13px}
+#error {color:var(--orange)}
+#export {margin-top:30px;padding-top:24px;border-top:1px solid var(--line)}
+#cmd pre {min-width:0}
+#message {display:block;margin-top:4px}
+#usage {overflow-wrap:anywhere}
+@media(max-width:1080px) {#editor {display:block} #config {margin-top:22px} #options {max-height:235px}}
+@media(max-width:685px) {
+  #options {max-height:224px;border-bottom:1px solid var(--line)}
+  #options label {min-height:56px}
+  #order button {min-width:42px;min-height:44px}
+  #order li {gap:1px}
+}

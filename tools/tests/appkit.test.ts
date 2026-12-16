@@ -1,5 +1,7 @@
 import { expect, test } from "bun:test";
 import { controls, declaration } from "../appkit/properties";
+import { draft, emitCommand, snippet } from "../appkit/selection";
+import { catalog } from "../sdk/catalog";
 import type { Graph, Symbol } from "../sdk/symbols";
 
 function graph() {
@@ -63,4 +65,32 @@ test("selection preserves order, adopts the newest property availability and reu
   for (const selection of [{},{props:["minValue","minValue"]},{props:["doubleValue","minValue"]},
     {bind:"doubleValue",press:true},{bind:"isEnabled"},{bind:"__proto__"},{props:["color"]}])
     expect(()=>declaration(meter,selection)).toThrow();
+});
+
+test("offline selections reproduce the CLI order and guard incompatible assignments before copying", () => {
+  const [channel,meter] = controls(graph());
+  const level = {props:["minValue","maxValue","doubleValue"], bind:"doubleValue"};
+  expect(emitCommand(meter,level)).toBe("bun run appkit NSMeter --props minValue,maxValue --bind doubleValue --emit");
+  expect(emitCommand(meter,{props:["doubleValue","hint"],bind:"doubleValue"}))
+    .toBe("bun run appkit NSMeter --props doubleValue,hint --bind doubleValue --emit");
+  expect(emitCommand(meter,{press:true})).toBe("bun run appkit NSMeter --press --emit");
+  expect(draft(meter, level)).toEqual(declaration(meter,{props:["minValue","maxValue"],bind:"doubleValue"}));
+  expect(()=>draft(meter,{props:["doubleValue","minValue"]})).toThrow("range");
+  expect(()=>emitCommand(channel,{bind:"color",props:["state"]})).toThrow("one control value");
+  expect(snippet(channel,{bind:"color"},"ts")).toContain("color: number");
+  expect(snippet(meter,{press:true},"react")).toContain("onPress(): void");
+  expect(snippet(channel,{bind:"state"},"solid")).toContain("state={value()}");
+});
+
+test("both SDK browsers bundle locally and keep arbitrary SDK text out of markup", async () => {
+  for (const framework of ["AppKit","SwiftUI"] as const) {
+    const payload = {name:"</script><script>alert('SDK')</script>",label:"__SCRIPT__"};
+    const html = await catalog(framework,payload);
+    expect(html).not.toContain(payload.name);
+    expect(html).not.toMatch(/<script[^>]*\bsrc\s*=/i);
+    expect(html).toContain("default-src 'none'");
+    const raw = html.match(/<script[^>]*id="data"[^>]*>(.*?)<\/script>/s)?.[1];
+    expect(JSON.parse(raw!)).toEqual(payload);
+    expect(html).toContain(framework);
+  }
 });
