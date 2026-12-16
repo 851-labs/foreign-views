@@ -2,6 +2,84 @@
 
 A native module adds SwiftUI views, AppKit views or controllers, or [async Swift services](#call-a-swift-service) to a specific application. [Scope](../apps/scope) uses [a SwiftUI popover](../apps/scope/native/PlaybackRate.swift) to control playback and [an AppKit color well](../apps/scope/native/GridInk.swift) to color its grid. Both are compiled from source in the app directory. Logbook and other apps keep using the stock host.
 
+Use an [initializer](#generate-a-swiftui-initializer) when the desired SwiftUI view takes ordinary values, bindings, actions or content. Use a [Swift implementation](#build-a-new-module) when you need custom behavior, framework-specific types or direct access to native state.
+
+## Generate a SwiftUI initializer
+
+Create `apps/Preferences/foreign-views.json` containing `{"modules":["./native"]}`. Put this declaration in `apps/Preferences/native/module.json`.
+
+```json
+{
+  "module": "Preferences",
+  "views": [{
+    "name": "prefs.notifications@1",
+    "type": "Notifications",
+    "kind": "swiftui",
+    "props": { "enabled": "boolean" },
+    "events": { "onChange": "boolean" },
+    "bindings": { "enabled": "onChange" },
+    "slots": ["caption"],
+    "initializer": {
+      "type": "Toggle",
+      "arguments": [
+        { "label": "isOn", "binding": "enabled" },
+        { "label": "label", "slot": "caption" }
+      ]
+    }
+  }]
+}
+```
+
+The TypeScript name is `Notifications`. The Apple type is `SwiftUI.Toggle`. The generator emits the equivalent of `SwiftUI.Toggle(isOn: bindings.enabled, label: { slots.caption })`. Swift resolves the overload and generic types at build time. A module containing only generated initializers can omit `sources`. Leave out empty `props` or `events` as well.
+
+Put the following in `apps/Preferences/App.ts`.
+
+```ts
+import { Text, VStack } from "@foreign-views/swiftui";
+import { NotificationsView, requiredViews } from "./foreign-views.generated";
+
+export const windowOptions = {
+  title: "Preferences", width: 340, height: 200,
+  host: "swiftui" as const, requires: requiredViews,
+};
+
+export default function App() {
+  const state = new Text("Off");
+  const toggle = new NotificationsView({
+    enabled: false,
+    onChange(enabled) {
+      toggle.set({ enabled });
+      state.setText(enabled ? "On" : "Off");
+    },
+  }, { caption: new Text("Notifications") });
+  return new VStack([toggle, state], { spacing: 12 });
+}
+```
+
+```sh
+bun run modules Preferences
+bun run dev Preferences
+```
+
+For JSX, import `nativeComponent` and `Text` from the React or Solid adapter. Wrap the generated `Notifications` definition once, then pass `enabled`, `onChange` and `slots={{caption: <Text>Notifications</Text>}}`. Compare the [three implementations](../tools/verify-initializers.ts).
+
+### Map arguments in declaration order
+
+Use the argument label from the Swift call or `_` for an unlabeled argument. The generator accepts up to 64 arguments. Each takes one of the following fields. Reference each declared input, slot and unbound event exactly once.
+
+| Argument | Supplied by | Swift expression |
+| --- | --- | --- |
+| `{"label":"_", "value":"text"}` | Scalar prop, optionally nullable in Swift via `?` | `options.text` |
+| `{"label":"isOn", "binding":"enabled"}` | [A required scalar with an edit event](#two-way-swiftui-bindings) | `isOn: bindings.enabled` |
+| `{"label":"action", "action":"onReset"}` | A `void` event | `action: { events.onReset() }` |
+| `{"label":"label", "slot":"caption"}` | [A named view](#named-swiftui-slots) | `label: { slots.caption }` |
+
+Set `"minimumMacOS": "27.0"` inside `initializer` for an API introduced after macOS 26. The factory and registry call both carry availability guards. Compilation still requires an SDK containing the named API. On an older OS, a required control fails the window preflight. To make it optional, omit that definition from `requires`, then call `supportsNativeView(Notifications, nativeCapabilities())` in your app builder and render a fallback when it returns false. These helpers come from `@foreign-views/core`.
+
+This path covers a single public SwiftUI initializer. The Swift compiler checks actual availability, argument order and generic constraints. For range expressions, custom modifiers, delegates, closures with parameters, collections, app-specific values or native resources, use a Swift implementation. There is no raw code field in the manifest.
+
+`bun run check:initializers` compiles [six definitions](../packages/core/tests/fixtures/initializers/module.json), exercises Toggle and Button through their native accessibility actions and checks the label in a DisclosureGroup. A test-only SwiftUI environment makes the controls accessible inside each test window. It also verifies a simulated future OS requirement and rejection of an incorrect Swift label.
+
 ## Run the working module
 
 ```sh
@@ -409,8 +487,8 @@ Only link trusted packages. SwiftPM evaluates their manifests and resolves their
 
 ## Compatibility and build boundary
 
-The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, records, events, binding pairs, commands, child support, slot names and binary flag. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
+The [generator](../packages/core/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, records, events, binding pairs, commands, child support, slot names, binary flag and any generated initializer with its OS requirement. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
 [The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the listed module sources and their explicit dependencies enter the build. They run with the app's permissions. The builder handles local SwiftPM products and companion resource bundles. It does not configure external binary frameworks, entitlements or runtime plug-in loading. Check Apple API availability in the Swift implementation.
 
-Run `bun run check:modules` to compile two local targets, receive a SwiftUI event, make three edits through a stepper and toggle, correct the last edit and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.
+Run `bun run check:modules` to compile local targets, receive a SwiftUI event, make three edits through a stepper and toggle, correct the last edit and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.

@@ -1,0 +1,125 @@
+import { strict as assert } from "node:assert";
+import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
+import { join, resolve } from "node:path";
+import { generateSwift, parseModule } from "@foreign-views/core/generator";
+import { request } from "@foreign-views/core/inspect/client";
+import { bindings, buildModules } from "./modules";
+import { checkWindow } from "./window-check";
+
+const common = `
+import { nativeCapabilities, supportsNativeView } from "@foreign-views/core";
+import * as api from "./foreign-views.generated";
+export const windowOptions = {
+  host: "swiftui" as const, title: "Native system controls", width: 410, height: 300,
+  requires: api.requiredViews.filter(view => view !== api.FutureControl),
+};
+function checkAvailability() {
+  const caps = nativeCapabilities();
+  if (supportsNativeView(api.FutureControl, caps)) throw Error("Linked unavailable control");
+  if (!supportsNativeView(api.Details, caps)) throw Error("Missing DisclosureGroup");
+}
+`;
+const imperative = common + `
+import { batch } from "@foreign-views/appkit";
+import { Button, Text, VStack } from "@foreign-views/swiftui";
+export default function App() {
+  checkAvailability();
+  const result = new Button({label:"Waiting", disabled:true, onPress() {}});
+  const checks = new api.ActionChecksView({phase:0, layout:{height:1}, onResult: msg => result.set({label:msg})});
+  const summary = new api.SummaryLabelView({text:"Disabled"});
+  const indicator = new api.IndicatorView({fraction:0}, {caption:new Text("Status")});
+  const detail = new api.DetailsView({expanded:true}, {content:summary, label:new Text("Details")});
+  const toggle = new api.NotificationsView({enabled:false, onChange(value, edit) {
+    if (value && edit.isCurrent() && edit.revision === 1) update(true);
+  }}, {caption:new Text("Notifications")});
+  const reset = new api.ResetView({onReset() { if (toggle.props.enabled) update(false); }}, {caption:new Text("Reset")});
+  function update(enabled: boolean) {
+    batch(() => {
+      toggle.set({enabled});
+      summary.set({text:enabled ? "Enabled" : "Disabled"});
+      indicator.set({fraction:enabled ? 1 : 0});
+      checks.set({phase:enabled ? 1 : 2});
+    });
+  }
+  return new api.ActionSceneView({}, [new VStack([toggle, detail, indicator, reset, result, checks], {spacing:10, insetX:24})]);
+}
+`;
+
+function jsx(solid: boolean) {
+  const read = solid ? "phase()" : "phase";
+  return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + common + `
+import { Button, Text, VStack, nativeComponent } from "@foreign-views/${solid ? "solid" : "react"}";
+import { ${solid ? "createSignal" : "useState"} as state } from "${solid ? "solid-js" : "react"}";
+const ActionScene = nativeComponent(api.ActionScene);
+const Toggle = nativeComponent(api.Notifications);
+const Reset = nativeComponent(api.Reset);
+const Summary = nativeComponent(api.SummaryLabel);
+const Details = nativeComponent(api.Details);
+const Indicator = nativeComponent(api.Indicator);
+const Checks = nativeComponent(api.ActionChecks);
+export default function App() {
+  checkAvailability();
+  const [phase, setPhase] = state(0);
+  const [result, setResult] = state("Waiting");
+  return <ActionScene><VStack spacing={10} insetX={24}>
+    <Toggle enabled={${read} === 1} slots={{caption:<Text>Notifications</Text>}}
+      onChange={(value, edit) => { if (value && edit.isCurrent() && edit.revision === 1) setPhase(1); }} />
+    <Details expanded={true} slots={{
+      content:<Summary text={${read} === 1 ? "Enabled" : "Disabled"} />, label:<Text>Details</Text>,
+    }} />
+    <Indicator fraction={${read} === 1 ? 1 : 0} slots={{caption:<Text>Status</Text>}} />
+    <Reset onReset={() => { if (${read} === 1) setPhase(2); }} slots={{caption:<Text>Reset</Text>}} />
+    <Button disabled onPress={() => {}} label={${solid ? "result()" : "result"}} />
+    <Checks phase={${read}} layout={{height:1}} onResult={setResult} />
+  </VStack></ActionScene>;
+}
+`;
+}
+
+await mkdir(".build", { recursive:true });
+const dir = await mkdtemp(resolve(".build/initializers-"));
+const file = (path: string) => join(dir,path);
+try {
+  const fixtures = "../../packages/core/tests/fixtures/";
+  const controls = fixtures + "initializers";
+  await writeFile(file("foreign-views.json"), JSON.stringify({ modules:[controls, fixtures + "actions"] }));
+  await bindings(dir, false);
+  await buildModules(dir, "debug");
+
+  // A syntactically valid but nonexistent overload must fail at build time.
+  const raw = await Bun.file(file(controls + "/module.json")).json();
+  raw.views[0].initializer.arguments[0].label = "incorrectArgument";
+  const bad = file("Invalid.swift");
+  await writeFile(bad, generateSwift(parseModule(raw)));
+  const swift = Bun.spawn(["swiftc", "-typecheck", "-swift-version", "6", "-I", "native/.build/debug",
+    "-I", "native/.build/debug/Modules", bad], { stdout:"ignore", stderr:"pipe" });
+  const diagnostics = await new Response(swift.stderr).text();
+  assert.notEqual(await swift.exited, 0, "An invalid Toggle initializer should not compile");
+  assert.match(diagnostics, /incorrectArgument/);
+  const entries = { "App.ts":imperative, "React.tsx":jsx(false), "Solid.tsx":jsx(true) };
+  for (const [name, source] of Object.entries(entries)) await writeFile(file(name), source);
+  const config = file("tsconfig.json");
+  await writeFile(config, JSON.stringify({
+    extends:"../../tsconfig.json", include:["*.ts","*.tsx","../../packages/core/toolchain.d.ts","../../packages/react/external.d.ts"],
+  }));
+  const tsc = Bun.spawn(["bun", "--no-install", "tsc", "--project", config], { stdout:"inherit", stderr:"inherit" });
+  assert.equal(await tsc.exited, 0);
+  for (const name of Object.keys(entries)) {
+    await checkWindow([process.execPath, "tools/dev.ts", ...(name === "Solid.tsx" ? ["--solid"] : []), file(name), "--inspect"],
+      { env:{FOREIGN_VIEWS_INSPECT_LABELS:"1"} }, async ({ pid, commits }) => {
+        let status: string | undefined;
+        for (let i = 0; i < 200; i++) {
+          status = (await request(pid, {cmd:"tree", kind:"button"})).nodes[0]?.label;
+          if (status && status !== "Waiting") break;
+          await Bun.sleep(35);
+        }
+        assert.equal(status, "verified", name + " failed at " + status);
+        assert.equal((await request(pid, {cmd:"info"})).errors, 0);
+        assert(commits.length >= 4);
+        assert(commits.every(c => c.nodes === commits[0].nodes));
+        console.log(name, "· manifest-only SwiftUI · native Toggle and Button · DisclosureGroup label updated · availability verified");
+      });
+  }
+} finally {
+  await rm(dir, {recursive:true, force:true});
+}

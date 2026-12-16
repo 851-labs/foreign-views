@@ -1,0 +1,12 @@
+{
+  "module": "CheckedActions",
+  "sources": ["ActionChecks.swift"],
+  "views": [{
+    "type": "ActionScene", "name": "test.action-scene@1", "kind": "swiftui",
+    "props": {}, "events": {}, "children": true
+  }, {
+    "type": "ActionChecks", "name": "test.actions@1", "kind": "appkit",
+    "props": { "phase": "integer" },
+    "events": { "onResult": "string" }
+  }]
+}

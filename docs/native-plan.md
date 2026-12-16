@@ -86,3 +86,12 @@ Four checks cover the remaining gaps in the extension design. Track [FV-38 throu
 4. Expose selected SwiftUI initializers by generating ordinary Swift from declarations. Use the compiler to check the initializer, type constraints and availability. Measure success by whether a new Apple control can be added outside the SDK with working state, actions and labels. Keep handwritten Swift available for specialized APIs.
 
 These are local, compiled extensions. The scope still excludes downloaded code, a runtime Objective-C message bridge and a claim of automatic coverage of every SwiftUI overload.
+
+### Results and the author experience
+
+The [controller tests](../native/Tests/ForeignViewsNativeTests/ControllerTests.swift) cover both hosting directions. [Folio](folio.md) combines a PDFKit controller with background services. The original PDF stays in Swift, while TypeScript receives six thumbnails, page metadata and search results. The [SwiftUI initializer check](../tools/verify-initializers.ts) verified native actions, bindings and labels across three renderers without an app-specific Swift view.
+
+Two steps still depended on knowing Apple’s signatures and the SDK build process in advance.
+
+- **FV-42** uses the Swift tools already installed on the Mac to discover public candidates. Keep the SDK’s symbol graphs local. Validate any suggested call with the installed compiler and count only verified forms. An overload can be available without every initializer on its type being representable.
+- **FV-43** uses declarations from that path in a portable starter. Check its app in all three adapters, including the native controls, edits and release bundle. Keep the original minimal projects available.

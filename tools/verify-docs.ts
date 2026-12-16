@@ -5,7 +5,7 @@ import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/
 import { dirname, join, relative, resolve } from "node:path";
 import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
-import { bindings } from "./modules";
+import { bindings, buildModules } from "./modules";
 import { bundlePanel } from "./embed";
 import { checkWindow } from "./window-check";
 
@@ -33,7 +33,7 @@ await rewriter.transform(new Response(html)).text();
 assert.deepEqual(topics, articles, "Sidebar and article order must match");
 for (const [,name,source] of html.matchAll(/<pre data-file="([^"]+)"><code>([\s\S]+?)<\/code><\/pre>/g)) {
   if (!/\.(tsx?|swift|json)$/.test(name)) continue;
-  assert(/^(native\/)?[\w.-]+$/.test(name) && !snippets.has(name), "Invalid or duplicate snippet " + name);
+  assert(/^(Preferences\/)?(native\/)?[\w.-]+$/.test(name) && !snippets.has(name), "Invalid or duplicate snippet " + name);
   const code = source.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&#96;", "`").replaceAll("&amp;", "&");
   assert(!/&(?:[a-z]+|#\d+);/.test(code), "Unrecognized escape in " + name);
   snippets.set(name, code + "\n");
@@ -70,6 +70,9 @@ console.log(articles.length, "articles ·", checked, "links and control targets"
 await mkdir(join(root, ".build"), { recursive: true });
 const dir = await mkdtemp(join(root, ".build/docs-"));
 try {
+  const prefs = join(dir, "Preferences");
+  await mkdir(join(prefs, "native"), { recursive: true });
+  await writeFile(join(prefs, "foreign-views.json"), '{"modules":["./native"]}');
   const demo = join(dir, "BadgeLab");
   const demoFiles = new Set(["foreign-views.json","native/module.json","native/Badge.swift","App.ts","main.ts"]);
   await mkdir(join(demo, "native"), { recursive: true });
@@ -77,6 +80,8 @@ try {
     await writeFile(join(demoFiles.has(name) ? demo : dir, name), source);
   }
   await bindings(demo, false);
+  await bindings(prefs, false);
+  if (process.argv.includes("--windows")) await buildModules(prefs, "debug");
   const config = join(dir, "tsconfig.json");
   await writeFile(config, JSON.stringify({
     extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx","../../packages/core/toolchain.d.ts", "../../packages/react/external.d.ts"],
@@ -97,8 +102,8 @@ try {
   if (process.argv.includes("--windows")) {
     const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
     for (const name of ["AppKitCounter.ts", "Counter.tsx", "SolidCounter.tsx", "Draft.ts", "Draft.tsx",
-                        "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Pages.ts", "Search.ts", "Mixed.ts", "BadgeLab/App.ts"]) {
-      assert(snippets.has(name.split("/").at(-1)!));
+                        "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Pages.ts", "Search.ts", "Mixed.ts", "BadgeLab/App.ts", "Preferences/App.ts"]) {
+      assert(snippets.has(name) || snippets.has(name.split("/").at(-1)!));
       await checkWindow([process.execPath, "tools/dev.ts", join(dir,name), "--inspect"], { env },
         async ({ pid, commits, until }) => {
           if (name === "Pages.ts") await until(() => commits.length >= 3, "last page and neighbor");

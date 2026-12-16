@@ -49,6 +49,7 @@
     "check:projects": "bun tools/verify-projects.ts",
     "check:folio": "bun tools/verify-folio.ts",
     "check:mail": "bun tools/verify-mail.ts",
+    "check:initializers": "swift build --package-path native && bun tools/verify-initializers.ts",
     "check:modules": "swift build --package-path native && bun tools/verify-modules.ts",
     "docs:export": "bun tools/export-docs.ts",
     "check:docs": "swift build --package-path native && bun tools/verify-docs.ts --windows",

@@ -1,0 +1,72 @@
+{
+  "module": "SystemControls",
+  "views": [{
+    "type": "Notifications", "name": "system.notifications@1", "kind": "swiftui",
+    "props": { "enabled": "boolean" },
+    "events": { "onChange": "boolean" },
+    "bindings": { "enabled": "onChange" },
+    "slots": ["caption"],
+    "initializer": {
+      "type": "Toggle",
+      "arguments": [
+        { "label": "isOn", "binding": "enabled" },
+        { "label": "label", "slot": "caption" }
+      ]
+    }
+  }, {
+    "type": "Reset", "name": "system.reset@1", "kind": "swiftui",
+    "props": {},
+    "events": { "onReset": "void" },
+    "slots": ["caption"],
+    "initializer": {
+      "type": "Button",
+      "arguments": [
+        { "label": "action", "action": "onReset" },
+        { "label": "label", "slot": "caption" }
+      ]
+    }
+  }, {
+    "type": "Details", "name": "system.details@1", "kind": "swiftui",
+    "props": { "expanded": "boolean" },
+    "events": { "onExpand": "boolean" },
+    "bindings": { "expanded": "onExpand" },
+    "slots": ["content", "label"],
+    "initializer": {
+      "type": "DisclosureGroup",
+      "arguments": [
+        { "label": "isExpanded", "binding": "expanded" },
+        { "label": "content", "slot": "content" },
+        { "label": "label", "slot": "label" }
+      ]
+    }
+  }, {
+    "type": "Indicator", "name": "system.indicator@1", "kind": "swiftui",
+    "props": { "fraction": "number" },
+    "events": {},
+    "slots": ["caption"],
+    "initializer": {
+      "type": "Gauge",
+      "arguments": [
+        { "label": "value", "value": "fraction" },
+        { "label": "label", "slot": "caption" }
+      ]
+    }
+  }, {
+    "type": "SummaryLabel", "name": "system.summary@1", "kind": "swiftui",
+    "props": { "text": "string" },
+    "events": {},
+    "initializer": {
+      "type": "Text",
+      "arguments": [{ "label": "_", "value": "text" }]
+    }
+  }, {
+    "type": "FutureControl", "name": "system.future@1", "kind": "swiftui",
+    "props": {},
+    "events": {},
+    "initializer": {
+      "type": "ProgressView",
+      "minimumMacOS": "99.0",
+      "arguments": []
+    }
+  }]
+}
