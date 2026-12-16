@@ -6,15 +6,13 @@
 
 The [native implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
-## In progress
-
-- [ ] **FV-68 · Adopt the Fold project icon**. Verify the README, header and favicon at their displayed sizes, keeping demo branding intact.
-
-- [ ] **FV-66 · Move the documentation to TanStack Start and Cloudflare**. Verify all article URLs and old hash links, search, code examples, the offline export and the deployed site.
-
 ## Shipped
 
+- [x] <a name="fv-68"></a>**FV-68 · Adopt the Fold project icon**. The [README](README.md), [docs header](docs/src/components/Manual.tsx) and [favicons](docs/src/routes/__root.tsx) use the rounded artwork. Verified at 96, 32, 28 and 16 pixels on light and dark backgrounds. The demo apps keep their own icons.
+
 - [x] <a name="fv-67"></a>**FV-67 · Standardize SDK package layouts**. All six [packages](packages) keep source and declarations in `src/`, with `tests/` alongside. [Starter tests](tools/tests/create-app.test.ts) verify the exported paths. The three basic starters and three SwiftUI variants passed live edits and signed Bun and JavaScriptCore launches outside the checkout.
+
+- [x] <a name="fv-66"></a>**FV-66 · Move the documentation to TanStack Start and Cloudflare**. The [site](https://foreign-views-docs.851.workers.dev/) and [offline guide](docs/README.md) share the same React components. The [build check](docs/scripts/check.ts) verified all 18 guides, 132 anchor destinations and 105 snippets on Cloudflare. Offscreen browser checks covered old links, keyboard search, renderer tabs, focus, copied code and screenshot previews.
 
 - [x] <a name="fv-65"></a>**FV-65 · Synchronize Folio’s hidden keyboard test**. The [Folio check](apps/folio/tests/FolioChecks.swift) waits for the page and the corresponding menu update before sending the reader shortcut. Six consecutive offscreen runs verified the PDF became first responder and accepted the next page key.
 
