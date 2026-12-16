@@ -1,5 +1,5 @@
 import {
-  batch, column, row, NSButton, NSDivider, NSImageView, NSSearchField, NSSegmentedControl,
+  batch, column, createHotState, onHotDispose, row, NSButton, NSDivider, NSImageView, NSSearchField, NSSegmentedControl,
   NSSpacer, NSSplitView, NSTableView, NSTextField, NSTextView, OpenFileButton, type WindowOptions,
 } from "@foreign-views/appkit";
 import { detail, readLog, sample, type Level, type Log } from "./model";
@@ -14,9 +14,12 @@ const count = new Intl.NumberFormat("en-US");
 const scopes = ["All", "Error", "Warning", "Info", "Debug"] as const;
 
 export default function App(initial = sample(), load = readLog) {
-  let log = initial;
+  const state = createHotState("logbook/view", {
+    file: undefined as Log | undefined, id: initial.rows[5]?.id ?? initial.rows[0]?.id, query: "", scope: 0,
+  }).value;
+  let log = state.file ?? initial;
   let index = new Map(log.rows.map(row => [row.id, row]));
-  const selected = log.rows[5] ?? log.rows[0];
+  const selected = index.get(state.id) ?? log.rows[0];
   const name = new NSTextField({ text: log.name, secondary: true, size: 12, truncate: true });
   const status = new NSTextField({ text: "", size: 12, secondary: true });
   const selection = new NSTextField({ text: "", size: 12, secondary: true, mono: true });
@@ -35,6 +38,7 @@ export default function App(initial = sample(), load = readLog) {
       { title: "Message", width: 350, minWidth: 132 },
     ],
     rows: log.rows, selection: selected?.id, rowHeight: 28, selectFirst: true,
+    query: state.query, filterValue: state.scope ? scopes[state.scope] : undefined,
     filterColumn: 1, focusToken: 1, layout: { grow: true, minWidth: 380, accessible: "Log entries" },
     onSelect: show, onCount: showCount,
   });
@@ -44,6 +48,7 @@ export default function App(initial = sample(), load = readLog) {
       count.format(total) + (total === 1 ? " entry" : " entries") });
   }
   function show(id: string) {
+    state.id = id;
     const record = index.get(id);
     const [stamp, level, service, message] = record?.cells ?? ["", "", "", "No selection"];
     badge.set({ text: level.toUpperCase(), color: palette[level as Level] });
@@ -55,20 +60,24 @@ export default function App(initial = sample(), load = readLog) {
     table.set({ selection: record?.id });
   }
   const query = new NSSearchField({
-    placeholder: "Search entries", value: "", layout: { width: 236, accessible: "Search entries" },
-    onChange(value) { query.set({ value }); table.set({ query: value }); },
+    placeholder: "Search entries", value: state.query, layout: { width: 236, accessible: "Search entries" },
+    onChange(value) { state.query = value; query.set({ value }); table.set({ query: value }); },
     onSubmit() { table.focus(); },
   });
   const filters = new NSSegmentedControl({
-    labels: ["All", "Errors", "Warnings", "Info", "Debug"], layout: { accessible: "Filter by level" },
+    labels: ["All", "Errors", "Warnings", "Info", "Debug"], selected: state.scope, layout: { accessible: "Filter by level" },
     onChange(selected) {
+      state.scope = selected;
       filters.set({ selected });
       table.set({ filterValue: selected ? scopes[selected] : undefined });
     },
   });
-  function replace(next: Log) {
+  function replace(next: Log, file = false) {
     batch(() => {
       table.replaceRows(next.rows);
+      state.file = file ? next : undefined;
+      state.query = "";
+      state.scope = 0;
       log = next;
       index = new Map(log.rows.map(row => [row.id, row]));
       name.stringValue = log.name;
@@ -81,6 +90,7 @@ export default function App(initial = sample(), load = readLog) {
     });
   }
   let ticket = 0;
+  onHotDispose(() => { ticket++; });
   const open = new OpenFileButton({
     title: "Open…", shortcut: "o", symbol: "folder", layout: { help: "Open a UTF-8 log or JSON Lines file (⌘O)" },
     async onOpen(path) {
@@ -88,7 +98,7 @@ export default function App(initial = sample(), load = readLog) {
       status.set({ text: "Reading log…", color: undefined });
       try {
         const next = await load(path);
-        if (request === ticket) replace(next);
+        if (request === ticket) replace(next, true);
       } catch (err) {
         if (request === ticket) status.set({ color: palette.Error, text: err instanceof Error && !("code" in err)
           ? err.message : "Couldn’t open the selected file." });

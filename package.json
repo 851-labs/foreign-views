@@ -17,6 +17,7 @@
     "catalog": "bun tools/catalog.ts",
     "describe": "bun tools/describe.ts",
     "check": "bun tools/schema.ts --check && bun tools/catalog.ts --check && bun tools/modules.ts --check && tsc --noEmit && bun run test && bun tools/scenes.ts && swift test --package-path native",
+    "check:appkit-refresh": "swift build --package-path native && bun tools/verify-appkit-refresh.ts",
     "check:refresh": "swift build --package-path native && bun tools/verify-refresh.ts",
     "bench": "NODE_ENV=production bun benchmarks/run.tsx",
     "pulse": "bun run build.ts pulse --open",

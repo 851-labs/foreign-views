@@ -20,12 +20,8 @@ await launch(async () => {
     if (args.includes("--inspect-sources")) process.env.FOREIGN_VIEWS_INSPECT_SOURCES = "1";
   }
   if (entry.endsWith(".ts")) {
-    const { NSWindow } = await import("@foreign-views/appkit");
-    const mod = await import(entry);
-    const view = mod.default();
-    const window = new NSWindow(mod.windowOptions);
-    window.contentView = view;
-    return window;
+    const { devAppKit } = await import("@foreign-views/appkit/dev");
+    return devAppKit(entry);
   }
   const solid = args.includes("--solid") || name === "pulse-solid" ||
     /@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)\b/.test(await file.slice(0, 1024).text());

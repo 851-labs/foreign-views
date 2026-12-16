@@ -3,6 +3,8 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { table, search, segments, editor } from "@foreign-views/appkit";
+import { createViewRoot, startHotSession, withHotReload } from "@foreign-views/core";
+import { stageOwner } from "../../../packages/appkit/session";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/inspect/changes";
 import App from "../App";
@@ -83,4 +85,38 @@ test("a newer file wins, stale reads and errors cannot overwrite a good snapshot
     expect(state).not.toContain("Studio · sample");
     expect(app.errors).toEqual([]);
   } finally { app.unmount(); }
+});
+
+test("reloading keeps the open snapshot and filters and invalidates an unfinished open", async () => {
+  const end = startHotSession();
+  const pending = Promise.withResolvers<ReturnType<typeof sample>>();
+  const app = createViewRoot(() => {}, error => { throw error; });
+  let release: (() => void) | undefined;
+  function reload() {
+    const next = withHotReload(() => stageOwner(() => {
+      app.render(App(sample(10), async path => path === "slow" ? pending.promise : { ...sample(55), name: "chosen" }));
+    }));
+    release?.();
+    release = next;
+  }
+  const find = (name: string) => [...app.tree.mounted.values()].find(n => n.props.nativeType === name)!;
+  const props = (name: string) => JSON.parse(String(find(name).props.nativeConfig));
+  try {
+    reload();
+    const open = find("appkit.open@1").input.onOpen as (path: string) => Promise<void>;
+    await open("chosen");
+    (find(search.name).input.onChange as (q: string) => void)("gateway");
+    (find(segments.name).input.onChange as (i: number) => void)(1);
+    (find(table.name).input.onSelect as (id: string) => void)("6");
+    const stale = open("slow");
+    reload();
+    pending.resolve(sample(3));
+    await stale;
+    expect(props(table.name)).toMatchObject({ query: "gateway", filterValue: "Error", selection: "6" });
+    expect(props(search.name).value).toBe("gateway");
+    expect(props(segments.name).selected).toBe(1);
+    expect(props(editor.name).text).toContain("Upstream request timed out");
+    const data = find(table.name).props.nativeData as Uint8Array;
+    expect(new DataView(data.buffer).getUint32(0, true)).toBe(55);
+  } finally { release?.(); app.unmount(); end(); }
 });

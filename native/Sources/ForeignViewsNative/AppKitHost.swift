@@ -7,6 +7,35 @@ import SwiftUI
 /// created unless a SwiftUI child is actually mounted.
 @MainActor final class WindowContent: NSView {
     private weak var current: NSView?
+
+    #if DEBUG
+    private var banner: NSView?
+    @objc private func dismiss() { banner?.removeFromSuperview(); banner = nil }
+    func report(_ message: String) {
+        dismiss()
+        if message.isEmpty { return }
+        let label = NSTextField(wrappingLabelWithString: message)
+        label.font = .monospacedSystemFont(ofSize: 11, weight: .regular)
+        label.maximumNumberOfLines = 6
+        label.textColor = .white
+        label.isSelectable = true
+        label.setContentCompressionResistancePriority(.defaultLow, for: .horizontal)
+        let close = NSButton(title: "Dismiss", target: self, action: #selector(dismiss))
+        let stack = NSStackView(views: [label, close])
+        stack.edgeInsets = NSEdgeInsets(top: 10, left: 12, bottom: 10, right: 12)
+        stack.wantsLayer = true
+        stack.layer?.cornerRadius = 12
+        stack.layer?.backgroundColor = NSColor.black.withAlphaComponent(0.93).cgColor
+        stack.translatesAutoresizingMaskIntoConstraints = false
+        addSubview(stack)
+        NSLayoutConstraint.activate([
+            stack.bottomAnchor.constraint(equalTo: bottomAnchor, constant: -12),
+            stack.leadingAnchor.constraint(equalTo: leadingAnchor, constant: 12),
+            stack.trailingAnchor.constraint(equalTo: trailingAnchor, constant: -12)
+        ])
+        banner = stack
+    }
+    #endif
     func install(_ child: NSView?) {
         if current === child { return }
         current?.removeFromSuperview()

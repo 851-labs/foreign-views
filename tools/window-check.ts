@@ -5,7 +5,7 @@ import type { CommitStats } from "@foreign-views/core";
 
 export async function checkWindow(
   command: string[],
-  options: { cwd?: string; env?: Record<string, string> },
+  options: { cwd?: string; env?: Record<string, string>; expectedRejections?: number },
   test: (app: { pid: number; commits: CommitStats[]; until: (predicate: () => boolean, label: string) => Promise<void> }) => Promise<void>,
 ) {
   const child = Bun.spawn(command, {
@@ -49,7 +49,8 @@ export async function checkWindow(
     }
     assert.equal(child.exitCode, 0, "Window did not shut down gracefully");
     assert.equal(commits.at(-1)?.nodes, 0, "Root was not unmounted");
-    assert.doesNotMatch(stderr, /Swift rejected|Unhandled|TypeError:|ReferenceError:|Failed to open|fatal error:/i);
+    assert.equal((stderr.match(/Swift rejected/g) ?? []).length, options.expectedRejections ?? 0, "Native rejections");
+    assert.doesNotMatch(stderr, /Unhandled|TypeError:|ReferenceError:|Failed to open|fatal error:/i);
   } catch (err) {
     console.error(command.join(" "), stdout.slice(-1300), stderr.slice(-1300));
     throw err;

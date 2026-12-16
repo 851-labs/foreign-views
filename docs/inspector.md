@@ -1,6 +1,6 @@
 # Inspect a running app
 
-Foreign Views exposes the same mounted native elements, commit history and input diagnostics for React and Solid. Start a development window from the checkout.
+Foreign Views exposes the same mounted native elements, commit history and input diagnostics for plain TypeScript, React and Solid. Start a development window from the checkout.
 
 ```sh
 FOREIGN_VIEWS_INSPECT=1 bun run dev pulse
@@ -63,7 +63,7 @@ The JS event pump includes synchronous renders and commits inside dispatch. It e
 
 ## Exercise a demo
 
-The app must opt in to synthetic input separately. Use a demo with disposable data. Handlers can have the same side effects as a real control, including saving files. The text argument may be visible in shell history.
+The app must opt in to synthetic input separately. `press` supports built-in AppKit buttons with `onPress`. With label access enabled their titles are searchable. App-owned native events and file pickers have no synthetic invocation. Use a demo with disposable data. Handlers can have the same side effects as a real control, including saving files. The text argument may be visible in shell history.
 
 ```sh
 FOREIGN_VIEWS_INSPECT_LABELS=1 FOREIGN_VIEWS_INSPECT_ACTIONS=1 bun run dev pulse --inspect

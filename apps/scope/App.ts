@@ -1,5 +1,5 @@
 import {
-  column, row, NSDivider, NSImageView, NSSegmentedControl, NSSpacer, NSSplitView, NSTableView,
+  column, createHotState, row, NSDivider, NSImageView, NSSegmentedControl, NSSpacer, NSSplitView, NSTableView,
   NSTextField, type WindowOptions,
 } from "@foreign-views/appkit";
 import { Button, HStack, Slider, Spacer, Symbol, Text, Toggle, VStack } from "@foreign-views/swiftui";
@@ -19,15 +19,23 @@ const panel = 0x202128;
 const heading = { weight: "semibold", size: 11, secondary: true, tracking: 1 } as const;
 
 export default function App() {
-  let preset = 0, width = startWidth, palette = 0, grid = true, gridRGB = 0xaad3ff;
-  const name = new Text(knots[0][0], { weight: "semibold", size: 16 });
-  const ratioText = new Text("2 : 3", { size: 12, mono: true, color: accent });
+  const state = createHotState("scope/controls", {
+    preset: String(knots[0][0]), width: startWidth, palette: 0, grid: true, gridRGB: 0xaad3ff,
+    speed: 1, paused: false,
+  }).value;
+  let preset = Math.max(0, knots.findIndex(k => k[0] === state.preset));
+  if (!colors[state.palette]) state.palette = 0;
+  const [title, p, q] = knots[preset];
+  const name = new Text(title, { weight: "semibold", size: 16 });
+  const ratioText = new Text(p + " : " + q, { size: 12, mono: true, color: accent });
   const ratio = ratioText.modifier({ insetX: 9, top: 4, bottom: 4 }).background(0x253e49, 8);
-  const readout = new Text("64%", { size: 12, mono: true, color: accent });
+  const readout = new Text(Math.round(state.width * 100) + "%", { size: 12, mono: true, color: accent });
   const status = new NSTextField({ text: "Drag to rotate", size: 12, secondary: true });
-  const update = () => surface.set({ uniforms: parameters(preset, width, palette, grid, gridRGB) });
+  const uniforms = () => parameters(preset, state.width, state.palette, state.grid, state.gridRGB);
+  const update = () => surface.set({ uniforms: uniforms() });
   const surface = new MetalView({
-    fill: true, grow: true, shader, particles: strands(), uniforms: parameters(preset, width, palette, grid),
+    fill: true, grow: true, shader, particles: strands(), uniforms: uniforms(),
+    speed: state.speed, paused: state.paused,
     orbitOffset: 5, fps: 60, accessible: "Interactive torus knot",
     onDragEnd() { status.stringValue = "View rotated"; },
     onCapture(file) { if (file) status.stringValue = "Saved " + file; },
@@ -36,13 +44,14 @@ export default function App() {
   const table = new NSTableView({
     columns: [{ title: "Shape", width: 154, bold: true }, { title: "Ratio", width: 76, mono: true, secondary: true }],
     rows: knots.map(([label, p, q]) => ({ id: label, cells: [label, p + " : " + q] })),
-    selection: knots[0][0], selectFirst: true, header: false, alternating: false,
+    selection: title, selectFirst: true, header: false, alternating: false,
     rowHeight: 27, layout: { grow: true, minHeight: 120, accessible: "Knot presets" },
     onSelect(label) {
       const next = knots.findIndex(k => k[0] === label);
       if (next < 0) return;
       preset = next;
       const [title, p, q] = knots[preset];
+      state.preset = title;
       table.set({ selection: title });
       name.setText(title);
       ratioText.setText(p + " : " + q);
@@ -50,16 +59,18 @@ export default function App() {
     },
   });
   const play = new Button({
-    label: "Pause", icon: "pause.fill", variant: "glass", shortcut: "space", large: true, help: "Play or pause (Space)",
+    label: state.paused ? "Play" : "Pause", icon: state.paused ? "play.fill" : "pause.fill", variant: "glass", shortcut: "space", large: true, help: "Play or pause (Space)",
     onPress() {
-      const paused = !surface.props.paused;
+      const paused = !state.paused;
+      state.paused = paused;
       surface.set({ paused });
       play.set({ label: paused ? "Play" : "Pause", icon: paused ? "play.fill" : "pause.fill" });
     },
   });
-  const multiplier = new Text("1×", { size: 13, digits: true });
+  const multiplier = new Text(state.speed + "×", { size: 13, digits: true });
   const rate = new PlaybackRateView({
-    speed: 1, onRate(speed) {
+    speed: state.speed, onRate(speed) {
+      state.speed = speed;
       rate.set({ speed });
       surface.set({ speed });
       multiplier.setText(speed + "×");
@@ -74,9 +85,9 @@ export default function App() {
     new Button({ label: "Save PNG", variant: "glass", large: true, icon: "square.and.arrow.up", shortcut: "cmd+shift+s", onPress: () => surface.savePNG() }),
   ], { spacing: 12, insetX: 18, height: 56, fill: true });
   const scrub = new Slider({
-    label: "Ribbon width", min: 0.1, max: 1, tint: accent, value: width, fill: true,
+    label: "Ribbon width", min: 0.1, max: 1, tint: accent, value: state.width, fill: true,
     onChange(value) {
-      width = value;
+      state.width = value;
       scrub.set({ value });
       readout.setText(Math.round(value * 100) + "%");
       update();
@@ -84,19 +95,19 @@ export default function App() {
   });
   // A real NSSegmentedControl inside a hosted SwiftUI subtree.
   const ink = new NSSegmentedControl({
-    labels: colors, layout: { accessible: "Palette" },
-    onChange(i) { palette = i; ink.set({ selected: i }); update(); },
+    labels: colors, selected: state.palette, layout: { accessible: "Palette" },
+    onChange(i) { state.palette = i; ink.set({ selected: i }); update(); },
   });
   const gridButton = new Toggle({
-    label: "Grid", value: grid, tint: accent,
-    onChange(value) { grid = value; gridButton.set({ value }); update(); },
+    label: "Grid", value: state.grid, tint: accent,
+    onChange(value) { state.grid = value; gridButton.set({ value }); update(); },
   });
   const well = new GridInkView({
-    rgb: gridRGB, layout: { width: 27, height: 24, help: "Grid color" },
+    rgb: state.gridRGB, layout: { width: 27, height: 24, help: "Grid color" },
     onColor(rgb) {
-      gridRGB = rgb;
+      state.gridRGB = rgb;
       well.set({ rgb });
-      grid = true;
+      state.grid = true;
       gridButton.set({ value: true });
       update();
     },

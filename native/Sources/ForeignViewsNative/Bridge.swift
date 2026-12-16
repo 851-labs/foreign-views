@@ -165,7 +165,12 @@ public func uiGeometry(_ byPoint: Int32, _ id: UInt32, _ x: Double, _ y: Double,
 @_cdecl("ui_report")
 public func uiReport(_ message: UnsafePointer<CChar>) {
     let text = String(cString: message)
-    onMain { Host.shared.notice.message = text }
+    onMain {
+        #if DEBUG
+        if let content = Host.shared.tree?.content { content.report(text); return }
+        #endif
+        Host.shared.notice.message = text
+    }
 }
 
 @MainActor @_cdecl("ui_wait")

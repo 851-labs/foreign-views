@@ -310,6 +310,7 @@ export class HostTree {
   private packet = new Packet();
   private subscriptions = new Map<Instance, Map<Source, Subscription>>();
   private committing = false;
+  private replacement?: { previous?: Instance };
   private deferred = new Set<Instance>();
   /** The accepted packet is borrowed until the next flush. */
   onCommit?: (stats: CommitStats, packet: Uint8Array, lifetime?: Lifetime) => void;
@@ -384,6 +385,30 @@ export class HostTree {
     }
   }
 
+  /** Swap an imperative root as one transaction. The old callbacks and
+   * subscriptions stay live until Swift has accepted the replacement. */
+  installRoot(next: Instance) {
+    if (this.committing || this.replacement || next.parent || next.tree !== this)
+      throw Error("Cannot install this view root");
+    const previous = this.root.children[0];
+    if (previous) {
+      this.root.remove(previous);
+      this.detached.delete(previous);
+    }
+    this.root.add(next);
+    this.replacement = { previous };
+    try { this.flush(); }
+    finally {
+      this.replacement = undefined;
+      if (!this.mounted.has(next.id)) {
+        this.root.remove(next);
+        this.detached.delete(next);
+        if (previous) this.root.add(previous);
+        this.structural.delete(this.root);
+      }
+    }
+  }
+
   // Stage changes until Swift accepts the packet. A retry samples each
   // binding again against the last accepted values, including on mount.
   private commit() {
@@ -398,14 +423,14 @@ export class HostTree {
     let encoded = t, nativeMs = 0, data: Uint8Array | undefined;
     try {
       for (const parent of this.structural) {
-        if (!this.mounted.has(parent.id)) continue;
+        if (!this.mounted.has(parent.id) || (this.replacement && parent !== this.root)) continue;
         for (const child of parent.children) this.create(child, created);
         const ids = parent.children.map(x => x.id);
         packet.splice(parent.id, parent.sentChildren, ids);
         edits.push([parent,ids]);
       }
       for (const node of this.changed) {
-        if (!this.mounted.has(node.id)) continue;
+        if (this.replacement || !this.mounted.has(node.id)) continue;
         // Already mounted. Switch the reader before sampling so a new value
         // can also retry a rejected replacement, even if React stays idle.
         if (node.readers || this.subscriptions.has(node)) this.observe(node, node.readers);
@@ -419,9 +444,11 @@ export class HostTree {
         nativeMs = performance.now() - encoded;
       }
     } catch (error) {
+      if (this.replacement) throw error;
       this.report(error);
       return;
     }
+    if (this.replacement?.previous) this.forget(this.replacement.previous);
     let lifetime: Lifetime | undefined;
     if (this.traceLifetime && data) {
       const replaced: Lifetime["replaced"] = [];

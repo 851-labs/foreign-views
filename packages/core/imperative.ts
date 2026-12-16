@@ -103,17 +103,23 @@ export class View<P extends object = object> {
     const tree = new HostTree(submit, report);
     let current: View | undefined;
     function mount(next?: View) {
-      if (current !== next) {
-        if (next?.parent) throw Error("A child cannot also be a window root");
-        const node = next?.attach(tree);
-        if (current) {
-          tree.root.remove(current.node!);
-          current.release();
+      if (current === next) return tree.flush();
+      if (next?.parent) throw Error("A child cannot also be a window root");
+      if (next) {
+        const node = next.attach(tree);
+        try { tree.installRoot(node); }
+        finally {
+          if (tree.mounted.has(node.id)) {
+            current?.release();
+            current = next;
+          } else next.release();
         }
-        current = next;
-        if (node) tree.root.add(node);
+      } else if (current) {
+        tree.root.remove(current.node!);
+        current.release();
+        current = undefined;
+        tree.flush();
       }
-      tree.flush();
     }
     return {
       tree, render: mount, unmount: () => mount(),

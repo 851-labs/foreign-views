@@ -14,6 +14,9 @@ export function shortLabel(value: unknown) {
 
 function label(node: Instance) {
   switch (node.kind) {
+    case "native":
+      if (node.sent.nativeType === "appkit.button@1") return shortLabel(node.input.title);
+      break;
     case "button": case "action": case "field": case "toggle": case "slider": case "menu":
       return shortLabel(node.sent.label);
   }
@@ -22,6 +25,10 @@ function label(node: Instance) {
 function actions(node: Instance): Action[] {
   const input = node.input;
   switch (node.kind) {
+    case "native":
+      // Only the built-in button has a synthetic press. Never accept an
+      // arbitrary event name or expose an app-owned module's configuration.
+      return node.sent.nativeType === "appkit.button@1" && typeof input.onPress === "function" ? ["press"] : [];
     case "button": case "action": return typeof input.onPress === "function" ? ["press"] : [];
     case "slider": case "toggle": return typeof input.onChange === "function" ? [node.kind] : [];
     case "field": {
@@ -136,5 +143,7 @@ export function inputFor(node: Instance, cmd: Action, value: unknown): Input {
       number = value;
       break;
   }
+  if (node.kind === "native" && cmd === "press")
+    return { id: node.id, event: EventID.native, number, text: '{"name":"onPress"}', synthetic: true };
   return { id: node.id, event: EventID[cmd], number, text, synthetic: true };
 }

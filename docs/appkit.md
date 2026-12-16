@@ -4,7 +4,7 @@
 
 ![Logbook with 100,000 sample records and a selected error](media/logbook-window.jpg)
 
-Run `bun run dev logbook` for a development window or `bun run logbook` to build and launch a standalone app. The development runner accepts a plain TypeScript module exporting `windowOptions` and a default function that builds a view. Restart that runner after edits. React and Solid have separate hot-reload paths.
+Run `bun run dev logbook` for a development window or `bun run logbook` to build and launch a standalone app. The development runner accepts a plain TypeScript module exporting `windowOptions` and a default function that builds a view. Edit the builder or an imported module and save. The window stays open while its contents remount. Use [versioned state](session.md#plain-typescript-and-appkit) to keep particular values through an edit.
 
 ## A complete counter
 

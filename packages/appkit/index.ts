@@ -5,6 +5,7 @@ export { nativeCapabilities, supportsNativeView, type NativeCapability } from "@
 export type { NativeProps, NativeLayout, NativeDefinition, WindowOptions } from "@foreign-views/core";
 export * from "./controls";
 export * from "./table";
+export { createHotState, onHotDispose } from "./session";
 
 /** Create the window on the worker inside launch(). One window per process. */
 export class NSWindow {
