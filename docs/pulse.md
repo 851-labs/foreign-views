@@ -22,4 +22,4 @@ In either development window, edit the visible title in its `App.tsx` from `>Pul
 
 Trace a click from `Pad` to `togglePad` in each source file. React replaces one row and its pad array. Solid updates a single store path. Both send the resulting changes through the same binary bridge to SwiftUI.
 
-Run `bun test tests/pulse-model.test.ts tests/parity.test.ts` to check the score and compare both native trees after edits. See [the renderer comparison](comparison.md) for the playback test, benchmark commands and measurement limits.
+Run `bun test ./apps/pulse/tests ./tests/integration/parity.test.ts` to check the score and compare both native trees after edits. See [the renderer comparison](comparison.md) for the playback test, benchmark commands and measurement limits.

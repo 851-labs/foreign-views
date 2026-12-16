@@ -63,4 +63,4 @@ Solid also accepts the same bindings. A source created with `signal` from `@fore
 - A rejected packet leaves the last accepted snapshot intact. The next notification or renderer commit samples the latest desired value and retries. A rejected initial mount needs a renderer retry since it has no subscriptions yet.
 - Only the latest display value is coalesced. Presses, text edits and submits still travel through the renderer’s ordered event path.
 
-Run `bun test tests/bindings.test.tsx` for the [React and Solid checks](../tests/bindings.test.tsx). The [host tree](../packages/core/tree.ts) and [signal implementation](../packages/core/bindings.ts) share the same binary patch writer as ordinary JSX updates.
+Run `bun test bindings.test` for the [core checks](../packages/core/tests/bindings.test.ts), [React bindings](../packages/react/tests/bindings.test.tsx) and [shared React and Solid batch](../tests/integration/bindings.test.tsx). The [host tree](../packages/core/tree.ts) and [signal implementation](../packages/core/bindings.ts) share the same binary patch writer as ordinary JSX updates.

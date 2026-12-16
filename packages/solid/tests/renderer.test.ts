@@ -8,8 +8,8 @@ import {
 import { batch, createSignal, onCleanup } from "@foreign-views/solid/client";
 import { compileSolid } from "@foreign-views/solid/compiler";
 
-const { app: fixture } = await compileSolid<typeof import("./fixtures/solid/Renderer")>(
-  resolve(import.meta.dir, "fixtures/solid/Renderer.tsx"),
+const { app: fixture } = await compileSolid<typeof import("./fixtures/Renderer")>(
+  resolve(import.meta.dir, "fixtures/Renderer.tsx"),
 );
 
 function mount(view: View) {

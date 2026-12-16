@@ -5,7 +5,7 @@ import { EventID, hotSlot, startHotSession, withHotReload } from "@foreign-views
 import { createElement } from "react";
 import { createRoot as reactRoot, useHotState, Button } from "@foreign-views/react";
 import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
-import { createSolidReload } from "../packages/solid/tools/refresh";
+import { createSolidReload } from "../../packages/solid/tools/refresh";
 
 const dev = test.skipIf(process.env.NODE_ENV === "production");
 
@@ -53,7 +53,7 @@ dev("restore only one unambiguous live value with the matching renderer, key and
 });
 
 dev("React restores the explicit field across a real hook signature change", () => fixture(async entry => {
-  const { compile } = await import("../tools/refresh");
+  const { compile } = await import("../../tools/refresh");
   const errors: unknown[] = [];
   const root = reactRoot(() => {}, e => errors.push(e));
   async function edit(extra: boolean, version = 1) {

@@ -23,7 +23,7 @@ Open items are grouped by priority. Each has a stable ID, a rough size and a way
 - [ ] <a name="fv-04"></a>**FV-04 · Describe components and diagnose invalid props** (small)\
   Generate human-readable and JSON descriptions from the [component definitions](packages/core/components.ts) and [schema](packages/core/schema.ts). A lookup for `Button` should show accepted props, handlers and a working example. A development build should suggest `onPress` for an unsupported `onClick`.
 - [ ] <a name="fv-05"></a>**FV-05 · Replay interactions with a controllable clock** (medium)\
-  Run the same [Pulse test](tests/parity.test.ts) in React and Solid without real waits. At 120 BPM, start on step 16, stay there for 124 ms, wrap to step 1 after one more millisecond and hold steady while paused. Keep live window checks for native behavior.
+  Run the same [Pulse test](tests/integration/parity.test.ts) in React and Solid without real waits. At 120 BPM, start on step 16, stay there for 124 ms, wrap to step 1 after one more millisecond and hold steady while paused. Keep live window checks for native behavior.
 - [ ] <a name="fv-06"></a>**FV-06 · Extend direct bindings beyond text** (medium)\
   Start with `disabled`, `selected` and `opacity`. In each renderer, verify that changing a [binding](docs/bindings.md) patches only its target property, repeated values produce no packet, competing writers are rejected and unmounting releases subscriptions.
 

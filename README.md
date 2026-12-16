@@ -67,9 +67,12 @@ Open `docs/index.html` for searchable offline documentation. See the [performanc
 
 ## Verify and package
 
+Each package and demo keeps its own tests in a local `tests/` folder. Run `bun test ./packages/core/tests` or `bun test ./apps/mail/tests` from the repository root to focus on one suite. [Integration tests](tests/integration) exercise shared behavior such as React and Solid parity. [Test helpers](tests/helpers) support multiple suites.
+
 | Command | What it does |
 | --- | --- |
-| `bun run check` | Check the schema and TypeScript, exercise the renderers, run Swift tests and draw offscreen Metal frames. |
+| `bun run test` | Run all Bun tests across packages, apps and integrations. |
+| `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |

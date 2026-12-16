@@ -96,4 +96,4 @@ for (const { pid, renderer } of await listInspectors()) {
 }
 ```
 
-Run `bun test tests/inspect*.test.ts` to check the socket, CLI, redaction, timing and controlled input on both renderers without opening a window.
+Run `bun test ./packages/core/tests/inspect.test.ts ./tests/integration/inspect-renderers.test.ts` to check the socket, CLI, redaction, timing and controlled input on both renderers without opening a window.

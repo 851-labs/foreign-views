@@ -1,13 +1,14 @@
 import { test, expect } from "bun:test";
 import { existsSync, statSync } from "node:fs";
-import { HostTree, Instance, type Input } from "../packages/core/tree";
-import { EventID } from "../packages/core/schema";
-import { Packet } from "../packages/core/wire";
-import { startInspector } from "../packages/core/inspect";
-import { listInspectors, request, type Query } from "../packages/core/inspect/client";
-import { changes } from "../packages/core/inspect/changes";
-import { monitor, type InspectorHost } from "../packages/core/inspect/monitor";
-import { directory, endpoint, Line } from "../packages/core/inspect/socket";
+import { resolve } from "node:path";
+import { HostTree, Instance, type Input } from "../tree";
+import { EventID } from "../schema";
+import { Packet } from "../wire";
+import { startInspector } from "../inspect";
+import { listInspectors, request, type Query } from "../inspect/client";
+import { changes } from "../inspect/changes";
+import { monitor, type InspectorHost } from "../inspect/monitor";
+import { directory, endpoint, Line } from "../inspect/socket";
 
 const { pid } = process;
 const secret = "do-not-log-this-🌊";
@@ -65,7 +66,8 @@ function start(host: InspectorHost, enabled: boolean, actions = false, productio
 }
 
 async function cli(...args: string[]) {
-  const proc = Bun.spawn([process.execPath, "tools/inspect.ts", ...args, "--pid", String(pid), "--json"], {
+  const script = resolve(import.meta.dir, "../../../tools/inspect.ts");
+  const proc = Bun.spawn([process.execPath, script, ...args, "--pid", String(pid), "--json"], {
     stdout: "pipe", stderr: "pipe",
   });
   const [status, output, error] = await Promise.all([

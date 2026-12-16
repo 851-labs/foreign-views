@@ -39,7 +39,7 @@ The measurements exclude FFI call overhead, SwiftUI layout, compositing, and dis
 
 ## Mail search baseline
 
-At [`3fa98be`](https://github.com/851-labs/foreign-views/commit/3fa98bed9df432e344e6c3f6effbaad05b8ec781), the [test harness](../tests/harness.ts) loaded the mock inbox with **Finish downloading messages** and dispatched each edit at the top of the list. The experiment removed only the search query from the list key.
+At [`3fa98be`](https://github.com/851-labs/foreign-views/commit/3fa98bed9df432e344e6c3f6effbaad05b8ec781), the [test harness](../tests/helpers/harness.ts) loaded the mock inbox with **Finish downloading messages** and dispatched each edit at the top of the list. The experiment removed only the search query from the list key.
 
 | Search edit | Matches | Baseline outbound bytes | Experimental outbound bytes |
 | --- | ---: | ---: | ---: |

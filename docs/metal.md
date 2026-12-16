@@ -56,4 +56,4 @@ Changing the two source angles or the offset sets a new camera pose. Other edits
 
 ## Check the behavior
 
-`bun test tests/lumen.test.ts` exercises callback subscriptions and confirms that a simulated drag produces zero React commits in Lumen. The [Swift tests](../native/Tests/ForeignViewsNativeTests/PointerTests.swift) cover coordinate conversion, callback delivery, camera limits, unrelated edits and both reset paths. Run `bun run check` to include the offscreen GPU renders.
+Run `bun test ./apps/lumen/tests ./packages/react/tests/metal.test.ts ./packages/core/tests/metal.test.ts` to check Metal parameters, callback subscriptions and the absence of React commits during a simulated Lumen drag. The [Swift tests](../native/Tests/ForeignViewsNativeTests/PointerTests.swift) cover coordinate conversion, callback delivery, camera limits, unrelated edits and both reset paths. Run `bun run check` to include the offscreen GPU renders.

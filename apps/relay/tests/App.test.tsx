@@ -1,12 +1,13 @@
 import { expect, test } from "bun:test";
 import { EventID } from "@foreign-views/core";
-import { createElement } from "react";
-import Relay from "../apps/relay/App";
-import { coordinates, initialCamera, satellite } from "../apps/relay/simulation";
-import { mount } from "./harness";
+import { mount } from "../../../tests/helpers/harness";
+import Relay from "../App";
+import { SignalFeed } from "../feed";
+import { createCatalog, coordinates, filtered, initialCamera, particleBuffer, satellite, series } from "../simulation";
+import { world } from "../world";
 
 test("Relay keeps drags native and re-centers a paused camera even on repeated commands", () => {
-  const app = mount(createElement(Relay));
+  const app = mount(<Relay />);
   try {
     const earth = app.nodes("metal")[0];
     const params = () => earth.props.uniforms as readonly number[];
@@ -57,7 +58,7 @@ test("Relay keeps drags native and re-centers a paused camera even on repeated c
 });
 
 test("Relay's speed menu and cycle button share the playback rate while paused", () => {
-  const app = mount(createElement(Relay));
+  const app = mount(<Relay />);
   try {
     const earth = app.nodes("metal")[0];
     app.send("Pause simulation","press");
@@ -78,7 +79,7 @@ test("Relay's speed menu and cycle button share the playback rate while paused",
 });
 
 test("Relay disables zoom at each limit and restores both controls on reset", () => {
-  const app = mount(createElement(Relay));
+  const app = mount(<Relay />);
   try {
     for (let i = 0; i < 8; i++) app.send("Zoom in","press");
     expect(app.labels()).toContain("220%");
@@ -95,7 +96,7 @@ test("Relay disables zoom at each limit and restores both controls on reset", ()
 });
 
 test("submitting before the deferred catalog catches up selects the current query", () => {
-  const app = mount(createElement(Relay));
+  const app = mount(<Relay />);
   try {
     const field = app.control("Find satellite");
     const selected = () => (app.nodes("metal")[0].props.uniforms as readonly number[])[4];
@@ -116,7 +117,7 @@ test("submitting before the deferred catalog catches up selects the current quer
 });
 
 test("Relay keeps the chart mounted and accepts only canonical sample indices", () => {
-  const app = mount(createElement(Relay));
+  const app = mount(<Relay />);
   try {
     const chart = app.nodes("web")[0];
     app.send("Power","press");
@@ -134,4 +135,99 @@ test("Relay keeps the chart mounted and accepts only canonical sample indices", 
     expect(app.nodes("web")[0]).toBe(chart);
     expect(app.errors).toEqual([]);
   } finally { app.unmount(); }
+});
+
+test("Relay preserves selection, emits no repeated texture or point data and scales to 10K", () => {
+  const app = mount(<Relay />);
+  try {
+    const earth = app.nodes("metal")[0], web = app.nodes("web")[0];
+    const table = app.nodes("list")[0];
+    expect(earth.props.pixels).toBe(world.pixels);
+    expect(app.commits[0].bytes).toBeGreaterThan(2_097_152);
+    expect(earth.props.particles).toHaveLength(4000);
+    app.send("10,000 satellites","press");
+    expect(earth.props.particles).toHaveLength(40000);
+    expect(app.commits.at(-1)!.bytes).toBeLessThan(163000);
+    expect(table.children.length).toBeLessThanOrEqual(64);
+    app.send(table,"range",9968,64);
+    expect(table.props.first).toBe(9936);
+    app.send("Orion-1250","press");
+    expect(app.labels()).toContain("Orion-1250");
+    app.send("Star satellite","press");
+    app.send("Change sort","press");
+    expect(app.labels()).toContain("430 km");
+    app.send("Show starred","press");
+    expect(table.children).toHaveLength(1);
+    expect(table.children[0].props.selected).toBeTrue();
+    app.send("Show all","press");
+    const before = app.commits.length;
+    app.send(earth,"drag",0.17,0.44);
+    expect(app.commits).toHaveLength(before);
+    app.send(earth,"stats",60,600);
+    expect(app.labels()).toContain("12:10:00 SIM");
+    app.send("Power","press");
+    expect(JSON.parse(web.props.payload as string).channel).toBe("Power");
+    app.send(web,"message","60");
+    expect(app.labels()).toContain("10.0m ago");
+    app.send("Burst mode","press");
+    expect(table.children).toHaveLength(10000);
+    expect(app.tree.mounted.size).toBeGreaterThan(60000);
+    app.send("Burst mode","press");
+    expect(app.tree.mounted.size).toBeLessThan(600);
+    app.send("1,000 satellites","press");
+    expect(app.labels()).toContain("Atlas-001");
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+});
+
+test("simulation uses repeatable circular orbits, sortable IDs, telemetry and an offline map", () => {
+  const catalog = createCatalog(10000);
+  const atlas = catalog[0], origin = coordinates(atlas,0);
+  expect(coordinates(atlas,atlas.period).pitch).toBeCloseTo(origin.pitch, 6);
+  expect(atlas.period*atlas.velocity).toBeCloseTo(2*Math.PI*(6371+atlas.altitude),5);
+  expect(particleBuffer(catalog)).toHaveLength(40000);
+  const byAlt = filtered(catalog, "", "Altitude");
+  expect(byAlt[0].altitude).toBeGreaterThan(byAlt[9999].altitude);
+  expect(filtered(catalog,"  oRion-1250  ","Name")).toEqual([catalog[9999]]);
+  expect(filtered(catalog,"", "Catalog", new Set([1,2]))).toHaveLength(2);
+  expect(catalog[0]).toBe(atlas);
+  expect(series(3,1800,"Power",20)).toHaveLength(121);
+  expect(series(3,1800,"Signal",20).at(-1)).toBe(series(3,1800,"Signal",60).at(-1));
+  expect(world.pixels.length).toBe(world.width*world.height);
+  const pixel = (x: number, y: number) => world.pixels[Math.floor((.5-y/180)*world.height)*world.width + Math.floor((.5+x/360)*world.width)];
+  expect(pixel(15,20)).toBe(255);
+  expect(pixel(-150,10)).toBe(0);
+});
+
+test("the radio scan notifies subscribers only for changed rows in its batch", () => {
+  const feed = new SignalFeed(1000);
+  let near=0, far=0;
+  const stop = feed.observe(4,() => near++);
+  feed.observe(650,() => far++);
+  feed.scan(0,512);
+  expect(near+far).toBe(0);
+  feed.scan(240,512);
+  expect(far).toBe(1);
+  stop();
+  feed.scan(480,1000);
+  expect(near).toBeLessThanOrEqual(1);
+  expect(far).toBe(2);
+});
+
+test("independent observers of one Relay reading release their own subscription", () => {
+  const feed = new SignalFeed(2);
+  const events: string[] = [];
+  const first = feed.observe(0, () => events.push("A"));
+  const second = feed.observe(0, () => events.push("B"));
+  feed.scanWindow(240);
+  first();
+  feed.scanWindow(0);
+  expect(events).toEqual(["A", "B", "B"]);
+  second();
+  const last = feed.observe(0, () => events.push("C"));
+  first();
+  feed.scanWindow(240);
+  last();
+  feed.scanWindow(0);
+  expect(events).toEqual(["A", "B", "B", "C"]);
 });

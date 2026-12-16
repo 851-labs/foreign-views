@@ -3,11 +3,11 @@ import { createElement } from "react";
 import { Button, TextField, VStack, createRoot } from "@foreign-views/react";
 import { EventID } from "@foreign-views/core";
 import type { Dashboard, Detail, Info, Page } from "@foreign-views/core/inspect/client";
-import { monitor } from "../packages/core/inspect/monitor";
-import Inspector from "../apps/inspector/App";
-import { visibleRows } from "../apps/inspector/Hierarchy";
-import { nameOf, pageSize, type Client } from "../apps/inspector/model";
-import { mount } from "./harness";
+import { monitor } from "../../../packages/core/inspect/monitor";
+import Inspector from "../App";
+import { visibleRows } from "../Hierarchy";
+import { nameOf, pageSize, type Client } from "../model";
+import { mount } from "../../../tests/helpers/harness";
 
 async function until(ready: () => boolean) {
   const end = performance.now() + 1500;

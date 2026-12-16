@@ -198,7 +198,8 @@ export default function Hello() {
         <pre><code>bun run snapshot pulse .build/snapshots/first-pattern.png</code></pre>
         <p>For an animated scene, use <code>FOREIGN_VIEWS_SNAPSHOT_DELAY=3</code> to wait three seconds after the first successful native commit. Use <a href="#export">MetalView capture</a> for just the artwork.</p>
         <h2 id="checks">Check your setup</h2>
-        <p><code>bun run check</code> verifies generated types, TypeScript, renderer tests, Swift tests, and offscreen GPU frames. <code>bun run check:refresh</code> and <code>bun run check:solid-refresh</code> verify reload and recovery in temporary windows.</p>
+        <p>Run <code>bun run test</code> for the package, app and integration suites. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>.</p>
+        <p><code>bun run check</code> verifies generated types, TypeScript, Bun tests, Swift tests, and offscreen GPU frames. <code>bun run check:refresh</code> and <code>bun run check:solid-refresh</code> verify reload and recovery in temporary windows.</p>
       </article>
 
       <article id="frameworks">

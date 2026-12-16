@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { EventID } from "@foreign-views/core";
 import { createComponent, createRoot } from "@foreign-views/solid";
 import { compileSolid, type SolidApp } from "@foreign-views/solid/compiler";
-import { createSolidReload } from "../packages/solid/tools/refresh";
+import { createSolidReload } from "../tools/refresh";
 
 async function fixture(run: (dir: string) => Promise<void>) {
   await mkdir(".build", { recursive: true });

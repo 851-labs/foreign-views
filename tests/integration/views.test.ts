@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { describe as compile, MeshGradient, Slider, type View, type UIEvent } from "../ui";
-import { hybrid } from "../examples/hybrid";
+import { describe as compile, MeshGradient, Slider, type View, type UIEvent } from "../../ui";
+import { hybrid } from "../../examples/hybrid";
 
 type Wire = { id: string; kind: string; props: Record<string, unknown>; children: Wire[] };
 function inspect(render: () => View) {

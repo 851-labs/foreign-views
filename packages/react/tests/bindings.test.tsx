@@ -1,11 +1,10 @@
 import { expect, test } from "bun:test";
 import { Fragment } from "react";
 import { Button, List, Text, VStack, createRoot } from "@foreign-views/react";
-import { Text as SolidText, createRoot as solidRoot } from "@foreign-views/solid";
 import {
-  batchBindings, binding, EventID, HostTree, Instance, fieldID, signal, type BoundText,
+  batchBindings, binding, EventID, fieldID, signal, type BoundText,
 } from "@foreign-views/core";
-import { mount } from "./harness";
+import { mount } from "../../../tests/helpers/harness";
 
 function store<T>(initial: T) {
   let value = initial;
@@ -58,30 +57,6 @@ test("multiple writes update a mounted Text once without re-rendering any compon
   reading.set(-89);
   await Promise.resolve();
   expect(projections).toBe(2);
-});
-
-test("a synchronous nested batch patches each bound instance once, including across roots", async () => {
-  const source = signal(1);
-  const app = mount(<VStack><Text bind={source}/><Text bind={source} color={0xababab}/></VStack>);
-  const solid = solidRoot(() => {});
-  solid.render(() => SolidText({ bind: source }));
-  try {
-    const result = batchBindings(() => {
-      source.set(2);
-      batchBindings(() => { source.set(3); });
-      expect(app.commits).toHaveLength(1);
-      source.set(4);
-      return source.get();
-    });
-    expect(result).toBe(4);
-    expect(app.commits[1]).toMatchObject({ commands: 2, properties: 2 });
-    expect(app.labels()).toEqual(["4", "4"]);
-    expect(solid.tree.root.children[0].sent.text).toBe("4");
-    expect(() => batchBindings(() => { source.set(5); throw Error("stop"); })).toThrow("stop");
-    expect(app.labels()).toEqual(["5", "5"]);
-    await Promise.resolve();
-    expect(app.commits).toHaveLength(3);
-  } finally { app.unmount(); solid.unmount(); }
 });
 
 test("a source swap with equal values needs no packet and ignores a queued obsolete notification", async () => {
@@ -185,12 +160,6 @@ test("conflicting writers or bad output leave the last accepted value in place u
     expect(app.nodes("text")[0].sent).toEqual({text: "valid", color: 0x444444});
     expect(app.commits.at(-1)).toMatchObject({commands: 1, properties: 1});
   } finally { app.unmount(); }
-  const errors: unknown[] = [];
-  const tree = new HostTree(() => {}, e => errors.push(e));
-  tree.root.add(new Instance(tree, "text", { children: "bad", bind: source }));
-  tree.flush();
-  expect(String(errors[0])).toContain("both children");
-  expect(tree.mounted.size).toBe(1);
 });
 
 test("a rejected mount waits to subscribe and every rejected patch retries the latest snapshot", async () => {
