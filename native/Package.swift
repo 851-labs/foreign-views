@@ -13,7 +13,7 @@ let package = Package(
         .target(name: "ForeignViewsModules"),
         .target(name: "ForeignViewsNative", dependencies: ["ForeignViewsModules"]),
         .target(name: "ForeignViewsEmbedded", dependencies: ["ForeignViewsNative", "ForeignViewsModules"]),
-        .testTarget(name: "ForeignViewsEmbeddedTests", dependencies: ["ForeignViewsEmbedded", "ForeignViewsNative"]),
+        .testTarget(name: "ForeignViewsEmbeddedTests", dependencies: ["ForeignViewsEmbedded", "ForeignViewsNative", "ForeignViewsModules"]),
         .testTarget(name: "ForeignViewsNativeTests", dependencies: ["ForeignViewsNative", "ForeignViewsModules"]),
     ]
 )

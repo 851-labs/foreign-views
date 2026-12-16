@@ -1,6 +1,7 @@
 import { clearTimers, fire, host, report } from "./environment";
 import { nativeCapabilities, record } from "./runtime";
-import { requireNativeViews, type NativeDefinition } from "../modules";
+import { openServices } from "../services";
+import { requireNativeViews, type NativeRequirement } from "../modules";
 import { version } from "../schema";
 import type { Submit } from "../tree";
 import type { RendererRoot } from "../runtime";
@@ -9,7 +10,7 @@ export interface PanelProps<State, Message> {
   readonly input: State;
   send(message: Message): void;
 }
-export type PanelOptions = { requires?: readonly NativeDefinition[] };
+export type PanelOptions = { requires?: readonly NativeRequirement[] };
 type Driver<State> = { update(input: State): void; dispose?(): void };
 
 /** One private VM and native tree per mount. Do not send messages from
@@ -26,11 +27,13 @@ export function registerPanel<State, Message, Node>(
 
   let stopped = false;
   let driver: Driver<State> | undefined;
-  const root = create(packet => {
+  const submit: Submit = packet => {
     if (stopped) return;
     const reason = host.submit(packet);
     if (reason) throw Error(reason);
-  }, report);
+  };
+  const root = create(submit, report);
+  const services = openServices(submit);
   root.tree.onCommit = record;
   function send(message: Message) {
     if (stopped) return;
@@ -48,12 +51,14 @@ export function registerPanel<State, Message, Node>(
       else driver = start(input, send, root.render);
     },
     event(id: number, event: number, number: number, second: number, text: string) {
-      if (!stopped) root.dispatch([{id, event, number, second, text}]);
+      const input = { id, event, number, second, text };
+      if (!stopped && !services.receive(input)) root.dispatch([input]);
     },
     fire,
     dispose() {
       if (stopped) return;
       stopped = true;
+      services.close();
       try { driver?.dispose?.(); }
       finally {
         try { root.unmount(); }

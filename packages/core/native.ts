@@ -65,7 +65,11 @@ export function openNative({ requires, ...options }: WindowOptions, inspect: boo
       return { id, bounds: { x, y, width, height } };
     },
     submit(packet: Uint8Array) {
-      if (!ui.ui_apply(packet, packet.byteLength)) throw Error("Swift rejected a view update. Check the wire schema.");
+      if (!ui.ui_apply(packet, packet.byteLength)) {
+        if (packet[8] === 5 || packet[8] === 6)
+          throw Error("Swift rejected a service call. Check the linked service interface and outstanding request count.");
+        throw Error("Swift rejected a view update. Check the wire schema.");
+      }
     },
     wait(ms: number) { return !!ui.ui_wait(ms); },
     wakeFD() { return ui.ui_wake_fd(); },

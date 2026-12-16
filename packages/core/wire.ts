@@ -136,6 +136,21 @@ export class Packet {
     this.commands++;
   }
 
+  service(id: number, request?: { name: string; contract: string; payload: string }) {
+    if (this.commands) throw Error("Service calls need their own packet");
+    this.u8(request ? 5 : 6);
+    this.u32(id);
+    if (request) {
+      this.string(request.name);
+      this.string(request.contract);
+      const start = this.pos;
+      if (request.payload.length > 262_144) throw RangeError("Service payload exceeds 256 KiB");
+      this.string(request.payload);
+      if (this.pos - start - 4 > 262_144) throw RangeError("Service payload exceeds 256 KiB");
+    }
+    this.commands++;
+  }
+
   // Transmit the smallest single contiguous edit. Reorders reuse existing IDs.
   splice(parent: number, prev: readonly number[], next: readonly number[]) {
     let start = 0, a = prev.length, b = next.length;

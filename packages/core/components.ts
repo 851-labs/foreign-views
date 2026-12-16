@@ -68,7 +68,7 @@ export interface WindowOptions {
   trafficLights?: "inset";
   host?: "swiftui" | "appkit";
   /** Validate compiled component contracts before presenting the window. */
-  requires?: readonly import("./modules").NativeDefinition[];
+  requires?: readonly import("./modules").NativeRequirement[];
 }
 
 /** Child is the renderer's own JSX element type. The wire has no JSX dependency. */

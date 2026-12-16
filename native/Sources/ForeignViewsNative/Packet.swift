@@ -1,4 +1,5 @@
 import Foundation
+import ForeignViewsModules
 
 enum WireError: Error { case invalid(String) }
 
@@ -77,6 +78,7 @@ final class Tree {
     let root: Element
     private(set) var elements: [UInt32: Element]
     private let registry: NativeRegistry
+    let services = ServiceRequests()
     weak var content: WindowContent?
     var menus: ApplicationMenus?
     private let allowsMenus: Bool
@@ -208,6 +210,25 @@ final class Tree {
                 }
                 let operation = try prepare(reader.bytes(limit: 65536))
                 operations.append((element, operation))
+            case 5, 6:
+                // Calls and cancellation are standalone messages. They are
+                // never retried with a view commit or mixed into a transaction.
+                guard commands == 1, id != 0, root.live else { throw WireError.invalid("invalid service packet") }
+                if operation == 6 {
+                    guard reader.remaining == 0 else { throw WireError.invalid("trailing cancellation bytes") }
+                    services.cancel(id)
+                    return
+                }
+                // Three lengths, up to 127 bytes for the ID and a 32-byte stamp.
+                guard reader.remaining <= NativeServiceOperation.limit + 12 + 127 + 32 else {
+                    throw WireError.invalid("oversized service request")
+                }
+                let name = try reader.string(), stamp = try reader.string()
+                let input = try reader.bytes(limit: NativeServiceOperation.limit)
+                guard reader.remaining == 0 else { throw WireError.invalid("trailing request bytes") }
+                let service = try registry.service(name, contract: stamp)
+                try services.start(id, service: service, input: input, root: root)
+                return
             default: throw WireError.invalid("unknown operation")
             }
         }
@@ -253,6 +274,7 @@ final class Tree {
     }
 
     func dispose() {
+        services.dispose()
         menus?.install(nil, for: nil)
         menus = nil
         for el in elements.values { el.dispose() }

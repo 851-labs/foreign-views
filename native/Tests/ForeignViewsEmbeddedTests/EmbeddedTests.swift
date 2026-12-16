@@ -1,5 +1,6 @@
 import AppKit
 import Combine
+import ForeignViewsModules
 import Foundation
 import SwiftUI
 import Testing
@@ -193,4 +194,47 @@ func rendererSurvivesSwiftInputAndRetainsTheNativeButton(_ file: String) async t
     let final = received.count
     try await Task.sleep(for: .milliseconds(80))
     #expect(received.count == final)
+}
+
+private enum EchoService: NativeService {
+    static func prepare(_ call: NativeCall) throws -> NativeServiceOperation {
+        guard call.name == "echo" else { throw NativeModuleError.invalidCommand }
+        let value = try call.value(String.self)
+        return NativeServiceOperation {
+            if value == "obsolete" { try await Task.sleep(for: .seconds(5)) }
+            return value.uppercased()
+        }
+    }
+}
+
+@MainActor @Test func embeddedPanelsOwnTheirServiceRequests() async throws {
+    let url = try await bundle("Service.ts")
+    defer { try? FileManager.default.removeItem(at: url) }
+    let program = ForeignProgram<String, String>(script: url) { registry in
+        try registry.registerService("test.service@1", EchoService.self, contract: String(repeating: "a", count: 32))
+    }
+    let a = PanelSession<String, String>(), b = PanelSession<String, String>()
+    var first = [String](), second = [String]()
+    let aSub = a.messages.sink { first.append($0) }
+    let bSub = b.messages.sink { second.append($0) }
+    defer { aSub.cancel(); bSub.cancel(); a.stop(); b.stop() }
+    a.start(program, input: "rêve")
+    b.start(program, input: "sky")
+    try await until { first.count == 2 && second.count == 2 || a.problem != nil || b.problem != nil }
+    try #require(a.problem == nil && b.problem == nil, "\(a.problem?.message ?? "") \(b.problem?.message ?? "")")
+    #expect(first == ["AbortError", "RÊVE"] && second == ["AbortError", "SKY"])
+    let tree = try #require(a.surface?.tree)
+    #expect(tree.elements.count == 2) // Root and the single visible text field.
+    try await until { tree.services.count == 0 }
+    a.update("obsolete")
+    try await until { tree.services.count == 1 }
+    a.stop()
+    #expect(tree.services.count == 0)
+    b.update("sea")
+    try await until { second.count == 3 }
+    #expect(second.last == "SEA" && first.count == 2)
+    a.start(ForeignProgram(script: url), input: "missing")
+    try await until { a.problem != nil }
+    #expect(a.problem?.message.contains("test.service@1") == true)
+    #expect(a.surface == nil)
 }

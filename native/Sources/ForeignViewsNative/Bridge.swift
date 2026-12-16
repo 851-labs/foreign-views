@@ -115,7 +115,7 @@ public func uiApply(_ bytes: sending UnsafeRawPointer, _ count: UInt32) -> Int32
             do {
                 try tree.apply(UnsafeRawBufferPointer(start: bytes, count: Int(count)))
                 #if DEBUG
-                if Host.shared.firstFrame, let window = Host.shared.window {
+                if Host.shared.firstFrame, !tree.root.children.isEmpty, let window = Host.shared.window {
                     Host.shared.firstFrame = false
                     snapshotIfRequested(window)
                 }

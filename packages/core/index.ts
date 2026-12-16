@@ -7,5 +7,6 @@ export * from "./session";
 export * from "./bindings";
 export * from "./clock";
 export * from "./modules";
+export { defineNativeService, NativeServiceError, type NativeServiceDefinition, type NativeService, type ServiceOptions } from "./services";
 export * from "./imperative";
 export type { AppCommand, AppMenu, MenuBar } from "./menu";

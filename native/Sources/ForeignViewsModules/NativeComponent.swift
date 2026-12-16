@@ -143,6 +143,7 @@ public extension NativeSwiftComponent {
 /// element tree, transactions and native scheduler are private to the host.
 @MainActor public protocol NativeRegistrar {
     func register<C: NativeComponent>(_ name: String, _ type: C.Type, contract: String?, acceptsChildren: Bool?) throws
+    func registerService<S: NativeService>(_ name: String, _ type: S.Type, contract: String) throws
     func registerController<C: NativeControllerComponent>(_ name: String, _ type: C.Type, contract: String?) throws
     func registerSwiftUI<C: NativeSwiftComponent>(_ name: String, _ type: C.Type, contract: String?) throws
 }

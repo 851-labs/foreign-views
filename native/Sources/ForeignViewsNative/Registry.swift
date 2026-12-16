@@ -44,6 +44,7 @@ struct NativeCapability: Encodable {
 @MainActor final class NativeRegistry: NativeRegistrar {
     private typealias Prepare = (Data, Data?, NativeRecipe?) throws -> NativeRecipe
     private var factories: [String: Prepare] = [:]
+    private var services: [String: any NativeService.Type] = [:]
     private var metadata: [String: NativeCapability] = [:]
     var capabilities: [NativeCapability] { metadata.values.sorted { $0.name < $1.name } }
 
@@ -54,10 +55,27 @@ struct NativeCapability: Encodable {
         return registry
     }
 
-    private func add(_ name: String, _ kind: String, _ children: Bool, _ contract: String?, make: @escaping Prepare) throws {
+    private func declare(_ name: String, _ kind: String, _ children: Bool, _ contract: String?) throws {
         guard name.wholeMatch(of: /[a-zA-Z][A-Za-z0-9_.-]{0,119}@[1-9][0-9]{0,5}/) != nil,
-              factories[name] == nil else { throw WireError.invalid("invalid or duplicate native type " + name) }
+              metadata[name] == nil else { throw WireError.invalid("invalid or duplicate native type " + name) }
         metadata[name] = NativeCapability(name: name, kind: kind, children: children, contract: contract)
+    }
+
+    func registerService<S: NativeService>(_ name: String, _ type: S.Type, contract: String) throws {
+        guard contract.wholeMatch(of: /[0-9a-f]{32}/) != nil else { throw WireError.invalid("invalid service contract") }
+        try declare(name, "service", false, contract)
+        services[name] = type
+    }
+
+    func service(_ name: String, contract: String) throws -> any NativeService.Type {
+        guard let service = services[name], metadata[name]?.contract == contract else {
+            throw WireError.invalid("missing or incompatible service " + name)
+        }
+        return service
+    }
+
+    private func add(_ name: String, _ kind: String, _ children: Bool, _ contract: String?, make: @escaping Prepare) throws {
+        try declare(name, kind, children, contract)
         factories[name] = make
     }
 

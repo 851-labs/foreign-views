@@ -1,3 +1,4 @@
+import type { NativeServiceDefinition } from "./services";
 import type { Props } from "./schema";
 import type { Style } from "./components";
 
@@ -26,24 +27,33 @@ export interface NativeDefinition {
 
 export interface NativeCapability {
   name: string;
-  kind: "appkit" | "controller" | "swiftui";
+  kind: "appkit" | "controller" | "swiftui" | "service";
   children: boolean;
   contract?: string;
 }
 
 export function supportsNativeView(definition: NativeDefinition, available: readonly NativeCapability[]) {
-  return available.some(item => item.name === definition.name && item.children === !!definition.children &&
+  return available.some(item => item.kind !== "service" && item.name === definition.name && item.children === !!definition.children &&
     item.contract === definition.contract);
 }
 
-export function requireNativeViews(required: readonly NativeDefinition[], available: readonly NativeCapability[]) {
+export type NativeRequirement = NativeDefinition | NativeServiceDefinition;
+
+export function supportsNativeService(service: NativeServiceDefinition, available: readonly NativeCapability[]) {
+  return available.some(item => item.kind === "service" && item.name === service.name && item.contract === service.contract);
+}
+
+export function requireNativeViews(required: readonly NativeRequirement[], available: readonly NativeCapability[]) {
   for (const view of required) {
-    if (!supportsNativeView(view, available))
+    if ("methods" in view) {
+      if (!supportsNativeService(view, available))
+        throw Error("Missing or incompatible native service " + view.name + ". Regenerate bindings and rebuild the native host.");
+    } else if (!supportsNativeView(view, available))
       throw Error("Missing or incompatible native component " + view.name + ". Regenerate bindings and rebuild the native host.");
   }
 }
 
-export type NativeRecord<D extends NativeDefinition & { records: Records }, K extends keyof D["records"]> =
+export type NativeRecord<D extends { records: Records }, K extends keyof D["records"]> =
   Options<D["records"][K], D>;
 export interface NativeEdit {
   readonly revision: number;

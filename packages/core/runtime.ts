@@ -1,6 +1,8 @@
 import type { WindowOptions } from "./components";
 import type { HostTree, Input, Submit } from "./tree";
 import type { startInspector } from "./inspect";
+import { openServices } from "./services";
+import { EventID } from "./schema";
 import { runHost, startScheduler } from "./scheduler";
 
 export interface RendererRoot<View> {
@@ -52,6 +54,7 @@ export function openRuntime<View>(
     native.report(message);
   };
   const root = createRoot(native.submit, report);
+  const services = openServices(native.submit);
   if (inspect) {
     const service = require("./inspect") as typeof import("./inspect");
     inspector = service.startInspector({ tree: root.tree, dispatch: root.dispatch, renderer, title: options.title,
@@ -72,8 +75,11 @@ export function openRuntime<View>(
     const events = native.events();
     try {
       if (events) {
-        if (inspector) inspector.dispatch(events);
-        else root.dispatch(events);
+        const input = events.some(e => e.event === EventID.serviceReply)
+          ? events.filter(e => !services.receive(e)) : events;
+        if (!input.length) return;
+        if (inspector) inspector.dispatch(input);
+        else root.dispatch(input);
       }
     } finally {
       if (inspector) {
@@ -87,6 +93,7 @@ export function openRuntime<View>(
     if (stopped) return;
     stopped = true;
     stop();
+    services.close();
     inspector?.close();
     try { root.unmount(); }
     finally { native.close(); }
