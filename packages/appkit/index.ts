@@ -1,6 +1,7 @@
 import { createViewRoot, launch, openRuntime, type View, type WindowOptions } from "@foreign-views/core";
 
 export { View, ModuleView, batch, launch, bridgeStats, defineNativeView } from "@foreign-views/core";
+export { nativeCapabilities, supportsNativeView, type NativeCapability } from "@foreign-views/core";
 export type { NativeProps, NativeLayout, NativeDefinition, WindowOptions } from "@foreign-views/core";
 export * from "./controls";
 export * from "./table";

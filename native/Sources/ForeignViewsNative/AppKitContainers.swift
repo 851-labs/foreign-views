@@ -1,3 +1,4 @@
+import ForeignViewsModules
 import AppKit
 
 extension NSColor {

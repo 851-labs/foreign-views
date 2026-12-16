@@ -1,3 +1,4 @@
+import ForeignViewsModules
 import AppKit
 
 struct TableColumn: Decodable, Equatable {

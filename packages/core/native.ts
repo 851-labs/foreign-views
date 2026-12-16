@@ -3,15 +3,18 @@ import { resolve } from "node:path";
 import type { WindowOptions } from "./components";
 import type { Input } from "./tree";
 import { version } from "./schema";
+import { requireNativeViews, type NativeCapability } from "./modules";
 
 // Keep the FFI module out of the headless renderer and the Fast Refresh bundle.
 // A development process creates exactly one native window and one callback.
 export function openLibrary() {
   const path = import.meta.dir.startsWith("/$bunfs/")
     ? resolve(process.execPath, "../../Frameworks/libForeignViewsNative.dylib")
-    : resolve(import.meta.dir, "../../native/.build/debug/libForeignViewsNative.dylib");
+    : process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY ??
+      resolve(import.meta.dir, "../../native/.build/debug/libForeignViewsNative.dylib");
   const lib = dlopen(path, {
     ui_version: { args: [], returns: "u32" },
+    ui_modules: { args: ["ptr", "u32"], returns: "i32" },
     ui_open: { args: ["ptr", "function"], returns: "i32" },
     ui_apply: { args: ["ptr", "u32"], returns: "i32" },
     ui_wait: { args: ["u32"], returns: "i32" },
@@ -26,8 +29,17 @@ export function openLibrary() {
   return lib;
 }
 
-export function openNative(options: WindowOptions) {
+export function capabilities(ui = openLibrary().symbols): NativeCapability[] {
+  const count = ui.ui_modules(null, 0);
+  if (count <= 0 || count > 4 * 1024 * 1024) throw Error("Could not read the linked native modules");
+  const bytes = Buffer.alloc(count);
+  if (ui.ui_modules(bytes, count) !== count) throw Error("Invalid native component manifest");
+  return JSON.parse(bytes.toString("utf8"));
+}
+
+export function openNative({ requires, ...options }: WindowOptions) {
   const ui = openLibrary().symbols;
+  if (requires?.length) requireNativeViews(requires, capabilities(ui));
   const queue: Input[] = [];
   const utf8 = new TextDecoder();
   // Do not reenter Swift while it's applying a binding. Copy the borrowed

@@ -1,80 +1,82 @@
 import AppKit
 import SwiftUI
+import ForeignViewsModules
 
-/// Native modules emit small typed events through the window's existing queue.
-/// The context is not a pointer to Bun and never keeps a removed element alive.
-@MainActor public final class NativeContext {
-    private weak var element: Element?
-    init(_ element: Element) { self.element = element }
-    public var isMounted: Bool { element?.live == true }
-
-    private struct Event<T: Encodable>: Encodable {
-        let name: String
-        let value: T
-    }
-
-    public func emit(_ name: String) { emit(name, Optional<Int>.none) }
-    public func emit<T: Encodable>(_ name: String, _ value: T, revision: Int = 0) {
-        guard let element, element.live, let data = try? JSONEncoder().encode(Event(name: name, value: value)) else { return }
-        element.emit(.native, 0, Double(revision), text: String(decoding: data, as: UTF8.self))
-    }
-}
-
-@MainActor public protocol NativeObject: AnyObject {
-    var view: NSView { get }
-    func setChildren(_ children: [NSView])
-    func dismantle()
-}
-
-public extension NativeObject {
-    func setChildren(_ children: [NSView]) {}
-    func dismantle() {}
-}
-
-/// prepare is a pure function. An entire commit may still be rejected after it
-/// runs. Only init, update and setChildren are allowed to touch the view.
-@MainActor public protocol NativeComponent: NativeObject {
-    associatedtype Options: Decodable
-    associatedtype State = Options
-    static var acceptsChildren: Bool { get }
-    static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State
-    init(context: NativeContext)
-    func update(_ state: State)
-}
-
-public extension NativeComponent {
-    static var acceptsChildren: Bool { false }
-}
-public extension NativeComponent where State == Options {
-    static func prepare(_ options: Options, data: Data?, previous: State?) throws -> State {
-        guard data == nil else { throw WireError.invalid("unexpected binary payload") }
-        return options
+extension NativeContext {
+    convenience init(_ element: Element) {
+        self.init(mounted: { [weak element] in element?.live == true }) { [weak element] text, revision in
+            element?.emit(.native, 0, Double(revision), text: text)
+        }
     }
 }
 
 // The type is erased only here. Both closures come from the same registration.
 // The packet reader forbids replacing the factory of an existing handle.
 @MainActor struct NativeRecipe {
+    enum Implementation {
+        case appKit(create: (NativeContext) -> any NativeObject, update: (any NativeObject) -> Void)
+        case swiftUI((NativeContext, NativeChildren) -> AnyView)
+    }
     let state: Any
-    let create: (NativeContext) -> any NativeObject
-    let update: (any NativeObject) -> Void
+    let implementation: Implementation
     let acceptsChildren: Bool
 }
 
-@MainActor public final class NativeRegistry {
-    public init() {}
+struct NativeCapability: Encodable {
+    let name: String
+    let kind: String
+    let children: Bool
+    let contract: String?
+}
+
+@MainActor final class NativeRegistry: NativeRegistrar {
     private typealias Prepare = (Data, Data?, Any?) throws -> NativeRecipe
     private var factories: [String: Prepare] = [:]
+    private var metadata: [String: NativeCapability] = [:]
+    var capabilities: [NativeCapability] { metadata.values.sorted { $0.name < $1.name } }
 
-    public func register<C: NativeComponent>(_ name: String, _ type: C.Type) throws {
+    static func installed() throws -> NativeRegistry {
+        let registry = NativeRegistry()
+        try BuiltinModules.install(in: registry)
+        try LinkedModules.install(in: registry)
+        return registry
+    }
+
+    private func add(_ name: String, _ kind: String, _ children: Bool, _ contract: String?, make: @escaping Prepare) throws {
         guard name.wholeMatch(of: /[a-zA-Z][A-Za-z0-9_.-]{0,119}@[1-9][0-9]{0,5}/) != nil,
               factories[name] == nil else { throw WireError.invalid("invalid or duplicate native type " + name) }
-        factories[name] = { config, data, previous in
+        metadata[name] = NativeCapability(name: name, kind: kind, children: children, contract: contract)
+        factories[name] = make
+    }
+
+    func register<C: NativeComponent>(_ name: String, _ type: C.Type, contract: String? = nil,
+                                      acceptsChildren: Bool? = nil) throws {
+        if let acceptsChildren, acceptsChildren != C.acceptsChildren {
+            throw WireError.invalid("child support differs for " + name)
+        }
+        try add(name, "appkit", C.acceptsChildren, contract) { config, data, previous in
             let options = try JSONDecoder().decode(C.Options.self, from: config)
             let state = try C.prepare(options, data: data, previous: previous as? C.State)
-            return NativeRecipe(state: state, create: { C(context: $0) },
-                                update: { ($0 as! C).update(state) }, acceptsChildren: C.acceptsChildren)
+            let implementation = NativeRecipe.Implementation.appKit(
+                create: { C(context: $0) }, update: { ($0 as! C).update(state) })
+            return NativeRecipe(state: state, implementation: implementation, acceptsChildren: C.acceptsChildren)
         }
+    }
+
+    func registerSwiftUI<C: NativeSwiftComponent>(_ name: String, _ type: C.Type, contract: String? = nil) throws {
+        try add(name, "swiftui", C.acceptsChildren, contract) { config, data, _ in
+            guard data == nil else { throw NativeModuleError.unexpectedData }
+            let options = try JSONDecoder().decode(C.Options.self, from: config)
+            let implementation = NativeRecipe.Implementation.swiftUI { context, children in
+                AnyView(C.body(options, context: context, children: children))
+            }
+            return NativeRecipe(state: options, implementation: implementation, acceptsChildren: C.acceptsChildren)
+        }
+    }
+
+    private struct Stamp: Decodable {
+        let contract: String?
+        enum CodingKeys: String, CodingKey { case contract = "$contract" }
     }
 
     func prepare(_ p: Props, previous: NativeRecipe?) throws -> NativeRecipe {
@@ -84,6 +86,10 @@ public extension NativeComponent where State == Options {
         guard let config = p.nativeConfig, config.utf8.count <= 4 * 1024 * 1024 else {
             throw WireError.invalid("missing or oversized native configuration")
         }
-        return try make(Data(config.utf8), p.nativeData, previous?.state)
+        let bytes = Data(config.utf8)
+        if let stamp = metadata[name]?.contract, try JSONDecoder().decode(Stamp.self, from: bytes).contract != stamp {
+            throw WireError.invalid("incompatible component interface " + name)
+        }
+        return try make(bytes, p.nativeData, previous?.state)
     }
 }

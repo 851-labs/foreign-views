@@ -13,6 +13,12 @@ export interface RendererRoot<View> {
 const metrics = { commits: 0, bytes: 0, commands: 0, nodes: 0, encodeMs: 0, nativeMs: 0 };
 export function bridgeStats() { return { ...metrics }; }
 
+/** Call inside launch() to choose an optional component before building a view. */
+export function nativeCapabilities() {
+  const { capabilities } = require("./native") as typeof import("./native");
+  return capabilities();
+}
+
 /**
  * Call once at the entry point. AppKit owns the main thread, and a Bun
  * worker runs this entry again and invokes main. Keep side effects inside it.

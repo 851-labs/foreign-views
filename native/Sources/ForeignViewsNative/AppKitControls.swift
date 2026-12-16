@@ -1,3 +1,4 @@
+import ForeignViewsModules
 import AppKit
 
 private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {

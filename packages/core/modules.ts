@@ -11,6 +11,27 @@ export interface NativeDefinition {
   events: Readonly<Record<string, EventType>>;
   children?: boolean;
   binary?: boolean;
+  /** A generated interface fingerprint for explicitly linked extensions. */
+  contract?: string;
+}
+
+export interface NativeCapability {
+  name: string;
+  kind: "appkit" | "swiftui";
+  children: boolean;
+  contract?: string;
+}
+
+export function supportsNativeView(definition: NativeDefinition, available: readonly NativeCapability[]) {
+  return available.some(item => item.name === definition.name && item.children === !!definition.children &&
+    item.contract === definition.contract);
+}
+
+export function requireNativeViews(required: readonly NativeDefinition[], available: readonly NativeCapability[]) {
+  for (const view of required) {
+    if (!supportsNativeView(view, available))
+      throw Error("Missing or incompatible native component " + view.name + ". Regenerate bindings and rebuild the native host.");
+  }
 }
 
 type Value<T> = T extends `${infer K}?` ? Value<K> :
@@ -31,6 +52,8 @@ const sizes = new Set(["width","height","minWidth","minHeight","maxWidth","maxHe
 
 /** Describe compiled functionality. Definitions have no process-global side effects. */
 export function defineNativeView<const D extends NativeDefinition>(spec: D): D {
+  if (typeof spec.name !== "string" || (spec.contract != null && !/^[a-f0-9]{32}$/.test(spec.contract)))
+    throw TypeError("Invalid native component declaration");
   if (!/^[a-zA-Z][\w.-]{0,119}@[1-9][0-9]{0,5}$/.test(spec.name)) {
     throw TypeError("Use a versioned native component ID, for example app.table@1");
   }
@@ -72,6 +95,7 @@ export function encodeModule(input: Props): Props {
   const spec = input.definition as NativeDefinition;
   if (!spec?.name) throw TypeError("Missing native component definition");
   const config: Props = Object.create(null);
+  if (spec.contract) config.$contract = spec.contract;
   for (const [key, type] of Object.entries(spec.props)) {
     const value = input[key], optional = type.endsWith("?");
     if (optional && value === undefined) continue;

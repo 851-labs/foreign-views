@@ -1,3 +1,4 @@
+import ForeignViewsModules
 import SwiftUI
 
 extension Color {
@@ -101,7 +102,13 @@ struct NativeView: View {
         case .mesh:
             AnimatedMesh(props: p).onTapGesture { NSApp.keyWindow?.makeFirstResponder(nil) }
         case .native:
-            NativeIsland(element: element).id(element.id)
+            if case let .swiftUI(render) = element.recipe?.implementation {
+                render(NativeContext(element), NativeChildren(items: element.children.map { child in
+                    .init(id: child.id, content: AnyView(NativeView(element: child)))
+                }))
+            } else {
+                NativeIsland(element: element).id(element.id)
+            }
         case .web:
             LocalWebView(element: element, props: p)
         case .metal:

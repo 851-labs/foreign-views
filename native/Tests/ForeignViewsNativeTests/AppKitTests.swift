@@ -1,3 +1,4 @@
+import ForeignViewsModules
 import AppKit
 import Testing
 @testable import ForeignViewsNative

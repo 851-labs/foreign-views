@@ -1,3 +1,4 @@
+import ForeignViewsModules
 import AppKit
 import MetalKit
 import SwiftUI
@@ -36,8 +37,8 @@ import SwiftUI
 
     init(_ element: Element, appKitParent: Bool) {
         self.appKitParent = appKitParent
-        if let recipe = element.recipe {
-            let object = recipe.create(NativeContext(element))
+        if case let .appKit(create, _) = element.recipe?.implementation {
+            let object = create(NativeContext(element))
             control = object
             view = object.view
         } else if element.kind == .metal {
@@ -60,7 +61,7 @@ import SwiftUI
     }
 
     func update(_ element: Element) {
-        if let control { element.recipe?.update(control) }
+        if let control, case let .appKit(_, apply) = element.recipe?.implementation { apply(control) }
         let p = element.props
         if let surface = view as? Canvas { metal?.update(surface, p, element) }
         // An NSViewRepresentable's outer frame is controlled by SwiftUI.

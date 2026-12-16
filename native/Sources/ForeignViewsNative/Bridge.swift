@@ -8,6 +8,7 @@ private final class Host: NSObject, NSWindowDelegate {
     var tree: Tree?
     var running = false
     let notice = Notice()
+    lazy var registry = Result { try NativeRegistry.installed() }
     #if DEBUG
     var firstFrame = true
     #endif
@@ -85,6 +86,18 @@ private final class Host: NSObject, NSWindowDelegate {
 @_cdecl("ui_version")
 public func uiVersion() -> UInt32 { schemaVersion }
 
+@_cdecl("ui_modules")
+public func uiModules(_ destination: sending UnsafeMutableRawPointer?, _ capacity: UInt32) -> Int32 {
+    onMain {
+        guard let registry = try? Host.shared.registry.get(),
+              let json = try? JSONEncoder().encode(registry.capabilities), json.count <= 4 * 1024 * 1024 else { return -1 }
+        if let destination, capacity >= json.count {
+            json.copyBytes(to: destination.assumingMemoryBound(to: UInt8.self), count: json.count)
+        }
+        return Int32(json.count)
+    }
+}
+
 @_cdecl("ui_open")
 public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping EventSink) -> Int32 {
     do {
@@ -93,11 +106,8 @@ public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping Event
         else { return 0 }
         return onMain {
             guard Host.shared.window == nil else { return 0 }
-            let registry = NativeRegistry()
-            do {
-                try BuiltinModules.install(in: registry)
-                try LinkedModules.install(in: registry)
-            }
+            let registry: NativeRegistry
+            do { registry = try Host.shared.registry.get() }
             catch { print("Failed to register native modules", error); return 0 }
             Host.shared.open(spec, registry: registry, sink: sink)
             return 1
