@@ -58,7 +58,6 @@ a { color: inherit; text-decoration: none; }
 button, input { color: inherit; font: inherit; border: none; background: none; margin: 0; padding: 0; }
 button { cursor: pointer; }
 svg { width: 18px; height: 18px; fill: none; stroke: currentColor; stroke-width: 1.75; stroke-linecap: round; stroke-linejoin: round; flex-shrink: 0; }
-.symbols { display: none; }
 button, a { touch-action: manipulation; }
 :focus-visible { outline: 2px solid var(--accent); outline-offset: 3px; }
 ::selection { background: #8161cd; color: white; }
@@ -75,7 +74,7 @@ header {
 .toolbar { height: var(--height); align-items: center; }
 .brand, .search-open, .utilities, .github, .icon-button { display: flex; align-items: center; }
 .brand { white-space: nowrap; font-size: 20px; font-weight: 660; letter-spacing: -.045em; color: var(--text); justify-self: start; }
-.brand img { margin: 0 7px 0 -4px; }
+.brand img { margin-right: 10px; }
 .brand span { margin-left: 12px; border-left: 1px solid var(--line); padding-left: 12px; color: var(--muted); font-size: 15px; line-height: 1.25; font-weight: 500; letter-spacing: -.015em; }
 .menu { display: none; }
 .search-open {
@@ -117,8 +116,6 @@ kbd { border: 1px solid var(--line); border-radius: 5px; padding: 2px 6px; font:
 
 main { min-width: 0; padding: 40px 0 84px; overflow-wrap: anywhere; }
 main:focus, article:focus, article h2:focus { outline: 0; }
-article + article:not([hidden]) { margin-top: 80px; }
-.enhanced article + article:not([hidden]) { margin-top: 0; }
 h1, h2 { color: var(--text); line-height: 1.2; font-weight: 650; text-wrap: balance; }
 h1 { font-size: clamp(34px, 3vw, 42px); margin: 0 0 16px; letter-spacing: -.042em; }
 h1 + p { font-size: 18px; line-height: 1.55; letter-spacing: -.012em; }
@@ -189,7 +186,7 @@ figure[data-app=Pulse] :is(button, img) { border-radius: 2% / 3.7%; }
 .choice button:hover { color: var(--text); }
 .choice button[aria-pressed=true] { color: var(--accent); background: var(--active); }
 .choice button:focus-visible { outline-offset: 0; }
-.variants .snippet:first-child { margin-top: 14px; }
+.variants > div[id] > :first-child { margin-top: 14px; }
 
 code, pre { font-family: var(--mono); }
 :not(pre) > code {
@@ -260,16 +257,16 @@ dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
     width: min(84vw, 310px); background: var(--bg); border-right: 1px solid var(--line); margin: 0;
     padding: 25px 20px; overscroll-behavior: contain;
   }
-  .nav-open #topics { display: block; }
+  .enhanced.nav-open #topics { display: block; }
   #topics a { min-height: 42px; font-size: 16px; }
   .nav-open .scrim { display: block; position: fixed; z-index: 3; inset: var(--height) 0 0; width: 100%; background: rgb(0 0 0 / 50%); }
-  body.nav-open { overflow: hidden; }
+  body:has(.nav-open) { overflow: hidden; }
 }
 @media (max-width: 660px) {
   :root { --gutter: 18px; }
   .toolbar, .utilities { gap: 4px; }
   .brand { font-size: 18px; }
-  .brand img { width: 35px; height: 35px; margin-right: 4px; }
+  .brand img { width: 28px; height: 28px; margin-right: 8px; }
   .brand span { margin-left: 8px; padding-left: 8px; font-size: 14px; }
   .github span, .search-open span, .search-open kbd { display: none; }
   .github, .search-open { width: 36px; height: 36px; justify-content: center; padding: 0; border: 0; background: transparent; color: var(--body); }
@@ -303,4 +300,15 @@ dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
   .hero { padding: 24px 17px; }
   .actions a { padding-inline: 10px; }
   .choice button { min-width: 0; padding-inline: 12px; }
+}
+
+/* The prerendered pages remain navigable if scripting is disabled. */
+@media (scripting: none) {
+  .menu, .search-open, .theme, .choice, .copy { display: none; }
+  .utilities { margin-left: auto; }
+  .variants > div[hidden] { display: block !important; }
+  .shell pre { padding-right: 15px; }
+  @media (max-width: 900px) {
+    .enhanced #topics { display: block; position: static; width: auto; border: 0; padding-inline: 0; }
+  }
 }

@@ -61,7 +61,10 @@
     "check:controls": "swift build --package-path native && bun tools/verify-controls.ts",
     "check:initializers": "swift build --package-path native && bun tools/verify-initializers.ts",
     "check:modules": "swift build --package-path native && bun tools/verify-modules.ts",
-    "docs:export": "bun tools/export-docs.ts",
+    "docs:dev": "bun run --cwd docs dev",
+    "docs:build": "bun run --cwd docs build",
+    "docs:export": "bun run --cwd docs export",
+    "docs:deploy": "bun run --cwd docs deploy",
     "check:docs": "swift build --package-path native && bun tools/verify-docs.ts --windows",
     "check:loop": "swift build --package-path native && bun tools/verify-loop.ts",
     "check:native": "swift build --package-path native && bun tools/verify-native.ts",
@@ -92,6 +95,7 @@
     "typescript": "6.0.2"
   },
   "workspaces": [
-    "packages/*"
+    "packages/*",
+    "docs"
   ]
 }

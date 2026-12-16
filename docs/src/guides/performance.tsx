@@ -1,0 +1,71 @@
+import { GuideLink } from "../components/GuideLink";
+import { Snippet } from "../components/Snippet";
+
+export default function Performance() {
+  return (
+    <article id="performance">
+      <h1>Performance</h1>
+      <p>Measure view updates, the cost of sending them to Swift, and the work of drawing the result separately.</p>
+      <h2 id="metrics">Inspect commits</h2>
+      <Snippet>{`FOREIGN_VIEWS_TRACE=1 bun run dev relay`}</Snippet>
+      <p>Each commit that sends a packet logs command, property, byte, and node counts plus encoding and native call times. Import <code>bridgeStats</code> from <code>@foreign-views/core</code> to get cumulative <code>commits</code>, <code>bytes</code>, <code>commands</code>, <code>encodeMs</code>, and <code>nativeMs</code>, along with the current <code>nodes</code> count. For a live view, connect the <GuideLink id="inspector">Inspector</GuideLink>.</p>
+      <h2 id="renderer-cost">Compare React and Solid</h2>
+      <Snippet>{`bun run bench:compare`}</Snippet>
+      <p>Replay the same <GuideLink id="pulse">Pulse</GuideLink> edits against both production renderers. The benchmark checks that both produce the same native tree. It records JavaScript work through packet encoding in <code>.build/bench/comparison.json</code>. It excludes FFI, SwiftUI, and display work.</p>
+      <p>Each timing is the median of five runs on an Apple M4 Max with Bun 1.4.5. Each run used 64 warmups and 256 samples per renderer and action. The byte counts are means per action. Both versions sent the same amount of data.</p>
+      <div className="table-scroll">
+        <table>
+          <thead><tr><th>Action</th><th>React</th><th>Solid</th><th>Mean bytes</th></tr></thead>
+          <tbody>
+            <tr><td>Mount</td><td>0.1087 ms</td><td>0.3102 ms</td><td>14,001</td></tr>
+            <tr><td>Toggle pad</td><td>0.0440 ms</td><td>0.0213 ms</td><td>76</td></tr>
+            <tr><td>Mute / unmute</td><td>0.0381 ms</td><td>0.0212 ms</td><td>162</td></tr>
+            <tr><td>Tempo</td><td>0.0314 ms</td><td>0.0022 ms</td><td>22</td></tr>
+            <tr><td>Move cursor</td><td>0.0390 ms</td><td>0.0212 ms</td><td>143</td></tr>
+            <tr><td>Shift pattern</td><td>0.0547 ms</td><td>0.1676 ms</td><td>1,223.375</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>In this run, Solid checked 4 host nodes on a pad toggle and React checked 108. React spent less time on a full-pattern shift. Both versions mounted 234 nodes. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/comparison.md">how the two implementations differ</a>.</p>
+      <h2 id="relay-load">Try Burst mode</h2>
+      <Snippet>{`bun run relay`}</Snippet>
+      <p>Set the fleet to <strong>10K</strong> with the search cleared and playback running. Sort the catalog by altitude. Turn on <strong>Burst</strong> and sort again. Watch the node count in the header.</p>
+      <p>In the default windowed list, only a slice of the rows mounts. A <GuideLink id="text-bindings">text binding</GuideLink> connects each mounted radio reading to its data source. Windowed mode samples these rows every 500 ms during playback. Burst mounts the full catalog and samples up to 512 rows every 125 ms. The initial mount and a full sort can briefly delay input. Both modes send all 10,000 points to Metal.</p>
+      <h2 id="benchmark">Run the benchmark</h2>
+      <Snippet>{`bun run bench`}</Snippet>
+      <p>The headless benchmark writes <code>.build/bench/results.json</code>. One local run on an Apple M4 Max with macOS 27.2.1 and Bun 1.4.5 measured these costs for sorting 10,000 rows in Relay.</p>
+      <div className="table-scroll">
+        <table>
+          <thead><tr><th>Mode</th><th>Nodes</th><th>Sent bytes</th><th>React + encode</th></tr></thead>
+          <tbody>
+            <tr><td>Windowed</td><td>509</td><td>18,626</td><td>2.2 ms</td></tr>
+            <tr><td>Burst</td><td>60,125</td><td>40,044</td><td>198.9 ms</td></tr>
+          </tbody>
+        </table>
+      </div>
+      <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
+      <h2 id="live-metrics">Measure a live Mac window</h2>
+      <Snippet>{`bun run bench:launch --jsc --smoke
+bun run bench:pulse --jsc --smoke
+bun run bench:pulse:frames --jsc --smoke`}</Snippet>
+      <p>The first command builds ten variants of the same label. Compare plain AppKit and SwiftUI with the equivalent TypeScript views, then switch between Bun and JavaScriptCore. The runner measures app launch, the first plausible text, a stable glyph match and memory usage. Capture setup is included in the pixel timings.</p>
+      <p>Pulse compares a handwritten SwiftUI screen with React and Solid on both runtimes. One pass measures main-thread CPU during pad edits. The other samples just the benchmark window to check when a changed pad or cursor first appears. A model write and a visible change are separate events.</p>
+      <p>On an Apple M4 Max, the JavaScriptCore label apps took 3.81–3.94 MiB each. Their Bun counterparts took 88.14–88.26 MiB. Both sizes include the measurement library. We also drove 5,050 Pulse edits per pass. Later pad edits typically showed motion after 33–34 ms in TypeScript and 16 ms in handwritten SwiftUI. The capture pass showed all 1,200 playback steps. Differences in median motion between the two TypeScript runtimes were smaller than one 120 Hz sample interval.</p>
+      <p>Use an active display and leave the machine free of other builds. The short runs check behavior. Omit <code>--smoke</code> for repeated trials and distributions under <code>.build/bench/</code>. These tests bring many windows to the front.</p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/window-benchmarks.md">Window results and timing boundaries</a></p>
+      <h2 id="native-metrics">Native table measurements</h2>
+      <Snippet>{`bun run bench:edits
+bun run bench:recycling`}</Snippet>
+      <p>Measure a one-row change in a table of up to 100,000 records. In the recorded run the largest edit was 291 bytes, compared with about 7 MB for the full dataset. The second benchmark replays the same Mail inbox with and without AppKit cell reuse. It checks visible rows, selection, keyboard input and accessible labels. Display submission time is separate from physical screen presentation.</p>
+      <p>See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/recycling.md">recycling experiment</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/static-jsx.md">static JSX experiment</a> for the adoption decisions.</p>
+      <h2 id="mail-metrics">When does a selection appear?</h2>
+      <Snippet>{`bun run bench:mail
+bun run bench:mail:frames`}</Snippet>
+      <p>Both commands run Mail’s AppKit table with two different parents. The first measures submission and checks already mounted cells. The second samples only the fixture window to identify the frame containing the requested highlight. It does not save a recording.</p>
+      <p>In six pairs on a 120 Hz display, the AppKit and SwiftUI parents reached the expected highlight in 7.59 ms and 7.46 ms at the median after the first key. The difference is smaller than a refresh interval. All 720 selections appeared. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-performance.md">the measurements and limits</a>.</p>
+      <h2 id="patch-size">What travels across FFI</h2>
+      <p>In a separate benchmark, changing one four-byte label in a 10,000-row tree sent 23 bytes. The former whole-tree JSON path sent 3,269,512 bytes. Both incremental delivery and binary encoding contributed to the difference. The first mount still sends the entire tree.</p>
+      <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/performance.md">full measurements and methodology</a> or the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/benchmark-plan.md">plan for comparing Foreign Views with handwritten SwiftUI</a>.</p>
+    </article>
+  );
+}

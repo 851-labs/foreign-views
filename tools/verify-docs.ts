@@ -1,4 +1,4 @@
-// Exercise the exact source offered by the offline guide's copy buttons.
+// Exercise the exact snippets rendered by the website and the offline guide.
 // No browser or network access is needed. --windows also checks the live apps.
 import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
@@ -11,7 +11,9 @@ import { checkWindow } from "./window-check";
 import reading from "./reading-module.json";
 
 const root = resolve(import.meta.dir, "..");
-const html = await readFile(join(root, "docs/index.html"), "utf8");
+const index = join(root, "docs");
+const { html, snippets: blocks }: { html: string; snippets: { file?: string; text: string }[] } =
+  await $`${process.execPath} ${join(index, "scripts/prepare.ts")} --inspect`.json();
 const ids = new Set<string>();
 const links: string[] = [];
 const snippets = new Map<string, string>();
@@ -32,10 +34,9 @@ const rewriter = new HTMLRewriter()
   } });
 await rewriter.transform(new Response(html)).text();
 assert.deepEqual(topics, articles, "Sidebar and article order must match");
-for (const [,name,source] of html.matchAll(/<pre data-file="([^"]+)"><code>([\s\S]+?)<\/code><\/pre>/g)) {
-  if (!/\.(tsx?|swift|json)$/.test(name)) continue;
+for (const { file: name, text: code } of blocks) {
+  if (!name || !/\.(tsx?|swift|json)$/.test(name)) continue;
   assert(/^(Preferences\/)?(native\/)?[\w.-]+$/.test(name) && !snippets.has(name), "Invalid or duplicate snippet " + name);
-  const code = source.replaceAll("&lt;", "<").replaceAll("&gt;", ">").replaceAll("&#96;", "`").replaceAll("&amp;", "&");
   assert(!/&(?:[a-z]+|#\d+);/.test(code), "Unrecognized escape in " + name);
   snippets.set(name, code + "\n");
 }
@@ -53,9 +54,9 @@ async function link(from: string, url: string) {
   const remote = /^https:\/\/github\.com\/851-labs\/foreign-views\/(?:blob|tree)\/main\/(.+)$/.exec(url);
   if (!remote && /^(https?:|mailto:)/.test(url)) return;
   const [path, fragment] = decodeURIComponent(remote?.[1] ?? url).split("#");
-  const target = path ? resolve(remote ? root : dirname(from), path) : from;
+  const target = path ? resolve(remote ? root : from === index ? index : dirname(from), path) : from;
   assert(await stat(target).catch(() => false), "Broken link in " + relative(root,from) + " to " + url);
-  if (fragment && target.endsWith(".html")) assert(ids.has(fragment), "Missing #" + fragment);
+  if (fragment && target === index) assert(ids.has(fragment), "Missing #" + fragment);
   if (fragment && guides.has(target)) {
     const guide = guides.get(target)!;
     const headings = [...guide.matchAll(/^#{1,6} +(.+)$/gm)].map(m =>
@@ -64,7 +65,6 @@ async function link(from: string, url: string) {
   }
   checked++;
 }
-const index = resolve(root,"docs/index.html");
 for (const url of links) await link(index, url);
 for (const [file, source] of guides) {
   for (const [,url] of source.replace(/```[\s\S]*?```/g,"").matchAll(/\]\(([^)\s]+)\)/g)) await link(file,url);

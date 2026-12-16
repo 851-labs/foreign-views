@@ -1,0 +1,33 @@
+import { HeadContent, Scripts, createRootRoute } from "@tanstack/react-router";
+import type { ReactNode } from "react";
+import { media } from "../generated/assets";
+import sheet from "../../styles.css?url";
+
+export const Route = createRootRoute({
+  head: () => ({
+    meta: [
+      { charSet: "utf-8" },
+      { name: "viewport", content: "width=device-width, initial-scale=1" },
+      { name: "color-scheme", content: "dark light" },
+    ],
+    links: [
+      { rel: "icon", type: "image/png", sizes: "16x16", href: media("fold-rounded-16.png") },
+      { rel: "icon", type: "image/png", sizes: "32x32", href: media("fold-rounded-32.png") },
+      { rel: "stylesheet", href: sheet },
+    ],
+  }),
+  shellComponent: Document,
+  notFoundComponent: () => <main className="missing"><h1>Guide not found</h1><a href="/">Back to Foreign Views</a></main>,
+});
+
+function Document({ children }: { children: ReactNode }) {
+  return (
+    <html lang="en">
+      <head><HeadContent /></head>
+      <body>
+        {children}
+        <Scripts />
+      </body>
+    </html>
+  );
+}

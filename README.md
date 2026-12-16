@@ -1,8 +1,10 @@
+<img src="docs/media/fold-rounded-256.png" width="96" height="96" alt="Foreign Views" />
+
 # Foreign Views
 
 Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Develop with Bun and ship with Bun or [system JavaScriptCore](docs/standalone.md). Both runtimes send binary updates to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
-[SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Swift services](docs/modules.md#call-a-swift-service) · [Embed in SwiftUI](docs/embedded.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Native implementation plan](docs/native-plan.md) · [Roadmap](ROADMAP.md)
+[Documentation](https://foreign-views-docs.851.workers.dev/) · [SDK reference](docs/sdk.md) · [AppKit](docs/appkit.md) · [Native modules](docs/modules.md) · [Swift services](docs/modules.md#call-a-swift-service) · [Embed in SwiftUI](docs/embedded.md) · [Architecture](docs/architecture.md) · [React and Solid comparison](docs/comparison.md) · [Inspect a running app](docs/inspector.md) · [Native implementation plan](docs/native-plan.md) · [Roadmap](ROADMAP.md)
 
 ## Open a native window
 
@@ -115,7 +117,7 @@ Inspection is local, opt-in and read-only by default. Use `--inspect` to omit so
 
 Plain TypeScript edits replace the contents of the same AppKit window. Compatible React and Solid edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
 
-Run `bun run describe Button` for accepted props, callbacks and a JSX example. Add `--json` for the [machine-readable reference](docs/sdk.md#look-up-a-component). Open `docs/index.html` for searchable offline documentation or use `bun run docs:export` to generate one self-contained HTML file under `.build/`. See the [performance guide](docs/performance.md) for measurement scope and workload details.
+Run `bun run describe Button` for accepted props, callbacks and a JSX example. Add `--json` for the [machine-readable reference](docs/sdk.md#look-up-a-component). Use `bun run docs:dev` for the [docs site](docs/README.md) or `bun run docs:export` for a searchable, self-contained `.build/Foreign-Views-Docs.html`. See the [performance guide](docs/performance.md) for measurement scope and workload details.
 
 ## Verify and package
 

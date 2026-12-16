@@ -8,6 +8,8 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 ## In progress
 
+- [ ] **FV-68 · Adopt the Fold project icon**. Verify the README, header and favicon at their displayed sizes, keeping demo branding intact.
+
 - [ ] **FV-66 · Move the documentation to TanStack Start and Cloudflare**. Verify all article URLs and old hash links, search, code examples, the offline export and the deployed site.
 
 ## Shipped
@@ -58,7 +60,7 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 - [x] <a name="fv-26"></a>**FV-26 · Make an external AppKit list work inside Mail**. The [Mail module](docs/mail-table.md) swaps an AppKit data source into the existing reader. [Four real windows](tools/verify-mail.ts) exercise the menu switch, commands and all three adapters. [Tests](apps/mail/tests/table.test.tsx) check unchanged searches, data reuse, stale actions and drafts.
 - [x] <a name="fv-28"></a>**FV-28 · Keep SwiftUI layout stable under inspection**. The Inspector measures the background of a spacer to avoid changing its size. [SwiftUI pixel checks](native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare horizontal and vertical layouts with inspection on and off.
 - [x] <a name="fv-25"></a>**FV-25 · Send typed commands to a mounted native view**. [Typed commands](docs/modules.md#native-commands) reach a retained AppKit object. [Tests](packages/core/tests/commands.test.tsx) cover stale refs and failed batches. [Real windows](tools/verify-modules.ts) return all four level changes from plain TypeScript, React and Solid.
-- [x] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery**. [Searchable offline guide](docs/index.html), [exporter](tools/export-docs.ts) and [example checks](tools/verify-docs.ts) cover all three entry points. [Ten standalone apps](tools/verify-bundles.ts) passed strict signing, license, launch, inspection and shutdown checks outside the checkout.
+- [x] <a name="fv-24"></a>**FV-24 · Make the native APIs discoverable and verify standalone delivery**. [Searchable offline guide](docs/README.md), [exporter](docs/scripts/export.ts) and [example checks](tools/verify-docs.ts) cover all three entry points. [Ten standalone apps](tools/verify-bundles.ts) passed strict signing, license, launch, inspection and shutdown checks outside the checkout.
 - [x] <a name="fv-23"></a>**FV-23 · Give native modules named content slots**. [Named SwiftUI slots](docs/modules.md#named-swiftui-slots) power Scope’s popover. [All three adapters](tools/verify-modules.ts) update a single slot in 21 bytes. [Wire tests](native/Tests/ForeignViewsNativeTests/PacketTests.swift) reject missing, duplicate or reordered groups before changing any views.
 - [x] <a name="fv-22"></a>**FV-22 · Preserve native edits while the worker catches up**. [Native text edits](docs/appkit.md#native-text-edits) carry a revision through [all three adapters](packages/appkit/tests/text.test.tsx). [AppKit tests](native/Tests/ForeignViewsNativeTests/TextSessionTests.swift) simulate delayed writes, selection across emoji and Japanese marked text.
 - [x] <a name="fv-21"></a>**FV-21 · Reload plain TypeScript in the same AppKit window**. [AppKit hot reload](docs/session.md#plain-typescript-and-appkit) keeps the window alive. [Live tests](tools/verify-appkit-refresh.ts) cover code, assets, errors, cleanup and Scope’s Metal shader. [Logbook](apps/logbook/tests/App.test.ts) retains a mock log and discards late file reads.

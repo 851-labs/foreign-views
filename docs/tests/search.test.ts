@@ -1,0 +1,38 @@
+import { expect, test } from "bun:test";
+import { ranked, type Section } from "../src/search";
+
+function section(id: string, data: Partial<Section>): Section {
+  return { id, title: id, category: "Controls", content: "", terms: [], ...data };
+}
+
+const index = [
+  section("body", { content: "Lift the button and drag." }),
+  section("api", { terms: ["Button"] }),
+  section("prefix", { terms: ["buttonStyle"] }),
+  section("options", { terms: ["button", "Button"] }),
+  section("overview", { category: "" }),
+  section("heading", { title: "Button" }),
+  section("topic", { title: "Button", category: "" }),
+  section("details", { title: "Button styles" }),
+];
+
+test("an empty search lists top-level topics in reading order", () => {
+  expect(ranked(index, "  ").map(s => s.id)).toEqual(["overview", "topic"]);
+});
+
+test("rank titles, repeated API terms, prefixes and body matches", () => {
+  expect(ranked(index, " BuTton ").map(s => s.id)).toEqual([
+    "topic", "heading", "details", "options", "api", "prefix", "body",
+  ]);
+});
+
+test("prefer phrases, allow words across fields and keep ties in reading order", () => {
+  const sections = [
+    section("a", { title: "Button", content: "Other" }),
+    section("b", { title: "Buttons" }),
+    section("c", { content: "Native controls button" }),
+  ];
+  expect(ranked(sections, "controls button").map(s => s.id)).toEqual(["c", "a", "b"]);
+  expect(ranked(sections, "button  OTHER")).toEqual([sections[0]]);
+  expect(ranked(sections, "controls missing")).toEqual([]);
+});
