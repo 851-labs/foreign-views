@@ -64,14 +64,14 @@ export type NativeLayout = Pick<Style, "width" | "height" | "minWidth" | "minHei
 export type NativeSlots<D extends NativeDefinition, Child> =
   D extends { slots: readonly (infer S extends string)[] } ? { [K in S]: Child } : never;
 export type NativeProps<D extends NativeDefinition, Child = never> =
-  Options<D["props"]> & Handlers<D> & { layout?: NativeLayout } &
+  Options<D["props"]> & Handlers<D> & { layout?: NativeLayout; menuBar?: Style["menuBar"] } &
   (D extends { binary: true } ? { data?: Uint8Array } : {}) &
   (D extends { slots: readonly string[] }
     ? [Child] extends [never] ? {} : { slots: NativeSlots<D, Child>; children?: never }
     : D extends { children: true } ? { children?: Child } : {});
 
 const reserved = new Set(["children", "slots", "key", "ref", "definition", "data", "layout", "bind", "sourceLocation",
-  "prototype", "constructor", "__proto__", "editSequence"]);
+  "prototype", "constructor", "__proto__", "editSequence", "menuBar"]);
 const sizes = new Set(["width","height","minWidth","minHeight","maxWidth","maxHeight"]);
 
 /** Describe compiled functionality. Definitions have no process-global side effects. */
@@ -185,7 +185,7 @@ export function encodeModule(input: Props, editSequence = 0): Props {
     config[key] = value;
   }
   for (const key of Object.keys(input)) {
-    if (key === "definition" || key === "ref" || key === "layout" || key === "sourceLocation" ||
+    if (key === "definition" || key === "ref" || key === "layout" || key === "menuBar" || key === "sourceLocation" ||
         (key === "children" && (spec.children || input[key] == null)) ||
         (key === "data" && spec.binary) || Object.hasOwn(spec.props, key)) continue;
     if (Object.hasOwn(spec.events, key)) {

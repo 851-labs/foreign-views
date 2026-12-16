@@ -8,3 +8,4 @@ export * from "./bindings";
 export * from "./clock";
 export * from "./modules";
 export * from "./imperative";
+export type { AppCommand, AppMenu, MenuBar } from "./menu";

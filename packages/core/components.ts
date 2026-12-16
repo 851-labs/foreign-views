@@ -2,6 +2,8 @@ import type { Kind } from "./schema";
 import type { Binding, BoundText, ControlBindings, StyleBindings } from "./bindings";
 
 export interface Style {
+  /** Application commands on the single root view of a window. */
+  menuBar?: import("./menu").MenuBar;
   /** Direct bindings for disabled and opacity. Button and Action also accept selected. */
   bindProps?: StyleBindings;
   width?: number; height?: number; minWidth?: number; minHeight?: number;

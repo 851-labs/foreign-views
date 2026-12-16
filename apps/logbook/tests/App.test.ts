@@ -3,7 +3,7 @@ import { mkdtemp, writeFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { table, search, segments, editor } from "@foreign-views/appkit";
-import { createViewRoot, startHotSession, withHotReload } from "@foreign-views/core";
+import { EventID, createViewRoot, startHotSession, withHotReload } from "@foreign-views/core";
 import { stageOwner } from "../../../packages/appkit/session";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/inspect/changes";
@@ -120,4 +120,31 @@ test("reloading keeps the open snapshot and filters and invalidates an unfinishe
     const data = find(table.name).props.nativeData as Uint8Array;
     expect(new DataView(data.buffer).getUint32(0, true)).toBe(55);
   } finally { release?.(); app.unmount(); end(); }
+});
+
+test("native menu commands focus controls, select a level and open a file without moving the data again", () => {
+  const ui = mount(App(sample(20)));
+  const root = ui.tree.root.children[0];
+  const spec = () => JSON.parse(String(root.sent.menuBar));
+  const scope = () => spec().menus[1].items.at(-1).items;
+  const choose = (text: string, number = spec().generation) =>
+    ui.dispatch([{ id: root.id, event: EventID.menuCommand, number, text }]);
+  try {
+    expect(scope()[0].checked).toBe(true);
+    choose("level.Error");
+    expect(scope()[1].checked).toBe(true);
+    const data = (k: string) => JSON.parse(String(ui.nodes().find(n => n.props.nativeType === k)?.sent.nativeConfig));
+    expect(data(table.name).filterValue).toBe("Error");
+    expect(data(segments.name).selected).toBe(1);
+    choose("level.Info", 1);
+    expect(data(segments.name).selected).toBe(1);
+    choose("find");
+    expect(data(search.name).focusToken).toBe(1);
+    choose("list");
+    expect(data(table.name).focusToken).toBe(2);
+    choose("open");
+    expect(changes(ui.packets.at(-1)!)[0].op).toBe("invoke");
+    expect(ui.packets.slice(1).flatMap(changes).some(c => c.keys.includes("nativeData"))).toBe(false);
+    expect(ui.errors).toEqual([]);
+  } finally { ui.unmount(); }
 });

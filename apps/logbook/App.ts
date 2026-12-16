@@ -1,6 +1,6 @@
 import {
   batch, column, createHotState, onHotDispose, row, NSButton, NSDivider, NSImageView, NSSearchField, NSSegmentedControl,
-  NSSpacer, NSSplitView, NSTableView, NSTextField, NSTextView, OpenFileButton, type WindowOptions,
+  NSSpacer, NSSplitView, NSTableView, NSTextField, NSTextView, OpenFileButton, type MenuBar, type WindowOptions,
 } from "@foreign-views/appkit";
 import { detail, readLog, sample, type Level, type Log } from "./model";
 
@@ -66,18 +66,22 @@ export default function App(initial = sample(), load = readLog) {
   });
   const filters = new NSSegmentedControl({
     labels: ["All", "Errors", "Warnings", "Info", "Debug"], selected: state.scope, layout: { accessible: "Filter by level" },
-    onChange(selected) {
-      state.scope = selected;
-      filters.set({ selected });
-      table.set({ filterValue: selected ? scopes[selected] : undefined });
-    },
+    onChange: selectScope,
   });
+  function selectScope(selected: number) {
+    if (state.scope === selected) return;
+    state.scope = selected;
+    filters.set({ selected });
+    table.set({ filterValue: selected ? scopes[selected] : undefined });
+    root.set({ menuBar: commands() });
+  }
   function replace(next: Log, file = false) {
     batch(() => {
       table.replaceRows(next.rows);
       state.file = file ? next : undefined;
       state.query = "";
       state.scope = 0;
+      root.set({ menuBar: commands() });
       log = next;
       index = new Map(log.rows.map(row => [row.id, row]));
       name.stringValue = log.name;
@@ -92,7 +96,7 @@ export default function App(initial = sample(), load = readLog) {
   let ticket = 0;
   onHotDispose(() => { ticket++; });
   const open = new OpenFileButton({
-    title: "Open…", shortcut: "o", symbol: "folder", layout: { help: "Open a UTF-8 log or JSON Lines file (⌘O)" },
+    title: "Open…", symbol: "folder", layout: { help: "Open a UTF-8 log or JSON Lines file (⌘O)" },
     async onOpen(path) {
       const request = ++ticket;
       status.set({ text: "Reading log…", color: undefined });
@@ -105,9 +109,26 @@ export default function App(initial = sample(), load = readLog) {
       }
     },
   });
+  function loadSample() { ticket++; replace(sample()); }
+  function commands(): MenuBar {
+    return [
+      { title: "File", items: [
+        { id: "open", title: "Open Log…", shortcut: "o", onPress: () => open.choose() },
+        { id: "sample", title: "Load Sample", onPress: loadSample },
+      ] },
+      { title: "View", items: [
+        { id: "find", title: "Search Entries", shortcut: "f", onPress: () => query.focus() },
+        { id: "list", title: "Focus Log Entries", shortcut: "l", onPress: () => table.focus() },
+        "separator",
+        { title: "Filter by Level", items: scopes.map((title, i) => ({
+          id: "level." + title, title, shortcut: String(i), checked: i === state.scope, onPress: () => selectScope(i),
+        })) },
+      ] },
+    ];
+  }
   const reset = new NSButton({
     title: "Sample", symbol: "arrow.counterclockwise", layout: { help: "Load 100,000 generated entries" },
-    onPress() { ticket++; replace(sample()); },
+    onPress: loadSample,
   });
   const toolbar = row([
     new NSSpacer({ width: 64, grow: false }),
@@ -127,7 +148,7 @@ export default function App(initial = sample(), load = readLog) {
   ], { background: panel, layout: { minWidth: 264 } });
   showCount(log.rows.length);
   show(selected?.id ?? "");
-  return column([
+  const root = column([
     toolbar, new NSDivider(),
     new NSSplitView([
       column([filterBar, new NSDivider(), table], { layout: { minWidth: 403 } }), inspector,
@@ -135,5 +156,6 @@ export default function App(initial = sample(), load = readLog) {
     new NSDivider(),
     row([status, new NSSpacer(), new NSTextField({ text: "↑ ↓  Navigate     ⌘O  Open file", size: 11, secondary: true })],
       { horizontalInset: 16, layout: { height: 30 } }),
-  ]);
+  ], { menuBar: commands() });
+  return root;
 }

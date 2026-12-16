@@ -30,3 +30,4 @@ export function runApp(options: WindowOptions, build: () => View) {
     return window;
   });
 }
+export type { AppCommand, AppMenu, MenuBar } from "@foreign-views/core";

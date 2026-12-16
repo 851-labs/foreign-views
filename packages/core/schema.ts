@@ -31,7 +31,7 @@ export const schema = {
   offsetX: "scalar", offsetY: "scalar", scaleEffect: "scalar", rotation: "double",
   animation: "string", duration: "double", bounceAmount: "double",
   nativeType: "string", nativeConfig: "string", nativeData: "bytes",
-  source: "string", fit: "string", lineHeight: "scalar",
+  source: "string", fit: "string", lineHeight: "scalar", menuBar: "string",
 } as const;
 
 export const fields = Object.keys(schema) as (keyof typeof schema)[];
@@ -39,7 +39,7 @@ export const fieldID = new Map(fields.map((key, i) => [key as string, i]));
 export type Props = Record<string, unknown>;
 export const EventID = {
   press: 1, submit: 2, text: 3, toggle: 4, slider: 5, message: 6,
-  drag: 7, capture: 8, error: 9, stats: 10, range: 11, dragStart: 12, dragEnd: 13, native: 14,
+  drag: 7, capture: 8, error: 9, stats: 10, range: 11, dragStart: 12, dragEnd: 13, native: 14, menuCommand: 15,
 } as const;
 export const version = new TextEncoder().encode(JSON.stringify([3, kinds, schema, EventID]))
   .reduce((hash, b) => Math.imul(hash ^ b, 16777619) >>> 0, 2166136261);

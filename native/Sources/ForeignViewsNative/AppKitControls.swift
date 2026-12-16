@@ -107,6 +107,17 @@ private func size(_ proposed: CGFloat?, _ fallback: CGFloat = 13) -> CGFloat {
 }
 
 @MainActor final class OpenControl: NSObject, NativeComponent {
+    enum Command: Decodable, Sendable {
+        case choose
+        init(from decoder: Decoder) throws {
+            let request = try NativeCall(decoder)
+            guard request.name == "choose" else { throw NativeModuleError.invalidCommand }
+            try request.noValue()
+            self = .choose
+        }
+    }
+    func perform(_ command: Command) { if button.isEnabled { choose() } }
+
     struct Options: Decodable { let title: String; let symbol, shortcut: String? }
     private let button = NSButton()
     private let context: NativeContext

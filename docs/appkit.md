@@ -33,6 +33,35 @@ runApp({ title: "Counter", width: 320, height: 180 }, () => {
 - `row` and `column` use NSStackView. The long axis follows the arranged subviews’ intrinsic sizes, spacing, and hugging priorities. The cross axis defaults to center in rows and fill in columns. Sizes are in points. Set `layout: { grow: true }` on the flexible view, or add an `NSSpacer`. An `NSSplitView` lets the user drag the divider. Its `position` is the initial distance to the first divider.
 - [Controls](../packages/appkit/controls.ts) include labels, symbols, buttons, a segmented control, search, a plain text editor, and a file picker. `OpenFileButton` opens a sheet only on user action. Bun code can read files with the permissions of the current process.
 
+## Application menus
+
+Put `menuBar` on the single outermost view. It owns the commands until it is replaced or the property is removed. Save this example as `Search.ts` and run `bun run dev Search.ts`.
+
+```ts
+import { column, NSSearchField } from "@foreign-views/appkit";
+
+export const windowOptions = { title: "Search", width: 380, height: 200 };
+
+export default function App() {
+  const search = new NSSearchField({ placeholder: "Filter entries" });
+  return column([search], {
+    padding: 54,
+    menuBar: [{ title: "View", items: [
+      { id: "find", title: "Find", shortcut: "f", onPress: () => search.focus() },
+      { id: "clear", title: "Clear", onPress: () => search.replace("") },
+    ] }],
+  });
+}
+```
+
+A command needs a unique, stable `id`, a title and an `onPress` function. A submenu has a title and more items. Use `"separator"` between groups. Set `disabled` or `checked` from your state. A plain TypeScript app can call `root.set({ menuBar: next })`. React and Solid can render `<VStack menuBar={menus}>`. Use `MenuBar` from your adapter for the TypeScript type.
+
+A shortcut always includes Command. Use a lowercase letter, digit or one of `,./=[]-`. Prefix it with `shift+`, `option+` or `control+` as needed. The SDK reserves Edit, Window and their standard shortcuts, including ⌘Q for Quit. TypeScript and Swift reject duplicate commands, reserved keys, more than 16 top-level menus, over 256 total items, more than five submenu levels or an encoded bar over 128 KiB.
+
+[AppKit](../native/Sources/ForeignViewsNative/ApplicationMenus.swift) owns the menu items and validates enabled state locally. System editing items have no explicit target, so the responder chain handles them. A changed callback with the same command definition sends no packet. Changes to titles, keys, enabled state or checkmarks update the bar and invalidate actions waiting on the earlier version. The [worker](../packages/core/menu.ts) keeps handlers private until the native update succeeds.
+
+Try **View → Filter by Level** in [Logbook](../apps/logbook/App.ts). ⌘0 clears the filter. ⌘1 through ⌘4 choose a level. ⌘F focuses search and ⌘L focuses the table. The menu and segmented control share one action. File → Open Log calls `OpenFileButton.choose()` to present the same sheet as its toolbar button.
+
 ## Native text edits
 
 `NSSearchField` and editable `NSTextView` keep typing, selection and input method composition in AppKit. Every committed change has a revision. A write carries the latest revision delivered to that control on the worker. An older reply cannot overwrite keystrokes still on their way to the worker. React and Solid use the same protocol through `nativeComponent(search)` and `nativeComponent(editor)`.

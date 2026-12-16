@@ -19,6 +19,16 @@ import AppKit
         if !ready {
             ready = true
             events.onReady()
+            // Exercise AppKit's keyboard-equivalent lookup in this fixture.
+            // No event is posted to the system.
+            DispatchQueue.main.async { [weak self] in
+                guard let window = self?.meter.window,
+                      let key = NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command,
+                        timestamp: ProcessInfo.processInfo.systemUptime, windowNumber: window.windowNumber,
+                        context: nil, characters: "g", charactersIgnoringModifiers: "g", isARepeat: false, keyCode: 5)
+                else { return }
+                _ = NSApp.mainMenu?.performKeyEquivalent(with: key)
+            }
         }
     }
 

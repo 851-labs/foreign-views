@@ -1,5 +1,6 @@
 // Generated from ComponentProps and Style by bun run catalog.
 export const style = {
+  menuBar: {"type":"readonly import(\"./menu\").AppMenu[]","required":false,"doc":"Application commands on the single root view of a window."},
   bindProps: {"type":"StyleBindings","required":false,"doc":"Direct bindings for disabled and opacity. Button and Action also accept selected."},
   width: {"type":"number","required":false},
   height: {"type":"number","required":false},

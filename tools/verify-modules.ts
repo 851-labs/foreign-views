@@ -52,13 +52,18 @@ try {
       console.log(renderer, "· two linked modules · SwiftUI onAppear updated its detail slot ·", commits[1].bytes, "bytes");
     });
   }
-  // A native control emits readiness. The worker issues the same command
+  // A native control emits readiness and invokes a menu shortcut in the
+  // same application. The worker issues the same command
   // twice, resets, then increments again. Check every intermediate event.
   const sequence = [
     'import type { NativeHandle } from "@foreign-views/core";',
     'import { ProbeMeter, requiredViews } from "./foreign-views.generated";',
     options,
     'const levels: number[] = [];',
+    'let ready = false;',
+    'const menu = (run: () => void) => [{ title: "View", items: [{',
+    '  title: "Go", id: "go", shortcut: "g", onPress() { if (ready) run(); },',
+    '}]}];',
     'function drive(meter: Pick<NativeHandle<typeof ProbeMeter>, "command">) {',
     '  meter.command("increment", 3);',
     '  meter.command("increment", 3);',
@@ -79,10 +84,10 @@ try {
       'import { ProbeMeterView } from "./foreign-views.generated";',
       'export default function Demo() {',
       '  const value = new Text("Waiting");',
-      '  const meter = new ProbeMeterView({ limit: 10, onReady() { drive(meter); },',
+      '  const meter = new ProbeMeterView({ limit: 10, onReady() { ready = true; },',
       '    onLevel(n) { receive(n, () => value.setText("Done")); },',
       '  });',
-      '  return column([meter, value], { padding: 42 });',
+      '  return column([meter, value], { padding: 42, menuBar: menu(() => drive(meter)) });',
       '}',
     ] : [
       isReact ? 'import { useState, useRef } from "react";' : 'import { createSignal } from "solid-js";',
@@ -92,8 +97,8 @@ try {
       isReact ? '  const meter = useRef<NativeHandle<typeof ProbeMeter>>(null);'
         : '  let meter!: NativeHandle<typeof ProbeMeter>;',
       '  const [value, set] = ' + (isReact ? "useState" : "createSignal") + '("Waiting");',
-      '  return <VStack><Meter limit={10} ref={meter}',
-      '    onReady={() => drive(' + (isReact ? "meter.current!" : "meter") + ')}',
+      '  return <VStack menuBar={menu(() => drive(' + (isReact ? "meter.current!" : "meter") + '))}>',
+      '    <Meter limit={10} ref={meter} onReady={() => { ready = true; }}',
       '    onLevel={n => receive(n, () => set("Done"))} />',
       '    <Text>{' + (isReact ? "value" : "value()") + '}</Text></VStack>;',
       '}',
@@ -105,7 +110,7 @@ try {
         assert.equal(commits[1].properties, 0);
         assert.equal(commits[2].commands, 1);
         assert.equal(commits[2].properties, 1);
-        console.log(renderer, "· NSLevelIndicator reported 3, 6, 0, 7 ·", commits[1].bytes, "bytes");
+        console.log(renderer, "· ⌘G → NSLevelIndicator reported 3, 6, 0, 7 ·", commits[1].bytes, "bytes");
       });
   }
   // The stock host does not include this module. Preflight should fail before

@@ -78,6 +78,7 @@ final class Tree {
     private(set) var elements: [UInt32: Element]
     private let registry: NativeRegistry
     weak var content: WindowContent?
+    var menus: ApplicationMenus?
 
     init(registry: NativeRegistry = NativeRegistry(), sink: @escaping EventSink) {
         self.registry = registry
@@ -97,6 +98,15 @@ final class Tree {
         var edits: [(Element, Range<Int>, [Element])] = []
         var removed: [Element] = []
         var operations: [(Element, NativeRecipe.Operation)] = []
+        var menu: (owner: Element, spec: MenuSpec)?
+        var clearedMenu: Element?
+        var nextRoots: [Element]?
+        func stageMenu(_ el: Element, _ value: String?) throws {
+            if let value {
+                guard menu == nil else { throw WireError.invalid("multiple menu owners") }
+                menu = (el, try MenuSpec.decode(value))
+            } else { clearedMenu = el }
+        }
         var deferred: [UInt32: Int] = [:]
         var patched: Set<UInt32> = [], edited: Set<UInt32> = []
 
@@ -132,6 +142,7 @@ final class Tree {
                     try recipe.validateSlots(children)
                     element.recipe = recipe
                 }
+                if props.menuBar != nil { try stageMenu(element, props.menuBar) }
                 created[id] = element
                 available.insert(id)
             case 2:
@@ -146,6 +157,7 @@ final class Tree {
                     guard props.nativeType == el.props.nativeType else { throw WireError.invalid("native type change") }
                     recipe = try registry.prepare(props, previous: el.recipe)
                 }
+                if props.menuBar != el.props.menuBar { try stageMenu(el, props.menuBar) }
                 patches.append((el, props, recipe))
             case 3:
                 guard let parent = elements[id], edited.insert(id).inserted else {
@@ -174,6 +186,11 @@ final class Tree {
                     try recipe.validateSlots(proposed)
                 }
                 for child in moved { if let el = elements[child] { removed.append(el) } }
+                if parent === root {
+                    var roots = parent.children
+                    roots.replaceSubrange(range, with: additions)
+                    nextRoots = roots
+                }
                 edits.append((parent, range, additions))
             case 4:
                 // Only already-mounted handles can receive commands. The factory
@@ -192,6 +209,18 @@ final class Tree {
             }
         }
         guard available.isEmpty, reader.remaining == 0 else { throw WireError.invalid("orphan or trailing bytes") }
+        // A menu belongs to the one top-level element. Check the final
+        // ownership before changing either the AppKit bar or the content.
+        let roots = nextRoots ?? root.children
+        if let menu, roots.count != 1 || roots.first !== menu.owner {
+            throw WireError.invalid("menu must belong to the single window root")
+        }
+        let oldOwner = root.children.first
+        let wasOwner = oldOwner?.props.menuBar != nil
+        if wasOwner, clearedMenu == nil, roots.count > 1, roots.contains(where: { $0 === oldOwner }) {
+            throw WireError.invalid("menu requires a single window root")
+        }
+        let uninstall = wasOwner && (clearedMenu != nil || roots.first !== oldOwner)
         for (id, el) in created { elements[id] = el }
         for (el, props, recipe) in patches {
             if el.props != props { el.props = props }
@@ -208,6 +237,8 @@ final class Tree {
             if el === root { content?.install(root.children.first?.project().view) }
             else { el.projection?.updateChildren(el) }
         }
+        if let menu { menus?.install(menu.spec, for: menu.owner) }
+        else if uninstall { menus?.install(nil, for: nil) }
         for (element, perform) in operations where element.live {
             if let control = element.projection?.control { perform(control) }
             else {
@@ -218,6 +249,8 @@ final class Tree {
     }
 
     func dispose() {
+        menus?.install(nil, for: nil)
+        menus = nil
         for el in elements.values { el.dispose() }
         content?.install(nil)
         elements.removeAll()

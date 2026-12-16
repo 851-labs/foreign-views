@@ -263,6 +263,24 @@ export default function Hello() {
         </dl>
         <p>Try <a href="#draft-appkit">the editor</a> to preserve typed text across a development reload. The window stays open while the builder replaces its contents.</p>
 
+        <h2 id="application-menu">Application menus</h2>
+        <p>Give the outermost view a <code>menuBar</code> to put commands in macOS’s menu bar. Keep one stable ID per action. Use <code>checked</code>, <code>disabled</code>, nested <code>items</code> and <code>"separator"</code> to describe each menu.</p>
+        <pre data-file="Search.ts"><code>import { column, NSSearchField } from "@foreign-views/appkit";
+
+export const windowOptions = { title: "Search", width: 380, height: 200 };
+
+export default function App() {
+  const search = new NSSearchField({ placeholder: "Filter entries" });
+  return column([search], {
+    padding: 54,
+    menuBar: [{ title: "View", items: [
+      { id: "find", title: "Find", shortcut: "f", onPress: () =&gt; search.focus() },
+      { id: "clear", title: "Clear", onPress: () =&gt; search.replace("") },
+    ] }],
+  });
+}</code></pre>
+        <pre><code>bun run dev Search.ts</code></pre>
+        <p>Press <kbd>⌘ F</kbd> or open <strong>View → Find</strong>. A shortcut always includes Command. Use <code>shift+s</code> for ⇧⌘S. System editing commands follow the first responder. React and Solid accept the same property on their root view. Try the checked <strong>View → Filter by Level</strong> submenu in <a href="#logbook">Logbook</a>.</p>
         <h2 id="native-table">NSTableView</h2>
         <p>Save this as <code>Inbox.ts</code> in the checkout. Filter messages by sender or status. Click a row or move with the arrow keys. The button updates a record by its stable key.</p>
         <pre data-file="Inbox.ts"><code>import {

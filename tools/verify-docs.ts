@@ -88,7 +88,7 @@ try {
   if (process.argv.includes("--windows")) {
     const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
     for (const name of ["AppKitCounter.ts", "Counter.tsx", "SolidCounter.tsx", "Draft.ts", "Draft.tsx",
-                        "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Mixed.ts", "BadgeLab/App.ts"]) {
+                        "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Search.ts", "Mixed.ts", "BadgeLab/App.ts"]) {
       assert(snippets.has(name.split("/").at(-1)!));
       await checkWindow([process.execPath, "tools/dev.ts", join(dir,name), "--inspect"], { env },
         async ({ pid, commits, until }) => {

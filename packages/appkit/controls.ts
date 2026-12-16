@@ -60,11 +60,12 @@ export class NSSegmentedControl extends ModuleView<typeof segments> {
 
 export const openButton = defineNativeView({
   name: "appkit.open@1", props: { title: "string", symbol: "string?", shortcut: "string?" },
-  events: { onOpen: "string" },
+  events: { onOpen: "string" }, commands: { choose: "void" },
 });
 /** Presents a single-file NSOpenPanel as a sheet after an explicit user action. */
 export class OpenFileButton extends ModuleView<typeof openButton> {
   constructor(options: NativeProps<typeof openButton>) { super(openButton, options); }
+  choose() { this.command("choose"); }
 }
 
 export const search = defineNativeView({
@@ -74,6 +75,7 @@ export const search = defineNativeView({
 });
 export class NSSearchField extends ModuleView<typeof search> {
   constructor(options: NativeProps<typeof search> = {}) { super(search, options); }
+  focus() { return this.set({ focusToken: (this.props.focusToken ?? 0) + 1 }); }
   replace(value: string) { return this.set({ value, reset: (this.props.reset ?? 0) + 1 }); }
 }
 

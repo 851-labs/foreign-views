@@ -66,3 +66,4 @@ export const Slider = leaf("Slider");
 export const MeshGradient = leaf("MeshGradient");
 export const LinearGradient = leaf("LinearGradient");
 export const WebView = leaf("WebView");
+export type { AppCommand, AppMenu, MenuBar } from "@foreign-views/core";

@@ -107,6 +107,8 @@ Use `host: "appkit"` or `host: "swiftui"` to select [the root hosting mode](hybr
 
 Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
 
+Use the [application menu bar](appkit.md#application-menus) on your root view for native commands and key equivalents. A `Menu` inside a SwiftUI layout creates a separate in-window menu.
+
 ## Native controls
 
 Both adapters share [the component types](../packages/core/components.ts). The following snippets use React unless marked otherwise.

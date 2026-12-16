@@ -18,3 +18,4 @@ export function runApp(options: WindowOptions, node: ReactNode) {
 }
 
 export * from "./session";
+export type { AppCommand, AppMenu, MenuBar } from "@foreign-views/core";

@@ -1,6 +1,7 @@
 import { EventID, fieldID, kinds, type Kind, type Props } from "./schema";
 import { encodeModule, encodeCommand, dispatchModule, type NativeDefinition } from "./modules";
 import { Packet } from "./wire";
+import { MenuOwner, type MenuBar } from "./menu";
 import type { Wave } from "./components";
 import type { Binding, BoundText } from "./bindings";
 import type { Lifetime } from "./inspect/protocol";
@@ -31,7 +32,7 @@ function nativeProps(kind: Kind, props: Props, editSequence = 0) {
   validate?.(kind, props);
   const result: Props = {};
   for (const name in props) {
-    if (name === "sourceLocation" || name === "bindProps") continue;
+    if (name === "sourceLocation" || name === "menuBar" || name === "bindProps") continue;
     if (name === "ref" || name === "children" || name === "points" || name === "texture" || name.startsWith("on")) continue;
     if (name === "bind" && kind === "text") continue;
     if (!fieldID.has(name)) throw TypeError("Unknown native prop " + name);
@@ -108,18 +109,33 @@ export class Instance {
   props: Props;
   readers?: Readers;
   hidden = false;
+  private declare menu?: MenuOwner;
+  private stageMenu(input: Props, props: Props) {
+    if (input.menuBar === undefined && !this.menu) return;
+    if (input.menuBar !== undefined && this.parent && this.parent !== this.tree.root)
+      throw Error("menuBar belongs on the window root");
+    const encoded = (this.menu ??= new MenuOwner()).prepare(input.menuBar as MenuBar | undefined);
+    if (encoded !== undefined) props.menuBar = encoded;
+  }
+  accept() {
+    this.sent = this.props;
+    this.menu?.accept();
+  }
   constructor(readonly tree: HostTree, readonly kind: Kind, public input: Props) {
     if (!kinds.includes(kind)) throw Error("Unsupported native view " + kind);
     if (tree.nextId > 0xffffffff) throw RangeError("Native handle space exhausted");
     this.id = tree.nextId++;
     this.props = nativeProps(kind, input);
     this.readers = readers(kind, input);
+    this.stageMenu(input, this.props);
   }
   update(input: Props) {
     const next = nativeProps(this.kind, input, this.editSequence);
     if (this.kind === "native" && this.props.nativeType !== next.nativeType)
       throw Error("Remount to change native component type");
-    this.readers = readers(this.kind, input);
+    const group = readers(this.kind, input);
+    this.stageMenu(input, next);
+    this.readers = group;
     this.props = next;
     this.input = input;
     if (this.hidden) this.props.hidden = true;
@@ -134,6 +150,8 @@ export class Instance {
     this.order = undefined;
   }
   add(child: Instance, before?: Instance, initial = false) {
+    if (child.props.menuBar !== undefined && this !== this.tree.root)
+      throw Error("menuBar belongs on the window root");
     if (child.tree !== this.tree) throw Error("Cannot mix native views from different roots");
     if (this.kind === "native" && !(this.input.definition as { children?: boolean }).children)
       throw Error("This native component cannot contain children");
@@ -183,6 +201,9 @@ export class Instance {
       invoke("onChange", value);
     };
     switch (event) {
+      case EventID.menuCommand:
+        if (this.isMounted()) this.menu?.dispatch(text, number);
+        return;
       case EventID.native:
         if (this.kind === "native") {
           if ((this.input.definition as NativeDefinition).textInput) {
@@ -456,6 +477,8 @@ export class HostTree {
     this.detached.clear();
     let encoded = t, nativeMs = 0, data: Uint8Array | undefined;
     try {
+      if (this.root.children.length > 1 && this.root.children.some(child => child.props.menuBar !== undefined))
+        throw Error("menuBar requires a single window root");
       for (const parent of this.structural) {
         if (!this.mounted.has(parent.id) || (this.replacement && parent !== this.root)) continue;
         for (const child of parent.children) this.create(child, created);
@@ -503,11 +526,11 @@ export class HostTree {
     }
     for (const node of created) {
       this.mounted.set(node.id, node);
-      node.sent = node.props;
+      node.accept();
       if (node.readers) this.observe(node, node.readers, true);
     }
     for (const [parent, ids] of edits) parent.sentChildren = ids;
-    for (const node of this.changed) node.sent = node.props;
+    for (const node of this.changed) node.accept();
     this.changed.clear();
     this.structural.clear();
     if (data) this.onCommit?.({

@@ -16,20 +16,8 @@ private final class Host: NSObject, NSWindowDelegate {
     func open(_ spec: WindowSpec, registry: NativeRegistry, sink: @escaping EventSink) {
         let app = NSApplication.shared
         app.setActivationPolicy(.regular)
-        let menus = NSMenu()
-        let main = NSMenu(title: spec.title)
-        main.addItem(withTitle: "Quit \(spec.title)", action: #selector(closeWindow), keyEquivalent: "q").target = self
-        menus.addItem(withTitle: spec.title, action: nil, keyEquivalent: "").submenu = main
-        let edit = NSMenu(title: "Edit")
-        for (name, key) in [("Cut","x"),("Copy","c"),("Paste","v"),("Select All","a")] {
-            edit.addItem(withTitle: name, action: NSSelectorFromString(name == "Select All" ? "selectAll:" : name.lowercased() + ":"), keyEquivalent: key)
-        }
-        menus.addItem(withTitle: "Edit", action: nil, keyEquivalent: "").submenu = edit
-        let windows = NSMenu(title: "Window")
-        windows.addItem(withTitle: "Close", action: #selector(closeWindow), keyEquivalent: "w").target = self
-        windows.addItem(withTitle: "Minimize", action: #selector(NSWindow.performMiniaturize(_:)), keyEquivalent: "m")
-        menus.addItem(withTitle: "Window", action: nil, keyEquivalent: "").submenu = windows
-        app.mainMenu = menus
+        let menus = ApplicationMenus(title: spec.title) { [weak self] in self?.window?.close() }
+        app.mainMenu = menus.bar
         app.finishLaunching()
 
         #if DEBUG
@@ -39,6 +27,7 @@ private final class Host: NSObject, NSWindowDelegate {
         #if DEBUG
         mounted.root.inspecting = spec.inspect == true
         #endif
+        mounted.menus = menus
         tree = mounted
         let rect = NSRect(x: 0, y: 0, width: spec.width, height: spec.height)
         let panel = NSWindow(contentRect: rect, styleMask: [.titled, .closable, .miniaturizable, .resizable, .fullSizeContentView], backing: .buffered, defer: false)
@@ -79,7 +68,6 @@ private final class Host: NSObject, NSWindowDelegate {
         app.activate(ignoringOtherApps: true)
     }
 
-    @objc func closeWindow() { window?.close() }
     func windowWillClose(_ notification: Notification) {
         running = false
         Scheduler.shared.wake()
@@ -209,6 +197,7 @@ public func uiClose() {
             host.window = nil
             host.tree?.dispose()
             host.tree = nil
+            NSApplication.shared.mainMenu = nil
         }
     }
 }

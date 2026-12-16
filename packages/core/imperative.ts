@@ -33,6 +33,7 @@ export class View<P extends object = object> {
 
   set(patch: Partial<P>) {
     const next = { ...this.input, ...patch };
+    if (this.parent && "menuBar" in next && next.menuBar !== undefined) throw Error("menuBar belongs on the window root");
     this.node?.update(this.arguments(next));
     this.input = next;
     this.node?.tree.invalidate();
@@ -61,6 +62,8 @@ export class View<P extends object = object> {
       for (let ancestor: View | undefined = this; ancestor; ancestor = ancestor.parent) {
         if (ancestor === child) throw Error("A view cannot contain an ancestor");
       }
+      if ("menuBar" in child.props && child.props.menuBar !== undefined)
+        throw Error("menuBar belongs on the window root");
       if (child.parent !== this && (child.parent || child.node)) throw Error("Detach the view from its current parent first");
     }
     if (children.length === this.items.length && children.every((child, i) => child === this.items[i])) return this;

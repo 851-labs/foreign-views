@@ -323,3 +323,77 @@ private enum SlotPanel: NativeSwiftComponent {
     #expect(probe.stops == 1)
     #expect(throws: WireError.self) { try apply(packet(advance), to: tree) }
 }
+
+@MainActor private var menuHits: [String] = []
+@MainActor @Test func nativeMenuActionsTrackOneAcceptedRootAndPreserveSystemItems() throws {
+    _ = NSApplication.shared
+    menuHits.removeAll()
+    let tree = Tree { id, event, first, _, ptr, length in
+        guard let ptr else { return }
+        MainActor.assumeIsolated {
+            let text = String(decoding: Data(bytes: ptr, count: Int(length)), as: UTF8.self)
+            menuHits.append("\(id)/\(event)/\(Int(first))/\(text)")
+        }
+    }
+    var closed = 0
+    let menus = ApplicationMenus(title: "Editor") { closed += 1 }
+    let bar = menus.bar
+    tree.menus = menus
+    defer { tree.dispose() }
+    let open = #"{"id":"open","title":"Open","key":"o","modifiers":0,"disabled":false,"checked":false}"#
+    let check = #"{"id":"details","title":"Details","key":"d","modifiers":3,"disabled":true,"checked":true}"#
+    func group(_ item: String, generation: Int = 1) -> [UInt8] {
+        let spec = #"{"generation":\#(generation),"menus":[{"title":"File","items":[\#(item),null,{"title":"Panels","items":[\#(check)]}]},{"title":"View","items":[{"id":"zoom","title":"Zoom","disabled":false,"checked":false}]}]}"#
+        return field(.menuBar, spec)
+    }
+    let oldEdit = try #require(bar.item(withTitle: "Edit")?.submenu)
+    let editItems = oldEdit.items.filter { !$0.isSeparatorItem }
+    #expect(editItems.allSatisfy { $0.target == nil })
+    #expect(editItems.compactMap { $0.action.map(NSStringFromSelector) } ==
+            ["undo:", "redo:", "cut:", "copy:", "paste:", "selectAll:"])
+    let editor = NSTextView()
+    #expect(editItems.suffix(4).allSatisfy { editor.responds(to: $0.action) })
+    try apply(packet(create(1, .vstack, [group(open)]), splice(0, 0, 0, [1])), to: tree)
+    #expect(bar.items.map(\.title) == ["Editor","File","Edit","View","Window"])
+    let file = try #require(bar.item(withTitle: "File")?.submenu)
+    let old = try #require(file.item(at: 0))
+    #expect(old.keyEquivalent == "o" && old.keyEquivalentModifierMask == .command)
+    #expect(file.item(at: 1)?.isSeparatorItem == true)
+    let nested = try #require(file.item(at: 2)?.submenu?.item(at: 0))
+    #expect(!nested.isEnabled && nested.state == .on)
+    #expect(nested.keyEquivalentModifierMask == [.shift, .option, .command])
+    let key = try #require(NSEvent.keyEvent(with: .keyDown, location: .zero, modifierFlags: .command, timestamp: 0,
+                                           windowNumber: 0, context: nil, characters: "o",
+                                           charactersIgnoringModifiers: "o", isARepeat: false, keyCode: 31))
+    #expect(bar.performKeyEquivalent(with: key))
+    let prefix = "1/\(EventID.menuCommand.rawValue)/"
+    #expect(menuHits == [prefix + "1/open"])
+    _ = NSApp.sendAction(try #require(nested.action), to: nested.target, from: nested)
+    #expect(menuHits.count == 1)
+    // Faults after decoding a menu must leave both the item and callback live.
+    let update = group(open.replacingOccurrences(of: "Open", with: "Reopen"), generation: 2)
+    for invalid in [
+        packet(patch(1, [update]), patch(888, [])),
+        packet(patch(1, [group(open.replacingOccurrences(of: #""o""#, with: #""x""#))])),
+        packet(patch(1, [group(check)])),
+        packet(create(2, .vstack, [group(open)]), splice(1, 0, 0, [2])),
+        packet(create(3, .text), splice(0, 0, 0, [3])),
+    ] {
+        #expect(throws: (any Error).self) { try apply(invalid, to: tree) }
+        #expect(bar.item(withTitle: "File")?.submenu?.item(at: 0) === old)
+    }
+    try apply(packet(patch(1, [update])), to: tree)
+    _ = NSApp.sendAction(try #require(old.action), to: old.target, from: old)
+    #expect(menuHits.count == 1)
+    let current = try #require(bar.item(withTitle: "File")?.submenu)
+    #expect(current.item(at: 0)?.title == "Reopen")
+    current.performActionForItem(at: 0)
+    #expect(menuHits.last == prefix + "2/open")
+    try apply(packet(splice(0, 0, 1, [])), to: tree)
+    #expect(bar.items.map(\.title) == ["Editor","Edit","Window"])
+    #expect(bar.item(withTitle: "Edit")?.submenu === oldEdit)
+    current.performActionForItem(at: 0)
+    #expect(menuHits.count == 2)
+    bar.item(withTitle: "Window")?.submenu?.performActionForItem(at: 0)
+    #expect(closed == 1)
+}

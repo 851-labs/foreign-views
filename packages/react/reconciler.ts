@@ -92,7 +92,7 @@ export function createRoot(submit: Submit, onError: (e: unknown) => void = conso
     while (start < events.length) {
       let end = start + 1;
       while (end < events.length && events[end].event !== EventID.submit &&
-             events[end].event !== EventID.press && events[end].event !== EventID.native) end++;
+             events[end].event !== EventID.press && events[end].event !== EventID.menuCommand && events[end].event !== EventID.native) end++;
       renderer.flushSyncFromReconciler(() => {
         for (let i = start; i < end; i++) tree.mounted.get(events[i].id)?.dispatch(events[i]);
       });
