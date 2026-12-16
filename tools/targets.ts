@@ -1,6 +1,7 @@
 export const targets = {
   logbook: "Logbook",
   scope: "Scope",
+  tidepool: "Tidepool",
   pulse: "Pulse React",
   "pulse-solid": "Pulse Solid",
   lumen: "Lumen",

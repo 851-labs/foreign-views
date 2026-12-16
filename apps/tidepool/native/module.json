@@ -1,0 +1,16 @@
+{
+  "module": "TideCharts",
+  "sources": ["TidePlot.swift", "Headlands.swift"],
+  "views": [{
+    "name": "tidepool.plot@1",
+    "kind": "swiftui",
+    "type": "TidePlot",
+    "records": {
+      "Sample": { "minute": "integer", "height": "number" },
+      "Cursor": { "sample": "Sample", "rising": "boolean" }
+    },
+    "props": { "samples": "Sample[]", "startMinute": "integer", "revision": "integer", "feet": "boolean" },
+    "events": { "onSelect": "Cursor" },
+    "slots": ["controls", "reading", "turns"]
+  }]
+}

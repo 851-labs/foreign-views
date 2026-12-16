@@ -3,7 +3,7 @@
 import AppKit
 
 enum Mark: String {
-    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform, logbook, scope
+    case mail, siri, pulse, pulseSolid = "pulse-solid", inspector, lumen, relay, waveform, logbook, scope, tidepool
 }
 
 func color(_ rgb: Int, _ alpha: CGFloat = 1) -> CGColor {
@@ -229,6 +229,23 @@ func draw(_ g: CGContext, _ mark: Mark) {
     case .siri: siri(g)
     case .pulse, .pulseSolid: pulse(g,solid:mark == .pulseSolid)
     case .inspector: inspector(g)
+    case .tidepool:
+        wash(g, [0x9cdaeb, 0xffd99b, 0xfe8c69], from: CGPoint(x:512,y:955), to: CGPoint(x:512,y:460))
+        let sun = CGPoint(x:606, y:621)
+        halo(g, sun, 302, 0xffdb74, 0.85)
+        fill(g, circle(sun.x, sun.y, 140), color(0xfff9d4))
+        for (i, ink) in [0x27647b, 0x0aa1ae, 0x086384, 0x08354c].enumerated() {
+            let path = CGMutablePath()
+            for x in stride(from: 60, through: 965, by: 2) {
+                let phase = Double(x)*0.0093 + Double(i)*0.76
+                let p = CGPoint(x:Double(x),y:506-Double(i)*98+sin(phase)*71)
+                if x == 60 { path.move(to:p) } else { path.addLine(to:p) }
+            }
+            path.addLine(to:CGPoint(x:965, y:60))
+            path.addLine(to:CGPoint(x:60, y:60))
+            fill(g, path, color(ink))
+            stroke(g, path, width: i == 1 ? 17 : 7, tint: color(i == 1 ? 0xc1ffeb : 0x72dbdb, i == 1 ? 1 : 0.53))
+        }
     case .scope:
         wash(g, [0x272052, 0x0b1224, 0x16152b], from: a, to: b)
         halo(g, CGPoint(x: 512, y: 512), 400, 0x4d3ef3, 0.25)

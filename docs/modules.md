@@ -220,6 +220,12 @@ When a native data source can outlive a search, send stable item IDs back to Typ
 
 ## Records and arrays
 
+Run `bun run dev tidepool`. Drag across the chart, click a high or low tide, change the unit or choose a fictional harbor. You can also switch harbors with ⌘1–3 and jump to the four turns with ⌥⌘1–4. The demo uses simulated data.
+
+![A Swift Chart with the selected wave height in the TypeScript readout](media/tidepool-window.jpg)
+
+[TypeScript](../apps/tidepool/App.ts) supplies 97 quarter-hour samples, an AppKit unit switch, a readout and the four buttons along the bottom. [Swift Charts](../apps/tidepool/native/TidePlot.swift) owns the selection and returns a `Cursor` record containing the sample and direction. The [test](../apps/tidepool/tests/App.test.ts) visits every sample and checks that only the readout changes. The event carries the current chart revision so switching harbors invalidates a late cursor update.
+
 Give each view its own named types. A chart, map or meter can accept structured data and report a selection in the same vocabulary. This is part of a view declaration in [the meter fixture](../packages/core/tests/fixtures/native/module.json).
 
 ```json

@@ -234,7 +234,7 @@ export default function Hello() {
         <pre><code>bun run dev Hello.tsx</code></pre>
         <p>Keep the entry inside this checkout so it can resolve the package. See <a href="#windows">Windows</a> for a direct launch without the watcher.</p>
         <h2 id="build">Build the apps</h2>
-        <p>Build all ten <a href="#apps">apps</a> in the project root. For your own app with a <code>main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <a href="#module-build">module build</a> for an example.</p>
+        <p>Build all eleven <a href="#apps">apps</a> in the project root. For your own app with a <code>main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <a href="#module-build">module build</a> for an example.</p>
         <pre><code>bun run build:all</code></pre>
         <p>Each bundle includes Bun, the JavaScript dependencies, the Swift dynamic library, and the <a href="https://github.com/851-labs/foreign-views/blob/main/LICENSE">Foreign Views MIT license</a>. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
         <h2 id="snapshots">Save a window snapshot</h2>
@@ -481,6 +481,12 @@ export default function Draft() {
         <pre><code>bun run scope</code></pre>
         <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/App.ts">TypeScript view</a> · <a href="#hybrid">Hosting</a> · <a href="#module-slots">Named slots</a></p>
 
+        <h2 id="tidepool">Tidepool</h2>
+        <p>Drag across a day of simulated tides. Use the arrow keys to move in 15-minute steps. Change harbors with <kbd>⌘ 1</kbd> through <kbd>⌘ 3</kbd> or choose a tide in the Harbor menu. The fictional harbors use a mathematical curve and require no network or location access.</p>
+        <figure data-app="Tidepool"><img src="media/tidepool-window.jpg" alt="Swift Chart of simulated tides at Cypress Cove at 13:30, with four upcoming and past tide times" width="1800" height="1218" loading="lazy"></figure>
+        <pre><code>bun run tidepool</code></pre>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/App.ts">TypeScript view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/native/TidePlot.swift">Swift Chart</a> · <a href="#module-records">Records and arrays</a></p>
+
         <h2 id="pulse">Pulse</h2>
         <p>React and Solid both implement this silent light sequencer. Each version starts paused with 24 of 64 pads lit and the tempo set to 108 BPM. Both versions produced the same window snapshot.</p>
         <figure data-app="Pulse"><img src="media/pulse-window.jpg" alt="Pulse’s four colored tracks, 16 steps, tempo slider, and transport controls" width="1680" height="907" loading="lazy"></figure>
@@ -687,6 +693,14 @@ bun run dev BadgeLab</code></pre>
         <h2 id="module-slots">Named slots</h2>
         <p>Use <code>"slots": ["label", "heading"]</code> in place of <code>"children": true</code> to put content in separate parts of a SwiftUI view. In <a href="#scope">Scope</a>, the button uses <code>slots.label</code>. The popover uses <code>slots.heading</code>. Their native groups keep separate identities even if one contains several views.</p>
         <p>Pass a keyed object as the constructor’s second argument in plain TypeScript. In JSX, wrap the definition with <code>nativeComponent</code> and pass a <code>slots</code> prop. The order of the object’s keys doesn’t matter. Adding or reordering names in the manifest changes the compiled interface.</p>
+        <h2 id="module-records">Records and arrays</h2>
+        <p>A view’s <code>records</code> section describes nested props, command arguments and event results. This excerpt from <a href="#tidepool">Tidepool</a> generates <code>TidePlotSample</code> and <code>TidePlotCursor</code> types in both languages.</p>
+        <pre><code>"records": {
+  "Sample": { "minute": "integer", "height": "number" },
+  "Cursor": { "sample": "Sample", "rising": "boolean" }
+}</code></pre>
+        <p>The chart takes <code>samples: "Sample[]"</code> and returns <code>onSelect: "Cursor"</code>. A drag changes only the cursor and the readout. Append <code>?</code> to an optional field type. Prefer a separate binary payload for bulk data.</p>
+        <p class="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#records-and-arrays">Limits and examples</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/native/module.json">Manifest</a></p>
         <h2 id="module-bindings">Two-way SwiftUI bindings</h2>
         <p>In <a href="#scope">Scope</a>, open the speed popover and drag the slider. SwiftUI reads the change immediately, even while TypeScript is processing an earlier edit. Declare <code>"bindings": { "speed": "onRate" }</code> for a numeric property and its numeric event. The generator supplies a <code>Binding&lt;Double&gt;</code> to <code>Slider(value: bindings.speed, in: 0.25...2)</code>.</p>
         <p>Set the new speed in <code>onRate(value, edit)</code>. You can round it or keep the previous value. Call <code>edit.isCurrent()</code> after an asynchronous lookup. It returns false after a newer edit to that field or after the view closes. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#two-way-swiftui-bindings">See the manifest and both sides of the binding</a>.</p>

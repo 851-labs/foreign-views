@@ -51,6 +51,7 @@ Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](do
 | App | Build and open | Things to try |
 | --- | --- | --- |
 | [Scope](docs/hybrid.md) | `bun run scope` | Rotate a Metal knot, choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
+| [Tidepool](docs/modules.md#records-and-arrays) | `bun run tidepool` | Drag across a Swift Chart, switch fictional harbors with ⌘1–3 and jump to a tide with ⌥⌘1–4. |
 | [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 entries, open a log with ⌘O or browse [one million rows](docs/appkit.md#paging-on-demand) with ⇧⌘M. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
 | [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Swap the [message list](docs/mail-table.md) between SwiftUI and AppKit, search, archive, undo or save a draft. |
@@ -120,7 +121,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run bench:recycling` | Replay the same mock inbox in AppKit with [view reuse on and off](docs/recycling.md). |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
 | `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
-| `bun run build:all` | Build all ten standalone apps in the checkout. |
+| `bun run build:all` | Build all eleven standalone apps in the checkout. |
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |
 
 Standalone apps include Bun, dependencies, the Swift library and the Foreign Views license. They use local ad hoc signatures. Distribution with Developer ID and notarization is a separate step.
