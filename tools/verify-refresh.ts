@@ -3,6 +3,7 @@
 import { mkdtemp, mkdir, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { verifyAssets } from "./verify-assets";
+import { testWindowEnv } from "./verification";
 import { strict as assert } from "node:assert";
 
 await mkdir(".build", { recursive: true });
@@ -26,7 +27,7 @@ export default function Demo() { return <Readout />; }
 `);
 await Bun.write(child, component("before"));
 const proc = Bun.spawn([process.execPath, "tools/dev.ts", entry], {
-  stdout: "pipe", stderr: "pipe", env: { ...process.env, FOREIGN_VIEWS_TRACE: "1" },
+  stdout: "pipe", stderr: "pipe", env: testWindowEnv(),
 });
 let stdout = "", stderr = "";
 async function collect(stream: ReadableStream<Uint8Array>, write: (text: string) => void) {

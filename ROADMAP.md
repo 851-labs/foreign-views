@@ -6,6 +6,8 @@
 
 The [native implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
+- [ ] **FV-63 · Run routine native checks without taking focus**. **In progress**. Keep the verification hosts hidden under both runtimes. Check edits and teardown without any window becoming key or the application becoming active. Require explicit opt-in for tests that need a real display.
+
 ## Shipped
 
 - [x] <a name="fv-62"></a>**FV-62 · Keep Swift build directories out of distributed app bundles**. The [builder](tools/bundle.ts) keeps the debug map in SwiftPM’s original and strips it from staged copies before signing. All 22 [app bundles](tools/verify-bundles.ts) matched their local dSYMs and exported symbols, with no checkout paths. The [external Swift library test](tools/verify-swiftpm.ts) checks dynamic products too.

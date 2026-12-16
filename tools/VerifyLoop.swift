@@ -11,6 +11,7 @@ import AppKit
     private weak var tested: NSWindow?
     private var quitAt: ContinuousClock.Instant?
     private let action = ProcessInfo.processInfo.environment["FV_TEST_QUIT"]
+    private let offscreen = ProcessInfo.processInfo.environment["FOREIGN_VIEWS_OFFSCREEN"] == "1"
 
     func install(worker: Bool) {
         wantsRun = worker
@@ -19,9 +20,35 @@ import AppKit
         center.addObserver(self, selector: #selector(ready), name: NSApplication.didFinishLaunchingNotification, object: nil)
         center.addObserver(self, selector: #selector(terminating), name: NSApplication.willTerminateNotification, object: nil)
         center.addObserver(self, selector: #selector(opened), name: NSWindow.didBecomeKeyNotification, object: nil)
+        if offscreen {
+            center.addObserver(self, selector: #selector(activated), name: NSApplication.didBecomeActiveNotification, object: nil)
+        }
     }
     @objc private func begin() { will += 1 }
-    @objc private func ready() { did += 1 }
+    @objc private func activated() { check(false, "Offscreen application became active") }
+    @objc private func ready() {
+        did += 1
+        guard offscreen else { return }
+        // A hidden window never posts didBecomeKey. The JSC host mounts
+        // asynchronously after launch, so wait for its own application window.
+        Task { @MainActor in
+            for _ in 0..<300 {
+                if let window = NSApp.windows.first(where: { $0.title == "Event loop test" }) {
+                    checkHidden(window)
+                    FileHandle.standardOutput.write(Data("Verified offscreen window\n".utf8))
+                    run(window)
+                    return
+                }
+                try? await Task.sleep(for: .milliseconds(20))
+            }
+            check(false, "No offscreen test window")
+        }
+    }
+
+    private func checkHidden(_ window: NSWindow) {
+        check(!NSApp.isActive && NSApp.activationPolicy() == .accessory, "Offscreen application activated")
+        check(!window.isVisible && !window.isKeyWindow && !window.isMainWindow, "Offscreen window presented")
+    }
 
     @objc private func terminating() {
         if let quitAt {
@@ -51,11 +78,17 @@ import AppKit
     }
 
     @objc private func opened(_ note: Notification) {
+        check(!offscreen, "An offscreen window became key")
         guard !started, let window = note.object as? NSWindow, window.title == "Event loop test" else { return }
+        run(window)
+    }
+
+    private func run(_ window: NSWindow) {
         started = true
         tested = window
         Task { @MainActor in
             try? await Task.sleep(for: .milliseconds(700))
+            if offscreen { checkHidden(window) }
             if action == "blocked" {
                 quitAt = .now
                 NSApp.terminate(nil)
@@ -80,6 +113,7 @@ import AppKit
                 if i == 2 { window.setContentSize(NSSize(width: 430, height: 230)) }
                 _ = button.sendAction(button.action, to: button.target)
                 try? await Task.sleep(for: .milliseconds(550))
+                if offscreen { checkHidden(window) }
                 check(button.title == "Count \(i)", "Missing response \(i)")
                 check(window.firstResponder === editor && editor.selectedRange() == NSRange(location: 1, length: 3),
                       "Selection or focus changed")

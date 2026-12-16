@@ -1,4 +1,5 @@
 import AppKit
+import ForeignViewsEmbedded
 
 // Run with --check in a relocated release. Only exercise this process's own
 // window, using the target and action supplied by the native AppKit adapter.
@@ -70,7 +71,8 @@ extension Studio {
             if let value = view as? T { return [value] }
             return view.subviews.flatMap { collect($0) }
         }
-        let views = NSApp.windows.filter(\.isVisible).compactMap(\.contentView).flatMap { collect($0) }
+        let views = NSApp.windows.filter { $0.isVisible != OffscreenHost.isRequested }
+            .compactMap(\.contentView).flatMap { collect($0) }
         return views.sorted { $0.convert($0.bounds, to: nil).midX < $1.convert($1.bounds, to: nil).midX }
     }
 }

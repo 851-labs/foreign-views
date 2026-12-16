@@ -20,7 +20,6 @@ struct Results: Encodable {
     let content = WindowContent(frame: window.contentView!.bounds)
     window.contentView = content
     tree.content = content
-    window.orderBack(nil)
     defer { tree.dispose(); window.close() }
     func display() {
         content.layoutSubtreeIfNeeded()

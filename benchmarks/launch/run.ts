@@ -2,6 +2,9 @@ import { strict as assert } from "node:assert";
 import { environment, launch, withApps, type Usage, type WindowInfo } from "../windows/build";
 import { distribution, order } from "../windows/stats";
 import { measureLabel, type Observation } from "./label";
+import { requireDisplay } from "../../tools/verification";
+
+requireDisplay("The window launch benchmark");
 
 type Base = {info:WindowInfo};
 type Memory = Base & {footprintMiB:number; idle:Usage; samples:[]};

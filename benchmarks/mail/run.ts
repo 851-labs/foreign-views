@@ -5,6 +5,9 @@ import { createHash } from "node:crypto";
 import { buildModules } from "../../tools/modules";
 import { initialState, reduceMail, visible, correspondent } from "../../apps/mail/model";
 import type { bridgeStats } from "@foreign-views/core";
+import { requireDisplay } from "../../tools/verification";
+
+requireDisplay("The Mail window benchmark");
 
 type Host = "appkit" | "swiftui";
 type Bridge = ReturnType<typeof bridgeStats>;

@@ -18,7 +18,6 @@ private final class Host: NSObject, NSWindowDelegate, NSApplicationDelegate {
     func open(_ spec: WindowSpec, registry: NativeRegistry, sink: @escaping EventSink, worker: Bool) {
         self.worker = worker
         let app = NSApplication.shared
-        app.setActivationPolicy(.regular)
         if app.delegate == nil { app.delegate = self }
         let mounted = Tree(registry: registry, sink: Scheduler.shared.start(worker: worker, sink))
         #if DEBUG
@@ -112,6 +111,7 @@ public func uiOpen(_ json: UnsafePointer<CChar>, _ sink: sending @escaping Event
             let registry: NativeRegistry
             do { registry = try Host.shared.registry.get() }
             catch { print("Failed to register native modules", error); return 0 }
+            guard WindowPresentation.prepare(NSApplication.shared) else { return 0 }
             Host.shared.open(spec, registry: registry, sink: sink, worker: worker)
             return 1
         }

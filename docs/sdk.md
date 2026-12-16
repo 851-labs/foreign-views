@@ -339,7 +339,7 @@ The test clock starts at zero and advances synchronously. Callbacks scheduled fo
 
 ## Window snapshots
 
-Run `bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
+Run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot pulse` to open a temporary development window and save it to `.build/snapshots/pulse.png`. To choose a location, use `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot pulse path.png`. The [snapshot helper](../tools/snapshot.ts) captures the app's own window, including native controls and embedded surfaces. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds. For just the Metal artwork, increment the view’s `capture` prop.
 
 ## Inspect and extend
 

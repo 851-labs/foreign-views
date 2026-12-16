@@ -6,6 +6,9 @@ import { stageBundle, stageHost, stageSwiftProduct, stageWindow } from "./tools/
 import { buildModules, buildWindowHost } from "./tools/modules";
 
 const args = process.argv.slice(2);
+if (process.env.FOREIGN_VIEWS_OFFSCREEN === "1" && args.includes("--open")) {
+  throw Error("--open launches a visible app. Omit it when building offscreen.");
+}
 const custom = args.includes("--project");
 const jsc = args.includes("--jsc");
 const input = args[args.indexOf("--project") + 1];

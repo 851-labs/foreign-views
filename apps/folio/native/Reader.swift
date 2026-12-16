@@ -62,8 +62,9 @@ private final class DocumentController: NSViewController {
         }
     }
 
-    override func viewDidAppear() {
-        super.viewDidAppear()
+    // Start loading the bundled document as soon as PDFView is ready.
+    override func viewDidLoad() {
+        super.viewDidLoad()
         if document == nil && loading == nil { load(nil) }
     }
 

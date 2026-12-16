@@ -4,6 +4,7 @@ import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { verifyAssets } from "./verify-assets";
+import { testWindowEnv } from "./verification";
 
 await mkdir(".build", { recursive: true });
 const dir = await mkdtemp(resolve(".build/solid-refresh-"));
@@ -36,7 +37,7 @@ await Bun.write(child, counter("before"));
 
 const proc = Bun.spawn([process.execPath, "tools/dev.ts", "--solid", entry], {
   stdout: "pipe", stderr: "pipe",
-  env: { ...process.env, NODE_ENV: "development", FOREIGN_VIEWS_TRACE: "1" },
+  env: testWindowEnv({ NODE_ENV: "development" }),
 });
 let stdout = "", stderr = "";
 async function collect(stream: ReadableStream<Uint8Array>, write: (text: string) => void) {

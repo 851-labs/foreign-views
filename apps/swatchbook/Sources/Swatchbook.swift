@@ -1,13 +1,21 @@
 import SwiftUI
-#if DEBUG
 import ForeignViewsEmbedded
-#endif
+
+@main @MainActor enum Entry {
+    static func main() {
+        if OffscreenHost.isRequested {
+            OffscreenHost.run(size: CGSize(width: 892, height: 650)) { Studio() }
+        } else {
+            Swatchbook.main()
+        }
+    }
+}
 
 @MainActor final class AppDelegate: NSObject, NSApplicationDelegate {
     func applicationShouldTerminateAfterLastWindowClosed(_ sender: NSApplication) -> Bool { true }
 }
 
-@main struct Swatchbook: App {
+struct Swatchbook: App {
     @NSApplicationDelegateAdaptor private var delegate: AppDelegate
     var body: some Scene {
         Window("Swatchbook", id: "gradient") {
@@ -45,8 +53,10 @@ struct Studio: View {
         .task {
             guard !started else { return }
             started = true
-            NSApp.setActivationPolicy(.regular)
-            NSApp.activate(ignoringOtherApps: true)
+            if !OffscreenHost.isRequested {
+                NSApp.setActivationPolicy(.regular)
+                NSApp.activate(ignoringOtherApps: true)
+            }
             #if DEBUG
             if let window = NSApp.windows.first(where: { $0.contentView != nil && $0.canBecomeMain }) {
                 EmbeddedDebug.snapshotIfRequested(window)

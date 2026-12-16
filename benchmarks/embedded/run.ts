@@ -6,6 +6,9 @@ import { join, resolve } from "node:path";
 import { bindings } from "../../tools/modules";
 import { writePanel } from "../../tools/embed";
 import { sample, stageSwiftHost, type Host, type Trial } from "./fixture";
+import { requireDisplay } from "../../tools/verification";
+
+requireDisplay("The embedded window benchmark");
 
 const project = import.meta.dir;
 const root = resolve(project,"../..");

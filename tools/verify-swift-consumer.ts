@@ -5,6 +5,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { createProject } from "./create-app";
 import { sample, stageSwiftHost } from "../benchmarks/embedded/fixture";
+import { visibleTests } from "./verification";
 
 const args = process.argv.slice(2);
 const remote = args[0] === "--github";
@@ -65,6 +66,7 @@ try {
     .replace('.package(name: "ForeignViews", path: "../..")', '.package(url: "' + repo + '", revision: "' + head + '")')
     .replaceAll('package: "ForeignViews"', 'package: "foreign-views"')) : undefined;
   await rm(project, {recursive:true});
+  process.env.FOREIGN_VIEWS_OFFSCREEN = visibleTests() ? "0" : "1";
   const result = sample(local, "Swift");
   console.log("Moved Swift host ·", result.count, "actions ·",result.bridge.bytes,"bytes");
   if (git) {

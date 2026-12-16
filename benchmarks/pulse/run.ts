@@ -2,6 +2,9 @@ import { strict as assert } from "node:assert";
 import { environment, launch, withApps } from "../windows/build";
 import { order } from "../windows/stats";
 import { packetSequence, summarize, validate, type Host, type Result, type Trial } from "./results";
+import { requireDisplay } from "../../tools/verification";
+
+requireDisplay("The Pulse window benchmark");
 
 const jsc = process.argv.includes("--jsc");
 const programs = {

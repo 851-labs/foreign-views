@@ -2,6 +2,8 @@
 
 This comparison answers two questions about a small Mac app. How long does it take to open the same window, and how much memory does it keep? The next workload uses Pulse to measure interaction costs.
 
+Both benchmarks deliberately activate windows to measure presentation. Use a dedicated test session and prefix each command below with `FOREIGN_VIEWS_VISIBLE_TESTS=1`. The runners refuse to launch without that opt-in. For example, run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:launch --smoke`.
+
 ## A single label
 
 Run `bun run bench:launch` from the checkout in a logged-in Mac session. Allow about six minutes. The command brings many short-lived windows to the front, so leave the Mac on an active display. Keep other builds and captures off during the run. Use `bun run bench:launch --smoke` for one process per variant and mode. That checks correctness without producing comparable timings.

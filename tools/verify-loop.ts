@@ -2,10 +2,12 @@ import { dlopen } from "bun:ffi";
 import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { tmpdir } from "node:os";
 import { pathToFileURL } from "node:url";
 import { $ } from "bun";
 import { launch } from "@foreign-views/appkit";
 import { openWindow } from "./loop-window";
+import { testWindowEnv, visibleTests } from "./verification";
 
 const mode = process.argv[2];
 if (mode) {
@@ -29,22 +31,30 @@ if (mode) {
   try {
     const lib = join(dir, "Probe.dylib");
     await $`xcrun --sdk macosx swiftc -swift-version 6 -emit-library tools/VerifyLoop.swift -o ${lib}`;
-    const app = await buildTestWindow(dir);
-    for (const variant of ["worker", "direct", "jsc", "exit", "term", "blocked"]) {
-      const actions = variant === "blocked" ? ["blocked"] :
-        variant === "exit" || variant === "term" ? ["close"] : ["close", "event", "task"];
-      for (const action of actions) {
-        const args = variant === "jsc" ? [app] : [process.execPath, import.meta.path, variant, lib];
-        await check(args, variant, action);
-      }
-    }
+    // Sign outside cloud-synced checkouts. Finder may attach metadata to
+    // .app directories there between staging and codesign.
+    const bundle = await mkdtemp(join(tmpdir(), "fv-loop-"));
+    try {
+      await verifyVariants(lib, await buildTestWindow(dir, bundle));
+    } finally { await rm(bundle, { recursive: true, force: true }); }
   } finally { await rm(dir, { recursive: true, force: true }); }
+}
+
+async function verifyVariants(lib: string, app: string) {
+  for (const variant of ["worker", "direct", "jsc", "exit", "term", "blocked"]) {
+    const actions = variant === "blocked" ? ["blocked"] :
+      variant === "exit" || variant === "term" ? ["close"] : ["close", "event", "task"];
+    for (const action of actions) {
+      const args = variant === "jsc" ? [app] : [process.execPath, import.meta.path, variant, lib];
+      await check(args, variant, action);
+    }
+  }
+  if (!visibleTests()) console.log("Offscreen · no activation, key window or visible host during edits");
 }
 
 async function check(command: string[], variant: string, action: string) {
   const child = Bun.spawn(command, {
-    env: { ...process.env, FV_TEST_QUIT: action, FV_TEST_HOST: variant, FOREIGN_VIEWS_TRACE: "1", FOREIGN_VIEWS_SNAPSHOT: "",
-      FOREIGN_VIEWS_INSPECT: "0" },
+    env: testWindowEnv({ FV_TEST_QUIT: action, FV_TEST_HOST: variant, FOREIGN_VIEWS_INSPECT: "0" }),
     stdout: "pipe", stderr: "pipe",
   });
   const timeout = setTimeout(() => child.kill("SIGKILL"), 14_000);
@@ -56,6 +66,9 @@ async function check(command: string[], variant: string, action: string) {
       .map(line => JSON.parse(line.slice(7)).nodes);
     const detail = [variant, action, code, child.signalCode, stdout, stderr].join("\n");
     assert.equal(code, variant === "exit" ? 37 : 0, detail);
+    if (!visibleTests() && variant !== "exit" && variant !== "term") {
+      assert.match(stdout, /Verified offscreen window/, detail);
+    }
     if (variant === "blocked") {
       assert.deepEqual(commits, [3], detail);
       assert.match(stderr, /worker did not finish before Quit/, detail);
@@ -74,7 +87,7 @@ async function check(command: string[], variant: string, action: string) {
 }
 
 // Compile the same observer into a test-only JavaScriptCore executable.
-async function buildTestWindow(dir: string) {
+async function buildTestWindow(dir: string, bundle: string) {
   const { buildWindowHost } = await import("./modules");
   const { bundleWindow } = await import("./embed");
   const { stageWindow } = await import("./bundle");
@@ -84,7 +97,7 @@ async function buildTestWindow(dir: string) {
   const host = await buildWindowHost(dir, pathToFileURL(main));
   const entry = join(dir, "main.ts");
   await Bun.write(entry, 'import { openWindow } from "../../tools/loop-window"; openWindow();');
-  const app = join(dir, "Loop.app"), contents = join(app, "Contents");
+  const app = join(bundle, "Loop.app"), contents = join(app, "Contents");
   const exe = join(contents, "MacOS/Loop");
   await mkdir(join(contents, "MacOS"), { recursive: true });
   await Bun.write(join(contents, "Info.plist"), (await Bun.file("Info.plist").text())

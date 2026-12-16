@@ -66,8 +66,8 @@ When staging a release, the [builder](../tools/bundle.ts) leaves SwiftPM’s deb
 FOREIGN_VIEWS_TRACE=1 ".build/jsc/Pulse React.app/Contents/MacOS/Pulse React"
 bun run check:jsc
 bun run check:controls
-bun run bench:launch --jsc --smoke
-bun run bench:pulse:frames --jsc --smoke
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:launch --jsc --smoke
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:pulse:frames --jsc --smoke
 ```
 
 `check:jsc` builds and launches nine compatible demos. Logbook and Inspector import Node APIs. Relay needs Bun to decompress data. Swatchbook already owns its own Swift application. `check:controls` verifies real slider, switch and button events. `check:projects`, `check:swiftui-projects` and `check:swiftpm` cover independent projects and local libraries after removing their temporary source directories.

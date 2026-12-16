@@ -5,8 +5,8 @@
 ## How to reproduce it
 
 ```sh
-bun run bench:mail
-bun run bench:mail:frames
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:mail
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:mail:frames
 ```
 
 Run on a Mac with a visible, active display. Each command builds an optimized host and opens six pairs of fresh processes, alternating which parent goes first. Use `--rounds=1` for a quick correctness check. Keep the benchmark window in front. Save the JSON in `.build/bench/mail.json` and `.build/bench/mail-frames.json` before another run. Each includes the environment, fixture hash, summary and per-process observations.

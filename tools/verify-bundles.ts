@@ -9,6 +9,7 @@ import { request } from "@foreign-views/core/inspect/client";
 import { targets, windowTargets } from "./targets";
 import { verifyEmbedded } from "./verify-embedded";
 import { checkWindow } from "./window-check";
+import { visibleTests } from "./verification";
 
 const jsc = process.argv.includes("--jsc");
 const source = resolve(process.argv.slice(2).find(x=>x !== "--jsc") ?? (jsc ? ".build/jsc" : "."));
@@ -28,6 +29,7 @@ try {
     const symbols = (await $`xcrun nm -ap ${host}`.quiet()).text();
     assert(!symbols.includes(" OSO "), name + " includes a Swift object-file map");
     const bytes = Buffer.from(await Bun.file(host).arrayBuffer());
+    if (!visibleTests()) assert(bytes.includes("FOREIGN_VIEWS_OFFSCREEN"), "Rebuild " + name + " with offscreen support first");
     assert(!bytes.includes(resolve(import.meta.dir, "..") + "/"), name + " includes the checkout path");
     if (jsc) {
       const script = await Bun.file(resolve(app, "Contents/Resources/Main.js")).text();

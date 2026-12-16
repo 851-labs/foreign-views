@@ -6,6 +6,7 @@ import { generateSwift, parseModule } from "@foreign-views/core/generator";
 import { request } from "@foreign-views/core/inspect/client";
 import { bindings, buildModules } from "./modules";
 import { checkWindow } from "./window-check";
+import { testWindowEnv } from "./verification";
 import fixture from "../packages/core/tests/fixtures/controls/module.json";
 
 const common = `import * as api from "./foreign-views.generated";
@@ -132,7 +133,7 @@ launch(() => {
     await $`bun run build.ts --project ${dir} --dist --jsc ${solid ? ["--solid"] : []}`;
     const app = basename(dir);
     const cmd = file("dist/jsc/" + app + ".app/Contents/MacOS/" + app);
-    const child = Bun.spawnSync([cmd],{timeout:15_000,env:{...process.env,FOREIGN_VIEWS_TRACE:"1"}});
+    const child = Bun.spawnSync([cmd],{timeout:15_000,env:testWindowEnv()});
     assert(child.success,child.stderr.toString());
     assert.match(child.stderr.toString(),/Native mixer verified [0-9a-f-]{36}/);
     const mounts = child.stdout.toString().trim().split("\n").filter(s=>s.startsWith("commit {"))

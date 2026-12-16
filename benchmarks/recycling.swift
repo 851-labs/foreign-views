@@ -61,7 +61,6 @@ struct Trial: Encodable {
         CATransaction.flush()
     }
     var trial = Trial()
-    window.orderBack(nil)
     display()
     let initial = try footprint()
     let start = CACurrentMediaTime()

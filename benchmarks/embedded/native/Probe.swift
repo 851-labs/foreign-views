@@ -33,6 +33,12 @@ private func footprint() -> Double {
     private let events: PanelProbeEvents
     private var trial = Trial()
     private var count = -1
+    private let offscreen = ProcessInfo.processInfo.environment["FOREIGN_VIEWS_OFFSCREEN"] == "1"
+    private var mounted: Bool {
+        guard let window = button.window else { return false }
+        if offscreen { return !window.isVisible && !NSApp.isActive && !window.isKeyWindow }
+        return window.isVisible
+    }
     private var pressed: UInt64 = 0
     private var frames: Frames?
     private var stream: SCStream?
@@ -74,8 +80,8 @@ private func footprint() -> Double {
 
     private func waitForWindow() async {
         let deadline = ContinuousClock.now + .seconds(6)
-        while button.window?.isVisible != true || view.visibleRect.width < 300 {
-            if ContinuousClock.now > deadline { fail("No visible panel") }
+        while !mounted || view.visibleRect.width < 300 {
+            if ContinuousClock.now > deadline { fail("No mounted panel") }
             try? await Task.sleep(for: .milliseconds(1))
         }
         guard let window = button.window, let screen = window.screen else { fail("Missing screen") }
@@ -117,7 +123,7 @@ private func footprint() -> Double {
         DispatchQueue.main.asyncAfter(deadline: .now() + .milliseconds(9)) { [weak self] in
             guard let self, !self.done else { return }
             if self.count == 61 { return self.finish() }
-            guard let action = self.button.action, self.button.window?.isVisible == true,
+            guard let action = self.button.action, self.mounted,
                   self.pressed == 0 else { fail("Detached control") }
             self.pressed = mach_absolute_time()
             if !self.button.sendAction(action, to: self.button.target) { fail("Lost button action") }

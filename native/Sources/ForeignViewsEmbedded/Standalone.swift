@@ -15,7 +15,10 @@ import ForeignViewsNative
                 FileHandle.standardOutput.write(Data(("commit " + record + "\n").utf8))
             }
         }
-        app.setActivationPolicy(.regular)
+        guard WindowPresentation.prepare(app) else {
+            FileHandle.standardError.write(Data("Foreign Views · unable to start offscreen\n".utf8))
+            exit(EXIT_FAILURE)
+        }
         app.delegate = delegate
         withExtendedLifetime(delegate) { app.run() }
     }

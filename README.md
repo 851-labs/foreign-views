@@ -123,6 +123,14 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 
 [React](packages/react/testing.ts) and [Solid](packages/solid/testing.ts) use the same [core utilities](packages/core/testing.ts) to [test views without a window](docs/sdk.md#test-a-view-without-a-window).
 
+### Verify without taking focus
+
+The `check:*` scripts use **offscreen windows by default**. The app runs its own event loop and keeps a real AppKit responder chain. A test can edit a field, press a button, resize the window and close it while you work in another app. `bun run check:loop` fails if the offscreen application activates or the window becomes key. For renderer tests that need no AppKit at all, use `bun run test`.
+
+To run a development host offscreen yourself, use `FOREIGN_VIEWS_OFFSCREEN=1 bun run dev pulse` and stop it with Control-C. This also works when invoking a freshly built executable directly. Launch Services and Finder are outside this mode. Custom native code must keep its own windows, sheets and activation calls out of the test path.
+
+The launch, Pulse, embedded and Mail window benchmarks require a real display. They stop before opening windows unless you opt in. For example, in a dedicated Mac session run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:launch --smoke`. The same opt-in enables normal activation and presentation checks for `check:*`. An explicit `FOREIGN_VIEWS_OFFSCREEN=1` always takes priority.
+
 | Command | What it does |
 | --- | --- |
 | `bun run test` | Run all package and app tests, including cross-renderer checks. |
@@ -156,7 +164,7 @@ Each package or app keeps tests in its own `tests/` folder. From the repository 
 | `bun run bench:mail:frames` | [Measure visible changes](docs/mail-performance.md) by sampling the benchmark’s own window on an active display. |
 | `bun run bench:recycling` | Replay the same mock inbox in AppKit with [view reuse on and off](docs/recycling.md). |
 | `bun run bench` | Measure the binary bridge, compare the earlier JSON path and exercise Relay. |
-| `bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
+| `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot mail` | Save a PNG of the demo’s own debug window in `.build/snapshots/`. |
 | `bun run build:all` | Build all thirteen standalone apps in the checkout. |
 | `bun run check:jsc` | Build and launch the nine [JavaScriptCore apps](docs/standalone.md), including both versions of Pulse. |
 | `bun run check:bundles` | Rebuild, stage clean copies, verify signatures and licenses, then launch each app outside the repo. |

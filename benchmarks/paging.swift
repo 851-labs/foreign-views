@@ -51,7 +51,6 @@ private func read(_ n: Int) throws -> Data {
         window.displayIfNeeded()
         CATransaction.flush()
     }
-    window.orderBack(nil)
     display()
     var trial = Trial()
     trial.startMiB = try footprint()

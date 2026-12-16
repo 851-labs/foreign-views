@@ -5,6 +5,7 @@ import { relative, resolve } from "node:path";
 import { parseArgs } from "node:util";
 import { bindings, buildModules } from "./modules";
 import { checkWindow } from "./window-check";
+import { testWindowEnv, visibleTests } from "./verification";
 
 const { values } = parseArgs({ args: process.argv.slice(2), options: {
   "binding-rounds": { type: "string", default: "1" },
@@ -120,7 +121,7 @@ try {
         assert.equal(commits[1].properties, 0);
         assert.equal(commits[2].commands, 1);
         assert.equal(commits[2].properties, 1);
-        console.log(renderer, "· NSViewController appeared with parent · ⌘G → NSLevelIndicator reported 3, 6, 0, 7 · nested records returned 8.75 dB ·", commits[1].bytes, "bytes");
+        console.log(renderer, "· NSViewController", visibleTests() ? "appeared" : "attached", "with parent · ⌘G → NSLevelIndicator reported 3, 6, 0, 7 · nested records returned 8.75 dB ·", commits[1].bytes, "bytes");
       });
   }
   const controls = [
@@ -244,7 +245,7 @@ try {
   }));
   await $`bun --no-install tsc --project ${config}`;
   const missing = Bun.spawnSync([process.execPath, file("Missing.ts")], {
-    timeout: 6000, env: { ...process.env, FOREIGN_VIEWS_DEVELOPMENT_LIBRARY: undefined },
+    timeout: 6000, env: testWindowEnv({ FOREIGN_VIEWS_DEVELOPMENT_LIBRARY: undefined }),
   });
   assert.notEqual(missing.exitCode, 0);
   assert.match(missing.stderr.toString(), /Missing or incompatible native component test.probe-badge@2/);

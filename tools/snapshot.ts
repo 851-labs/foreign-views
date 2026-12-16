@@ -1,5 +1,8 @@
 import { resolve, dirname } from "node:path";
 import { mkdir, rename, rm } from "node:fs/promises";
+import { requireDisplay } from "./verification";
+
+requireDisplay("A composited window snapshot");
 
 // Run the regular renderer in a disposable process. The debug host writes a
 // PNG of its own NSWindow after the first successful native commit.

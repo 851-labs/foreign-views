@@ -2,6 +2,7 @@
 // native startup failure or a failed assertion prevents ordinary shutdown.
 import { strict as assert } from "node:assert";
 import type { CommitStats } from "@foreign-views/core";
+import { testWindowEnv } from "./verification";
 
 export async function checkWindow(
   command: string[],
@@ -10,7 +11,7 @@ export async function checkWindow(
 ) {
   const child = Bun.spawn(command, {
     cwd: options.cwd, stdout: "pipe", stderr: "pipe",
-    env: { ...process.env, FOREIGN_VIEWS_TRACE: "1", FOREIGN_VIEWS_SNAPSHOT: "", ...options.env },
+    env: testWindowEnv(options.env),
   });
   const commits: CommitStats[] = [];
   let stdout = "", stderr = "";

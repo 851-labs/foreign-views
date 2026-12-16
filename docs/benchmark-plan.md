@@ -4,6 +4,8 @@
 
 **How much time and memory does a TypeScript app add over a handwritten SwiftUI app with the same behavior?** Compare SwiftUI, Foreign Views with React, and Foreign Views with Solid on the same Mac. Start with one window, then test an interaction. A timing difference between apps measures the whole implementation. To attribute it to the bridge, measure the bridge separately.
 
+**Desktop use** · The launch, Pulse, Mail and embedded window runners activate apps and require `FOREIGN_VIEWS_VISIBLE_TESTS=1` on the command line. Run them in a dedicated session. The [routine checks](../README.md#verify-without-taking-focus) and the table, paging and editing fixtures stay offscreen.
+
 ## First comparison
 
 ### 1. How long until the user sees content?

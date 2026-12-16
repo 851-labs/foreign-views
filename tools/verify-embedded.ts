@@ -3,9 +3,13 @@ import { mkdtemp, rm } from "node:fs/promises";
 import { join } from "node:path";
 import { tmpdir } from "node:os";
 import { $ } from "bun";
+import { testWindowEnv, visibleTests } from "./verification";
 
 export async function verifyEmbedded(exe: string, scratch: string) {
-  const process = Bun.spawn([exe, "--check"], { cwd: scratch, stdout: "pipe", stderr: "inherit" });
+  if (!visibleTests() && !Buffer.from(await Bun.file(exe).arrayBuffer()).includes("FOREIGN_VIEWS_OFFSCREEN")) {
+    throw Error("Rebuild Swatchbook with offscreen support first.");
+  }
+  const process = Bun.spawn([exe, "--check"], { cwd: scratch, env: testWindowEnv(), stdout: "pipe", stderr: "inherit" });
   const deadline = setTimeout(() => process.kill("SIGKILL"), 45_000);
   try {
     const [status, log] = await Promise.all([process.exited, new Response(process.stdout).text()]);
