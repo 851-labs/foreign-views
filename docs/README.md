@@ -1,8 +1,10 @@
 # Foreign Views documentation
 
-[Read the guides](https://foreign-views-docs.851.workers.dev/) or use the [SDK reference](sdk.md) here on GitHub.
+[Quick start](https://foreign-views-docs.851.workers.dev/) · [Your first app](https://foreign-views-docs.851.workers.dev/first-app) · [API reference](https://foreign-views-docs.851.workers.dev/api) · [Example apps](https://foreign-views-docs.851.workers.dev/apps)
 
-The [site plan](site-plan.md) describes the proposed API reference, task guides and example finder. Track delivery in the [documentation roadmap](../ROADMAP.md#documentation).
+Quick start walks through a menu edit in the [Mail example](../apps/mail). The guide [extracts the JSX](library/prepare.ts) from the app and links to the same lines on GitHub. Use **⌘ K** or **Ctrl K** to find a guide, import or API member. **Copy page** includes the complete Markdown with all renderer examples. **View Markdown** opens the same text for review.
+
+The [site plan](site-plan.md) records coverage and verification for each part of the SDK. Track changes in the [roadmap](../ROADMAP.md#documentation).
 
 ## Run locally
 
@@ -17,17 +19,38 @@ Visit the local address printed by Vite. The first run generates route types, se
 
 | Command | Result |
 | --- | --- |
-| `bun run docs:build` | Prerenders the guides and sitemap, checks types, runs the search tests and validates the output. |
-| `bun run docs:export` | Writes `.build/Foreign-Views-Docs.html` with its own search index, scripts, styles and images. Open it locally in a browser. |
+| `bun run docs:build` | Generates the API and search index, prerenders the pages and sitemap, checks types, runs the docs tests and verifies links and assets. |
+| `bun run docs:export` | Writes `.build/Foreign-Views-Docs.html` with its own search index, scripts, styles, Inter font and images. Open it locally in a browser. |
 | `bun run check:docs` | On macOS, checks repository links, type-checks the examples and exercises native windows offscreen. |
 
 ## Edit a guide
 
-The [guide list](src/guides.ts) determines the sidebar, previous and next links and build targets. Each [guide](src/guides) exports a React component with an `article` ID matching its entry. The overview lives at `/`. Other guides use their ID as a path, such as [AppKit](https://foreign-views-docs.851.workers.dev/appkit).
+The [guide list](src/guides.ts) determines the sidebar, previous and next links and build targets. Each [guide](src/guides) exports a React component with an `article` ID matching its entry. Quick start lives at `/`. Other guides use their ID with a final `-guide` removed. For example, `mail-guide` becomes [`/mail`](https://foreign-views-docs.851.workers.dev/mail).
 
 Use a unique, stable `id` on every `h2`. The first paragraph supplies the page description. The [indexer](scripts/content.tsx) renders the components to derive the section list, search entries and image imports. A `GuideLink` can target any article, section or example by ID. The [TanStack Start reader](src/reader.tsx) resolves guide and API routes from one catalog. The [offline reader](src/offline.tsx) keeps the same content and controls with fragment links.
 
 Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/verify-docs.ts) use the exact text the reader copies. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
+
+## Update the API reference
+
+Run `bun docs/scripts/prepare.ts --coverage` at the checkout root to see the documented surfaces. The full inventory is generated at `docs/src/generated/coverage.json`. The [reference generator](scripts/reference/index.ts) combines declarations, [authored notes](scripts/reference/notes) and examples. Edit those inputs and run `bun run docs:build`. The build runs `--check` to reject a second pass that would change the output.
+
+For public Swift changes, [regenerate the symbol graphs on macOS](reference/swift/README.md) and review the diff. The portable build checks the snapshot against the current Swift sources.
+
+## Verify the reader
+
+After `bun run docs:export`, run the [WebKit walkthrough](tests/Reader.swift) on a Mac. It uses a detached browser at desktop and phone widths with a temporary clipboard substitute.
+
+```sh
+swift docs/tests/Reader.swift .build/Foreign-Views-Docs.html
+```
+
+The same test accepts a site origin. For a local preview, run `bun run docs:build`, then start `./node_modules/.bin/wrangler dev --local --port 8796` inside `docs/`. In a second terminal at the checkout root, run these checks.
+
+```sh
+bun docs/scripts/check.ts http://127.0.0.1:8796
+swift docs/tests/Reader.swift http://127.0.0.1:8796
+```
 
 ## Publish to Cloudflare
 

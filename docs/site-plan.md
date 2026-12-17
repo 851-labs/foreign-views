@@ -1,12 +1,25 @@
 # A complete documentation site for Foreign Views
 
-A developer should be able to start with a task, find an exact API, see its behavior on macOS and run a tested example without opening the SDK source. Keep the current [TanStack Start site](README.md), static Cloudflare deployment, Fold identity and offline reader. Add a generated reference and write the guidance that a type signature cannot express.
+The [site](https://foreign-views-docs.851.workers.dev/) connects guides, member-level reference pages and tested examples. The [TanStack Start site and offline reader](README.md) share the articles, UI components and search data. Cloudflare serves the prerendered site.
 
-**First release** · Make a native sidebar from the Library example. Let readers look up `SidebarItem.onExpandedChange`, change the example, and follow it into Mail and its tests. Ship this small journey across the site, search and offline reader before scaling to the rest of the API.
+[Current coverage](#current-coverage) · [Original audit](#original-audit) · [Delivery order](#delivery-order) · [Roadmap](../ROADMAP.md#documentation)
 
-[Delivery order](#delivery-order) · [Roadmap](../ROADMAP.md#documentation) · [Current site](https://foreign-views-docs.851.workers.dev/)
+## Current coverage
 
-## What’s missing today
+The redesigned reader has 24 guides, seven reference indexes and 102 detail pages. [Quick start](https://foreign-views-docs.851.workers.dev/) uses the [actual context menu](../apps/mail/Mailboxes.tsx) from Mail. The [first project guide](https://foreign-views-docs.851.workers.dev/first-app) covers creating, testing and signing an app. The [app finder](https://foreign-views-docs.851.workers.dev/apps) covers all 13 demo directories.
+
+| Reference | Detail pages | Source of truth |
+| --- | ---: | --- |
+| [Components](https://foreign-views-docs.851.workers.dev/api/components) | 29 | [28 built-in tags and shared styles](scripts/reference/components.ts) |
+| [AppKit](https://foreign-views-docs.851.workers.dev/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
+| [Packages](https://foreign-views-docs.851.workers.dev/api/packages) | 26 | [395 import entries across six packages](scripts/reference/typescript.ts) |
+| [Swift](https://foreign-views-docs.851.workers.dev/api/swift) | 26 | [123 declarations in two products](reference/swift/README.md) |
+| [Commands](https://foreign-views-docs.851.workers.dev/api/cli) | 5 | [83 SDK and starter commands](scripts/reference/commands.ts) |
+| [Configuration](https://foreign-views-docs.851.workers.dev/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |
+
+Run `bun docs/scripts/prepare.ts --coverage` to refresh these counts for a new revision.
+
+## Original audit
 
 Snapshot of [the audited revision](https://github.com/851-labs/foreign-views/tree/ebc8bea). These are inventory counts. Several public imports can lead to a single page.
 
@@ -33,11 +46,11 @@ The TypeScript count follows the export maps in each package manifest. Resolve a
 
 Keep a short, ordered sidebar for tutorials. Give the reference its own index, package switcher and member list. Move Inspector into the debugging journey. Keep one canonical explanation of a shared concept. A guide should link to the relevant member at the line where the reader needs it.
 
-## Pilot a complete lookup
+## Verify a complete lookup
 
 A developer wants folders to stay expanded after search. The guide starts with the [Library window](navigation.md), adds a nested item and an expansion state keyed by the folder ID, then exercises filtering. The reference answers four questions on the same page.
 
-| Question | What the proposed `/api/components/sidebar-item` page should show |
+| Question | What to check on the [SidebarItem page](https://foreign-views-docs.851.workers.dev/api/components/sidebar-item) |
 | --- | --- |
 | Where does it belong? | `SplitView → Sidebar → SidebarSection → SidebarItem`. Show nesting, the optional context menu and native outline behavior. Link the toolbar and split pane siblings. |
 | How do I use it? | A switch between React, Solid and plain TypeScript changes both the import and the complete code. Explain the child-array constructor in AppKit. Show one offscreen screenshot of the working result and include a text description. |
@@ -64,11 +77,11 @@ Each entry needs a short summary and context. A callable or component also needs
 1. **Inventory** lists every exported path/name, component, prop, Swift declaration, user-facing command and configuration field. Track aliases, external facades and any deliberately internal exports with a reason. An uncategorized item fails the check.
 2. **Reachability** measures canonical entries and members with a working route, anchor and search result. A generated name alone earns no editorial credit.
 3. **Usefulness** measures entries with reviewed semantics and a passing example or documented consumer. Show per-package missing IDs. New public surface must meet this bar on introduction. Ratchet existing gaps down by section.
-4. **Freshness** checks generation twice for deterministic output. Portable builds verify the Swift source hash. A macOS job compares regenerated symbol graphs, compiles examples and runs hidden controls. No Mac toolchain is required to build the site.
+4. **Freshness** checks generation twice for deterministic output. Portable builds verify the Swift source hash. A local macOS check compares regenerated symbol graphs, compiles examples and runs hidden controls. No Mac toolchain is required to build the site.
 
-## Guide backlog
+## Guide coverage
 
-Write in this order. Each task starts from a reproducible project, states a visible outcome and ends with a failure to diagnose or a test to run.
+Use these tasks to review guide coverage as the SDK evolves.
 
 1. **First app**. Set up the checkout or a starter, choose React, Solid or plain TypeScript, edit a label, preserve state through refresh, run a headless test and build a signed local app. Give Swift owners a separate Swatchbook path.
 2. **Mail**. Build a native toolbar, sidebar and searchable list. Add selection, disclosure, context actions, undo, keyboard navigation and focus. Explain stable identity and when to choose `List`, `FixedRows`, an AppKit table or a paged source.
@@ -77,25 +90,23 @@ Write in this order. Each task starts from a reproducible project, states a visi
 5. **Hybrid content and shipping**. Use Lumen, Scope and Folio for Metal, local WebKit and document controllers. Explain data boundaries, accessibility, cleanup, Bun versus JavaScriptCore, release selection, signing scope and size checks.
 6. **Operate and upgrade**. Add a troubleshooting index keyed by actual error messages, migration notes keyed by SDK revision, and a performance guide separating release sizes, launch, input and frame metrics.
 
-## Integrate without losing existing links
+## Check the website and offline reader
 
-- Extend [the guide list](src/guides.ts) into a shared page registry. Keep `/` and all existing one-segment guide URLs. Add nested `/api/…` routes to the [prerender list](vite.config.ts), sitemap, metadata and static output checker. Separate tutorial order from the set of valid pages.
-- Keep legacy mappings in [navigation](src/navigation.ts). Use unique internal member IDs and stable fragments. Exercise every existing destination (132 at the audited revision), including `/#draft-solid` and `/apps#mail-appkit`. Test canonical links, unknown routes and direct loads on a preview deployment.
-- Extend [search](src/search.ts) with a compact index of qualified names, members, package paths, native terms and task aliases. Return exact names before fuzzy prose. Load detail on demand. Include the same manifest in [the offline export](src/offline.tsx) and render a reference page on selection.
-- Extend the [site checker](scripts/check.ts) and [Mac verifier](../tools/verify-docs.ts). Check links, active navigation, snippets, example imports and flags in their real working directories. Keep all interactive display benchmarks behind explicit opt-in in a dedicated session.
-- Preserve static reading without JavaScript online. Measure initial HTML, script, search and offline file sizes before and after adding the pilot. Keep API payloads out of unrelated guide pages. Verify focus return, keyboard-only navigation, VoiceOver labels, small screens and copy behavior.
+- The [registry](src/registry.tsx) combines guides and API data. [Navigation](src/navigation.ts) resolves each internal ID into a page and fragment. The offline reader qualifies members with their page IDs to distinguish names shared by multiple pages.
+- Check [search](src/search.ts) with a qualified member such as `SidebarItem.onExpandedChange` and a task such as `keep folders open`. Confirm that keyboard navigation reaches the [callback](https://foreign-views-docs.851.workers.dev/api/components/sidebar-item#onExpandedChange) and the [guide](https://foreign-views-docs.851.workers.dev/mail#keep-folders-open) respectively.
+- Run the [site checker](scripts/check.ts), [reader walkthrough](tests/Reader.swift) and [Mac verifier](../tools/verify-docs.ts) locally. See the [commands](README.md#verify-the-reader). Keep native checks offscreen.
+- Check [Markdown export](tests/markdown.test.ts) across all registered articles. [Code blocks](tests/snippet.test.tsx) must preserve source text, including indentation and JSX markup.
 
 ## Delivery order
 
-Each item has its own [roadmap entry](../ROADMAP.md#documentation). These are proposed changes. The existing checks and their commands are documented in the [site README](README.md).
+The [roadmap](../ROADMAP.md#shipped) links each shipped change to its implementation and tests. Use these checks when extending a section.
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
 | FV-77 | Inventory and coverage report | Every current export resolves to one classified record. Adding a temporary export shows the missing ID. A second run is identical. |
-| FV-78 | Routes, search and sidebar pilot | The Library → `SidebarItem` → Mail journey works in three renderers, online and offline. Old URLs still work. |
+| FV-78 | Routes, search and sidebar pilot | The Library → `SidebarItem` → Mail journey works in three renderers, online and offline. |
 | FV-79 | Component and package reference | All built-in tags, AppKit descriptors and package entry points have verified member links. Relevant examples compile and the report names any missing prose. |
 | FV-80 | Swift, CLI and manifest reference | Both public Swift products regenerate cleanly. Every documented flag and both manifest kinds have fixture checks. |
 | FV-81 | Start, guides and sample finder | Each starting path works from a clean project. All 13 demo directories have a discoverable task, source and test. |
 | FV-82 | Quality gates and release | All in-scope entries meet the usefulness bar. Build, export, offscreen smoke, accessibility and preview checks pass before promoting the site. |
-
-Start FV-77 first. Run FV-79 and FV-80 in parallel once the pilot proves the template. Guide writing can start with the pilot and use each new reference section as it lands. Check search, compatibility and offline behavior in each increment.
+| FV-83 | Reader layout and Quick start | Run Mail, edit a menu and test the change. Check code copying, Markdown, search, themes, deep links and narrow screens on the website and offline. |

@@ -10,10 +10,9 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 The [site](https://foreign-views-docs.851.workers.dev/) covers the [API reference](https://foreign-views-docs.851.workers.dev/api), guides and [example apps](https://foreign-views-docs.851.workers.dev/apps). The [site plan](docs/site-plan.md) explains how to extend and verify coverage.
 
-- [ ] <a name="fv-83"></a>**In progress** · **FV-83 · Redesign the docs reader**. Move search into the sidebar, add page copying, Markdown and source links, and walk through a native menu edit in the existing Mail app. Check Inter, orange selection states, code blocks, keyboard access, light and dark modes and the offline reader at desktop and phone widths.
-
 ## Shipped
 
+- [x] <a name="fv-83"></a>**FV-83 · Redesign the docs reader**. [Quick start](https://foreign-views-docs.851.workers.dev/) teaches a native menu edit in Mail with [matching tests](docs/tests/onboarding.test.ts). The reader adds Inter, orange selection states, a searchable sidebar, [compact code blocks](docs/tests/snippet.test.tsx) and [Markdown export](docs/tests/markdown.test.ts). [WebKit](docs/tests/Reader.swift) passed 144 checks each on Cloudflare and offline. The [production check](docs/scripts/check.ts) verified 133 pages, 3,286 destinations and 165 assets.
 - [x] <a name="fv-82"></a>**FV-82 · Release the expanded site**. The first [release](https://github.com/851-labs/foreign-views/commit/58d1cbe) passed [checks](docs/scripts/check.ts) for 132 pages, 3,280 destinations and 162 assets locally and on Cloudflare. [Offscreen WebKit](docs/tests/Reader.swift) verified keyboard search, Back, example controls and filtering in both readers.
 - [x] <a name="fv-81"></a>**FV-81 · Write task guides and index the working apps**. The [23 guides](docs/src/guides.ts) include a [tested starter](docs/tests/onboarding.test.ts) for each adapter and a [finder](docs/tests/apps.test.ts) with source, tests and launch commands for all 13 demo directories.
 - [x] <a name="fv-80"></a>**FV-80 · Document Swift, commands and project configuration**. [Symbol graphs](docs/reference/swift/README.md) cover 123 declarations in two products. The [command](docs/tests/reference-commands.test.ts) and [manifest](docs/tests/reference-config.test.ts) checks run against SDK parsers and project fixtures.
