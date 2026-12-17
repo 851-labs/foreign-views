@@ -53,7 +53,7 @@ assert.deepEqual(JSON.parse(snippets.get("SwitchStyle.json")!),
   reading.views.find(v => v.type === "SystemToggle")!.initializer.modifiers,
   "The documented switch should use the tested modifiers");
 const guides = new Map<string, string>();
-for (const file of ["README.md","ROADMAP.md", ...(await readdir(join(root,"docs"))).filter(f => f.endsWith(".md")).map(f => "docs/" + f)]) {
+for (const file of ["README.md", ...(await readdir(join(root,"docs"))).filter(f => f.endsWith(".md")).map(f => "docs/" + f)]) {
   guides.set(resolve(root, file), await readFile(resolve(root,file), "utf8"));
 }
 

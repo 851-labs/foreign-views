@@ -1,6 +1,6 @@
 # TypeScript as a macOS application language
 
-Build the first app with just TypeScript and AppKit. The same components should also work in React and Solid. [Roadmap](../ROADMAP.md) tracks acceptance and links to verification.
+Build the first app with just TypeScript and AppKit. The same components should also work in React and Solid.
 
 ## Where to start
 
@@ -55,7 +55,7 @@ The original app module graduated into the [SDK summary list](mail-table.md). It
 
 ## From a demo to an independent app
 
-Testing the Mail module exposed four practical gaps for a developer building their own app. Track them on the [roadmap](../ROADMAP.md#native-apis).
+Testing the Mail module exposed four practical gaps for a developer building their own app.
 
 - **FV-29** removes the dependency on a development checkout. A small starter should be movable and have its own dependency manifest, source, tests, hot reload and build entry. Use local SDK source while packages are private.
 - **FV-30** gives TypeScript control over menu commands. AppKit must be able to decide whether a command is available without waiting for a worker response. Preserve the responder chain for system text operations.
@@ -95,7 +95,7 @@ Checking the real macOS accessibility tree revealed redundant labels next to Swa
 
 ## Extending an app without changing core
 
-Four checks cover the remaining gaps in the extension design. Track [FV-38 through FV-41](../ROADMAP.md#native-apis) together.
+Four checks cover the remaining gaps in the extension design.
 
 1. A controller must participate in native lifecycle and keyboard handling. Give a controller module a typed registration and let its owner establish real parentage. Exercise the same instance under both frameworks. Verify ordinary property edits preserve identity and rejected commits cause no lifecycle transitions.
 2. A Swift service must be callable without adding a view. Declare method names and request and response shapes at build time. Use the existing registry for compatibility checks. Route promises back to the requesting surface, cap outstanding calls, and cancel work on disposal. Verify malformed requests and late results with independent hosts.
@@ -165,4 +165,4 @@ The [benchmark plan](benchmark-plan.md) asks what a TypeScript app adds to a nat
 
 FV-57 covers a [separate Swift consumer](../tools/verify-swift-consumer.ts) using vendored source outside a Git checkout. The optional network check verifies a specific public revision. FV-58 covers [system Quit](architecture.md#what-happens-on-quit) as well as a window close. FV-59 uses the same [segmented control](appkit.md#change-a-segmented-control) from every adapter and checks that a queued click is discarded when its labels change.
 
-The [counter test](architecture.md#a-button-press-in-bytes) follows all ten presses in native windows for the three TypeScript adapters. Use [the verification commands](../README.md#verify-and-package) for the project checks, [runtime compatibility](standalone.md#choose-a-runtime) for release requirements and [the roadmap](../ROADMAP.md#shipped) for tests tied to each step.
+The [counter test](architecture.md#a-button-press-in-bytes) follows all ten presses in native windows for the three TypeScript adapters. Use [the verification commands](../README.md#verify-and-package) for the project checks and [runtime compatibility](standalone.md#choose-a-runtime) for release requirements.

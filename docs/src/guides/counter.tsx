@@ -101,7 +101,6 @@ export default function Counter() {
 
       <h2 id="mixing-views">Mixing views</h2>
       <p>Put a <GuideLink id="metalview">MetalView</GuideLink> behind SwiftUI controls for GPU graphics, or add a <GuideLink id="webview">WebView</GuideLink> for a local HTML editor. Your app can share state among all three kinds of view. <GuideLink id="lumen">Lumen</GuideLink> uses all three to turn an editable curve into light trails. <GuideLink id="scope">Scope</GuideLink> hosts SwiftUI and Metal in an AppKit split view, with a <GuideLink id="native-modules">custom popover</GuideLink> compiled from the app’s Swift files.</p>
-      <p>See the <a href="https://github.com/851-labs/foreign-views/blob/main/ROADMAP.md">Foreign Views roadmap</a> for current priorities, proposed experiments and shipped features.</p>
     </article>
   );
 }

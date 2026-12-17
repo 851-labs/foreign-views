@@ -2,7 +2,7 @@
 
 The [site](https://foreign-views.lil.tech/) connects guides, member-level reference pages and tested examples. The [TanStack Start site and offline reader](README.md) share the articles, UI components and search data. Cloudflare serves the prerendered site.
 
-[Current coverage](#current-coverage) · [Original audit](#original-audit) · [Delivery order](#delivery-order) · [Roadmap](../ROADMAP.md#documentation)
+[Current coverage](#current-coverage) · [Original audit](#original-audit) · [Delivery order](#delivery-order)
 
 ## Current coverage
 
@@ -99,7 +99,7 @@ Use these tasks to review guide coverage as the SDK evolves.
 
 ## Delivery order
 
-The [roadmap](../ROADMAP.md#shipped) links each shipped change to its implementation and tests. Use these checks when extending a section.
+Use these checks when extending a section.
 
 | Order | Deliverable | Ready when |
 | --- | --- | --- |

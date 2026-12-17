@@ -6,7 +6,7 @@ Quick start walks through a menu edit in the [Mail example](../apps/mail). The g
 
 **View as Markdown** opens the page as plain text. Append `.md` to any page path, including [the homepage](https://foreign-views.lil.tech/.md) and [TextField](https://foreign-views.lil.tech/api/components/text-field.md). **Copy page** includes the title, description and every renderer example. The single-file offline reader displays Markdown in a dialog so it works without a network connection.
 
-The [site plan](site-plan.md) records coverage and verification for each part of the SDK. Track changes in the [roadmap](../ROADMAP.md#documentation).
+The [site plan](site-plan.md) records coverage and verification for each part of the SDK.
 
 ## Run locally
 
