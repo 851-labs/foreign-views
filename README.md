@@ -72,24 +72,25 @@ The [live window comparison](docs/window-benchmarks.md#sustained-interaction-on-
 
 | App | Build and open | Things to try |
 | --- | --- | --- |
-| [Scope](docs/hybrid.md) | `bun run scope` | Rotate a Metal knot, choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
-| [Swatchbook](apps/swatchbook) | `bun run swatchbook` | Keep the same Swift gradient while switching two embedded color editors between TypeScript, React and Solid. Press ⇧⌘C to copy the SwiftUI code. |
-| [Folio](docs/folio.md) | `bun run folio` | Search a PDF with ⌘F, bookmark a page with ⌘D and save a copy of the illustrated guide with ⇧⌘S. |
-| [Tidepool](docs/modules.md#records-and-arrays) | `bun run tidepool` | Drag across a Swift Chart, switch fictional harbors with ⌘1–3 and jump to a tide with ⌥⌘1–4. |
-| [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 entries, open a log with ⌘O or browse [one million rows](docs/appkit.md#paging-on-demand) with ⇧⌘M. |
-| [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
-| [Mail Demo](apps/mail/src/App.tsx) | `bun run mail` | Swap the [message list](docs/mail-table.md) between SwiftUI and AppKit, search, archive, undo or save a draft. |
-| [Siri Demo](apps/siri/src/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
-| [Lumen](apps/lumen/src/App.tsx) | `bun run lumen` | Pause with Space, drag the Metal artwork, edit its WebKit curve and export a PNG with ⇧⌘S. |
-| [Relay](apps/relay/src/App.tsx) | `bun run relay` | Rotate the globe, sort the synthetic catalog or enable **10K** and **Burst** to mount every matching row. |
-| [Waveform](apps/waveform/src/App.tsx) | `bun run waveform` | Toggle harmonics or change the number of cycles to redraw the SVG chart. |
-| [Inspector](apps/inspector/src/App.tsx) | `bun run inspector` | Connect to a development window, expand a view, inspect a property and follow its changes. |
+| [Scope](apps/scope/README.md) | `bun run scope` | Rotate a [Metal knot](docs/hybrid.md), choose an AppKit preset, play or pause with SwiftUI controls and save a PNG. |
+| [Swatchbook](apps/swatchbook/README.md) | `bun run swatchbook` | Keep the same Swift gradient while switching two embedded color editors between TypeScript, React and Solid. Press ⇧⌘C to copy the SwiftUI code. |
+| [Folio](apps/folio/README.md) | `bun run folio` | Search a [PDF](docs/folio.md) with ⌘F, bookmark a page with ⌘D and save a copy of the illustrated guide with ⇧⌘S. |
+| [Tidepool](apps/tidepool/README.md) | `bun run tidepool` | Drag across a [Swift Chart](docs/modules.md#records-and-arrays), switch fictional harbors with ⌘1–3 and jump to a tide with ⌥⌘1–4. |
+| [Logbook](apps/logbook/README.md) | `bun run logbook` | Search 100,000 entries, open a log with ⌘O or browse [one million rows](docs/appkit.md#paging-on-demand) with ⇧⌘M. |
+| [Pulse React](apps/pulse/README.md) | `bun run pulse` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
+| [Pulse Solid](apps/pulse-solid/README.md) | `bun run pulse-solid` | Shift the pattern, edit a pad and [compare the same edits in React](docs/pulse.md). |
+| [Mail Demo](apps/mail/README.md) | `bun run mail` | Switch the [message list](docs/mail-table.md) from SwiftUI to AppKit, search, archive, undo or save a draft. |
+| [Siri Demo](apps/siri/README.md) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
+| [Lumen](apps/lumen/README.md) | `bun run lumen` | Pause with Space, drag the Metal artwork, edit its WebKit curve and export a PNG with ⇧⌘S. |
+| [Relay](apps/relay/README.md) | `bun run relay` | Rotate the globe, sort the synthetic catalog or enable **10K** and **Burst** to mount every matching row. |
+| [Waveform](apps/waveform/README.md) | `bun run waveform` | Toggle harmonics or change the number of cycles to redraw the SVG chart. |
+| [Inspector](apps/inspector/README.md) | `bun run inspector` | Connect to a development window, expand a view, inspect a property and follow its changes. |
 
 Mail and Siri are offline UI studies with mock data. They never access your accounts, send messages, record audio, contact an AI service or change the calendar. Lumen, Relay and Waveform use WebKit for individual graphics. The surrounding controls are native.
 
 | Mail Demo | Siri Demo |
 | --- | --- |
-| ![Mail Demo with a mailbox sidebar, inbox and empty reading pane](docs/media/mail-window.jpg) | ![Siri Demo with conversation history, a travel card and an input field](docs/media/siri-window.jpg) |
+| ![Mail Demo with Robin Miller’s sample message selected in the SwiftUI inbox and open in the reading pane](apps/mail/screenshots/inbox.png) | ![Siri Demo with conversation history, a travel card and an input field](docs/media/siri-window.jpg) |
 
 | Lumen | Relay |
 | --- | --- |
