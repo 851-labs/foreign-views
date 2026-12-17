@@ -31,7 +31,7 @@ export function PageLinks({ guide, view }: { guide: string; view?: () => void })
   const label = <><Icon name="document" />View as Markdown</>;
   return <div className="page-links">
     <a href={repository + "/edit/main/docs/" + sourceFor(page)} target="_blank" rel="noreferrer">
-      <Icon name="edit" />Edit on GitHub<Icon name="external" />
+      <Icon name="edit" />Edit on GitHub
     </a>
     {view
       ? <Button className="view-markdown" aria-haspopup="dialog" onClick={view}>{label}</Button>
