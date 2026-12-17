@@ -42,6 +42,7 @@ export interface ApiPage {
   context?: string[];          // optional compact labels e.g. "React", "Solid"
   links?: Link[];
   examples?: Example[];
+  shared?: { id: string; name: string }[];
   sections: { key: string; title: string; summary?: string; entries: ApiEntry[] }[];
 }
 
