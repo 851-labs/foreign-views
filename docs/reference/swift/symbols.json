@@ -1,0 +1,1063 @@
+{
+  "format": 1,
+  "compiler": "Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)",
+  "macOS": "26.0",
+  "sourceHash": "3528b61bbb7e8d08a2f08cb69dc15aa918319c2b43c015d6dc456bc587abd662",
+  "symbols": [
+    {
+      "id": "s:19ForeignViewsModules10NativeCallV",
+      "module": "ForeignViewsModules",
+      "name": "NativeCall",
+      "kind": "struct",
+      "signature": "struct NativeCall",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L98"
+    },
+    {
+      "id": "s:19ForeignViewsModules10NativeCallV4nameSSvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeCall.name",
+      "kind": "property",
+      "signature": "let name: String",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L101"
+    },
+    {
+      "id": "s:19ForeignViewsModules10NativeCallV5valueyxxmKSeRzlF",
+      "module": "ForeignViewsModules",
+      "name": "NativeCall.value(_:)",
+      "kind": "method",
+      "signature": "func value<T>(_ type: T.Type) throws -> T where T: Decodable",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L109"
+    },
+    {
+      "id": "s:19ForeignViewsModules10NativeCallV7noValueyyKF",
+      "module": "ForeignViewsModules",
+      "name": "NativeCall.noValue()",
+      "kind": "method",
+      "signature": "func noValue() throws",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L106"
+    },
+    {
+      "id": "s:19ForeignViewsModules10NativeCallVyACs7Decoder_pKcfc",
+      "module": "ForeignViewsModules",
+      "name": "NativeCall.init(_:)",
+      "kind": "init",
+      "signature": "init(_ decoder: any Decoder) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L102"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeBudgetV",
+      "module": "ForeignViewsModules",
+      "name": "NativeBudget",
+      "kind": "struct",
+      "signature": "struct NativeBudget",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L3"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeBudgetV4takeyyKF",
+      "module": "ForeignViewsModules",
+      "name": "NativeBudget.take()",
+      "kind": "method",
+      "signature": "mutating func take() throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L9"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeBudgetVACycfc",
+      "module": "ForeignViewsModules",
+      "name": "NativeBudget.init()",
+      "kind": "init",
+      "signature": "init()",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L7"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeObjectP",
+      "module": "ForeignViewsModules",
+      "name": "NativeObject",
+      "kind": "protocol",
+      "signature": "@MainActor protocol NativeObject: AnyObject",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L38"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeObjectP11setChildrenyySaySo6NSViewCGF",
+      "module": "ForeignViewsModules",
+      "name": "NativeObject.setChildren(_:)",
+      "kind": "method",
+      "signature": "@MainActor func setChildren(_ children: [NSView])",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L40",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeObjectP4viewSo6NSViewCvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeObject.view",
+      "kind": "property",
+      "signature": "@MainActor var view: NSView { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L39",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeObjectP9dismantleyyF",
+      "module": "ForeignViewsModules",
+      "name": "NativeObject.dismantle()",
+      "kind": "method",
+      "signature": "@MainActor func dismantle()",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L41",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeObjectPAAE11setChildrenyySaySo6NSViewCGF",
+      "module": "ForeignViewsModules",
+      "name": "NativeObject.setChildren(_:)",
+      "kind": "method",
+      "signature": "@MainActor func setChildren(_ children: [NSView])",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L45",
+      "defaultFor": "s:19ForeignViewsModules12NativeObjectP11setChildrenyySaySo6NSViewCGF",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeObjectPAAE9dismantleyyF",
+      "module": "ForeignViewsModules",
+      "name": "NativeObject.dismantle()",
+      "kind": "method",
+      "signature": "@MainActor func dismantle()",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L46",
+      "defaultFor": "s:19ForeignViewsModules12NativeObjectP9dismantleyyF",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeValuesO",
+      "module": "ForeignViewsModules",
+      "name": "NativeValues",
+      "kind": "enum",
+      "signature": "enum NativeValues",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L20"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeValuesO4edit__2in5field5ValueQzSgxm_AhA0D7ContextCSStAA0dI7AdapterRzlFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValues.edit(_:_:in:field:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func edit<A>(_ adapter: A.Type, _ value: A.Value, in context: NativeContext, field: String) -> A.Value? where A: NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L45"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeValuesO5valuey5ValueQzxm_4WireQztAA0dG7AdapterRzlFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValues.value(_:_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func value<A>(_ adapter: A.Type, _ value: A.Wire) -> A.Value where A: NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L25"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeValuesO7bindingy7SwiftUI7BindingVy5ValueQzGxm_AGy4WireQzGtAA0dJ7AdapterRzlFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValues.binding(_:_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func binding<A>(_ adapter: A.Type, _ input: Binding<A.Wire>) -> Binding<A.Value> where A: NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L34"
+    },
+    {
+      "id": "s:19ForeignViewsModules12NativeValuesO8validateyyxm_4WireQztKAA0D12ValueAdapterRzlFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValues.validate(_:_:)",
+      "kind": "type.method",
+      "signature": "static func validate<A>(_ adapter: A.Type, _ value: A.Wire) throws where A: NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L21"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeContextC",
+      "module": "ForeignViewsModules",
+      "name": "NativeContext",
+      "kind": "class",
+      "signature": "@MainActor final class NativeContext",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L6"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeContextC10boundValue_8fallbackxSS_xtSERzSQRzs8SendableRzlF",
+      "module": "ForeignViewsModules",
+      "name": "NativeContext.boundValue(_:fallback:)",
+      "kind": "method",
+      "signature": "@MainActor func boundValue<Value>(_ name: String, fallback: Value) -> Value where Value: Encodable, Value: Equatable, Value: Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeBindings.swift#L104",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeContextC13setBoundValueyySS_xtSERzSQRzs8SendableRzlF",
+      "module": "ForeignViewsModules",
+      "name": "NativeContext.setBoundValue(_:_:)",
+      "kind": "method",
+      "signature": "@MainActor func setBoundValue<Value>(_ name: String, _ next: Value) where Value: Encodable, Value: Equatable, Value: Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeBindings.swift#L108",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeContextC4emit__8revisionySS_xSitSERzlF",
+      "module": "ForeignViewsModules",
+      "name": "NativeContext.emit(_:_:revision:)",
+      "kind": "method",
+      "signature": "@MainActor func emit<T>(_ name: String, _ value: T, revision: Int = 0) where T: Encodable",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L25"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeContextC4emityySSF",
+      "module": "ForeignViewsModules",
+      "name": "NativeContext.emit(_:)",
+      "kind": "method",
+      "signature": "@MainActor func emit(_ name: String)",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L24"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeContextC7binding_8fallback7SwiftUI7BindingVyxGSS_xtSERzSQRzs8SendableRzlF",
+      "module": "ForeignViewsModules",
+      "name": "NativeContext.binding(_:fallback:)",
+      "kind": "method",
+      "signature": "@MainActor func binding<Value>(_ name: String, fallback: Value) -> Binding<Value> where Value: Encodable, Value: Equatable, Value: Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeBindings.swift#L113",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeContextC9isMountedSbvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeContext.isMounted",
+      "kind": "property",
+      "signature": "@MainActor var isMounted: Bool { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L17"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeServiceP",
+      "module": "ForeignViewsModules",
+      "name": "NativeService",
+      "kind": "protocol",
+      "signature": "protocol NativeService: Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L5"
+    },
+    {
+      "id": "s:19ForeignViewsModules13NativeServiceP7prepareyAA0dE9OperationVAA0D4CallVKFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeService.prepare(_:)",
+      "kind": "type.method",
+      "signature": "static func prepare(_ call: NativeCall) throws -> NativeServiceOperation",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L6",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules14NativeChildrenV",
+      "module": "ForeignViewsModules",
+      "name": "NativeChildren",
+      "kind": "struct",
+      "signature": "@MainActor struct NativeChildren: View",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L119"
+    },
+    {
+      "id": "s:19ForeignViewsModules14NativeChildrenV4ItemV",
+      "module": "ForeignViewsModules",
+      "name": "NativeChildren.Item",
+      "kind": "struct",
+      "signature": "struct Item: Identifiable",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L120"
+    },
+    {
+      "id": "s:19ForeignViewsModules14NativeChildrenV4ItemV2ids6UInt32Vvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeChildren.Item.id",
+      "kind": "property",
+      "signature": "let id: UInt32",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L121"
+    },
+    {
+      "id": "s:19ForeignViewsModules14NativeChildrenV4ItemV7content7SwiftUI7AnyViewVvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeChildren.Item.content",
+      "kind": "property",
+      "signature": "let content: AnyView",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L122"
+    },
+    {
+      "id": "s:19ForeignViewsModules14NativeChildrenV4bodyQrvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeChildren.body",
+      "kind": "property",
+      "signature": "@MainActor var body: some View { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L132"
+    },
+    {
+      "id": "s:19ForeignViewsModules14NativeChildrenV5itemsSayAC4ItemVGvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeChildren.items",
+      "kind": "property",
+      "signature": "@MainActor let items: [NativeChildren.Item]",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L125"
+    },
+    {
+      "id": "s:19ForeignViewsModules14NativeChildrenV7content2at7SwiftUI7AnyViewVSi_tF",
+      "module": "ForeignViewsModules",
+      "name": "NativeChildren.content(at:)",
+      "kind": "method",
+      "signature": "@MainActor func content(at index: Int) -> AnyView",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L128"
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent",
+      "kind": "protocol",
+      "signature": "@MainActor protocol NativeComponent: NativeObject",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L51"
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP15acceptsChildrenSbvpZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.acceptsChildren",
+      "kind": "type.property",
+      "signature": "@MainActor static var acceptsChildren: Bool { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L55",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP5StateQa",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.State",
+      "kind": "associatedtype",
+      "signature": "associatedtype State = Self.Options",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L53",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP6updateyy5StateQzF",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.update(_:)",
+      "kind": "method",
+      "signature": "@MainActor func update(_ state: Self.State)",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L61",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP7CommandQa",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.Command",
+      "kind": "associatedtype",
+      "signature": "associatedtype Command: Decodable, Sendable = NoNativeCommand",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L54",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP7OptionsQa",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.Options",
+      "kind": "associatedtype",
+      "signature": "associatedtype Options: Decodable",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L52",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP7contextxAA0D7ContextC_tcfc",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.init(context:)",
+      "kind": "init",
+      "signature": "@MainActor init(context: NativeContext)",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L60",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP7performyy7CommandQzF",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.perform(_:)",
+      "kind": "method",
+      "signature": "@MainActor func perform(_ command: Self.Command)",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L63",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP7prepare_4data8previous5StateQz7OptionsQz_10Foundation4DataVSgAHSgtKFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.prepare(_:data:previous:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func prepare(_ options: Self.Options, data: Data?, previous: Self.State?) throws -> Self.State",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L59",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentP8bindingsySayAA0D13BindingUpdateVG7OptionsQzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.bindings(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func bindings(_ options: Self.Options) -> [NativeBindingUpdate]",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L58",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentPA2A02NoD7CommandO0G0RtzrlE7performyyAEF",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.perform(_:)",
+      "kind": "method",
+      "signature": "@MainActor func perform(_ command: NoNativeCommand)",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L80",
+      "defaultFor": "s:19ForeignViewsModules15NativeComponentP7performyy7CommandQzF",
+      "extension": "ForeignViewsModules",
+      "constraints": [
+        "Self.Command == NoNativeCommand"
+      ]
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentPAA5StateQz7OptionsRtzrlE7prepare_4data8previousA2G_10Foundation4DataVSgAGSgtKFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.prepare(_:data:previous:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func prepare(_ options: Self.Options, data: Data?, previous: Self.State?) throws -> Self.State",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L88",
+      "defaultFor": "s:19ForeignViewsModules15NativeComponentP7prepare_4data8previous5StateQz7OptionsQz_10Foundation4DataVSgAHSgtKFZ",
+      "extension": "ForeignViewsModules",
+      "constraints": [
+        "Self.Options == Self.State"
+      ]
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentPAAE15acceptsChildrenSbvpZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.acceptsChildren",
+      "kind": "type.property",
+      "signature": "@MainActor static var acceptsChildren: Bool { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L84",
+      "defaultFor": "s:19ForeignViewsModules15NativeComponentP15acceptsChildrenSbvpZ",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeComponentPAAE8bindingsySayAA0D13BindingUpdateVG7OptionsQzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeComponent.bindings(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func bindings(_ options: Self.Options) -> [NativeBindingUpdate]",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L85",
+      "defaultFor": "s:19ForeignViewsModules15NativeComponentP8bindingsySayAA0D13BindingUpdateVG7OptionsQzFZ",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeRegistrarP",
+      "module": "ForeignViewsModules",
+      "name": "NativeRegistrar",
+      "kind": "protocol",
+      "signature": "@MainActor protocol NativeRegistrar",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L153"
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeRegistrarP15registerService__8contractySS_qd__mSStKAA0dG0Rd__lF",
+      "module": "ForeignViewsModules",
+      "name": "NativeRegistrar.registerService(_:_:contract:)",
+      "kind": "method",
+      "signature": "@MainActor func registerService<S>(_ name: String, _ type: S.Type, contract: String) throws where S: NativeService",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L155",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeRegistrarP15registerSwiftUI__8contractySS_qd__mSSSgtKAA0dG9ComponentRd__lF",
+      "module": "ForeignViewsModules",
+      "name": "NativeRegistrar.registerSwiftUI(_:_:contract:)",
+      "kind": "method",
+      "signature": "@MainActor func registerSwiftUI<C>(_ name: String, _ type: C.Type, contract: String?) throws where C: NativeSwiftComponent",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L157",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeRegistrarP18registerController__8contractySS_qd__mSSSgtKAA0dG9ComponentRd__lF",
+      "module": "ForeignViewsModules",
+      "name": "NativeRegistrar.registerController(_:_:contract:)",
+      "kind": "method",
+      "signature": "@MainActor func registerController<C>(_ name: String, _ type: C.Type, contract: String?) throws where C: NativeControllerComponent",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L156",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NativeRegistrarP8register__8contract15acceptsChildrenySS_qd__mSSSgSbSgtKAA0D9ComponentRd__lF",
+      "module": "ForeignViewsModules",
+      "name": "NativeRegistrar.register(_:_:contract:acceptsChildren:)",
+      "kind": "method",
+      "signature": "@MainActor func register<C>(_ name: String, _ type: C.Type, contract: String?, acceptsChildren: Bool?) throws where C: NativeComponent",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L154",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules15NoNativeCommandO",
+      "module": "ForeignViewsModules",
+      "name": "NoNativeCommand",
+      "kind": "enum",
+      "signature": "enum NoNativeCommand: Decodable, Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L76"
+    },
+    {
+      "id": "s:19ForeignViewsModules15NoNativeCommandO4fromACs7Decoder_p_tKcfc",
+      "module": "ForeignViewsModules",
+      "name": "NoNativeCommand.init(from:)",
+      "kind": "init",
+      "signature": "init(from decoder: any Decoder) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L77"
+    },
+    {
+      "id": "s:19ForeignViewsModules16AppKitColorRGBA8O",
+      "module": "ForeignViewsModules",
+      "name": "AppKitColorRGBA8",
+      "kind": "enum",
+      "signature": "enum AppKitColorRGBA8: NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L22"
+    },
+    {
+      "id": "s:19ForeignViewsModules16AppKitColorRGBA8O6decodeySo7NSColorCSiFZ",
+      "module": "ForeignViewsModules",
+      "name": "AppKitColorRGBA8.decode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func decode(_ value: Int) -> NSColor",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L24"
+    },
+    {
+      "id": "s:19ForeignViewsModules16AppKitColorRGBA8O6encodeySiSgSo7NSColorCFZ",
+      "module": "ForeignViewsModules",
+      "name": "AppKitColorRGBA8.encode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func encode(_ value: NSColor) -> Int?",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L28"
+    },
+    {
+      "id": "s:19ForeignViewsModules16AppKitColorRGBA8O7acceptsySbSiFZ",
+      "module": "ForeignViewsModules",
+      "name": "AppKitColorRGBA8.accepts(_:)",
+      "kind": "type.method",
+      "signature": "static func accepts(_ value: Int) -> Bool",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L23"
+    },
+    {
+      "id": "s:19ForeignViewsModules16NativeFieldValueP",
+      "module": "ForeignViewsModules",
+      "name": "NativeFieldValue",
+      "kind": "protocol",
+      "signature": "protocol NativeFieldValue",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L15"
+    },
+    {
+      "id": "s:19ForeignViewsModules16NativeFieldValueP08validateD0yyAA0D6BudgetVzKF",
+      "module": "ForeignViewsModules",
+      "name": "NativeFieldValue.validateNative(_:)",
+      "kind": "method",
+      "signature": "func validateNative(_ budget: inout NativeBudget) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L16",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules16UnixMillisecondsO",
+      "module": "ForeignViewsModules",
+      "name": "UnixMilliseconds",
+      "kind": "enum",
+      "signature": "enum UnixMilliseconds: NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L6"
+    },
+    {
+      "id": "s:19ForeignViewsModules16UnixMillisecondsO6decodey10Foundation4DateVSiFZ",
+      "module": "ForeignViewsModules",
+      "name": "UnixMilliseconds.decode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func decode(_ value: Int) -> Date",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L10"
+    },
+    {
+      "id": "s:19ForeignViewsModules16UnixMillisecondsO6encodeySiSg10Foundation4DateVFZ",
+      "module": "ForeignViewsModules",
+      "name": "UnixMilliseconds.encode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func encode(_ value: Date) -> Int?",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L13"
+    },
+    {
+      "id": "s:19ForeignViewsModules16UnixMillisecondsO7acceptsySbSiFZ",
+      "module": "ForeignViewsModules",
+      "name": "UnixMilliseconds.accepts(_:)",
+      "kind": "type.method",
+      "signature": "static func accepts(_ value: Int) -> Bool",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L9"
+    },
+    {
+      "id": "s:19ForeignViewsModules17NativeModuleErrorO",
+      "module": "ForeignViewsModules",
+      "name": "NativeModuleError",
+      "kind": "enum",
+      "signature": "enum NativeModuleError: Error",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L94"
+    },
+    {
+      "id": "s:19ForeignViewsModules17NativeModuleErrorO12invalidValueyA2CmF",
+      "module": "ForeignViewsModules",
+      "name": "NativeModuleError.invalidValue",
+      "kind": "enum.case",
+      "signature": "case invalidValue",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L94"
+    },
+    {
+      "id": "s:19ForeignViewsModules17NativeModuleErrorO14invalidBindingyA2CmF",
+      "module": "ForeignViewsModules",
+      "name": "NativeModuleError.invalidBinding",
+      "kind": "enum.case",
+      "signature": "case invalidBinding",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L94"
+    },
+    {
+      "id": "s:19ForeignViewsModules17NativeModuleErrorO14invalidCommandyA2CmF",
+      "module": "ForeignViewsModules",
+      "name": "NativeModuleError.invalidCommand",
+      "kind": "enum.case",
+      "signature": "case invalidCommand",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L94"
+    },
+    {
+      "id": "s:19ForeignViewsModules17NativeModuleErrorO14unexpectedDatayA2CmF",
+      "module": "ForeignViewsModules",
+      "name": "NativeModuleError.unexpectedData",
+      "kind": "enum.case",
+      "signature": "case unexpectedData",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L94"
+    },
+    {
+      "id": "s:19ForeignViewsModules17SwiftUIColorRGBA8O",
+      "module": "ForeignViewsModules",
+      "name": "SwiftUIColorRGBA8",
+      "kind": "enum",
+      "signature": "enum SwiftUIColorRGBA8: NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L42"
+    },
+    {
+      "id": "s:19ForeignViewsModules17SwiftUIColorRGBA8O6decodey0D2UI5ColorVSiFZ",
+      "module": "ForeignViewsModules",
+      "name": "SwiftUIColorRGBA8.decode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func decode(_ value: Int) -> Color",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L44"
+    },
+    {
+      "id": "s:19ForeignViewsModules17SwiftUIColorRGBA8O6encodeySiSg0D2UI5ColorVFZ",
+      "module": "ForeignViewsModules",
+      "name": "SwiftUIColorRGBA8.encode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func encode(_ value: Color) -> Int?",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L47"
+    },
+    {
+      "id": "s:19ForeignViewsModules17SwiftUIColorRGBA8O7acceptsySbSiFZ",
+      "module": "ForeignViewsModules",
+      "name": "SwiftUIColorRGBA8.accepts(_:)",
+      "kind": "type.method",
+      "signature": "static func accepts(_ value: Int) -> Bool",
+      "source": "native/Sources/ForeignViewsModules/SystemValues.swift#L43"
+    },
+    {
+      "id": "s:19ForeignViewsModules18NativeValueAdapterP",
+      "module": "ForeignViewsModules",
+      "name": "NativeValueAdapter",
+      "kind": "protocol",
+      "signature": "protocol NativeValueAdapter",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L6"
+    },
+    {
+      "id": "s:19ForeignViewsModules18NativeValueAdapterP0E0Qa",
+      "module": "ForeignViewsModules",
+      "name": "NativeValueAdapter.Value",
+      "kind": "associatedtype",
+      "signature": "associatedtype Value",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L8",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules18NativeValueAdapterP4WireQa",
+      "module": "ForeignViewsModules",
+      "name": "NativeValueAdapter.Wire",
+      "kind": "associatedtype",
+      "signature": "associatedtype Wire: NativeFieldValue, Decodable, Encodable, Equatable, Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L7",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules18NativeValueAdapterP6decodey0E0Qz4WireQzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValueAdapter.decode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func decode(_ value: Self.Wire) -> Self.Value",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L10",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules18NativeValueAdapterP6encodey4WireQzSg0E0QzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValueAdapter.encode(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func encode(_ value: Self.Value) -> Self.Wire?",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L11",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules18NativeValueAdapterP7acceptsySb4WireQzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValueAdapter.accepts(_:)",
+      "kind": "type.method",
+      "signature": "static func accepts(_ value: Self.Wire) -> Bool",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L9",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules18NativeValueAdapterPAAE7acceptsySb4WireQzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeValueAdapter.accepts(_:)",
+      "kind": "type.method",
+      "signature": "static func accepts(_ value: Self.Wire) -> Bool",
+      "source": "native/Sources/ForeignViewsModules/NativeValues.swift#L15",
+      "defaultFor": "s:19ForeignViewsModules18NativeValueAdapterP7acceptsySb4WireQzFZ",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules19NativeBindingUpdateV",
+      "module": "ForeignViewsModules",
+      "name": "NativeBindingUpdate",
+      "kind": "struct",
+      "signature": "@MainActor struct NativeBindingUpdate",
+      "source": "native/Sources/ForeignViewsModules/NativeBindings.swift#L5"
+    },
+    {
+      "id": "s:19ForeignViewsModules19NativeBindingUpdateV__5event8revisionACSS_xSSSiSgtcSERzSQRzs8SendableRzlufc",
+      "module": "ForeignViewsModules",
+      "name": "NativeBindingUpdate.init(_:_:event:revision:)",
+      "kind": "init",
+      "signature": "@MainActor init<Value>(_ name: String, _ value: Value, event: String, revision: Int?) where Value: Encodable, Value: Equatable, Value: Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeBindings.swift#L12"
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeServiceFailureV",
+      "module": "ForeignViewsModules",
+      "name": "NativeServiceFailure",
+      "kind": "struct",
+      "signature": "struct NativeServiceFailure: Error, Codable, Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L11"
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeServiceFailureV4codeSSvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeServiceFailure.code",
+      "kind": "property",
+      "signature": "let code: String",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L12"
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeServiceFailureV7messageSSvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeServiceFailure.message",
+      "kind": "property",
+      "signature": "let message: String",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L13"
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeServiceFailureVyACSS_SStcfc",
+      "module": "ForeignViewsModules",
+      "name": "NativeServiceFailure.init(_:_:)",
+      "kind": "init",
+      "signature": "init(_ code: String, _ message: String)",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L15"
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentP",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent",
+      "kind": "protocol",
+      "signature": "@MainActor protocol NativeSwiftComponent",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L137"
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentP15acceptsChildrenSbvpZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.acceptsChildren",
+      "kind": "type.property",
+      "signature": "@MainActor static var acceptsChildren: Bool { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L140",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentP4BodyQa",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.Body",
+      "kind": "associatedtype",
+      "signature": "associatedtype Body: View",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L139",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentP4body_7context8children4BodyQz7OptionsQz_AA0D7ContextCAA0D8ChildrenVtFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.body(_:context:children:)",
+      "kind": "type.method",
+      "signature": "@ViewBuilder @MainActor static func body(_ options: Self.Options, context: NativeContext, children: NativeChildren) -> Self.Body",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L143",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentP7OptionsQa",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.Options",
+      "kind": "associatedtype",
+      "signature": "associatedtype Options: Decodable, Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L138",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentP8bindingsySayAA0D13BindingUpdateVG7OptionsQzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.bindings(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func bindings(_ options: Self.Options) -> [NativeBindingUpdate]",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L142",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentP9slotNamesSaySSGvpZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.slotNames",
+      "kind": "type.property",
+      "signature": "@MainActor static var slotNames: [String] { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L141",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentPAAE8bindingsySayAA0D13BindingUpdateVG7OptionsQzFZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.bindings(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func bindings(_ options: Self.Options) -> [NativeBindingUpdate]",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L148",
+      "defaultFor": "s:19ForeignViewsModules20NativeSwiftComponentP8bindingsySayAA0D13BindingUpdateVG7OptionsQzFZ",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules20NativeSwiftComponentPAAE9slotNamesSaySSGvpZ",
+      "module": "ForeignViewsModules",
+      "name": "NativeSwiftComponent.slotNames",
+      "kind": "type.property",
+      "signature": "@MainActor static var slotNames: [String] { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L147",
+      "defaultFor": "s:19ForeignViewsModules20NativeSwiftComponentP9slotNamesSaySSGvpZ",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:19ForeignViewsModules22NativeServiceOperationV",
+      "module": "ForeignViewsModules",
+      "name": "NativeServiceOperation",
+      "kind": "struct",
+      "signature": "struct NativeServiceOperation: Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L21"
+    },
+    {
+      "id": "s:19ForeignViewsModules22NativeServiceOperationVyACxyYaYbKccAA0D10FieldValueRzSERzs8SendableRzlufc",
+      "module": "ForeignViewsModules",
+      "name": "NativeServiceOperation.init(_:)",
+      "kind": "init",
+      "signature": "init<T>(_ action: @escaping @Sendable () async throws -> T) where T: NativeFieldValue, T: Encodable, T: Sendable",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L24"
+    },
+    {
+      "id": "s:19ForeignViewsModules22NativeServiceOperationVyACyyYaYbKccfc",
+      "module": "ForeignViewsModules",
+      "name": "NativeServiceOperation.init(_:)",
+      "kind": "init",
+      "signature": "init(_ action: @escaping @Sendable () async throws -> Void)",
+      "source": "native/Sources/ForeignViewsModules/NativeService.swift#L33"
+    },
+    {
+      "id": "s:19ForeignViewsModules25NativeControllerComponentP",
+      "module": "ForeignViewsModules",
+      "name": "NativeControllerComponent",
+      "kind": "protocol",
+      "signature": "@MainActor protocol NativeControllerComponent: NativeComponent",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L68"
+    },
+    {
+      "id": "s:19ForeignViewsModules25NativeControllerComponentP10controllerSo06NSViewE0Cvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeControllerComponent.controller",
+      "kind": "property",
+      "signature": "@MainActor var controller: NSViewController { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L69",
+      "requirement": true
+    },
+    {
+      "id": "s:19ForeignViewsModules25NativeControllerComponentPAAE4viewSo6NSViewCvp",
+      "module": "ForeignViewsModules",
+      "name": "NativeControllerComponent.view",
+      "kind": "property",
+      "signature": "@MainActor var view: NSView { get }",
+      "source": "native/Sources/ForeignViewsModules/NativeComponent.swift#L73",
+      "defaultFor": "s:19ForeignViewsModules12NativeObjectP4viewSo6NSViewCvp",
+      "extension": "ForeignViewsModules"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A4ViewV",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignView",
+      "kind": "struct",
+      "signature": "@MainActor struct ForeignView<Input, Message, Failure>: View where Input: Encodable, Input: Equatable, Input: Sendable, Message: Decodable, Message: Sendable, Failure: View",
+      "source": "native/Sources/ForeignViewsEmbedded/ForeignView.swift#L8"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A4ViewV4bodyQrvp",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignView.body",
+      "kind": "property",
+      "signature": "@MainActor var body: some View { get }",
+      "source": "native/Sources/ForeignViewsEmbedded/ForeignView.swift#L28"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A4ViewV_5input9onMessage7failureACyxq_q0_GAA0A7ProgramVyxq_G_xyq_cq0_AA0aD5ErrorVctcfc",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignView.init(_:input:onMessage:failure:)",
+      "kind": "init",
+      "signature": "@MainActor init(_ program: ForeignProgram<Input, Message>, input: Input, onMessage: @escaping (Message) -> Void, @ViewBuilder failure: @escaping (ForeignViewError) -> Failure)",
+      "source": "native/Sources/ForeignViewsEmbedded/ForeignView.swift#L14"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A4ViewV_5input9onMessageACyxq_7SwiftUI4TextVGAA0A7ProgramVyxq_G_xyq_ctcAHRs0_rlufc",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignView.init(_:input:onMessage:)",
+      "kind": "init",
+      "signature": "@MainActor init(_ program: ForeignProgram<Input, Message>, input: Input, onMessage: @escaping (Message) -> Void) where Failure == Text",
+      "source": "native/Sources/ForeignViewsEmbedded/ForeignView.swift#L23"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A7ProgramV",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignProgram",
+      "kind": "struct",
+      "signature": "struct ForeignProgram<Input, Message> where Input: Encodable, Input: Equatable, Input: Sendable, Message: Decodable, Message: Sendable",
+      "source": "native/Sources/ForeignViewsEmbedded/Program.swift#L6"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A7ProgramV6script7installACyxq_G10Foundation3URLV_y0aB7Modules15NativeRegistrar_pYbKScMYcctcfc",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignProgram.init(script:install:)",
+      "kind": "init",
+      "signature": "init(script: URL, install: @escaping @MainActor @Sendable (any NativeRegistrar) throws -> Void = { _ in })",
+      "source": "native/Sources/ForeignViewsEmbedded/Program.swift#L10"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A9ViewErrorV",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignViewError",
+      "kind": "struct",
+      "signature": "struct ForeignViewError: LocalizedError, Sendable",
+      "source": "native/Sources/ForeignViewsEmbedded/Program.swift#L16"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A9ViewErrorV16errorDescriptionSSSgvp",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignViewError.errorDescription",
+      "kind": "property",
+      "signature": "var errorDescription: String? { get }",
+      "source": "native/Sources/ForeignViewsEmbedded/Program.swift#L18"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0A9ViewErrorV7messageSSvp",
+      "module": "ForeignViewsEmbedded",
+      "name": "ForeignViewError.message",
+      "kind": "property",
+      "signature": "let message: String",
+      "source": "native/Sources/ForeignViewsEmbedded/Program.swift#L17"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0C5DebugO",
+      "module": "ForeignViewsEmbedded",
+      "name": "EmbeddedDebug",
+      "kind": "enum",
+      "signature": "@MainActor enum EmbeddedDebug",
+      "source": "native/Sources/ForeignViewsEmbedded/Debug.swift#L7"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded0C5DebugO19snapshotIfRequestedyySo8NSWindowCFZ",
+      "module": "ForeignViewsEmbedded",
+      "name": "EmbeddedDebug.snapshotIfRequested(_:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func snapshotIfRequested(_ window: NSWindow)",
+      "source": "native/Sources/ForeignViewsEmbedded/Debug.swift#L8"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded13OffscreenHostO",
+      "module": "ForeignViewsEmbedded",
+      "name": "OffscreenHost",
+      "kind": "enum",
+      "signature": "@MainActor enum OffscreenHost",
+      "source": "native/Sources/ForeignViewsEmbedded/OffscreenHost.swift#L7"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded13OffscreenHostO11isRequestedSbvpZ",
+      "module": "ForeignViewsEmbedded",
+      "name": "OffscreenHost.isRequested",
+      "kind": "type.property",
+      "signature": "@MainActor static var isRequested: Bool { get }",
+      "source": "native/Sources/ForeignViewsEmbedded/OffscreenHost.swift#L8"
+    },
+    {
+      "id": "s:20ForeignViewsEmbedded13OffscreenHostO3run4size7contentySo6CGSizeV_xyXEt7SwiftUI4ViewRzlFZ",
+      "module": "ForeignViewsEmbedded",
+      "name": "OffscreenHost.run(size:content:)",
+      "kind": "type.method",
+      "signature": "@MainActor static func run<Content>(size: CGSize, @ViewBuilder content: () -> Content) where Content: View",
+      "source": "native/Sources/ForeignViewsEmbedded/OffscreenHost.swift#L10"
+    },
+    {
+      "id": "s:SS19ForeignViewsModulesE14validateNativeyyAA0E6BudgetVzKF",
+      "module": "ForeignViewsModules",
+      "name": "String.validateNative(_:)",
+      "kind": "method",
+      "signature": "func validateNative(_ budget: inout NativeBudget) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L31",
+      "extension": "Swift"
+    },
+    {
+      "id": "s:Sa19ForeignViewsModulesAA16NativeFieldValueRzlE08validateD0yyAA0D6BudgetVzKF",
+      "module": "ForeignViewsModules",
+      "name": "Array.validateNative(_:)",
+      "kind": "method",
+      "signature": "func validateNative(_ budget: inout NativeBudget) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L60",
+      "extension": "Swift",
+      "constraints": [
+        "Element: NativeFieldValue"
+      ]
+    },
+    {
+      "id": "s:Sb19ForeignViewsModulesE14validateNativeyyAA0E6BudgetVzKF",
+      "module": "ForeignViewsModules",
+      "name": "Bool.validateNative(_:)",
+      "kind": "method",
+      "signature": "func validateNative(_ budget: inout NativeBudget) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L27",
+      "extension": "Swift"
+    },
+    {
+      "id": "s:Sd19ForeignViewsModulesE14validateNativeyyAA0E6BudgetVzKF",
+      "module": "ForeignViewsModules",
+      "name": "Double.validateNative(_:)",
+      "kind": "method",
+      "signature": "func validateNative(_ budget: inout NativeBudget) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L39",
+      "extension": "Swift"
+    },
+    {
+      "id": "s:Si19ForeignViewsModulesE14validateNativeyyAA0E6BudgetVzKF",
+      "module": "ForeignViewsModules",
+      "name": "Int.validateNative(_:)",
+      "kind": "method",
+      "signature": "func validateNative(_ budget: inout NativeBudget) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L46",
+      "extension": "Swift"
+    },
+    {
+      "id": "s:Sq19ForeignViewsModulesAA16NativeFieldValueRzlE08validateD0yyAA0D6BudgetVzKF",
+      "module": "ForeignViewsModules",
+      "name": "Optional.validateNative(_:)",
+      "kind": "method",
+      "signature": "func validateNative(_ budget: inout NativeBudget) throws",
+      "source": "native/Sources/ForeignViewsModules/NativeFields.swift#L54",
+      "extension": "Swift",
+      "constraints": [
+        "Wrapped: NativeFieldValue"
+      ]
+    }
+  ]
+}
