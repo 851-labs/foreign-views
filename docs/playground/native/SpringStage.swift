@@ -66,6 +66,7 @@ struct SpringStage: View {
                         }
                         .onEnded { drag in release(motion.x, velocity: drag.velocity.width) })
                     .accessibilityElement()
+                    .accessibilityAddTraits(.isButton)
                     .accessibilityLabel("Spring puck")
                     .accessibilityHint("Drag and release, or use the left and right arrow keys.")
                     .accessibilityAction { release(Motion.rest + 105) }
