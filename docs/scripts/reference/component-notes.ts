@@ -13,13 +13,13 @@ type Note = {
 };
 
 const sample = (title: string, source: string) => ({ title, source });
-const mail = sample("Mail window", "apps/mail/App.tsx");
-const commands = sample("Mail toolbar", "apps/mail/controls.tsx");
-const mailboxes = sample("Mail’s sidebar", "apps/mail/Mailboxes.tsx");
-const waveform = sample("Waveform controls", "apps/waveform/App.tsx");
-const lumen = sample("Lumen controls", "apps/lumen/App.tsx");
-const relay = sample("Relay catalog", "apps/relay/Catalog.tsx");
-const siri = sample("Siri conversation", "apps/siri/Transcript.tsx");
+const mail = sample("Mail window", "apps/mail/src/App.tsx");
+const commands = sample("Mail toolbar", "apps/mail/src/controls.tsx");
+const mailboxes = sample("Mail’s sidebar", "apps/mail/src/Mailboxes.tsx");
+const waveform = sample("Waveform controls", "apps/waveform/src/App.tsx");
+const lumen = sample("Lumen controls", "apps/lumen/src/App.tsx");
+const relay = sample("Relay catalog", "apps/relay/src/Catalog.tsx");
+const siri = sample("Siri conversation", "apps/siri/src/Transcript.tsx");
 const navigation = sample("Compare the three renderers", "packages/core/tests/navigation.test.tsx");
 const nativeNavigation = sample("Native window tests", nativePackage + "/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift");
 const accessibility = sample("Accessibility tests", "packages/core/tests/accessibility.test.tsx");
@@ -301,6 +301,6 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["WebKit", "WKWebView", "HTML", "JavaScript", "postMessage", "inline scripts", "foreignViews", "CSP"],
     related: ["Text", "Image", "MetalView"], native: "LocalWebView",
-    links: [waveform, sample("Relay message bridge", "apps/relay/Telemetry.tsx")],
+    links: [waveform, sample("Relay message bridge", "apps/relay/src/Telemetry.tsx")],
   },
 };

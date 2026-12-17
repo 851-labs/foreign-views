@@ -21,6 +21,7 @@ test("AppKit, React and Solid echo the latest accepted edit number", () => {
     get reset() { return current().reset; } }));
   function write(text: string, reset?: number) {
     batch(() => { if (reset) direct.replace(text); else direct.string = text; });
+    expect(direct.string).toBe(text);
     b.render(<Editor {...props} text={text} reset={reset} />);
     update({ text, reset });
     expect(a.packets).toEqual(b.packets);

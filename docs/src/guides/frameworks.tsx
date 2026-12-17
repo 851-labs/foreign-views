@@ -23,7 +23,7 @@ export default function Frameworks() {
       <p>After <GuideLink id="setup">setup</GuideLink>, open two Terminal windows in the <code>foreign-views/</code> checkout. Run one command in each to open two versions of the same 16-step light sequencer.</p>
       <Snippet>{`bun run dev pulse`}</Snippet>
       <Snippet>{`bun run dev pulse-solid`}</Snippet>
-      <p>Click the first coral pad in each window. Both should drop from 24 to 23 active pads. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/App.tsx">React version</a> uses hooks and keyed rows. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid version</a> uses a store for pads and a selector for the playhead.</p>
+      <p>Click the first coral pad in each window. Both should drop from 24 to 23 active pads. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/src/App.tsx">React version</a> uses hooks and keyed rows. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/src/App.tsx">Solid version</a> uses a store for pads and a selector for the playhead.</p>
       <p>Run the comparison in the checkout root. It uses <GuideLink id="testing">headless tests</GuideLink> and a controlled clock to check both view trees, their update sizes and playback timing without opening windows.</p>
       <Snippet>{`bun test ./apps/pulse/tests`}</Snippet>
       <p>Try <GuideLink id="pulse">more edits</GuideLink> in both windows. Compare the React and Solid <GuideLink id="renderer-cost">benchmark</GuideLink> or use the <GuideLink id="inspector">Inspector</GuideLink> to see which native nodes change.</p>

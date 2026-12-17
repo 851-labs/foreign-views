@@ -1,6 +1,6 @@
 # Combine AppKit, SwiftUI and Metal
 
-Run `bun run dev scope` or `bun run scope`. [Scope](../apps/scope/App.ts) draws a mathematically generated torus knot with 19 colored strands. Pick a preset, drag the surface, change the palette and adjust ribbon width. Space pauses the clock. ⌘0 centers the view. ⇧⌘S opens the PNG save dialog.
+Run `bun run dev scope` or `bun run scope`. [Scope](../apps/scope/src/App.ts) draws a mathematically generated torus knot with 19 colored strands. Pick a preset, drag the surface, change the palette and adjust ribbon width. Space pauses the clock. ⌘0 centers the view. ⇧⌘S opens the PNG save dialog.
 
 ![Scope with a trefoil in the Iris palette](media/scope-window.jpg)
 
@@ -11,7 +11,7 @@ Run `bun run dev scope` or `bun run scope`. [Scope](../apps/scope/App.ts) draws 
 | Root and sidebar | NSSplitView, NSStackView and NSTableView | AppKit lays out panes and owns selection, scrolling and keyboard navigation. |
 | Controls | NSHostingView containing SwiftUI stacks | SwiftUI sizes its descendants, renders the glass buttons, slider and toggle, and responds to observable state. |
 | Palette | NSSegmentedControl inside NSViewRepresentable | An AppKit control participates in the hosted SwiftUI layout. |
-| Artwork | MTKView and a retained Metal delegate | The GPU draws a [shader](../apps/scope/knot.metal). Native input updates rotation even when the animation is paused. |
+| Artwork | MTKView and a retained Metal delegate | The GPU draws a [shader](../apps/scope/src/knot.metal). Native input updates rotation even when the animation is paused. |
 
 The speed popover and grid color well are [app-owned modules](modules.md), defined outside the SDK. Click **1×** to choose a rate or the swatch to change grid color.
 
@@ -41,10 +41,10 @@ The outer column is AppKit, the horizontal stack is SwiftUI, and the button is A
 
 To name a group without losing the actions of individual controls, use `accessibilityGroup: true` and `accessible: "Start color"` on a SwiftUI stack. Use `accessibilityHidden: true` on a decorative shape or a second copy of a value that a slider already announces. The view still participates in layout. Keep labels on the controls themselves and leave interactive descendants visible to assistive technology.
 
-[Swatchbook](embedded.md) implements the same two groups in [React](../apps/swatchbook/panels/React.tsx), [Solid](../apps/swatchbook/panels/Solid.tsx) and [plain TypeScript](../apps/swatchbook/panels/AppKit.ts). Each group exposes one hex value, a rotate button and three editable sliders. [AppKit stacks](appkit.md#lifetime-and-layout) take accessibility labels through `layout`.
+[Swatchbook](embedded.md) implements the same two groups in [React](../apps/swatchbook/src/panels/React.tsx), [Solid](../apps/swatchbook/src/panels/Solid.tsx) and [plain TypeScript](../apps/swatchbook/src/panels/AppKit.ts). Each group exposes one hex value, a rotate button and three editable sliders. [AppKit stacks](appkit.md#lifetime-and-layout) take accessibility labels through `layout`.
 
 ## Native frame ownership
 
-[Scope’s TypeScript model](../apps/scope/model.ts) makes one immutable particle buffer. A preset change updates a small uniform array. The [Metal wrapper](../packages/metal/src/index.ts) provides `play()`, `pause()`, `center()`, `reset()` and `savePNG()`. Only subscribed events cross back. Scope listens to `onDragEnd` and lets the native delegate handle intermediate positions. See [Metal interaction](metal.md) for the shader layout.
+[Scope’s TypeScript model](../apps/scope/src/model.ts) makes one immutable particle buffer. A preset change updates a small uniform array. The [Metal wrapper](../packages/metal/src/index.ts) provides `play()`, `pause()`, `center()`, `reset()` and `savePNG()`. Only subscribed events cross back. Scope listens to `onDragEnd` and lets the native delegate handle intermediate positions. See [Metal interaction](metal.md) for the shader layout.
 
 Run `bun run check:native` to launch both host configurations. The worker waits for an actual Metal frame-rate report before it changes a label and pauses the clock in one commit. [Native tests](../packages/native/Tests/ForeignViewsNativeTests/HybridTests.swift) check identity and teardown. [App tests](../apps/scope/tests/App.test.ts) check that ordinary edits do not retransmit particle, shader or table data.

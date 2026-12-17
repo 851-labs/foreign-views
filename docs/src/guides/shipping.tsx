@@ -28,7 +28,7 @@ open -W ".build/jsc/Pulse React.app"`}</Snippet>
         <dt>Bun</dt>
         <dd>Keep Bun for file access, network requests, subprocesses or Node dependencies. The executable runs the program and calls the Swift library through <code>bun:ffi</code>. Relay uses Bun to decompress its map data.</dd>
         <dt>System JavaScriptCore</dt>
-        <dd>Use <code>--jsc</code> for local JavaScript, timers, promises and linked <GuideLink id="native-modules">Swift modules</GuideLink>. A Swift executable evaluates <code>Contents/Resources/Main.js</code> on a serial queue. Open the window synchronously in <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/main.ts">main.ts</a>. Start asynchronous work after mounting.</dd>
+        <dd>Use <code>--jsc</code> for local JavaScript, timers, promises and linked <GuideLink id="native-modules">Swift modules</GuideLink>. A Swift executable evaluates <code>Contents/Resources/Main.js</code> on a serial queue. Open the window synchronously in <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/src/main.ts">main.ts</a>. Start asynchronous work after mounting.</dd>
       </dl>
       <p>Both use the same native controls on the main thread. Only an explicit <GuideLink id="webview">WebView</GuideLink> gets a DOM. When Swift already owns the window, <GuideLink id="embedded">embed a panel</GuideLink> instead.</p>
 

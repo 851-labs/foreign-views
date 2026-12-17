@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { mount } from "@foreign-views/react/testing";
-import Waveform from "../App";
+import Waveform from "../src/App";
 
 test("native controls update just the hybrid chart and its label", () => {
   const app = mount(<Waveform />);

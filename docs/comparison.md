@@ -1,8 +1,8 @@
 # Pulse in React and Solid
 
-Follow the [Pulse walkthrough](pulse.md) to try both windows side by side. The two apps share [the initial pattern, palette and timing rules](../apps/pulse/model.ts) and render the same SwiftUI controls. Their state and clocks run independently.
+Follow the [Pulse walkthrough](pulse.md) to try both windows side by side. The two apps share [the initial pattern, palette and timing rules](../apps/pulse/src/model.ts) and render the same SwiftUI controls. Their state and clocks run independently.
 
-| Change | [React](../apps/pulse/App.tsx) | [Solid](../apps/pulse-solid/App.tsx) |
+| Change | [React](../apps/pulse/src/App.tsx) | [Solid](../apps/pulse-solid/src/App.tsx) |
 | --- | --- | --- |
 | Toggle a pad | Replace one row and its pad array with `useState`. A stable callback lets memoized pads skip unchanged props. | Update a single store path. Affected native props read the updated pad through getters. |
 | Move the cursor | Update the step index and pass each pad a flag indicating whether its column is active. | `createSelector` updates the previous and current columns when the step changes. |

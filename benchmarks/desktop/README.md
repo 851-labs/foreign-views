@@ -38,7 +38,7 @@ For your own finished run, use `bun benchmarks/desktop/report.ts`. The optional 
 | Variant | Clean work | Reused after the edit |
 | --- | --- | --- |
 | [SwiftUI](swift/build.ts) | `swiftc -O -whole-module-optimization` compiles the [same view](../pulse/Reference.swift) without the observer library | Compiler caches only. This direct build recompiles the Swift sources. |
-| [Foreign Views](../../tools/release.ts), [React](../../apps/pulse) or [Solid](../../apps/pulse-solid) | Bundle the production entry. SwiftPM builds the selected native host in a separate cache for each of the four variants. Bun packages its runtime. JSC uses system JavaScriptCore. | SwiftPM checks the existing host. The TypeScript entry is bundled again. |
+| [Foreign Views](../../tools/release.ts), [React](../../apps/pulse/src) or [Solid](../../apps/pulse-solid/src) | Bundle the production entry. SwiftPM builds the selected native host in a separate cache for each of the four variants. Bun packages its runtime. JSC uses system JavaScriptCore. | SwiftPM checks the existing host. The TypeScript entry is bundled again. |
 | [Tauri](tauri/build.ts) | `cargo build --release --frozen` compiles the embedded assets and locked dependencies. The release profile strips symbols. Uses system WebKit. | Cargo’s target directory, including compiled dependencies. The HTML change is re-embedded. |
 | [Electron](electron/build.ts) | Copy prebuilt Electron, package the same web files, rename and sign all helpers and the application | The same unpacked distribution. All app files and signatures are recreated. |
 

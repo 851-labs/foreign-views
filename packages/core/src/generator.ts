@@ -292,6 +292,8 @@ export function generateSwift(m: NativeModule) {
           (value === "void" ? "" : "(try call.value(" + swift(value) + ".self))"));
       }
       lines.push("        default: throw NativeModuleError.invalidCommand", "        }", "    }", "}");
+      // A manifest with commands requires the handwritten component to implement perform(_:).
+      lines.push("", "extension " + type + ": ForeignViewsModules.NativeCommandComponent {}");
     }
     if (slots) {
       lines.push("", "@MainActor struct " + type + "Slots {");

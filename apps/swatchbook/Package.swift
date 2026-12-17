@@ -8,6 +8,6 @@ let package = Package(
     targets: [
         .executableTarget(name: "Swatchbook", dependencies: [
             .product(name: "ForeignViewsEmbedded", package: "ForeignViews"),
-        ], path: "Sources"),
+        ], path: "src", exclude: ["panels"]),
     ]
 )

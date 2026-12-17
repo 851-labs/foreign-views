@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { cpus } from "node:os";
 import { join } from "node:path";
-import { initialState, visible, reduceMail, correspondent } from "../apps/mail/model";
+import { initialState, visible, reduceMail, correspondent } from "../apps/mail/src/model";
 import { batch, describeColumns, NSTableView, packRows, table } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { nativeComponent as reactView } from "@foreign-views/react";

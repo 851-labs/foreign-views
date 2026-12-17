@@ -4,6 +4,34 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bindings, loadModules, packageSource } from "../modules";
 import { stageBundle } from "../bundle";
+import { projectDirectory, sourceDirectory } from "../project";
+
+test("development, builds and bindings agree on src/ and existing flat projects", async () => {
+  const project = await mkdtemp(join(tmpdir(), "fv layout "));
+  try {
+    const src = join(project, "src");
+    await mkdir(src);
+    await Bun.write(join(project, "foreign-views.json"), '{"modules":["./src/native"]}');
+    await Bun.write(join(src, "native/module.json"), Bun.file(new URL("../reading-module.json", import.meta.url)));
+    const ts = "foreign-views.generated.ts";
+    // A Swift host with panels may have no main.ts.
+    expect(sourceDirectory(project)).toBe(src);
+    await Bun.write(join(project, "main.ts"), "// existing flat entry");
+    expect(sourceDirectory(project)).toBe(project);
+    expect(projectDirectory(join(project, "App.ts"))).toBe(project);
+    await bindings(project, false);
+    expect(await Bun.file(join(project, ts)).exists()).toBe(true);
+    expect(await Bun.file(join(src, ts)).exists()).toBe(false);
+    await Bun.write(join(src, "main.ts"), "// new entry");
+    expect(sourceDirectory(project)).toBe(src);
+    expect(projectDirectory(join(src, "App.tsx"))).toBe(project);
+    await expect(bindings(project, true)).rejects.toThrow(join(src, ts));
+    await bindings(project, false);
+    expect(await Bun.file(join(src, ts)).text()).toBe(await Bun.file(join(project, ts)).text());
+    await Bun.write(join(src, "foreign-views.json"), '{"modules":["./native"]}');
+    expect(projectDirectory(join(src, "App.tsx"))).toBe(src);
+  } finally { await rm(project, { recursive: true }); }
+});
 
 test("a canonical package path has one dependency, scoped to requesting Swift targets", () => {
   const packagePath = '/A/B "C"/Palette';

@@ -34,7 +34,7 @@ for (const [entry, renderer] of [["pulse", "react"], ["pulse-solid", "solid"]]) 
     }
     const { source, bounds } = padInfo;
     assert(source && bounds, "Expected a source and bounds " + JSON.stringify(padInfo));
-    assert.equal(source.file, "apps/" + entry + "/App.tsx");
+    assert.equal(source.file, "apps/" + entry + "/src/App.tsx");
     const line = (await Bun.file(source.file).text()).split("\n")[source.line - 1];
     assert(line.slice(source.column - 1).startsWith("<Action"), "Origin should point at the JSX tag");
     assert(bounds.width > 10 && bounds.height > 10);

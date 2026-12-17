@@ -1,6 +1,6 @@
 # Direct property bindings
 
-Use a binding for a frequently changing readout with stable layout, such as the radio levels in [Relay](../apps/relay/Catalog.tsx). React or Solid owns the row, its position and the lifetime of its native text view. A new reading can update that view without running the row component again. SwiftUI still decides what needs layout and drawing.
+Use a binding for a frequently changing readout with stable layout, such as the radio levels in [Relay](../apps/relay/src/Catalog.tsx). React or Solid owns the row, its position and the lifetime of its native text view. A new reading can update that view without running the row component again. SwiftUI still decides what needs layout and drawing.
 
 For an ordinary counter, React state or a Solid signal is usually enough. A direct binding is useful when the value already lives in an external store or many independent readings change together.
 

@@ -291,3 +291,39 @@ test("a nested Solid child edit retries a rejected initial native commit", () =>
   expect(errors.map(String)).toEqual(["Error: rejected"]);
   root.unmount();
 });
+
+test("Solid rejects cross-root children and multiple parents without disturbing the original root", () => {
+  let label!: ReturnType<typeof Text>;
+  const app = mount(() => label = Text({ children: "Original" }));
+  try {
+    expect(() => mount(() => label)).toThrow("Expected a native Foreign Views component");
+    expect(() => mount(() => {
+      const shared = Text({ children: "Shared" });
+      return [VStack({ children: shared }), VStack({ children: shared })];
+    })).toThrow("two parents");
+    expect(app.tree.root.children[0]).toBe(label);
+    expect(app.labels()).toEqual(["Original"]);
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+});
+
+test("Solid reports a throwing handler and keeps dispatching later actions", () => {
+  const failure = Error("Could not save");
+  const app = mount(() => {
+    let attempts = 0;
+    const [saved, set] = createSignal(false);
+    return Button({
+      get label() { return saved() ? "Saved" : "Save"; },
+      onPress() { if (++attempts === 1) throw failure; set(true); },
+    });
+  });
+  try {
+    const button = app.control("Save");
+    app.send(button, "press");
+    expect(button.sent.label).toBe("Save");
+    expect(app.errors).toEqual([failure]);
+    app.send(button, "press");
+    expect(button.sent.label).toBe("Saved");
+    expect(app.errors).toHaveLength(1);
+  } finally { app.unmount(); }
+});

@@ -87,7 +87,7 @@ Try [the smaller build](standalone.md) when the app uses local UI and compiled s
 
 `bun run bench:pulse` measures updates, CPU use and packet sizes. `bun run bench:pulse:frames` repeats the workload with per-window ScreenCaptureKit samples. Each takes around eight minutes on this Mac. Add `--smoke` to either command for a short correctness pass. The [runner](../benchmarks/pulse/run.ts) keeps the two modes in separate `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` files, with a `-smoke` suffix for short runs.
 
-The two JSX entries run the apps’ [React](../apps/pulse/App.tsx) and [Solid](../apps/pulse-solid/App.tsx) sources. The [handwritten reference](../benchmarks/pulse/Reference.swift) uses SwiftUI state, the same score, matched colors and dimensions, a native slider, the same shortcuts and the same animation targets. All three display the 826 × 446 point window on the same screen. The Swift version uses a main-run-loop Timer for playback. Each Bun version uses its worker timer.
+The two JSX entries run the apps’ [React](../apps/pulse/src/App.tsx) and [Solid](../apps/pulse-solid/src/App.tsx) sources. The [handwritten reference](../benchmarks/pulse/Reference.swift) uses SwiftUI state, the same score, matched colors and dimensions, a native slider, the same shortcuts and the same animation targets. All three display the 826 × 446 point window on the same screen. The Swift version uses a main-run-loop Timer for playback. Each Bun version uses its worker timer.
 
 ### Compare Pulse on two runtimes
 
@@ -115,7 +115,7 @@ The first edit of each kind is separate from the following 100 per trial. The fi
 - **Display time** is the window server’s timestamp on a complete app-window sample. The interval starts at dispatch, so hardware input delay and physical scan-out are outside the test. A gap in a static view does not imply a dropped frame. The playback summary counts unobserved steps and step intervals longer than 1.5 times the intended period. Treat differences of less than one sample interval as unresolved.
 - **Phase** subtracts the intended elapsed time for each step from the interval since the Play action. A positive value includes any startup delay and subsequent slippage. The full runner reports this for the first step, step 32 and the last step written.
 
-The sampler requests this process’s Pulse window only. It discards pixels after extracting the state. Both modes check the number of updates, the [score](../apps/pulse/model.ts), the final commit sequence and parity of packet sizes for deterministic edits. Only the sampled run verifies the pixels. System settings such as Reduce Motion remain untouched.
+The sampler requests this process’s Pulse window only. It discards pixels after extracting the state. Both modes check the number of updates, the [score](../apps/pulse/src/model.ts), the final commit sequence and parity of packet sizes for deterministic edits. Only the sampled run verifies the pixels. System settings such as Reduce Motion remain untouched.
 
 ### Pulse baseline
 
@@ -162,7 +162,7 @@ Both TypeScript windows wrote and displayed the last step in every trial. The 32
 
 A process sample during the earlier run showed repeated SwiftUI sizing and alignment work. In short exploratory builds, switching from manual window updates to AppKit’s own run loop reduced CPU use. Combining inset modifiers reduced it further. Disabling animations also saved work but changed the interaction, so both full runs kept the original animations.
 
-The [scheduler](../packages/native/Sources/ForeignViewsNative/Scheduler.swift) now lets AppKit coordinate input, layout and display in worker applications. A timer yields back to the launcher for signals and worker exits. The [renderer](../packages/native/Sources/ForeignViewsNative/Renderer.swift) expresses four edges as a single set of insets and skips redundant frame modifiers on controls that already size their contents. The direct, main-thread Bun path retains its short event waits. The full comparison tests the combined change. It cannot assign a fraction of the savings to each part.
+The [scheduler](../packages/native/src/ForeignViewsNative/Scheduler.swift) now lets AppKit coordinate input, layout and display in worker applications. A timer yields back to the launcher for signals and worker exits. The [renderer](../packages/native/src/ForeignViewsNative/Renderer.swift) expresses four edges as a single set of insets and skips redundant frame modifiers on controls that already size their contents. The direct, main-thread Bun path retains its short event waits. The full comparison tests the combined change. It cannot assign a fraction of the savings to each part.
 
 [The repeat](https://github.com/851-labs/foreign-views/tree/411d2be5eec3b6fb7c69d5e2ecad460e148a6f5a/benchmarks/pulse) passed 18 trials with 1,818 edits per mode. It returned 48,494 complete samples with zero rejected or incomplete frames. As above, times in milliseconds are the first median / subsequent median / subsequent p95.
 

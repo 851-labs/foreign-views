@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { mount } from "@foreign-views/react/testing";
-import Lumen from "../App";
-import { looks, readPoint } from "../model";
+import Lumen from "../src/App";
+import { looks, readPoint } from "../src/model";
 
 test("Lumen connects its native inspector, Metal uniforms and web editor in both directions", () => {
   const app = mount(<Lumen />);

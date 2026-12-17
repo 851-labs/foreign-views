@@ -14,6 +14,7 @@ export default function NativeModules() {
         <li>Put the control declaration in <GuideLink id="api-config-module">native/module.json</GuideLink>. The <code>module</code> names a Swift target. Each <code>type</code> supplies the generated TypeScript names. The versioned <code>name</code> identifies the interface at runtime.</li>
         <li>Run <code>bun run modules</code> with the app directory name. Keep <code>foreign-views.generated.ts</code> with the sources. Change the manifest and regenerate to edit the contract.</li>
       </ol>
+      <p>For a <GuideLink id="first-app">generated starter</GuideLink>, keep <code>foreign-views.json</code> at the project root and set <code>{`{"modules":["./src/native"]}`}</code>. Save the declaration in <code>src/native/module.json</code>. Run <code>bun run modules</code> from the project root to generate <code>src/foreign-views.generated.ts</code>.</p>
       <p>Use <code>string</code>, <code>boolean</code>, finite <code>number</code> or safe <code>integer</code> for scalar properties. Append <code>?</code> for an optional property. An event can carry a value or <code>void</code>. Use <GuideLink id="module-records">records</GuideLink> for structured data.</p>
 
       <h2 id="module-controls">Generate an AppKit slider</h2>
@@ -119,7 +120,7 @@ bun run appkit NSColorWell --bind color --emit`}</Snippet>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#apply-swiftui-modifiers-in-order">Modifier arguments and validation</a></p>
       <h2 id="module-swift">Write a SwiftUI view</h2>
       <p>Use a handwritten SwiftUI view when the interaction needs local state or a custom layout. In <GuideLink id="scope">Scope</GuideLink>, SwiftUI owns whether the speed popover is open. The app owns the speed it displays.</p>
-      <p>List <code>PlaybackRate.swift</code> in <code>sources</code>. This entry in <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/module.json">Scope’s views array</a> describes the data the generator supplies to the <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/PlaybackRate.swift">SwiftUI implementation</a>.</p>
+      <p>List <code>PlaybackRate.swift</code> in <code>sources</code>. This entry in <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/src/native/module.json">Scope’s views array</a> describes the data the generator supplies to the <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/src/native/PlaybackRate.swift">SwiftUI implementation</a>.</p>
       <Snippet>{`{
   "type": "PlaybackRate",
   "name": "scope.playback-rate@3",
@@ -166,7 +167,7 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
   "Cursor": { "sample": "Sample", "rising": "boolean" }
 }`}</Snippet>
       <p>The chart takes <code>samples: "Sample[]"</code> and returns <code>onSelect: "Cursor"</code>. A drag changes only the cursor and the readout. Append <code>?</code> to an optional field type. Prefer a separate binary payload for bulk data.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#records-and-arrays">Limits and examples</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/native/module.json">Manifest</a></p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#records-and-arrays">Limits and examples</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/src/native/module.json">Manifest</a></p>
       <p>When a data source can change under an event, use a required integer <code>revision</code> property. Increment it when the snapshot changes and send the originating value with <code>events.onSelect(cursor, revision: options.revision)</code>. The worker ignores stale selections. Reserve this pattern for a separate view from two-way bindings.</p>
 
       <h2 id="module-appkit">Manage a retained NSView</h2>
@@ -176,14 +177,15 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
         <li>Connect delegates in <code>init(context:)</code>. Apply accepted state on the main actor in <code>update</code>. Containers opt into <code>acceptsChildren</code> and lay out the views received by <code>setChildren</code>.</li>
         <li>On removal, stop timers, cancel work and disconnect targets and delegates in <code>dismantle()</code>. A retired <code>NativeContext</code> drops late events.</li>
       </ol>
-      <p>Scope’s <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/GridInk.swift">color well</a> deactivates the shared color panel and clears its action and target. See the <GuideLink id="api-swift">Swift protocols</GuideLink> for the implementation requirements.</p>
+      <p>Scope’s <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/src/native/GridInk.swift">color well</a> deactivates the shared color panel and clears its action and target. See the <GuideLink id="api-swift">Swift protocols</GuideLink> for the implementation requirements.</p>
 
       <h2 id="module-controller">Host an NSViewController</h2>
       <p>Use <code>kind: "controller"</code> and <code>NativeControllerComponent</code> for a leaf with native appearance and focus handling. Return one stable <code>controller</code>. Load its view in Swift. The host manages containment and the outer frame. Keep internal children in the controller.</p>
-      <p>A parent can hide the view temporarily. Use appearance callbacks for work that depends on visibility and <code>dismantle()</code> for final cleanup. See <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/native/Reader.swift">Folio’s PDF reader</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/ControllerTests.swift">containment tests</a>.</p>
+      <p>A parent can hide the view temporarily. Use appearance callbacks for work that depends on visibility and <code>dismantle()</code> for final cleanup. See <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/src/native/Reader.swift">Folio’s PDF reader</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/ControllerTests.swift">containment tests</a>.</p>
 
       <h2 id="module-commands">Send a command to a mounted view</h2>
       <p>A meter’s limit is a property. An increment is a request. Declare <code>{`"commands": { "increment": "integer", "reset": "void" }`}</code> on a retained AppKit view or controller. Implement <code>perform</code> in Swift with the generated command enum. Call <code>meter.command("increment", 3)</code> on a mounted view or JSX ref. Two calls advance the meter twice.</p>
+      <p>Keep <code>NativeComponent</code> or <code>NativeControllerComponent</code> on the class. When the manifest declares <code>commands</code>, the generator adds <GuideLink id="api-swift-foreign-views-modules-native-command-component">NativeCommandComponent</GuideLink> in an extension. Adding it by hand as well causes a redundant conformance error. For a manually registered control, add <code>NativeCommandComponent</code> alongside the view or controller protocol.</p>
       <p>The host validates the whole packet, applies state changes and runs requests in order. Rejection drops the commands. A detached ref throws. Send an event to report the result. The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/fixtures/native/ProbeMeter.swift">meter fixture</a> reports 3, 6, 0 and 7 after two increments, a reset and another increment.</p>
 
       <h2 id="module-services">Call Swift without mounting a control</h2>
@@ -194,7 +196,7 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
         <li>Throw <code>NativeServiceFailure(code, message)</code> for a specific public error. Other Swift errors reach the caller as <code>failed</code>. Handle errors at the call site and leave the view usable.</li>
         <li>Each window or panel allows 64 outstanding requests. The next can fail with <code>busy</code>. A cancelled task that keeps running can still occupy a slot. Requests and replies have separate 256 KiB limits. Page larger results.</li>
       </ul>
-      <p>In <GuideLink id="folio">Folio</GuideLink>, a <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/native/Index.swift">Swift actor</a> searches a PDF while PDFKit displays the current page. Run <code>bun run check:folio</code> at the checkout root for an offscreen check.</p>
+      <p>In <GuideLink id="folio">Folio</GuideLink>, a <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/src/native/Index.swift">Swift actor</a> searches a PDF while PDFKit displays the current page. Run <code>bun run check:folio</code> at the checkout root for an offscreen check.</p>
 
       <h2 id="module-packages">Link a SwiftPM product</h2>
       <p>Suppose <code>LibraryApp</code> and <code>Color Kit</code> are siblings. Add these entries under <code>packages</code> in <code>LibraryApp/native/module.json</code>. Paths start at the module directory. Use library product names from the package manifest.</p>
@@ -207,7 +209,7 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
 
       <h2 id="module-build">Register and build a linked host</h2>
       <p>The <GuideLink id="api-cli-checkout">SDK checkout commands</GuideLink> handle registration for TypeScript-owned windows. They create a SwiftPM target per module and call each target’s <code>ForeignViewsBindings.install(in:)</code>. The Bun app loads the linked library. A standalone JavaScriptCore app links those factories into its Swift executable. For a Swift-owned scene, <GuideLink id="embedded-modules">install the factories in the program</GuideLink>.</p>
-      <p>Try Scope’s existing module from the checkout root. The first command checks its bindings. The others build signed local apps in <code>.build/apps/scope.app</code> and <code>.build/jsc/scope.app</code>. Both use <code>apps/scope/main.ts</code>. Neither command opens the app.</p>
+      <p>Try Scope’s existing module from the checkout root. The first command checks its bindings. The others build signed local apps in <code>.build/apps/scope.app</code> and <code>.build/jsc/scope.app</code>. Both use <code>apps/scope/src/main.ts</code>. Neither command opens the app.</p>
       <Snippet>{`bun run modules --check scope
 bun run build --project apps/scope
 bun run build --project apps/scope --jsc`}</Snippet>

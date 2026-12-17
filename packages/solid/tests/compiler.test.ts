@@ -1,11 +1,15 @@
-import { expect, test } from "bun:test";
+import { expect, spyOn, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
+import * as core from "@foreign-views/core";
+import * as watch from "@foreign-views/core/watch";
 import { EventID } from "@foreign-views/core";
 import { createComponent, createRoot } from "@foreign-views/solid";
 import type { mount } from "@foreign-views/solid/testing";
-import { compileSolid, type SolidApp } from "@foreign-views/solid/compiler";
-import { createSolidReload } from "../tools/refresh";
+import { buildSolid, compileSolid, type SolidApp } from "@foreign-views/solid/compiler";
+import { devSolid, runSolid } from "@foreign-views/solid/dev";
+import { createSolidReload } from "../src/refresh";
+import { runIsolatedTest } from "../../../tools/coverage";
 
 async function fixture(run: (dir: string) => Promise<void>) {
   await mkdir(".build", { recursive: true });
@@ -209,4 +213,121 @@ test("a failed Solid setup is never used as the patch target for a later save", 
     await save("return <Text>updated</Text>;");
     expect(text()).toBe("updated");
   } finally { ui?.unmount(); }
+}));
+
+test("production Solid renders compiled TSX without registering refresh proxies", () => {
+  runIsolatedTest(import.meta.dir + "/production.isolated.ts", { NODE_ENV: "production" });
+});
+
+test("buildSolid produces a standalone counter using the production client", () => fixture(async dir => {
+  const entry = dir + "/main.tsx";
+  const output = dir + "/counter";
+  await Bun.write(entry, `
+    import { createSignal, DEV } from "solid-js";
+    import { Button } from "@foreign-views/solid";
+    import { mount } from "@foreign-views/solid/testing";
+    const ui = mount(() => {
+      const [count, set] = createSignal(0);
+      return <Button onPress={() => set(n => n + 1)}>Add {count()}</Button>;
+    });
+    ui.send("Add 0", "press");
+    console.log(process.env.NODE_ENV, Boolean(DEV), ui.control("Add 1").sent.label);
+    ui.unmount();
+  `);
+  const graph = await buildSolid(entry, output);
+  const files = Object.keys(graph!.inputs);
+  expect(files.some(file => file.endsWith("solid-js/dist/solid.js"))).toBeTrue();
+  expect(files.some(file => file.includes("@babel/") || file.endsWith("solid-js/dist/dev.js"))).toBeFalse();
+  const result = Bun.spawnSync([output], { cwd: dir, timeout: 5000, stdout: "pipe", stderr: "pipe" });
+  expect(result.stderr.toString()).toBe("");
+  expect(result.exitCode).toBe(0);
+  expect(result.stdout.toString().trim()).toBe("production false Add 1");
+}), 20000);
+
+// Exercise the launcher and renderer together, replacing the native event loop.
+function testWindow() {
+  const reports: unknown[] = [];
+  let root!: core.RendererRoot<unknown>;
+  const open: typeof core.openRuntime = (_, create) => {
+    const report = (error: unknown) => { reports.push(error); };
+    const app = create(() => {}, report);
+    root = app;
+    return { render: app.render, close: app.unmount, report };
+  };
+  return { open, reports, get root() { return root; } };
+}
+
+test("runSolid validates exports before opening a window and renders compiled core imports", () => fixture(async dir => {
+  const entry = dir + "/App.tsx";
+  const ui = testWindow();
+  using open = spyOn(core, "openRuntime").mockImplementation(ui.open);
+  await Bun.write(entry, "export default () => null;");
+  await expect(runSolid(entry)).rejects.toThrow("windowOptions");
+  expect(open).not.toHaveBeenCalled();
+  await Bun.write(entry, `
+    import { version } from "@foreign-views/core";
+    import { Text } from "@foreign-views/solid";
+    export const windowOptions = { title: "Schema", width: 240, height: 180 };
+    export default function Schema() { return <Text>{version}</Text>; }
+  `);
+  const window = await runSolid(entry);
+  try {
+    expect(open).toHaveBeenCalledWith({ title: "Schema", width: 240, height: 180 }, createRoot, "solid");
+    expect(ui.root.tree.root.children[0].sent.text).toBe(String(core.version));
+    expect(ui.reports).toEqual([]);
+  } finally { window.close(); }
+  expect(ui.root.tree.root.children).toHaveLength(0);
+}));
+
+test("devSolid routes errors to the live window and remounts on a declined update", () => fixture(async dir => {
+  const entry = dir + "/App.tsx";
+  const ui = testWindow();
+  let active = true;
+  using open = spyOn(core, "openRuntime").mockImplementation(ui.open);
+  using errors = spyOn(console, "error").mockImplementation(() => {});
+  // Drive saves explicitly to avoid relying on filesystem timing.
+  using watcher = spyOn(watch, "watchSources").mockImplementation(() => () => { active = false; });
+  const stop = devSolid(entry);
+  const [path, tag, reload, report] = watcher.mock.calls[0];
+  const save = async (source: string) => {
+    await Bun.write(entry, source);
+    try { await reload(new Set(), () => active); }
+    catch (error) { report(error); }
+  };
+  const app = (title: string, decline = false) => `
+    import { createSignal } from "solid-js";
+    import { Button } from "@foreign-views/solid";
+    ${decline ? "if (import.meta.hot) import.meta.hot.decline();" : ""}
+    export const windowOptions = { title: "Counter", width: 280, height: 200 };
+    export default function Counter() {
+      const [count, setCount] = createSignal(0);
+      function press() {
+        if (count()) throw Error("Already pressed");
+        setCount(1);
+      }
+      return <Button onPress={press}>${title} {count()}</Button>;
+    }
+  `;
+  try {
+    expect([path, tag]).toEqual([entry, "solid-refresh"]);
+    await save("export default () => null;");
+    expect(String(errors.mock.calls[0][0])).toContain("windowOptions");
+    expect(open).not.toHaveBeenCalled();
+    await save(app("Original"));
+    const button = ui.root.tree.root.children[0];
+    const press = () => ui.root.dispatch([{ id: button.id, event: EventID.press, number: 0, text: "" }]);
+    press();
+    expect(button.sent.label).toBe("Original 1");
+    press();
+    expect(ui.reports.map(String)).toEqual(["Error: Already pressed"]);
+    await save("export default () => null;");
+    expect(String(ui.reports.at(-1))).toContain("windowOptions");
+    expect(ui.root.tree.root.children[0]).toBe(button);
+    await save(app("Restarted", true));
+    expect(ui.reports.at(-1)).toBe("");
+    expect(ui.root.tree.root.children[0].sent.label).toBe("Restarted 0");
+    expect(open).toHaveBeenCalledTimes(1);
+    expect(errors).toHaveBeenCalledTimes(1);
+  } finally { stop(); ui.root?.unmount(); }
+  expect(active).toBeFalse();
 }));

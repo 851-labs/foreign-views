@@ -26,7 +26,7 @@ function implementations() {
   for (const name of ["AppKitContainers", "AppKitControls", "AppKitTable", "PagedTable", "SummaryList"]) {
     const file = native + name + ".swift";
     readFileSync(resolve(root, file), "utf8").split("\n").forEach((line, i) => {
-      const match = /final class (\w+):.*\bNativeComponent\b/.exec(line);
+      const match = /final class (\w+):.*\bNative(?:Command)?Component\b/.exec(line);
       if (match) classes.set(match[1], file + "#L" + (i + 1));
     });
   }

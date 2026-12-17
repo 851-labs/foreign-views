@@ -24,7 +24,7 @@ Save as `Score.ts`. Run `bun run dev Score.ts`, press Add twice, then change `+=
 
 The [development runner](../packages/appkit/src/dev.ts) watches app sources and imported JSON, text, HTML and Metal assets. A save rebuilds the content view inside the same window. Native handles change. A syntax error, failed builder or rejected native transaction leaves the previous controls and callbacks usable. Fix the error and save again. Restart for changes to the window options, installed packages, native module interface or Swift source.
 
-Call `createHotState` during synchronous construction. It returns a mutable `{ value }` box. Write to native properties explicitly when state changes. The runner uses `structuredClone` to copy each saved value before evaluating a replacement. Keep data cloneable. [Logbook](../apps/logbook/App.ts) retains the current file snapshot, filters and selection, while [Scope](../apps/scope/App.ts) retains its playback and preset settings. GPU state, scroll offsets, focus and other view-local state can reset.
+Call `createHotState` during synchronous construction. It returns a mutable `{ value }` box. Write to native properties explicitly when state changes. The runner uses `structuredClone` to copy each saved value before evaluating a replacement. Keep data cloneable. [Logbook](../apps/logbook/src/App.ts) retains the current file snapshot, filters and selection, while [Scope](../apps/scope/src/App.ts) retains its playback and preset settings. GPU state, scroll offsets, focus and other view-local state can reset.
 
 Register development-only cleanup with `onHotDispose(callback)` inside the builder. Each candidate owns its callbacks. Failed builds release theirs immediately. A working build releases its callbacks on replacement or shutdown. The runner cannot undo arbitrary module side effects. Keep effects out of module scope. In standalone apps `onHotDispose` does nothing. Run `bun run check:appkit-refresh` for the [live window check](../tools/verify-appkit-refresh.ts).
 
@@ -75,7 +75,7 @@ const [score, set] = createHotState(
 );
 ```
 
-Use this inside a component. Capture happens just before a development refresh. The factory receives the snapshot when a replacement component with the same key mounts. Copy nested arrays and keep the old owner's proxies, callbacks and timers out of the snapshot. [Pulse](../apps/pulse-solid/App.tsx) keeps its score, tempo, play state and cursor through such a replacement. Native handles can still change.
+Use this inside a component. Capture happens just before a development refresh. The factory receives the snapshot when a replacement component with the same key mounts. Copy nested arrays and keep the old owner's proxies, callbacks and timers out of the snapshot. [Pulse](../apps/pulse-solid/src/App.tsx) keeps its score, tempo, play state and cursor through such a replacement. Native handles can still change.
 
 ## Lifetime and resets
 

@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { change, channels, hex, rotate, value, type Input } from "../panels/model";
+import { change, channels, hex, rotate, value, type Input } from "../src/panels/model";
 
 test("preserve leading zeros and the chosen endpoint across renderer switches", () => {
   const state: Input = { hue: 174, saturation: 37, brightness: 58, title: "End", rgb: 0x00b58c };

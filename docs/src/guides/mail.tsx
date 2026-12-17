@@ -28,9 +28,9 @@ export default function MailGuide() {
       <Screenshot name="Mail" file="mail-window.jpg" width={1680} height={1054}
         alt="Mail has a Favorites sidebar, two inbox messages and an empty reader beneath a shared toolbar." />
       <ol>
-        <li>In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">App.tsx</a>, follow the two <code>SplitPane</code> children. The first starts at 400 points and holds the list. The second holds the reader or draft editor. Drag the divider and select a message to see the width persist.</li>
-        <li>In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/controls.tsx">MailToolbar</a>, each <code>Divider</code> follows a split boundary. Use <code>ToolbarGroup</code> to keep related actions together. Press <kbd>⌃ ⌘ S</kbd> twice to hide and show the sidebar.</li>
-        <li>Expand All Inboxes in Favorites. The Work inbox also appears inside the Work section. In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/Mailboxes.tsx">Mailboxes.tsx</a>, <code>fromFavorites</code> tracks which copy you selected. AppKit manages row disclosure while Mail controls the visibility of the whole sidebar.</li>
+        <li>In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/App.tsx">App.tsx</a>, follow the two <code>SplitPane</code> children. The first starts at 400 points and holds the list. The second holds the reader or draft editor. Drag the divider and select a message to see the width persist.</li>
+        <li>In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/controls.tsx">MailToolbar</a>, each <code>Divider</code> follows a split boundary. Use <code>ToolbarGroup</code> to keep related actions together. Press <kbd>⌃ ⌘ S</kbd> twice to hide and show the sidebar.</li>
+        <li>Expand All Inboxes in Favorites. The Work inbox also appears inside the Work section. In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/Mailboxes.tsx">Mailboxes.tsx</a>, <code>fromFavorites</code> tracks which copy you selected. AppKit manages row disclosure while Mail controls the visibility of the whole sidebar.</li>
       </ol>
 
       <h2 id="mail-target">Act on another mailbox</h2>
@@ -42,7 +42,7 @@ export default function MailGuide() {
         <li>Expand <strong>All Inboxes</strong>. Right-click its <strong>Work</strong> row and choose <strong>Mark All as Read</strong>. The unread badge disappears. The search still says <code>nina</code> and the reader still shows Nina Park’s message.</li>
         <li>Click <strong>Undo</strong> under the message to bring back the unread count. To open the same menu from the keyboard, focus a sidebar row and press <kbd>⇧ F10</kbd>. The row also supports the VoiceOver Show Menu action.</li>
       </ol>
-      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Sources/ForeignViewsNative/WindowSidebar.swift">native outline view</a> opens the menu attached to the clicked row. Its handler dispatches <code>{`{ type: "markRead", box }`}</code> with that mailbox’s folder and account. The toolbar omits <code>box</code>, so the same command during a search applies only to matching messages.</p>
+      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/src/ForeignViewsNative/WindowSidebar.swift">native outline view</a> opens the menu attached to the clicked row. Its handler dispatches <code>{`{ type: "markRead", box }`}</code> with that mailbox’s folder and account. The toolbar omits <code>box</code>, so the same command during a search applies only to matching messages.</p>
 
       <h2 id="mail-undo">Move focus and undo an edit</h2>
       <p>Place a single search field in the <a href={search.href}>window toolbar</a>. Update the query on each edit. When the user presses Return, send a focus command through the AppKit list’s ref. The optional ref is empty when the list has no matches.</p>
@@ -52,7 +52,7 @@ export default function MailGuide() {
         <li>Press <kbd>⌘ F</kbd>, type <code>miller</code> and press Return. The <code>focusList</code> callback runs <code>table.current?.command("focus")</code>. Select Robin Miller’s message. Clear the search and press <kbd>⌘ L</kbd> to move through the full list with the arrow keys.</li>
         <li>With an inbox message selected, click <strong>Archive</strong> and press <kbd>⌘ Z</kbd>. Check that the message and selection return. Scroll away and choose <strong>… → Show Selected Message</strong> to reveal the row by ID.</li>
       </ol>
-      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/model.ts">mail reducer</a> keeps a single snapshot before an edit. The snapshot includes the selected ID, mailbox, query and sort order. A new search clears selection. Switching the list implementation leaves that state alone.</p>
+      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/model.ts">mail reducer</a> keeps a single snapshot before an edit. The snapshot includes the selected ID, mailbox, query and sort order. A new search clears selection. Switching the list implementation leaves that state alone.</p>
 
       <h2 id="mail-lists">Choose a list</h2>
       <dl>
@@ -61,7 +61,7 @@ export default function MailGuide() {
         <dt><code>FixedRows</code></dt>
         <dd>Use the underlying primitive when you want to supply the visible slice yourself. Follow <code>onRange</code> and pass the absolute index of the first mounted row. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/src/list.tsx">React implementation</a>.</dd>
         <dt><GuideLink id="mail-appkit">AppKit summary list</GuideLink></dt>
-        <dd>Use <code>summaryList</code> for reusable native cells with two lines, a timestamp, flags and keyboard selection. Mail’s <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/table.ts">data source</a> sends marks separately and increments the revision when lines or order change. An action from an older revision is ignored.</dd>
+        <dd>Use <code>summaryList</code> for reusable native cells with two lines, a timestamp, flags and keyboard selection. Mail’s <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/table.ts">data source</a> sends marks separately and increments the revision when lines or order change. An action from an older revision is ignored.</dd>
         <dt><GuideLink id="native-table">NSTableView</GuideLink></dt>
         <dd>Choose a table for multiple columns, local filtering and edits by key. Use a <GuideLink id="native-pages">paged table</GuideLink> when loading all records up front would cost too much memory.</dd>
       </dl>

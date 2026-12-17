@@ -28,7 +28,7 @@ try {
       assert.doesNotMatch(lock, /"(?:react|solid-js|react-reconciler|@babel\/core)"/);
     }
     if (swiftui) {
-      const module = await Bun.file(join(project, "native/module.json")).json();
+      const module = await Bun.file(join(project, "src/native/module.json")).json();
       const emitted = await $`bun run swiftui Stepper Gauge Toggle --emit`.cwd(project).quiet();
       // The starter adds control-specific styles to the discovered calls.
       for (const view of module.views) {
@@ -36,7 +36,7 @@ try {
         delete view.initializer.modifiers;
       }
       assert.deepEqual(emitted.json(),module,"Starter initializers must match discovery");
-      const generated = join(project,"foreign-views.generated.ts");
+      const generated = join(project,"src/foreign-views.generated.ts");
       const original = await Bun.file(generated).text();
       await rm(generated);
       await $`bun run modules`.cwd(project);
@@ -46,12 +46,12 @@ try {
     if (!swiftui) {
       const panel = ({appkit:"AppKit.ts",react:"React.tsx",solid:"Solid.tsx"})[adapter];
       for (const file of ["shared.ts",panel])
-        await Bun.write(join(project,file), Bun.file(join("packages/core/tests/fixtures/embedded",file)));
-      await $`bun run embed ${panel} Panel.js`.cwd(project);
+        await Bun.write(join(project,"src",file), Bun.file(join("packages/core/tests/fixtures/embedded",file)));
+      await $`bun run embed ${"src/" + panel} Panel.js`.cwd(project);
       assert((await Bun.file(join(project,"Panel.js")).text()).includes("__foreignPanel"));
       await $`swift build --package-path ${join(sdk, nativePackage)}`.cwd(project).quiet();
     }
-    const entry = adapter === "appkit" ? "App.ts" : "App.tsx";
+    const entry = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
     const file = join(project, entry);
     const original = await Bun.file(file).text();
     const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_ACTIONS: "1", FOREIGN_VIEWS_INSPECT_LABELS: "1" };

@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
 import { batch, column, NSButton } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
-import { createViewRoot, EventID, type MenuBar, type Instance } from "@foreign-views/core";
+import { createViewRoot, EventID, HostTree, Instance, type MenuBar } from "@foreign-views/core";
 import { VStack } from "@foreign-views/react";
 import { mount as react } from "@foreign-views/react/testing";
 import { VStack as SolidStack } from "@foreign-views/solid";
@@ -17,6 +17,34 @@ const menu = (onPress: () => void, disabled = false): MenuBar => [{
 }];
 const click = (node: Instance, generation = 1) => ({
   id: node.id, event: EventID.menuCommand, text: "new", number: generation,
+});
+
+test("a menu can belong only to a single top-level view and survives a rejected sibling", () => {
+  let pressCount = 0, packets = 0;
+  const errors: unknown[] = [];
+  const tree = new HostTree(() => { packets++; }, error => errors.push(error));
+  const menuBar = menu(() => { pressCount++; });
+  const window = new Instance(tree, "vstack", { menuBar });
+  const child = new Instance(tree, "vstack", {});
+  window.add(child);
+  tree.installRoot(window);
+  const sibling = new Instance(tree, "vstack", { menuBar });
+  expect(() => child.update({ menuBar })).toThrow("menuBar belongs on the window root");
+  expect(() => window.add(sibling)).toThrow("menuBar belongs on the window root");
+  expect(() => tree.installRoot(child)).toThrow("Cannot install this view root");
+  expect(child.parent).toBe(window);
+  expect(sibling.parent).toBeUndefined();
+
+  tree.root.add(sibling);
+  tree.flush();
+  expect(errors).toHaveLength(1);
+  expect(String(errors[0])).toContain("menuBar requires a single window root");
+  expect(tree.mounted.has(sibling.id)).toBe(false);
+  tree.root.remove(sibling);
+  tree.flush();
+  expect(packets).toBe(1);
+  window.dispatch(click(window));
+  expect(pressCount).toBe(1);
 });
 
 test("all three adapters send the same menu and keep callbacks and file names out of inspection", () => {

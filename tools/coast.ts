@@ -35,5 +35,5 @@ for (const {geometry} of map.features) {
 }
 const mask = counts.map(n => Math.min(255, Math.round(n*255/(scale*scale))));
 const bytes = Bun.gzipSync(mask, { level: 9 });
-await Bun.write("apps/relay/land.txt", Buffer.from(bytes).toString("base64") + "\n");
+await Bun.write("apps/relay/src/land.txt", Buffer.from(bytes).toString("base64") + "\n");
 console.log("Wrote " + w + "×" + h + " land mask in " + bytes.length + " compressed bytes");

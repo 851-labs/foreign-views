@@ -22,6 +22,10 @@ test("interfaces and code generation are deterministic and track both props and 
 });
 
 test("the generator rejects unsafe source paths, conflicting names and unsupported types", () => {
+  for (const services of [[], { name: "catalog" }])
+    expect(() => parseModule({ ...input, services })).toThrow("Expected a list of services in Places");
+  expect(() => parseModule({ ...input, views: [{ ...view, kind: "view" }] }))
+    .toThrow("Expected appkit, controller or swiftui for MapPanel");
   for (const sources of [["../outside.swift"], ["one.swift", "ONE.swift"], ["Bindings.swift"], [], ["Test\n.swift"]])
     expect(() => parseModule({ ...input, sources })).toThrow();
   for (const module of ["A); import Foo", "SwiftUI", "ForeignViewsModules", "Build\n"])
@@ -66,7 +70,9 @@ test("commands generate an exhaustive Swift enum and participate in the interfac
   expect(text).toContain("enum MapPanelCommand: Decodable, Sendable");
   expect(text).toContain("case `flyTo`(String)");
   expect(text).toContain("try call.noValue()");
+  expect(text).toContain("extension MapPanel: ForeignViewsModules.NativeCommandComponent {}");
   expect(text).toContain("MapPanelCommand.Type = MapPanel.Command.self");
+  expect(generateSwift(parse(undefined))).not.toContain("NativeCommandComponent");
   expect(generateTypeScript([mod])).toContain('"commands"');
   expect(mod.views[0].contract).not.toBe(parse({ flyTo: "integer", reset: "void" }).views[0].contract);
   expect(mod.views[0].contract).not.toBe(parse(undefined).views[0].contract);
@@ -126,7 +132,9 @@ test("controller components must own their view and can take typed commands", ()
   const mod = parse(), swift = generateSwift(mod);
   expect(swift).toContain('registry.registerController("studio.map@1", MapPanel.self');
   expect(swift).toContain("MapPanelOptions.Type = MapPanel.Options.self");
+  expect(swift).toContain("extension MapPanel: ForeignViewsModules.NativeCommandComponent {}");
   expect(swift).toContain("MapPanelCommand.Type = MapPanel.Command.self");
+  expect(generateSwift(parse({commands: undefined}))).not.toContain("NativeCommandComponent");
   expect(mod.views[0].contract).not.toBe(parse({kind:"appkit"}).views[0].contract);
   expect(() => parse({ children: true })).toThrow("owns");
   expect(() => parse({ slots: ["heading"] })).toThrow();

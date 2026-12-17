@@ -5,7 +5,7 @@ import ts from "typescript";
 // Extract real JSX and link to the corresponding lines. Never execute app code
 // during site generation. Fail if a refactor makes the selection ambiguous.
 async function excerpt(file: string, matches: (node: ts.Node) => boolean) {
-  const text = await readFile(join(import.meta.dir, "../../apps/mail", file), "utf8");
+  const text = await readFile(join(import.meta.dir, "../../apps/mail/src", file), "utf8");
   const source = ts.createSourceFile(file, text, ts.ScriptTarget.Latest, true);
   const nodes: ts.Node[] = [];
   function visit(node: ts.Node) {
@@ -20,7 +20,7 @@ async function excerpt(file: string, matches: (node: ts.Node) => boolean) {
   return {
     file,
     code: node.getText().replaceAll("\n" + " ".repeat(start.character), "\n"),
-    href: `https://github.com/851-labs/foreign-views/blob/main/apps/mail/${file}#L${start.line + 1}-L${end.line + 1}`,
+    href: `https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/${file}#L${start.line + 1}-L${end.line + 1}`,
   };
 }
 

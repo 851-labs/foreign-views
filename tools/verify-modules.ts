@@ -18,7 +18,7 @@ const dir = await mkdtemp(resolve(".build/foreign-modules-"));
 const file = (name: string) => resolve(dir, name);
 try {
   // The app links a view target, a service-only target and Scope's native module.
-  const modules = ["packages/core/tests/fixtures/native", "packages/core/tests/fixtures/services", "apps/scope/native"].map(src => relative(dir, resolve(src)));
+  const modules = ["packages/core/tests/fixtures/native", "packages/core/tests/fixtures/services", "apps/scope/src/native"].map(src => relative(dir, resolve(src)));
   await writeFile(file("foreign-views.json"), JSON.stringify({ modules }));
   const output = file("foreign-views.generated.ts");
   await writeFile(output, "// hand written");

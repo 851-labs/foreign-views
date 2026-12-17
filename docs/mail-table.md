@@ -42,11 +42,11 @@ Use distinct positive integer IDs. Keep a revision and its buffer together until
 
 | Part | Responsibility |
 | --- | --- |
-| [Toolbar](../apps/mail/controls.tsx) and [message list](../apps/mail/Mailboxes.tsx) | The View Options menu, the current result set and a typed ref to the mounted table. A changed query does not itself replace the native control. |
-| [TypeScript data source](../apps/mail/table.ts) | Project each visible message to ID, sender, date, subject, folder and account. Retain the previous buffer when those fields are unchanged. Share edit operations across both lists. |
+| [Toolbar](../apps/mail/src/controls.tsx) and [message list](../apps/mail/src/Mailboxes.tsx) | The View Options menu, the current result set and a typed ref to the mounted table. A changed query does not itself replace the native control. |
+| [TypeScript data source](../apps/mail/src/table.ts) | Project each visible message to ID, sender, date, subject, folder and account. Retain the previous buffer when those fields are unchanged. Share edit operations across both lists. |
 | [SDK declaration](../packages/appkit/src/summary-list.ts) | Type the rows, marks and menu actions. Expose focus and reveal commands, selection and a versioned row action. |
-| [AppKit table](../packages/native/Sources/ForeignViewsNative/SummaryList.swift) | Validate IDs and revisions before changing the view. Supply rows to NSTableView on the main actor, handle keyboard input, and return versioned IDs to the worker. |
-| [Reusable cell](../packages/native/Sources/ForeignViewsNative/SummaryCell.swift) | Draw the two lines, timestamp, flag and unread indicator. Refresh accessibility text and activation when a cell gets a different message. |
+| [AppKit table](../packages/native/src/ForeignViewsNative/SummaryList.swift) | Validate IDs and revisions before changing the view. Supply rows to NSTableView on the main actor, handle keyboard input, and return versioned IDs to the worker. |
+| [Reusable cell](../packages/native/src/ForeignViewsNative/SummaryCell.swift) | Draw the two lines, timestamp, flag and unread indicator. Refresh accessibility text and activation when a cell gets a different message. |
 
 The initial buffer contains a UTF-8 JSON array of presentation records. It has no message bodies. A selection changes a small configuration record. Unread and flagged messages use a separate sparse array in that configuration. The native table updates the affected visible cells in place. Scrolling needs no worker callbacks.
 

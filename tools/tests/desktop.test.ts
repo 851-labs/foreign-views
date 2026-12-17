@@ -18,7 +18,7 @@ test("Pulse rotates build order and rejects unbalanced results", () => {
 });
 
 test("the desktop study rejects stale edits and invalid observations", async () => {
-  for (const path of ["apps/pulse/App.tsx", "apps/pulse-solid/App.tsx", "benchmarks/pulse/Reference.swift", "benchmarks/desktop/web/index.html"]) {
+  for (const path of ["apps/pulse/src/App.tsx", "apps/pulse-solid/src/App.tsx", "benchmarks/pulse/Reference.swift", "benchmarks/desktop/web/index.html"]) {
     const original = await Bun.file(path).text();
     expect(edit(original).replace(after, before)).toBe(original);
   }

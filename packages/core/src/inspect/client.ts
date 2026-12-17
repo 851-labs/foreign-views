@@ -35,7 +35,7 @@ export async function request<Q extends Query>(pid: number, query: Q): Promise<R
 }
 
 export async function listInspectors(): Promise<Info[]> {
-  if (!privateDirectory()) return [];
+  if (!privateDirectory(directory)) return [];
   const pids = readdirSync(directory).filter(name => /^[1-9]\d*\.sock$/.test(name))
     .map(name => Number.parseInt(name, 10));
   const apps = await Promise.all(pids.map(async pid => {

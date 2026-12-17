@@ -50,6 +50,10 @@ test("commands cover the right package scripts with unique anchors and working s
   expect(list(checks).find(e => e.key === "check-size-all")!.name).toBe("bun run check:size:all");
   expect(list(checkout).find(e => e.key === "build-native")!.role).toBe("Terminal");
   expect(list(checks).find(e => e.key === "test-native")!.role).toBe("Offscreen");
+  expect(list(checks).find(e => e.key === "check-coverage")).toMatchObject({
+    role: "Offscreen", signature: "bun run check:coverage [--ts]", source: "tools/coverage.ts",
+  });
+  expect(scripts.check).toContain("bun run check:coverage");
   for (const name of Object.keys(targets)) {
     const demo = list(checkout).find(e => e.key === name)!;
     expect(demo.role).toBe("Opens a window");
@@ -70,7 +74,7 @@ test("a new script, changed wrapper, missing option or undocumented option fails
     .rejects.toThrow("Changed docs shortcut docs:build");
   await expect(change("package.json", "bun run --cwd " + nativePackage + " build", "swift build"))
     .rejects.toThrow("Changed Swift workspace shortcut build:native");
-  await expect(change(nativePackage + "/package.json", "swift test", "swift build"))
+  await expect(change(nativePackage + "/package.json", "swift test --no-parallel", "swift test"))
     .rejects.toThrow("Changed Swift workspace shortcut test:native");
   // The option still appears in help strings and usages. Its parser entry is gone.
   await expect(change("tools/swiftui.ts", 'form:{type:"string"},', ""))
@@ -103,7 +107,7 @@ test("the real starter CLI accepts all adapter choices with and without SwiftUI 
       const { scripts } = await Bun.file(join(path, "package.json")).json();
       expect(Object.keys(scripts).sort()).toEqual(commands);
       expect(scripts.build).toBe("bun vendor/foreign-views/tools/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""));
-      expect(scripts.dev).toEndWith("tools/dev.ts App." + (adapter === "appkit" ? "ts" : "tsx"));
+      expect(scripts.dev).toEndWith("tools/dev.ts src/App." + (adapter === "appkit" ? "ts" : "tsx"));
       if (!reading) expect(scripts.dev).toStartWith("swift build --package-path vendor/foreign-views/" + nativePackage + " && ");
       expect(await Bun.file(join(path, "vendor/foreign-views", nativePackage, "Package.swift")).exists()).toBeTrue();
       expect(scripts.check).toBe("tsc --noEmit && bun test ./tests");
@@ -113,7 +117,7 @@ test("the real starter CLI accepts all adapter choices with and without SwiftUI 
     }
     const plain = join(dir, "Default");
     expect(create(plain).exitCode).toBe(0);
-    expect(await Bun.file(join(plain, "App.ts")).exists()).toBe(true);
+    expect(await Bun.file(join(plain, "src/App.ts")).exists()).toBe(true);
     expect(await read("tools/starter.ts")).toContain("bun install --ignore-scripts");
     expect(create(join(dir, "Bad"), "--react", "--solid").exitCode).not.toBe(0);
     expect(create(join(dir, "Bad"), "--swiftui", "--swiftui").exitCode).not.toBe(0);

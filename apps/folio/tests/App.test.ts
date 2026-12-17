@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
-import { empty, Library, type Saved } from "../model";
-import type { FolioIndexMatch, FolioIndexPage } from "../foreign-views.generated";
+import { empty, Library, type Saved } from "../src/model";
+import type { FolioIndexMatch, FolioIndexPage } from "../src/foreign-views.generated";
 
 type Index = ConstructorParameters<typeof Library>[1];
 const book = (id = "guide", length = 6) => ({

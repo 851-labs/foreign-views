@@ -39,7 +39,7 @@ test("standalone scripts replace the Bun launcher and flag common unbound global
     await Bun.write(path, `const Bun = {file: () => 'Bun.file and Buffer.from'}; console.log(Bun.file())`);
     expect(await bundleWindow(path)).toContain("Bun.file and Buffer.from");
     for (const app of ["scope","pulse","pulse-solid"]) {
-      const text = await bundleWindow("apps/" + app + "/main.ts", app === "pulse-solid");
+      const text = await bundleWindow("apps/" + app + "/src/main.ts", app === "pulse-solid");
       expect(text).toContain("__foreignPanel");
       expect(text).toContain("__foreignHost");
       expect(text).not.toContain("bun:ffi");

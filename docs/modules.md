@@ -1,6 +1,6 @@
 # Ship a native control without changing Foreign Views
 
-A native module adds SwiftUI views, AppKit views or controllers, or [async Swift services](#call-a-swift-service) to a specific application. [Scope](../apps/scope) uses [a SwiftUI popover](../apps/scope/native/PlaybackRate.swift) to control playback and [an AppKit color well](../apps/scope/native/GridInk.swift) to color its grid. Both are compiled from source in the app directory. Logbook and other apps keep using the stock host.
+A native module adds SwiftUI views, AppKit views or controllers, or [async Swift services](#call-a-swift-service) to a specific application. [Scope](../apps/scope) uses [a SwiftUI popover](../apps/scope/src/native/PlaybackRate.swift) to control playback and [an AppKit color well](../apps/scope/src/native/GridInk.swift) to color its grid. Both are compiled from source in the app directory. Logbook and other apps keep using the stock host.
 
 Use [an AppKit control declaration](#generate-an-appkit-control) for a simple NSControl or an [initializer](#generate-a-swiftui-initializer) when the desired SwiftUI view takes ordinary values, bindings, actions or content. Use a [Swift implementation](#build-a-new-module) when you need custom behavior, framework-specific types or direct access to native state.
 
@@ -23,7 +23,7 @@ The catalog runs offline. The scanner checked each setter individually. Copy the
 
 `--props` sets the assignment order. `--bind` appends the property if needed and routes its current value to `onChange`. Use `--press` for an `onPress` event without a value. Omit both for a display. Each `--emit` command prints one complete module after Swift checks the selected combination. A failed command leaves stdout empty.
 
-Copy the first export into a new `native/module.json`. To add another control, merge its entry into `views`. Give different versions of the same control distinct `type` and `name` values. Add `{"modules":["./native"]}` to `foreign-views.json`, run `bun run modules` and restart the host. The slider export provides `SystemNSSliderView` in plain TypeScript and `SystemNSSlider` for `nativeComponent` in JSX. The [example below](#generate-an-appkit-control) renames the control and value.
+Copy the first export into a new `src/native/module.json` in your starter project. To add another control, merge its entry into `views`. Give different versions of the same control distinct `type` and `name` values. Add `{"modules":["./src/native"]}` to `foreign-views.json`, run `bun run modules` and restart the host. The slider export provides `SystemNSSliderView` in plain TypeScript and `SystemNSSlider` for `nativeComponent` in JSX. The [example below](#generate-an-appkit-control) renames the control and value.
 
 The [scanner](../tools/appkit/properties.ts) follows public subclasses up to `NSControl`, uses the most specific declaration and includes each field’s owner. `--json` lists the properties it skipped and why. The [Swift check](../tools/appkit/compiler.ts) tests `init(frame:)` and the generated property reads and writes for a macOS 26 target. SDKs 27.2 and 27.3 each accepted **479 combinations across 25 of 26 classes** on this Mac. A property inherited by five classes counts five times.
 
@@ -31,7 +31,7 @@ Compilation cannot tell you which values a control accepts at runtime or when it
 
 ## Generate an AppKit control
 
-Use a `control` declaration for an AppKit `NSControl` subclass that supports `init(frame:)`, ordinary writable scalar properties and target-action. The following is a complete `native/module.json`.
+Use a `control` declaration for an AppKit `NSControl` subclass that supports `init(frame:)`, ordinary writable scalar properties and target-action. The following is a complete `src/native/module.json`.
 
 ```json
 {
@@ -49,7 +49,7 @@ Use a `control` declaration for an AppKit `NSControl` subclass that supports `in
 }
 ```
 
-In a [plain TypeScript project](sdk.md#start-an-independent-project), put `{"modules":["./native"]}` in `foreign-views.json` next to `main.ts`. Run `bun run modules`, put this in `App.ts` and run `bun run dev`.
+In a [plain TypeScript project](sdk.md#start-an-independent-project), put `{"modules":["./src/native"]}` in `foreign-views.json` next to `package.json`. Run `bun run modules`, put this in `src/App.ts` and run `bun run dev`.
 
 ```ts
 import { column, NSTextField } from "@foreign-views/appkit";
@@ -92,7 +92,7 @@ bun run swiftui --html > SwiftUI.html
 
 The first command lists controls. The second gives each checked call an ID and shows the TypeScript fields it needs. Choose a particular overload shape with `bun run swiftui Toggle --form <id> --emit`. Without an ID, the command selects the shortest checked form of each control, then checks the entire generated module again. Failing commands leave stdout empty.
 
-Copy the emitted JSON into a **new** `native/module.json` and add `{"modules":["./native"]}` to `foreign-views.json`. In an existing module, merge the desired entries under `views`. Start with one call per control. When using several forms of the same control, give each a distinct `type` and versioned `name`. Run `bun run modules` in your generated project, or `bun run modules Preferences` for the app below, and restart the host. The generated file exports a definition such as `SystemGauge` for JSX and a class such as `SystemGaugeView` for plain TypeScript.
+Copy the emitted JSON into a **new** `src/native/module.json` and add `{"modules":["./src/native"]}` to `foreign-views.json`. In an existing module, merge the desired entries under `views`. Start with one call per control. When using several forms of the same control, give each a distinct `type` and versioned `name`. Run `bun run modules` in your generated project, or `bun run modules Preferences` for the app below, and restart the host. The generated file exports a definition such as `SystemGauge` for JSX and a class such as `SystemGaugeView` for plain TypeScript.
 
 The HTML file is a standalone, searchable catalog. Switch among TypeScript, React, Solid and the module JSON. Search by field or control name and select the initializer you want. The examples use placeholder values. You supply any application resources and the surrounding SwiftUI context. The [verification command](../tools/verify-swiftui.ts) compiles every example, compares its headless mount and binding updates, then checks the exported declarations in [WebKit](../tools/VerifyCatalog.swift) at narrow and wide widths.
 
@@ -217,11 +217,11 @@ bun run modules scope
 bun run dev scope
 ```
 
-Click **1×**, change the rate, then click the color well beside **Grid**. Run `bun run scope` for a standalone build. To exercise the standalone path for a project outside the demo catalog, use `bun run build --project apps/scope`. It writes `.build/apps/scope.app`. Add `--solid` for a Solid entry and `--open` to launch. The project directory supplies the bundle name and must start with a letter and contain just letters, digits and hyphens. The project entry is `main.ts`.
+Click **1×**, change the rate, then click the color well beside **Grid**. Run `bun run scope` for a standalone build. To exercise the standalone path for a project outside the demo catalog, use `bun run build --project apps/scope`. It writes `.build/apps/scope.app`. Add `--solid` for a Solid entry and `--open` to launch. The project directory supplies the bundle name and must start with a letter and contain just letters, digits and hyphens. The build looks for `src/main.ts` first, then `main.ts` in the project root.
 
 ## Build a new module
 
-The following files work under a directory called `apps/BadgeLab` in this checkout. App authors can also point at a trusted directory inside a local package.
+Create `apps/BadgeLab` in this checkout. This standalone example keeps all TypeScript files at the project root. App authors can also point at a trusted directory inside a local package.
 
 ### 1. Choose the source directories
 
@@ -333,9 +333,9 @@ export function Inbox({ clear }: { clear: () => void }) {
 
 ## Named SwiftUI slots
 
-Use slots when Swift needs to place content in different parts of its body. [Scope](../apps/scope/App.ts) supplies a speed indicator for a button and a heading for its popover. The [manifest](../apps/scope/native/module.json) uses `"slots": ["label", "heading"]` in place of `children`.
+Use slots when Swift needs to place content in different parts of its body. [Scope](../apps/scope/src/App.ts) supplies a speed indicator for a button and a heading for its popover. The [manifest](../apps/scope/src/native/module.json) uses `"slots": ["label", "heading"]` in place of `children`.
 
-The generator creates `PlaybackRateSlots` on both sides. Each Swift field contains an `AnyView` in the surrounding SwiftUI environment. The [Swift implementation](../apps/scope/native/PlaybackRate.swift) reads `slots.label` in the button and `slots.heading` in the popover.
+The generator creates `PlaybackRateSlots` on both sides. Each Swift field contains an `AnyView` in the surrounding SwiftUI environment. The [Swift implementation](../apps/scope/src/native/PlaybackRate.swift) reads `slots.label` in the button and `slots.heading` in the popover.
 
 ```ts
 import { Text } from "@foreign-views/swiftui";
@@ -374,7 +374,7 @@ Run `bun run check:modules` to build [the probe](../packages/core/tests/fixtures
 
 ## Two-way SwiftUI bindings
 
-A SwiftUI slider needs to read its latest value synchronously while the user drags. The control in [Scope](../apps/scope/native/PlaybackRate.swift) uses this declaration in `module.json`.
+A SwiftUI slider needs to read its latest value synchronously while the user drags. The control in [Scope](../apps/scope/src/native/PlaybackRate.swift) uses this declaration in `module.json`.
 
 ```json
 {
@@ -395,7 +395,7 @@ Slider(value: bindings.speed, in: 0.25...2, step: 0.05)
 Button("Normal speed") { bindings.speed.wrappedValue = 1 }
 ```
 
-The [TypeScript owner](../apps/scope/App.ts) accepts the edit by setting the prop in its event handler. In JSX, update the corresponding state or signal. You can clamp the value or decline an edit by leaving the prop unchanged. The worker acknowledges all three outcomes. To run an asynchronous lookup, update the controlled value first and call `edit.isCurrent()` before using the result.
+The [TypeScript owner](../apps/scope/src/App.ts) accepts the edit by setting the prop in its event handler. In JSX, update the corresponding state or signal. You can clamp the value or decline an edit by leaving the prop unchanged. The worker acknowledges all three outcomes. To run an asynchronous lookup, update the controlled value first and call `edit.isCurrent()` before using the result.
 
 ```ts
 onRate(value, edit) {
@@ -430,7 +430,7 @@ bun run appkit NSColorWell --bind color --emit
 
 For the first pair, keep a single instant in integer milliseconds since the Unix epoch. The range covers Gregorian years 1 through 9999 in UTC. Native edits round to the nearest millisecond. The picker uses the system calendar and time zone for display. A day without a time zone needs a separate representation.
 
-For the second pair, use an unsigned integer from 0 to `0xffffffff`, in `0xRRGGBBAA` order. The final byte controls opacity. If you assemble the number with bitwise operators, use `>>> 0` to keep the result unsigned. The [conversions](../packages/native/Sources/ForeignViewsModules/SystemValues.swift) resolve a solid color, clip to sRGB and round each channel to 8 bits. Patterns without a solid color are rejected. A dynamic appearance or wide-gamut color needs a custom adapter.
+For the second pair, use an unsigned integer from 0 to `0xffffffff`, in `0xRRGGBBAA` order. The final byte controls opacity. If you assemble the number with bitwise operators, use `>>> 0` to keep the result unsigned. The [conversions](../packages/native/src/ForeignViewsModules/SystemValues.swift) resolve a solid color, clip to sRGB and round each channel to 8 bits. Patterns without a solid color are rejected. A dynamic appearance or wide-gamut color needs a custom adapter.
 
 Handle `onChange` by setting the new number on both controls or storing it in shared state. Run `bun run check:pickers` in the checkout. The [live test](../tools/verify-pickers.ts) edits each native control and checks that both copies and the TypeScript app agree, including a partially transparent color.
 
@@ -438,7 +438,7 @@ Handle `onChange` by setting the new number on both controls or storing it in sh
 
 The same value can have different representations in TypeScript and Swift. For example, keep volume as a percentage from 0 through 100 in the app and use a normalized `Double` on each native slider.
 
-Put [Percent.swift](../packages/core/tests/fixtures/adapters/Percent.swift) in the module’s `sources`. It implements [NativeValueAdapter](../packages/native/Sources/ForeignViewsModules/NativeValues.swift).
+Put [Percent.swift](../packages/core/tests/fixtures/adapters/Percent.swift) in the module’s `sources`. It implements [NativeValueAdapter](../packages/native/src/ForeignViewsModules/NativeValues.swift).
 
 ```swift
 import ForeignViewsModules
@@ -465,7 +465,7 @@ Run `bun run check:initializers` to compile the example and a deliberately misma
 
 [Mail’s message list](mail-table.md) uses this API for a real data source, including native selection, keyboard input and recycled cells.
 
-For `kind: "appkit"`, implement [NativeComponent](../packages/native/Sources/ForeignViewsModules/NativeComponent.swift). Set `typealias Options = YourTypeOptions`, initialize `YourTypeEvents(context: context)` and expose the retained NSView. The host owns each instance from mount through teardown.
+For `kind: "appkit"`, implement [NativeComponent](../packages/native/src/ForeignViewsModules/NativeComponent.swift). Set `typealias Options = YourTypeOptions`, initialize `YourTypeEvents(context: context)` and expose the retained NSView. The host owns each instance from mount through teardown.
 
 1. During validation, `prepare(_:data:previous:)` converts options and bytes into a state value. Keep this function pure. A later command in the same packet can still fail. The default accepts plain options with no buffer.
 2. After validation, the main actor creates the instance, calls `update` and passes children to `setChildren` when supported. Container classes must declare `static var acceptsChildren: Bool { true }` and provide their own layout.
@@ -506,7 +506,7 @@ Run `bun run dev tidepool`. Drag across the chart, click a high or low tide, cha
 
 ![A Swift Chart with the selected wave height in the TypeScript readout](media/tidepool-window.jpg)
 
-[TypeScript](../apps/tidepool/App.ts) supplies 97 quarter-hour samples, an AppKit unit switch, a readout and the four buttons along the bottom. [Swift Charts](../apps/tidepool/native/TidePlot.swift) owns the selection and returns a `Cursor` record containing the sample and direction. The [test](../apps/tidepool/tests/App.test.ts) visits every sample and checks that only the readout changes. The event carries the current chart revision so switching harbors invalidates a late cursor update.
+[TypeScript](../apps/tidepool/src/App.ts) supplies 97 quarter-hour samples, an AppKit unit switch, a readout and the four buttons along the bottom. [Swift Charts](../apps/tidepool/src/native/TidePlot.swift) owns the selection and returns a `Cursor` record containing the sample and direction. The [test](../apps/tidepool/tests/App.test.ts) visits every sample and checks that only the readout changes. The event carries the current chart revision so switching harbors invalidates a late cursor update.
 
 Give each view its own named types. A chart, map or meter can accept structured data and report a selection in the same vocabulary. This is part of a view declaration in [the meter fixture](../packages/core/tests/fixtures/native/module.json).
 
@@ -543,10 +543,12 @@ const meter = new ProbeMeterView({
 
 Use a property for persistent state like a meter’s limit. Use a command for one request to the mounted control. For example, two increments by 3 should both run. In an AppKit component's manifest, declare `"commands": { "increment": "integer", "reset": "void" }`. The generator creates an enum, including its decoder. Implement the cases in the same class as `update`.
 
-```swift
-typealias Command = ProbeMeterCommand
+For a declared module, keep `NativeComponent` or `NativeControllerComponent` on the class. The generator adds [NativeCommandComponent](../packages/native/src/ForeignViewsModules/NativeComponent.swift) in an extension when the manifest includes `commands`. Adding it twice causes a redundant conformance error. Swift infers the command type from the `perform` parameter. An explicit `typealias Command = ProbeMeterCommand` also works.
 
-func perform(_ command: Command) {
+When registering a control by hand, declare `: NativeComponent, NativeCommandComponent` on a view class or `: NativeControllerComponent, NativeCommandComponent` on a controller. The added protocol supplies the handler that forwards commands to `perform`.
+
+```swift
+func perform(_ command: ProbeMeterCommand) {
     switch command {
     case let .increment(amount):
         meter.doubleValue = max(0, min(meter.maxValue, meter.doubleValue + Double(amount)))

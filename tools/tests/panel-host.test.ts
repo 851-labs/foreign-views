@@ -8,7 +8,7 @@ import { panelOmissions } from "../panel-host";
 test("Swatchbook keeps every panel's features, even with identical bootstrap output names", async () => {
   const graphs = [];
   for (const input of ["AppKit.ts", "React.tsx", "Solid.tsx"]) {
-    const { script, metafile } = await compilePanel("apps/swatchbook/panels/" + input);
+    const { script, metafile } = await compilePanel("apps/swatchbook/src/panels/" + input);
     expect(script).toContain("__foreignPanel");
     expect(metafile).toBeDefined();
     const omitted = panelOmissions([metafile]);

@@ -12,12 +12,12 @@ export default function Embedded() {
       <p>After <GuideLink id="setup">setup</GuideLink>, run these commands from the SDK checkout root. The first checks how the editor formats colors and rounds input. The second builds <code>Swatchbook.app</code> and tests a relocated copy offscreen.</p>
       <Snippet>{`bun test ./apps/swatchbook/tests
 bun run check:embedded`}</Snippet>
-      <p>Expect nine native button actions across three renderers and a SwiftUI gradient that passes a Swift type check. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/Sources/Verification.swift">check</a> also confirms that reversing colors keeps the same buttons and switching renderers disconnects the old targets.</p>
+      <p>Expect nine native button actions across three renderers and a SwiftUI gradient that passes a Swift type check. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/src/Verification.swift">check</a> also confirms that reversing colors keeps the same buttons and switching renderers disconnects the old targets.</p>
       <Screenshot name="Swatchbook" file="swatchbook-window.jpg" width={1800} height={1311}
         alt="A gradient preview above separate Start and End color editors, each with its own hue, saturation and brightness controls." />
       <p>To try the app interactively, <code>bun run swatchbook</code> builds and opens it. Choose <strong>Afterglow</strong>. In <strong>Start</strong>, press <strong>Rotate 30°</strong>. Its hue advances from 322° to 352° while <strong>End</strong> stays at 28°. Switch to React or Solid. The colors stay in place. Press <kbd>⌘ R</kbd> to swap them.</p>
-      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/Sources/Swatchbook.swift">Swift scene</a> owns both colors. Each <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/Sources/Editor.swift">editor</a> receives its own <code>PanelInput</code>. The button sends <code>{`{ channel: "rotate" }`}</code>. Swift applies it to the current shade, then sends the updated input to that panel.</p>
-      <p><strong>Make one edit.</strong> Close the app and replace the <code>label</code> helper in <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/panels/model.ts">apps/swatchbook/panels/model.ts</a>. All three renderers share it.</p>
+      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/src/Swatchbook.swift">Swift scene</a> owns both colors. Each <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/src/Editor.swift">editor</a> receives its own <code>PanelInput</code>. The button sends <code>{`{ channel: "rotate" }`}</code>. Swift applies it to the current shade, then sends the updated input to that panel.</p>
+      <p><strong>Make one edit.</strong> Close the app and replace the <code>label</code> helper in <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/src/panels/model.ts">apps/swatchbook/src/panels/model.ts</a>. All three renderers share it.</p>
       <Snippet>{`export const label = (channel: Channel) =>
   channel === "hue" ? "Hue (°)" : channel[0].toUpperCase() + channel.slice(1);`}</Snippet>
       <p>Rerun the two checks above to rebuild and test the scripts. On the next interactive launch, look for <strong>Hue (°)</strong> in both editors. An already loaded panel keeps its bundled script until you rebuild and restart it.</p>
@@ -124,7 +124,7 @@ bun run modules --check --swift benchmarks/embedded`}</Snippet>
       <h2 id="embedded-verify">Test a Swift host offscreen</h2>
       <p>From the SDK checkout, run the independent Swift consumer check. It creates a starter, generates both sets of bindings, links the vendored Swift package and tests the moved app after removing its source tree. Look for <code>Moved Swift host</code> and the action count.</p>
       <Snippet>bun run check:swift-consumer</Snippet>
-      <p>For your own verification executable, follow <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/Sources/Swatchbook.swift">Swatchbook’s entry point</a>. Set <code>FOREIGN_VIEWS_OFFSCREEN=1</code> for the test process. Check the flag before launching a scene. Swatchbook uses this branch inside its main entry point.</p>
+      <p>For your own verification executable, follow <a href="https://github.com/851-labs/foreign-views/blob/main/apps/swatchbook/src/Swatchbook.swift">Swatchbook’s entry point</a>. Set <code>FOREIGN_VIEWS_OFFSCREEN=1</code> for the test process. Check the flag before launching a scene. Swatchbook uses this branch inside its main entry point.</p>
       <Snippet>{`if OffscreenHost.isRequested {
     OffscreenHost.run(size: CGSize(width: 892, height: 650)) { Studio() }
 } else {

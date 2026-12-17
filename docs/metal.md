@@ -1,6 +1,6 @@
 # Native interaction in MetalView
 
-[Open Lumen](../apps/lumen/App.tsx) with `bun run dev lumen`. Press Space to pause, then drag the artwork. The ribbons follow the pointer while the animation stays still. Press ⌘0 to center the artwork and keep the current frame, palette and flow curve. Press ⇧⌘S to export just the artwork at the drawable’s pixel dimensions.
+[Open Lumen](../apps/lumen/src/App.tsx) with `bun run dev lumen`. Press Space to pause, then drag the artwork. The ribbons follow the pointer while the animation stays still. Press ⌘0 to center the artwork and keep the current frame, palette and flow curve. Press ⇧⌘S to export just the artwork at the drawable’s pixel dimensions.
 
 To edit the flow curve with the keyboard, focus a control point and use ↑ or ↓ to change its height by one percentage point. Hold Shift for ten-point steps. Home and End select the minimum and maximum.
 
@@ -29,7 +29,7 @@ export default function Spotlight() {
 }
 ```
 
-The [native view](../packages/native/Sources/ForeignViewsNative/MetalSurface.swift) updates frame buffer 0 directly. No pointer events cross into JavaScript unless you supply a handler. Paused surfaces redraw on input, prop edits, resize and export. During those redraws `f.time` and `f.frame` stay fixed and `f.delta` is zero.
+The [native view](../packages/native/src/ForeignViewsNative/MetalSurface.swift) updates frame buffer 0 directly. No pointer events cross into JavaScript unless you supply a handler. Paused surfaces redraw on input, prop edits, resize and export. During those redraws `f.time` and `f.frame` stay fixed and `f.delta` is zero.
 
 | Prop | Behavior |
 | --- | --- |
@@ -40,7 +40,7 @@ The [native view](../packages/native/Sources/ForeignViewsNative/MetalSurface.swi
 
 ## Rotate a camera
 
-[Relay](../apps/relay/App.tsx) uses `orbitOffset={5}` so its [fragment and point vertex functions](../apps/relay/orbit.metal) see the same camera. Place the initial yaw and pitch in two consecutive uniforms, in radians.
+[Relay](../apps/relay/src/App.tsx) uses `orbitOffset={5}` so its [fragment and point vertex functions](../apps/relay/src/orbit.metal) see the same camera. Place the initial yaw and pitch in two consecutive uniforms, in radians.
 
 ```tsx
 <MetalView shader={shader} uniforms={cameraData} orbitOffset={5}

@@ -61,7 +61,7 @@ export function nativeTools(project: boolean): ApiEntry[] {
       script: "swiftui", source: "tools/swiftui.ts", summary: "Discover SwiftUI initializers and compile candidate calls for the macOS 26 deployment target.",
       usage: "[View ...] [--json | --html | --emit] [--form id] [--help]",
       args: "Stepper Gauge Toggle --emit",
-      note: "Prints one combined module on stdout. Review the calls before editing native/module.json. Preserve your modifiers when regenerating.",
+      note: "Prints one combined module on stdout. Review the calls before editing the module declaration. Preserve your modifiers when regenerating.",
       details: [
         "List views with no names. Give a single name to see call IDs and arguments. Use `--form` with the 12 lowercase hexadecimal digits of one listed ID and one view. Otherwise `--emit` takes the first checked form of each named view.",
         "Choose one output mode. Redirect `--html` to `SwiftUI.html` to browse offline. If a control needs a Swift adapter, read the skipped reasons with `--json` and try a supported call or supply a Swift implementation.",
@@ -75,22 +75,22 @@ export function nativeTools(project: boolean): ApiEntry[] {
       note: project ? "Use the Reading starter or a project with foreign-views.json. A clean check lists the linked modules and leaves the files alone."
         : "Checks the embedded sample’s TypeScript and Swift bindings without rewriting them.",
       details: [
-        project ? "The starter passes `./`. If the generator cannot find `foreign-views.json`, put it beside `main.ts` and list each trusted local module directory. The basic counter has no manifest."
+        project ? "The starter passes `./`. If the generator cannot find `foreign-views.json`, put it at the project root and list the trusted module directories, such as `./src/native`. The basic counter has no manifest."
           : "A bare app name means `apps/<name>`. Include a slash for a relative path such as `./BadgeLab`. With no arguments the generator scans demo directories. Supply an explicit directory with `--swift`.",
-        "Edit `foreign-views.json` and the listed `module.json` files. For stale bindings, rerun without `--check` to replace `foreign-views.generated.ts`. Add `--swift` for a Swift-owned host to generate `ForeignViews.generated.swift` in each module directory. Move any handwritten file that occupies a generated path, then restart development.",
+        "Edit `foreign-views.json` and the listed `module.json` files. For stale bindings, rerun without `--check` to replace `foreign-views.generated.ts` in the source directory. Add `--swift` for a Swift-owned host to generate `ForeignViews.generated.swift` in each module directory. Move any handwritten file that occupies a generated path, then restart development.",
       ],
       links: [...configuration, { title: "Registration and bindings", id: "native-modules" }],
     }, cwd),
     command({
       script: "embed", source: "tools/embed.ts", summary: "Bundle one local panel for JavaScriptCore in a Swift-owned window.",
-      usage: "<panel.ts[x]> <output.js> [--solid]", args: project ? "Panel.ts Resources/Panel.js" : "apps/swatchbook/panels/AppKit.ts .build/Panel.js",
+      usage: "<panel.ts[x]> <output.js> [--solid]", args: project ? "Panel.ts Resources/Panel.js" : "apps/swatchbook/src/panels/AppKit.ts .build/Panel.js",
       note: project ? "Save the linked Panel.ts example in this project first. The command writes Resources/Panel.js and prints its byte count."
         : "Writes .build/Panel.js and reports the file’s byte count. Swift supplies the editor state when it loads the script.",
       details: [
         "Use an entry that calls `embed` once. Pass `--solid` for Solid JSX without a matching import-source pragma. Add the resulting file to the Swift app’s bundle resources and pass its local URL to the host.",
         "Choose a separate .js file for output. If bundling rejects an import or exceeds 16 MiB, move file and network operations into Swift and remove large assets from the script.",
       ],
-      links: [{ title: "Panel.ts and Swift host", id: "embedded" }, { title: "AppKit panel", source: "apps/swatchbook/panels/AppKit.ts" }],
+      links: [{ title: "Panel.ts and Swift host", id: "embedded" }, { title: "AppKit panel", source: "apps/swatchbook/src/panels/AppKit.ts" }],
     }, cwd),
   ];
 }

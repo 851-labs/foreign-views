@@ -3,8 +3,8 @@ import { EventID, type HostTree, type Input, type Submit } from "@foreign-views/
 import { createRoot as reactRoot } from "@foreign-views/react";
 import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
 import { compileSolid } from "@foreign-views/solid/compiler";
-import Pulse, { windowOptions } from "../apps/pulse/App";
-import type { PulseProps } from "../apps/pulse/model";
+import Pulse, { windowOptions } from "../apps/pulse/src/App";
+import type { PulseProps } from "../apps/pulse/src/model";
 
 function fail(error: unknown): never { throw error; }
 
@@ -17,7 +17,7 @@ export interface App {
 
 // Use the two shipped components. Solid JSX needs its universal transform,
 // whereas Bun can load the React TSX entry directly.
-export async function pulseApps(react: typeof Pulse = Pulse, solid = import.meta.dir + "/../apps/pulse-solid/App.tsx") {
+export async function pulseApps(react: typeof Pulse = Pulse, solid = import.meta.dir + "/../apps/pulse-solid/src/App.tsx") {
   const { app } = await compileSolid(solid);
   return [
     {

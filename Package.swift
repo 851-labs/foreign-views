@@ -3,7 +3,7 @@ import PackageDescription
 
 // Public SwiftPM entry point. The development package under packages/native/ also
 // builds the dynamic Bun host and runs the cross-language fixture tests.
-let sources = "packages/native/Sources"
+let sources = "packages/native/src"
 let package = Package(
     name: "ForeignViews",
     platforms: [.macOS(.v26)],

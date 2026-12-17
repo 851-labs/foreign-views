@@ -3,6 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { nativePackage, nativeRelease } from "../packages/core/src/native-paths";
 import { stageBundle, stageHost, stageSwiftProduct, stageWindow } from "./bundle";
+import { sourceDirectory } from "./project";
 import { buildModules, buildWindowHost, nativeOmissions } from "./modules";
 
 let stockHostBuilt = false;
@@ -19,7 +20,7 @@ type Build = {
 export async function buildApplication({
   name, dir, id, app, icon, embedded, preview = false, solid = false, jsc, allNative = false, cache,
 }: Build) {
-  const entry = resolve(dir, "main.ts");
+  const entry = resolve(sourceDirectory(dir), "main.ts");
   await stageBundle(app, id, async staged => {
     const contents = staged + "/Contents";
     const exe = contents + "/MacOS/" + name;

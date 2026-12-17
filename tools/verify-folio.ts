@@ -11,13 +11,13 @@ await mkdir(".build", { recursive:true });
 const dir = await mkdtemp(resolve(".build/folio-"));
 try {
   await writeFile(join(dir, "foreign-views.json"), JSON.stringify({
-    modules: ["../../apps/folio/native", "../../apps/folio/tests"],
+    modules: ["../../apps/folio/src/native", "../../apps/folio/tests"],
   }));
   await bindings(dir, false);
   await buildModules(dir, "debug");
   const entry = join(dir, "Check.ts");
   await writeFile(entry, [
-    'import Folio, { windowOptions as original } from "../../apps/folio/App";',
+    'import Folio, { windowOptions as original } from "../../apps/folio/src/App";',
     'import { Button } from "@foreign-views/swiftui";',
     'import { requiredNative, FolioChecksView } from "./foreign-views.generated";',
     'export const windowOptions = { ...original, requires: requiredNative };',

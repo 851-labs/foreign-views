@@ -5,10 +5,10 @@ export function projectPage(): ApiPage {
   return {
     path: "api/cli/project", group: "Commands", title: "Generated project commands",
     source: "tools/create-app.ts", context: ["Project root", "AppKit", "React", "Solid"],
-    summary: "Run these seven scripts in the directory created by create-app. It contains main.ts, package.json and a local copy of the SDK.",
+    summary: "Run these seven scripts in the directory created by create-app. It contains src/main.ts, package.json and a local copy of the SDK.",
     details: [
       mac + " Run `bun install --ignore-scripts` inside the new project once. Keep the lockfile and `vendor/foreign-views` together when moving it.",
-      "Edit `App.ts` for AppKit or `App.tsx` for JSX. The directory name sets the bundle name. Set the window title separately in `windowOptions`. If you see “Script not found”, check which package.json your terminal is using.",
+      "Edit `src/App.ts` for AppKit or `src/App.tsx` for JSX. The directory name sets the bundle name. Set the window title separately in `windowOptions`. If you see “Script not found”, check which package.json your terminal is using.",
     ],
     links: [
       { title: "Create a project", id: "api-cli-checkout--create-app" },
@@ -34,7 +34,7 @@ export function projectPage(): ApiPage {
           links: [{ title: "Inspect the running app", id: "api-cli-checkout--inspect" }, { title: "State during edits", id: "refresh" }],
         }, "Generated project"),
         command({
-          script: "build", source: "tools/build.ts", summary: "Package main.ts as a locally signed app. Building alone leaves the desktop unchanged.",
+          script: "build", source: "tools/build.ts", summary: "Package src/main.ts as a locally signed app. Building alone leaves the desktop unchanged.",
           usage: "[--jsc] [--all-native] [--open]", args: "--jsc",
           note: "For MyCounter the result is dist/jsc/MyCounter.app. Omit the runtime flag for dist/MyCounter.app with Bun. The two outputs can coexist.",
           details: [

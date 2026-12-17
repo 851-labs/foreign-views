@@ -5,6 +5,15 @@ import fixture from "./fixtures/controls/module.json";
 const slider = fixture.views[0];
 const parse = (spec: object) => parseModule({module:"Meter",views:[spec]});
 
+test("an AppKit slider validates the mapped tick count before assigning it", () => {
+  const ticks = { property: "numberOfTickMarks", value: "ticks" };
+  const control = { ...slider.control, properties: [...slider.control.properties, ticks] };
+  expect(() => parse({ ...slider, control })).toThrow("Expected a required scalar prop for numberOfTickMarks");
+  const swift = generateSwift(parse({ ...slider, control, props: { ...slider.props, ticks: "integer" } }));
+  expect(swift).toContain("guard (0...4096).contains(self.`ticks`) else { throw NativeModuleError.invalidValue }");
+  expect(swift).toMatch(/let (v\d+) = options\.`ticks`\s+if control\.`numberOfTickMarks` != \1 \{ control\.`numberOfTickMarks` = \1 \}/);
+});
+
 test("AppKit properties keep assignment order, mappings and edits on the native side", () => {
   const module = parseModule(fixture);
   expect(module.sources).toEqual([]);

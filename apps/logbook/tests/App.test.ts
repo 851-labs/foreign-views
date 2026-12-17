@@ -7,8 +7,8 @@ import { EventID, createViewRoot, startHotSession, withHotReload } from "@foreig
 import { stageOwner } from "../../../packages/appkit/src/session";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/src/inspect/changes";
-import App from "../App";
-import { sample, readLog, parseLog, detail, maxRows } from "../model";
+import App from "../src/App";
+import { sample, readLog, parseLog, detail, maxRows } from "../src/model";
 
 const bytes = (s: string) => new TextEncoder().encode(s);
 const jsonl = '{"msg":"résumé","level":"warn","time":"2026-03-03T10:11:45Z","module":"Composer"}';

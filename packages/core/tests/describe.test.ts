@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, rm } from "node:fs/promises";
 import { resolve } from "node:path";
 import { componentNames, describeComponent } from "@foreign-views/core/describe";
+import { components } from "../src/component-data.generated";
 import { HostTree, Instance } from "../src/tree";
 import { EventID, schema } from "../src/schema";
 import { mount as mountReact } from "@foreign-views/react/testing";
@@ -23,6 +24,16 @@ test("component descriptions cover the wire and callback names, including conver
   expect(describeComponent("Toggle").props.value.wire).toEqual([{ field: "checked", encoding: "bool" }]);
   expect(describeComponent("MetalView").props.texture.wire.map(x => x.field)).toEqual(["texWidth", "texHeight", "pixels"]);
   expect(describeComponent("TextField").handlers.onChange.events).toEqual(["text"]);
+});
+
+test("a catalog prop added without a matching wire field identifies the component and prop", () => {
+  const text = components.Text;
+  try {
+    Object.assign(components, { Text: { ...text, letterSpacing: { type: "number", required: false } } });
+    expect(() => describeComponent("Text")).toThrow("Missing wire description for Text.letterSpacing");
+  } finally {
+    Object.assign(components, { Text: text });
+  }
 });
 
 test("the CLI returns readable text, machine data and a nonzero status for unknown views", async () => {

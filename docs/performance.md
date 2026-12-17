@@ -56,7 +56,7 @@ Both versions produced the same host content at the top. Starting at row index 6
 
 ## Relay
 
-The benchmark also mounts the actual [Relay component](../apps/relay/App.tsx). These single headless samples include JavaScript work and packet generation. The default list keeps 64 rows in the initial window. At the 10K setting, Metal receives all 10,000 points regardless of the catalog’s visible range.
+The benchmark also mounts the actual [Relay component](../apps/relay/src/App.tsx). These single headless samples include JavaScript work and packet generation. The default list keeps 64 rows in the initial window. At the 10K setting, Metal receives all 10,000 points regardless of the catalog’s visible range.
 
 | Operation | React and encoding | Native model nodes | Sent bytes |
 | --- | ---: | ---: | ---: |
@@ -84,4 +84,4 @@ The bridge reuses native IDs, but sorting a fully mounted catalog still asks Rea
 
 ## Data
 
-Relay uses [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) under its [public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The optional [map generator](../tools/coast.ts) verifies the pinned GeoJSON digest and rasterizes the polygons. The compressed mask ships in [land.txt](../apps/relay/land.txt). The demo runs offline. Satellite names, orbits and readings are synthetic.
+Relay uses [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) under its [public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The optional [map generator](../tools/coast.ts) verifies the pinned GeoJSON digest and rasterizes the polygons. The compressed mask ships in [land.txt](../apps/relay/src/land.txt). The demo runs offline. Satellite names, orbits and readings are synthetic.

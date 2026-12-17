@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { table, segments } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/src/inspect/changes";
-import App from "../App";
-import { PlaybackRate } from "../foreign-views.generated";
+import App from "../src/App";
+import { PlaybackRate } from "../src/foreign-views.generated";
 
 test("AppKit, SwiftUI and Metal update together without remounting or resending assets", () => {
   const app = mount(App());

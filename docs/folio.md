@@ -25,13 +25,13 @@ Open the included *Drift · Ocean Studies*. Press **⌘F**, enter **current** an
 
 ## Follow a click
 
-1. The [TypeScript view](../apps/folio/App.ts) calls `reader.command("show", {book, index})`. Both fields come from the [module declaration](../apps/folio/native/module.json).
-2. The [controller](../apps/folio/native/Reader.swift) checks that this book is still open, then calls `PDFView.go(to:)`. PDFKit can also navigate on its own. Page and scale notifications feed the same `onPosition` callback.
-3. The [model](../apps/folio/model.ts) updates the selected row, menu states and zoom readout. Unchanged thumbnails stay mounted.
+1. The [TypeScript view](../apps/folio/src/App.ts) calls `reader.command("show", {book, index})`. Both fields come from the [module declaration](../apps/folio/src/native/module.json).
+2. The [controller](../apps/folio/src/native/Reader.swift) checks that this book is still open, then calls `PDFView.go(to:)`. PDFKit can also navigate on its own. Page and scale notifications feed the same `onPosition` callback.
+3. The [model](../apps/folio/src/model.ts) updates the selected row, menu states and zoom readout. Unchanged thumbnails stay mounted.
 
-Search uses a [typed service](modules.md#call-a-swift-service). Each document has its own [index actor](../apps/folio/native/Index.swift) with a separate PDFKit document. It checks for cancellation between pages and returns just the index and match count for each matching page. The model cancels older requests and discards stale results. The view retains the previous rows until the next search finishes.
+Search uses a [typed service](modules.md#call-a-swift-service). Each document has its own [index actor](../apps/folio/src/native/Index.swift) with a separate PDFKit document. It checks for cancellation between pages and returns just the index and match count for each matching page. The model cancels older requests and discards stale results. The view retains the previous rows until the next search finishes.
 
-The [guide](../apps/folio/native/Atlas.swift) draws six [vector illustrations](../apps/folio/native/Specimens.swift) locally. Its selectable text and illustrations occupy about 3.1 MB. The PDF and file URL stay in Swift. The view sends the file name, page titles, opaque document ID and position to TypeScript. Six small JPEGs returned by the service produced a 54,114-byte update on the way back to the native image views in a sample run. Forward, bookmark and last-page updates each stayed below 2 KB.
+The [guide](../apps/folio/src/native/Atlas.swift) draws six [vector illustrations](../apps/folio/src/native/Specimens.swift) locally. Its selectable text and illustrations occupy about 3.1 MB. The PDF and file URL stay in Swift. The view sends the file name, page titles, opaque document ID and position to TypeScript. Six small JPEGs returned by the service produced a 54,114-byte update on the way back to the native image views in a sample run. Forward, bookmark and last-page updates each stayed below 2 KB.
 
 ## Boundaries and checks
 

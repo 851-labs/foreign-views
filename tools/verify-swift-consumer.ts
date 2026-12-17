@@ -28,19 +28,24 @@ const repo = "https://github.com/851-labs/foreign-views.git";
 
 try {
   const original = await createProject(join(scratch,"original","Sample"), "appkit");
-  for (const path of ["foreign-views.json","embedded.ts","panel.ts","native","host"])
+  for (const path of ["foreign-views.json","native","host"])
     await cp(join(source,path),join(original,path), {recursive:true});
+  for (const path of ["embedded.ts","panel.ts"])
+    await cp(join(source,path),join(original,"src",path));
   await rm(join(original,"native/ForeignViews.generated.swift"));
   const project = join(scratch, "Sample");
   await rename(original, project);
   await $`bun install --ignore-scripts --offline`.cwd(project).quiet();
   await $`bun run modules --swift`.cwd(project).quiet();
   await $`bun run modules --check --swift`.cwd(project).quiet();
-  for (const file of ["native/ForeignViews.generated.swift","foreign-views.generated.ts"]) {
-    assert.equal(await Bun.file(join(project,file)).text(), await Bun.file(join(source,file)).text(), file);
+  for (const [file, fixture] of [
+    ["native/ForeignViews.generated.swift", "native/ForeignViews.generated.swift"],
+    ["src/foreign-views.generated.ts", "foreign-views.generated.ts"],
+  ]) {
+    assert.equal(await Bun.file(join(project,file)).text(), await Bun.file(join(source,fixture)).text(), file);
   }
   await $`bun run check`.cwd(project).quiet();
-  await $`bun run embed embedded.ts Counter.js`.cwd(project).quiet();
+  await $`bun run embed src/embedded.ts Counter.js`.cwd(project).quiet();
   const manifest = await Bun.file(join(source,"Package.swift")).text();
 
   // Use a vendored local path by default. The network check pins the exact

@@ -1,5 +1,6 @@
-import { readFileSync, watch, type FSWatcher } from "node:fs";
+import { readFileSync } from "node:fs";
 import { dirname, relative, resolve } from "node:path";
+import { DirectoryWatches, isRetrySource } from "./watch-coordinator";
 
 // A single save can produce several delayed notifications, including ones
 // triggered by a rename. Remember the contents *used by the compiler*.
@@ -32,7 +33,6 @@ export function watchSources(
   report: (error: unknown) => void,
 ) {
   const path = resolve(entry);
-  const folders = new Map<string, FSWatcher>();
   let files = new Sources([path]);
   let compiling: Sources | undefined;
   const saves = new Set<string>([path]);
@@ -40,27 +40,15 @@ export function watchSources(
   let pending = false, stopped = false, failed = false;
   const active = () => !stopped;
 
-  function observe(dir: string) {
-    if (folders.has(dir)) return;
-    const watcher = watch(dir, { recursive: true }, (_, name) => {
-      if (stopped || !name) return;
-      const file = resolve(dir, name);
-      if (!files.has(file) && !compiling?.has(file)) {
-        // A newly created file may resolve a previously missing import.
-        if (!failed || !/\.(?:[jt]sx?|html|metal|json|txt)$/.test(name)) return;
-        if (name.split("/").some(part => [".git", ".build", "node_modules"].includes(part))) return;
-      }
-      saves.add(file);
-      clearTimeout(timer);
-      timer = setTimeout(update, 75);
-    });
-    watcher.on("error", error => {
-      watcher.close();
-      folders.delete(dir);
-      if (!stopped) report(error);
-    });
-    folders.set(dir, watcher);
-  }
+  const folders = new DirectoryWatches((dir, name) => {
+    const file = resolve(dir, name);
+    if (!files.has(file) && !compiling?.has(file)) {
+      if (!failed || !isRetrySource(name)) return;
+    }
+    saves.add(file);
+    clearTimeout(timer);
+    timer = setTimeout(update, 75);
+  }, report);
 
   async function update() {
     if (stopped) return;
@@ -83,24 +71,21 @@ export function watchSources(
       if (!stopped) {
         const needed = new Set([...compiling].map(file => dirname(file)));
         for (const dir of needed) {
-          try { observe(dir); }
+          try { folders.observe(dir); }
           catch (error) { report(error); }
         }
-        if (!failed) for (const [dir, watcher] of folders) {
-          if (!needed.has(dir)) { watcher.close(); folders.delete(dir); }
-        }
+        if (!failed) folders.retain(needed);
       }
       compiling = undefined;
       if (pending) { pending = false; void update(); }
     }
   }
 
-  observe(dirname(path));
+  folders.observe(dirname(path));
   void update();
   return () => {
     stopped = true;
     clearTimeout(timer);
-    for (const watcher of folders.values()) watcher.close();
-    folders.clear();
+    folders.retain(new Set());
   };
 }

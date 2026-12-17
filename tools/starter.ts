@@ -55,7 +55,7 @@ function test(adapter: Adapter) {
   const start = `import { expect, test } from "bun:test";
 import { mount } from "@foreign-views/${adapter}/testing";
 `;
-  if (adapter === "appkit") return start + `import App from "../App";
+  if (adapter === "appkit") return start + `import App from "../src/App";
 
 test("pressing Add one updates the existing label", () => {
   const root = mount(App());
@@ -72,9 +72,9 @@ test("pressing Add one updates the existing label", () => {
   const imports = adapter === "solid" ? `import { resolve } from "node:path";
 import { compileSolid } from "@foreign-views/solid/compiler";
 
-const { app } = await compileSolid<typeof import("../App")>(resolve(import.meta.dir, "../App.tsx"));
+const { app } = await compileSolid<typeof import("../src/App")>(resolve(import.meta.dir, "../src/App.tsx"));
 ` : `import { createElement } from "react";
-import App from "../App";
+import App from "../src/App";
 `;
   return start + imports + `
 test("pressing Add one updates the existing label", () => {
@@ -91,13 +91,13 @@ test("pressing Add one updates the existing label", () => {
 }
 
 export function starter(adapter: Adapter, name: string, swiftui = false) {
-  const file = adapter === "appkit" ? "App.ts" : "App.tsx";
+  const file = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
   const code = adapter === "appkit" ? appkit : jsx(adapter === "solid");
   const steps = swiftui ? `This reading tracker uses SwiftUI Stepper, Gauge and Toggle. Change the page,
 switch between percentage and pages left, then edit \`${file}\`. The page and
 display setting survive the edit. Restart after changing window options or native code.
 
-The SwiftUI declarations are in \`native/module.json\`. The SDK scanner shows
+The SwiftUI declarations are in \`src/native/module.json\`. The SDK scanner shows
 the starting calls. This project adds ordered modifiers for the gauge, stepper
 and switch. Regenerate TypeScript and restart after editing the JSON.
 
@@ -113,7 +113,7 @@ The window stays open and the counter retains its value. Restart after changing
 window options or native code. The Inspector is optional and off by default.`;
   return {
     [file]: code.replace('title: "Counter"', "title: " + JSON.stringify(name)),
-    "main.ts": entry(adapter),
+    "src/main.ts": entry(adapter),
     "tests/App.test.ts": test(adapter),
     ...(swiftui ? reading(adapter,name) : {}),
     ".gitignore": "node_modules/\n.build/\n.swiftpm/\ndist/\n.DS_Store\n",
@@ -150,8 +150,9 @@ Use [a native module](https://github.com/851-labs/foreign-views/blob/main/docs/m
 to add a control. Run \`bun run appkit --html > AppKit.html\` to select AppKit
 properties and preview code offline. For SwiftUI calls, use
 \`bun run swiftui --html > SwiftUI.html\`. Keep your own declarations in
-\`native/module.json\` at the project root. List \`./native\` in \`foreign-views.json\`
-beside \`main.ts\`, then run \`bun run modules\` after changing a declaration.
+\`src/native/module.json\`. List \`./src/native\` in \`foreign-views.json\` at the project
+root, then run \`bun run modules\` after changing a declaration. This updates
+\`src/foreign-views.generated.ts\` beside \`src/main.ts\`.
 `,
   };
 }

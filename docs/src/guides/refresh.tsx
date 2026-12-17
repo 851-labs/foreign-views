@@ -11,8 +11,8 @@ export default function Refresh() {
       <p>In a <GuideLink id="new-project">generated starter</GuideLink>, run <code>bun run dev</code> from <code>MyCounter/</code>. The counter opens at 0. <GuideLink id="edit-counter">Change its button caption</GuideLink> after two presses and check that it stays at 2.</p>
       <p>For a larger example, start in the <GuideLink id="setup">SDK checkout</GuideLink>. Open the React version of Pulse.</p>
       <Snippet>{`bun run dev pulse`}</Snippet>
-      <p>Turn off the first coral pad and change the tempo. In <code>apps/pulse/App.tsx</code>, change <strong>Light sequencer</strong> to <strong>Night sequencer</strong> and save. The subtitle changes. Your tempo and the 23 active pads should stay the same.</p>
-      <p>Open Solid Pulse from a second Terminal in the checkout. Repeat the same edit in <code>apps/pulse-solid/App.tsx</code>.</p>
+      <p>Turn off the first coral pad and change the tempo. In <code>apps/pulse/src/App.tsx</code>, change <strong>Light sequencer</strong> to <strong>Night sequencer</strong> and save. The subtitle changes. Your tempo and the 23 active pads should stay the same.</p>
+      <p>Open Solid Pulse from a second Terminal in the checkout. Repeat the same edit in <code>apps/pulse-solid/src/App.tsx</code>.</p>
       <Snippet>{`bun run dev pulse-solid`}</Snippet>
       <p>The <GuideLink id="compare">comparison test</GuideLink> checks the text in both trees. Keep the two subtitles identical or undo both edits before running it.</p>
       <h2 id="refresh-state">What keeps state</h2>
@@ -103,7 +103,7 @@ export default function Draft() {
       <p>With a working editor open, temporarily remove a closing parenthesis and save. The syntax error leaves the last working view running. Restore the parenthesis and save again to retry. A render exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
       <p>If an edit never appears, check that you saved the file loaded by the running command. <code>MyCounter/</code> uses its own copy of the SDK under <code>vendor/foreign-views/</code>. See <GuideLink id="troubleshooting">troubleshooting</GuideLink> for startup errors.</p>
       <h2 id="refresh-restart">When to restart</h2>
-      <p>Restart after editing <code>windowOptions</code>, installed packages, SDK internals or Swift sources. Stop the development command with <kbd>Control</kbd> <kbd>C</kbd>. For a starter with changes to <code>native/module.json</code>, run <GuideLink id="api-cli-project--modules"><code>bun run modules</code></GuideLink> in the starter directory to regenerate the bindings. Rerun the original development command to rebuild the native library and open a fresh window.</p>
+      <p>Restart after editing <code>windowOptions</code>, installed packages, SDK internals or Swift sources. Stop the development command with <kbd>Control</kbd> <kbd>C</kbd>. For a starter with changes to <code>src/native/module.json</code>, run <GuideLink id="api-cli-project--modules"><code>bun run modules</code></GuideLink> in the starter directory to regenerate the bindings. Rerun the original development command to rebuild the native library and open a fresh window.</p>
       <p>A <GuideLink id="bundle-counter">standalone build</GuideLink> has no watcher. To verify hot reload itself, run these commands from <code>foreign-views/</code>. They edit temporary files and check the results in offscreen native windows.</p>
       <Snippet>{`bun run check:appkit-refresh
 bun run check:refresh

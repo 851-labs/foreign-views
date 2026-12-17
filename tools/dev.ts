@@ -1,15 +1,21 @@
-import { dirname, resolve } from "node:path";
+import { dirname, join, resolve } from "node:path";
 import { launch, startHotSession } from "@foreign-views/core";
+import { projectDirectory, sourceDirectory } from "./project";
+
+async function demoEntry(name: string) {
+  const src = sourceDirectory(resolve("apps", name));
+  const appkit = join(src, "App.ts");
+  return await Bun.file(appkit).exists() ? appkit : join(src, "App.tsx");
+}
 
 const args = process.argv.slice(2);
 const name = args.find(arg => !arg.startsWith("-")) ?? (args.includes("--solid") ? "pulse-solid" : "pulse");
-const entry = resolve(/\.tsx?$/.test(name) ? name :
-  (await Bun.file(`apps/${name}/App.ts`).exists()) ? `apps/${name}/App.ts` : `apps/${name}/App.tsx`);
+const entry = /\.tsx?$/.test(name) ? resolve(name) : await demoEntry(name);
 const file = Bun.file(entry);
 if (!(await file.exists())) throw Error("Missing entry " + entry);
 if (Bun.isMainThread) {
   const { buildModules } = await import("./modules");
-  const library = await buildModules(dirname(entry), "debug");
+  const library = await buildModules(projectDirectory(entry), "debug");
   if (library) {
     process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY = library;
     // During development Bun owns the process. Resolve SwiftPM resources

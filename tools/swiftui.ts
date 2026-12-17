@@ -7,7 +7,7 @@ const help = `bun run swiftui [View ...] [--json | --emit | --html] [--form <id>
 
   bun run swiftui                         List checked views for the local macOS SDK
   bun run swiftui Toggle                  Compare checked signatures and their props
-  bun run swiftui Toggle --emit           Print a complete native/module.json
+  bun run swiftui Toggle --emit           Print a complete src/native/module.json
   bun run swiftui Stepper Gauge --emit    Combine controls in one module
   bun run swiftui Toggle --form ID --emit Choose a specific call from the list
   bun run swiftui --json                  Report counts, forms and wrapper reasons
@@ -57,7 +57,7 @@ async function main() {
         (fields.length ? "\n                 " + fields.join(", ") : ""));
     }
     if (entry.forms.length) console.log("\nbun run swiftui " + entry.name + " --emit");
-    else console.log("Use a Swift view in native/module.json. See docs/modules.md.");
+    else console.log("Use a Swift view in src/native/module.json. See docs/modules.md.");
     if (Object.keys(entry.skipped).length) console.log("Skipped · " + Object.keys(entry.skipped).join(", "));
   }
 }

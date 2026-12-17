@@ -18,6 +18,25 @@ test("padding and paint retain their order and repeated scopes", () => {
   } finally { app.unmount(); }
 });
 
+test("glass keeps its shape when an outer opacity layer changes", () => {
+  const capsule = new Text("Live").glass().opacity(0.5);
+  const rounded = new Text("Saved").opacity(0.75).glass(12);
+  const app = mount(new VStack([capsule, rounded]));
+  try {
+    const [live, saved] = app.nodes("vstack")[0].children;
+    expect(live.sent.opacity).toBe(0.5);
+    expect(live.children[0].sent.glass).toBe("capsule");
+    expect(saved.sent.glass).toBe(12);
+    expect(saved.children[0].sent.opacity).toBe(0.75);
+    const handle = live.children[0].id;
+    batch(() => capsule.set({ opacity: 1 }));
+    expect(live.sent.opacity).toBe(1);
+    expect(live.children[0].id).toBe(handle);
+    expect(live.children[0].sent.glass).toBe("capsule");
+    expect(app.commits.at(-1)?.commands).toBe(1);
+  } finally { app.unmount(); }
+});
+
 test("an AppKit root hosts a SwiftUI stack that can contain AppKit controls", () => {
   const value = new Text("0");
   const control = new NSButton({ title: "Increase", onPress: () => value.setText("1") });

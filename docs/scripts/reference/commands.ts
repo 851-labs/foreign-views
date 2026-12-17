@@ -52,8 +52,8 @@ export async function commandPages(read = readSource): Promise<ApiPage[]> {
     if (scripts[alias] !== "bun run --cwd docs " + alias.slice(5)) throw Error("Changed docs shortcut " + alias);
   }
   const native = JSON.parse(await read(nativePackage + "/package.json")).scripts;
-  for (const name of ["build", "test"]) {
-    if (scripts[name + ":native"] !== "bun run --cwd " + nativePackage + " " + name || native[name] !== "swift " + name)
+  for (const [name, expected] of Object.entries({ build: "swift build", test: "swift test --no-parallel" })) {
+    if (scripts[name + ":native"] !== "bun run --cwd " + nativePackage + " " + name || native[name] !== expected)
       throw Error("Changed Swift workspace shortcut " + name + ":native");
   }
   const pages = [checkout[0], project, ...checkout.slice(1), docs];

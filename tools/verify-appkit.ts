@@ -57,7 +57,7 @@ export default function App() {
 `;
 const test = `import { test, expect } from "bun:test";
 import { mount } from "@foreign-views/appkit/testing";
-import App from "../App";
+import App from "../src/App";
 test("the generated control accepts typed edits", () => {
   const root = mount(App());
   try {
@@ -105,16 +105,16 @@ try {
     assert.deepEqual(presets[args[0]].manifest, result.json());
     combined.views.push(presets[args[0]].manifest.views[0]);
   }
-  await mkdir(join(project,"native"));
-  await writeFile(join(project,"native/module.json"),JSON.stringify(combined));
-  await cp("packages/core/tests/fixtures/control-checks",join(project,"checks"),{recursive:true});
-  await writeFile(join(project,"foreign-views.json"),'{"modules":["./native","./checks"]}');
-  await writeFile(join(project,"App.ts"),app);
+  await mkdir(join(project,"src/native"));
+  await writeFile(join(project,"src/native/module.json"),JSON.stringify(combined));
+  await cp("packages/core/tests/fixtures/control-checks",join(project,"tests/checks"),{recursive:true});
+  await writeFile(join(project,"foreign-views.json"),'{"modules":["./src/native","./tests/checks"]}');
+  await writeFile(join(project,"src/App.ts"),app);
   await writeFile(join(project,"tests/App.test.ts"),test);
   await $`bun run modules`.cwd(project);
   await $`bun run check`.cwd(project);
   await $`swift build --package-path vendor/foreign-views/${nativePackage}`.cwd(project).quiet();
-  await checkWindow([process.execPath,"vendor/foreign-views/tools/dev.ts","App.ts","--inspect"],{
+  await checkWindow([process.execPath,"vendor/foreign-views/tools/dev.ts","src/App.ts","--inspect"],{
     cwd:project, startupTimeout:90_000,
     env:{FOREIGN_VIEWS_INSPECT_ACTIONS:"1",FOREIGN_VIEWS_INSPECT_LABELS:"1"},
   }, async ({pid,commits,until})=>{

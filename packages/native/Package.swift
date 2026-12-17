@@ -10,9 +10,11 @@ let package = Package(
         .library(name: "ForeignViewsEmbedded", targets: ["ForeignViewsEmbedded"]),
     ],
     targets: [
-        .target(name: "ForeignViewsModules"),
-        .target(name: "ForeignViewsNative", dependencies: ["ForeignViewsModules"]),
-        .target(name: "ForeignViewsEmbedded", dependencies: ["ForeignViewsNative", "ForeignViewsModules"]),
+        .target(name: "ForeignViewsModules", path: "src/ForeignViewsModules"),
+        .target(name: "ForeignViewsNative", dependencies: ["ForeignViewsModules"],
+                path: "src/ForeignViewsNative"),
+        .target(name: "ForeignViewsEmbedded", dependencies: ["ForeignViewsNative", "ForeignViewsModules"],
+                path: "src/ForeignViewsEmbedded"),
         .testTarget(name: "ForeignViewsEmbeddedTests", dependencies: ["ForeignViewsEmbedded", "ForeignViewsNative", "ForeignViewsModules"]),
         .testTarget(name: "ForeignViewsNativeTests", dependencies: ["ForeignViewsNative", "ForeignViewsModules"]),
     ]

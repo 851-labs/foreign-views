@@ -1,6 +1,6 @@
 import { createRoot } from "@foreign-views/react";
 import { EventID } from "@foreign-views/core";
-import Relay from "../apps/relay/App";
+import Relay from "../apps/relay/src/App";
 
 export function measureRelay() {
   const results: {operation: string; ms: number; nodes: number; bytes: number}[] = [];

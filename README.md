@@ -17,7 +17,7 @@ bun install --frozen-lockfile --ignore-scripts
 bun run dev logbook
 ```
 
-[Logbook](apps/logbook/App.ts) builds a native AppKit window in plain TypeScript. Find a log entry by typing **queue**, change the level and use the arrow keys to inspect matching records. The sample contains 100,000 rows. Try [the counter](docs/appkit.md#a-complete-counter) to build a first window of your own.
+[Logbook](apps/logbook/src/App.ts) builds a native AppKit window in plain TypeScript. Find a log entry by typing **queue**, change the level and use the arrow keys to inspect matching records. The sample contains 100,000 rows. Try [the counter](docs/appkit.md#a-complete-counter) to build a first window of your own.
 
 | Pure AppKit | AppKit with SwiftUI and Metal |
 | --- | --- |
@@ -36,13 +36,13 @@ bun run check
 bun run dev
 ```
 
-Edit the button in `App.ts` or `App.tsx`. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
+Edit the button in `src/App.ts` or `src/App.tsx`. The entry point and UI live in `src/`, with tests in `tests/` at the project root. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
 
-To package the same counter with system JavaScriptCore, run `bun run build --jsc` and `open dist/jsc/MyCounter.app`. Both versions use the same `main.ts`. See [runtime choices and limits](docs/standalone.md#choose-a-runtime) and [how unused native controls affect app size](docs/standalone.md#what-ships-in-the-app).
+To package the same counter with system JavaScriptCore, run `bun run build --jsc` and `open dist/jsc/MyCounter.app`. Both versions use the same `src/main.ts`. See [runtime choices and limits](docs/standalone.md#choose-a-runtime) and [how unused native controls affect app size](docs/standalone.md#what-ships-in-the-app).
 
 For a [reading tracker](docs/sdk.md#try-generated-swiftui-controls) with a native Stepper, Gauge and Toggle, start with `bun run create-app ../Reading --swiftui`. Add `--react` or `--solid` for JSX.
 
-Run `bun run swiftui Toggle` to [discover calls that compile with your SDK](docs/modules.md#discover-swiftui-controls). Use `bun run swiftui --html > SwiftUI.html` for a searchable offline catalog with examples in all three renderers. Add `--emit` to generate a declaration for `native/module.json`. The [generator](docs/modules.md#generate-a-swiftui-initializer) maps TypeScript props, bindings, actions and slots to the Swift call.
+Run `bun run swiftui Toggle` to [discover calls that compile with your SDK](docs/modules.md#discover-swiftui-controls). Use `bun run swiftui --html > SwiftUI.html` for a searchable offline catalog with examples in all three renderers. Add `--emit` to generate a declaration for `src/native/module.json`. The [generator](docs/modules.md#generate-a-swiftui-initializer) maps TypeScript props, bindings, actions and slots to the Swift call.
 
 Run `bun run appkit NSSlider` to [inspect writable properties](docs/modules.md#discover-appkit-controls). Use `bun run appkit --html > AppKit.html` to pick properties, adjust setter order and preview typed handlers offline. The page gives you a command to verify the selection with Swift.
 
@@ -58,11 +58,11 @@ bun run swatchbook
 
 ## Compare React and Solid
 
-Run `bun run dev pulse` in one terminal and `bun run dev pulse-solid` in a second. The two windows use the same [score](apps/pulse/model.ts) and keep independent state.
+Run `bun run dev pulse` in one terminal and `bun run dev pulse-solid` in a second. The two windows use the same [score](apps/pulse/src/model.ts) and keep independent state.
 
 ![Pulse showing four colored tracks and a 16-step light sequencer](docs/media/pulse-window.jpg)
 
-Click the first Coral pad. The count falls from 24 to 23. Start playback with Space, change the tempo, then pause. Edit the title in [React](apps/pulse/App.tsx) or [Solid](apps/pulse-solid/App.tsx) and save to see a live update. Pulse is a silent light sequencer.
+Click the first Coral pad. The count falls from 24 to 23. Start playback with Space, change the tempo, then pause. Edit the title in [React](apps/pulse/src/App.tsx) or [Solid](apps/pulse-solid/src/App.tsx) and save to see a live update. Pulse is a silent light sequencer.
 
 Run `bun run bench:compare` for a repeatable comparison. In the [sample runs](docs/comparison.md), a single pad toggle checked 108 host nodes in React and 4 in Solid. Both sent a 76-byte patch. React took less time to shift the entire pattern. These measurements cover JavaScript through binary encoding and exclude native layout and display.
 
@@ -78,12 +78,12 @@ The [live window comparison](docs/window-benchmarks.md#sustained-interaction-on-
 | [Tidepool](docs/modules.md#records-and-arrays) | `bun run tidepool` | Drag across a Swift Chart, switch fictional harbors with ⌘1–3 and jump to a tide with ⌥⌘1–4. |
 | [Logbook](docs/appkit.md) | `bun run logbook` | Search 100,000 entries, open a log with ⌘O or browse [one million rows](docs/appkit.md#paging-on-demand) with ⇧⌘M. |
 | [Pulse](docs/pulse.md) | `bun run pulse` or `bun run pulse-solid` | Mute a track, jump to another step, shift the score or reset with ⇧⌘R. |
-| [Mail Demo](apps/mail/App.tsx) | `bun run mail` | Swap the [message list](docs/mail-table.md) between SwiftUI and AppKit, search, archive, undo or save a draft. |
-| [Siri Demo](apps/siri/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
-| [Lumen](apps/lumen/App.tsx) | `bun run lumen` | Pause with Space, drag the Metal artwork, edit its WebKit curve and export a PNG with ⇧⌘S. |
-| [Relay](apps/relay/App.tsx) | `bun run relay` | Rotate the globe, sort the synthetic catalog or enable **10K** and **Burst** to mount every matching row. |
-| [Waveform](apps/waveform/App.tsx) | `bun run waveform` | Toggle harmonics or change the number of cycles to redraw the SVG chart. |
-| [Inspector](apps/inspector/App.tsx) | `bun run inspector` | Connect to a development window, expand a view, inspect a property and follow its changes. |
+| [Mail Demo](apps/mail/src/App.tsx) | `bun run mail` | Swap the [message list](docs/mail-table.md) between SwiftUI and AppKit, search, archive, undo or save a draft. |
+| [Siri Demo](apps/siri/src/App.tsx) | `bun run siri` | Search history, switch between List and Grid, start a conversation or ask for directions. |
+| [Lumen](apps/lumen/src/App.tsx) | `bun run lumen` | Pause with Space, drag the Metal artwork, edit its WebKit curve and export a PNG with ⇧⌘S. |
+| [Relay](apps/relay/src/App.tsx) | `bun run relay` | Rotate the globe, sort the synthetic catalog or enable **10K** and **Burst** to mount every matching row. |
+| [Waveform](apps/waveform/src/App.tsx) | `bun run waveform` | Toggle harmonics or change the number of cycles to redraw the SVG chart. |
+| [Inspector](apps/inspector/src/App.tsx) | `bun run inspector` | Connect to a development window, expand a view, inspect a property and follow its changes. |
 
 Mail and Siri are offline UI studies with mock data. They never access your accounts, send messages, record audio, contact an AI service or change the calendar. Lumen, Relay and Waveform use WebKit for individual graphics. The surrounding controls are native.
 
@@ -104,8 +104,8 @@ The SDK has seven workspaces under [`packages/`](packages). Apps import the six 
 - [`@foreign-views/swiftui`](packages/swiftui) and [`@foreign-views/metal`](packages/metal) add typed SwiftUI and Metal views to [mixed windows](docs/hybrid.md).
 - [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
-- [ForeignViewsEmbedded](docs/embedded.md) mounts a local TypeScript panel inside an existing SwiftUI scene. Try [Swatchbook](apps/swatchbook/Sources/Editor.swift).
-- [ForeignViewsNative](packages/native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
+- [ForeignViewsEmbedded](docs/embedded.md) mounts a local TypeScript panel inside an existing SwiftUI scene. Try [Swatchbook](apps/swatchbook/src/Editor.swift).
+- [ForeignViewsNative](packages/native/src/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
 A Bun process hosts one window. A SwiftUI app can embed several independent panels. To ship an Apple API the SDK does not expose, [build an app-owned native module](docs/modules.md) and reuse it from TypeScript, React and Solid.
 
@@ -123,9 +123,9 @@ Run `bun run describe Button` for accepted props, callbacks and a JSX example. A
 
 ## Verify and package
 
-Each TypeScript package keeps its implementation in `src/` and its tests in `tests/`. App tests live in each app’s `tests/` directory. From the repository root, run `bun test ./packages/core/tests` for [core behavior](packages/core/tests) or `bun test ./apps/pulse/tests` for the [Pulse score and React–Solid parity checks](apps/pulse/tests).
+TypeScript packages and demo apps keep their implementation in `src/` and tests in `tests/`. From the repository root, run `bun test ./packages/core/tests` for [core behavior](packages/core/tests) or `bun test ./apps/pulse/tests` for the [Pulse score and React–Solid parity checks](apps/pulse/tests).
 
-The Swift workspace uses [`Sources/`](packages/native/Sources) and [`Tests/`](packages/native/Tests). Run `swift test --package-path packages/native` from the repository root. Each app keeps its own modules in a local [`native/`](apps/scope/native) directory.
+The Swift workspace uses [`src/`](packages/native/src) and [`Tests/`](packages/native/Tests). Run `bun tools/scenes.ts` to prepare its fixtures, then `bun run test:native` from the repository root. Apps with custom native modules keep them in [`src/native/`](apps/scope/src/native).
 
 [React](packages/react/src/testing.ts) and [Solid](packages/solid/src/testing.ts) use the same [core utilities](packages/core/src/testing.ts) to [test views without a window](docs/sdk.md#test-a-view-without-a-window).
 
@@ -142,7 +142,8 @@ The launch, Pulse, embedded and Mail window benchmarks require a real display. T
 | Command | What it does |
 | --- | --- |
 | `bun run test` | Run Bun tests for packages, apps and tools, including cross-renderer checks. |
-| `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
+| `bun run check` | Check the schema and TypeScript, enforce package coverage, draw offscreen Metal frames and check bundle size. |
+| `bun run check:coverage` | Run Bun and Swift tests locally and require 100% line coverage in package TypeScript sources and native Swift sources. Use `--ts` for the Bun suite alone. |
 | `bun run check:appkit-refresh` | Edit TypeScript and Metal in real windows, reject a bad build and verify handler replacement and cleanup. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |
 | `bun run check:loop` | Verify launch, focus, button actions and [Quit](docs/architecture.md#what-happens-on-quit) under both runtimes, including a blocked Bun worker. |

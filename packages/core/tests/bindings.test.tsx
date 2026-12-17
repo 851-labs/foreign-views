@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { batchBindings, HostTree, Instance, signal } from "@foreign-views/core";
+import { batchBindings, binding, HostTree, Instance, signal } from "@foreign-views/core";
 import { Text, VStack } from "@foreign-views/react";
 import { mount as mountReact } from "@foreign-views/react/testing";
 import { Text as SolidText } from "@foreign-views/solid";
@@ -13,6 +13,62 @@ test("a Text binding cannot share a label with children", () => {
   tree.flush();
   expect(String(errors[0])).toContain("both children");
   expect(tree.mounted.size).toBe(1);
+});
+
+test("invalid Text sources cannot replace a working root or leak a subscription", () => {
+  let packets = 0;
+  const tree = new HostTree(() => { packets++; }, error => { throw error; });
+  const source = signal("original");
+  const original = new Instance(tree, "text", { bind: source });
+  tree.installRoot(original);
+  const replace = (bind: unknown) => tree.installRoot(new Instance(tree, "text", { bind }));
+  expect(() => replace({ get: () => "no subscribe" })).toThrow("Expected a Text binding");
+  expect(() => replace(signal({ color: 0x112233 }))).toThrow("A Text binding must provide a string or number");
+  expect(tree.root.children[0]).toBe(original);
+  expect(packets).toBe(1);
+  batchBindings(() => source.set("still connected"));
+  expect(original.sent.text).toBe("still connected");
+  expect(packets).toBe(2);
+});
+
+test("a subscription failure is reported after mount and a new source can take over", () => {
+  const reports: unknown[] = [];
+  const tree = new HostTree(() => {}, error => reports.push(error));
+  const offline = Error("offline");
+  const bind = binding(() => "cached", () => { throw offline; });
+  const node = new Instance(tree, "text", { bind });
+  tree.installRoot(node);
+  expect(reports).toEqual([offline]);
+  expect(node.sent.text).toBe("cached");
+  const live = signal("connected");
+  node.update({ bind: live });
+  tree.flush();
+  batchBindings(() => live.set("updated"));
+  expect(node.sent.text).toBe("updated");
+  expect(reports).toHaveLength(1);
+});
+
+test("a failed read after subscribing preserves the committed label until the next notification", () => {
+  const reports: unknown[] = [];
+  const tree = new HostTree(() => {}, error => reports.push(error));
+  const failure = Error("read failed");
+  let reading: string | undefined = "initial", notify: () => void;
+  const bind = binding(() => {
+    if (reading === undefined) throw failure;
+    return reading;
+  }, changed => {
+    notify = changed;
+    reading = undefined;
+    return () => {};
+  });
+  const node = new Instance(tree, "text", { bind });
+  tree.installRoot(node);
+  expect(reports).toEqual([failure]);
+  expect(node.sent.text).toBe("initial");
+  reading = "recovered";
+  batchBindings(() => notify());
+  expect(node.sent.text).toBe("recovered");
+  expect(reports).toHaveLength(1);
 });
 
 test("a synchronous nested batch patches each bound instance once, including across roots", async () => {

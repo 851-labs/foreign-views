@@ -36,7 +36,7 @@ const textEdit = "AppKit owns the selection and the text an input method is stil
 const focusToken = "Change this integer to request keyboard focus after the native update. Calling `focus()` advances it for you.";
 const reset = "Change this integer with the text to force a reset. AppKit rejects stale writes and preserves active text composition, even during a reset.";
 const font = "Font size in points. The default is 13 and the native control clamps the size to 1–512.";
-const logbook = (title: string, find: string): Guide["demo"] => [title, "apps/logbook/App.ts", find];
+const logbook = (title: string, find: string): Guide["demo"] => [title, "apps/logbook/src/App.ts", find];
 const views = "packages/appkit/tests/views.test.ts";
 const input = "packages/appkit/tests/text.test.tsx";
 const lifetime: Guide["guide"] = ["Own a view", "view-lifetime"];
@@ -151,7 +151,7 @@ return new NSSplitView([pane("Notes"), pane("First draft")], {
     },
     methods: { stringValue: "Read or assign the current text. Assignment calls `set({ text })`." },
     related: ["NSTextView", "NSSearchField"], guide: lifetime,
-    demo: ["Selectable color code", "apps/swatchbook/panels/AppKit.ts", "const code ="], test: views,
+    demo: ["Selectable color code", "apps/swatchbook/src/panels/AppKit.ts", "const code ="], test: views,
     example: example("Copy a reference", "column, NSTextField", `const code = new NSTextField({
   text: "FV-2048", selectable: true, mono: true, size: 20,
 });
@@ -173,7 +173,7 @@ return column([
       color: "Tint as an RGB integer. Omit it to let the system choose the tint.",
     },
     related: ["NSTextField", "NSButton"], guide: ["Mix native views", "hybrid"],
-    demo: ["Scope toolbar icon", "apps/scope/App.ts", "new NSImageView("], test: "apps/logbook/tests/App.test.ts",
+    demo: ["Scope toolbar icon", "apps/scope/src/App.ts", "new NSImageView("], test: "apps/logbook/tests/App.test.ts",
     example: example("Show sync status", "NSImageView, NSTextField, row", `const saved = new NSImageView({
   icon: "checkmark.circle.fill", size: 20, color: 0x24854A,
   layout: { accessibilityHidden: true },
@@ -198,7 +198,7 @@ return row([saved, new NSTextField({ text: "Saved" })], {
       onPress: "Runs on activation with no payload. Replacing this handler keeps the button’s native identity.",
     },
     related: ["OpenFileButton", "NSSegmentedControl"], guide: ["Application menus", "application-menu"],
-    demo: ["Swatchbook rotate button", "apps/swatchbook/panels/AppKit.ts", "const turn ="], test: views,
+    demo: ["Swatchbook rotate button", "apps/swatchbook/src/panels/AppKit.ts", "const turn ="], test: views,
     example: example("Count presses", "column, NSButton, NSTextField", `let count = 0;
 const label = new NSTextField({ text: "0", size: 28 });
 const add = new NSButton({
@@ -432,7 +432,7 @@ return column([search, table], { padding: 40, spacing: 10 });`,
       },
     },
     related: ["NSTableView", "SummaryListView"], guide: ["Paging on demand", "native-pages"],
-    demo: ["Logbook million-row browser", "apps/logbook/pages.ts", "new PagedRows("], test: "packages/appkit/tests/paged.test.tsx",
+    demo: ["Logbook million-row browser", "apps/logbook/src/pages.ts", "new PagedRows("], test: "packages/appkit/tests/paged.test.tsx",
     example: example("Jump to a distant row", "column, NSButton, PagedRows, PagedTableView", `const source = new PagedRows({
   columns: [{ title: "Entry", width: 360 }], total: 1_000_000,
   read({ start, count }) {
@@ -498,7 +498,7 @@ return column([last, table], { padding: 40, spacing: 8 });`,
       },
     },
     related: ["NSTableView", "PagedTableView"], guide: ["Swap the Mail message list", "mail-appkit"],
-    demo: ["Mail message list", "apps/mail/Mailboxes.tsx", "nativeComponent(summaryList)"], test: "packages/appkit/tests/summary-list.test.ts",
+    demo: ["Mail message list", "apps/mail/src/Mailboxes.tsx", "nativeComponent(summaryList)"], test: "packages/appkit/tests/summary-list.test.ts",
     example: example("Mark a message read", "column, packSummaryMarks, packSummaryRows, SummaryListView", `const list = new SummaryListView({
   revision: 1, label: "Inbox", layout: { grow: true },
   data: packSummaryRows([

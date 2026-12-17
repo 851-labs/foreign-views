@@ -1,6 +1,6 @@
 # Build an AppKit window in TypeScript
 
-[Logbook](../apps/logbook/App.ts) is a working example. Every control in its window is an AppKit object. There is no JSX dependency, SwiftUI root, WebView or app-specific Swift file.
+[Logbook](../apps/logbook/src/App.ts) is a working example. Every control in its window is an AppKit object. There is no JSX dependency, SwiftUI root, WebView or app-specific Swift file.
 
 ![Logbook with 100,000 sample records and a selected error](media/logbook-window.jpg)
 
@@ -59,9 +59,9 @@ A command needs a unique, stable `id`, a title and an `onPress` function. A subm
 
 A shortcut always includes Command. Use a lowercase letter, digit or one of `,./=[]-`. Prefix it with `shift+`, `option+` or `control+` as needed. The SDK reserves Edit, Window and their standard shortcuts, including ⌘Q for Quit. TypeScript and Swift reject duplicate commands, reserved keys, more than 16 top-level menus, over 256 total items, more than five submenu levels or an encoded bar over 128 KiB.
 
-[AppKit](../packages/native/Sources/ForeignViewsNative/ApplicationMenus.swift) owns the menu items and validates enabled state locally. System editing items have no explicit target, so the responder chain handles them. A changed callback with the same command definition sends no packet. Changes to titles, keys, enabled state or checkmarks update the bar and invalidate actions waiting on the earlier version. The [worker](../packages/core/src/menu.ts) keeps handlers private until the native update succeeds.
+[AppKit](../packages/native/src/ForeignViewsNative/ApplicationMenus.swift) owns the menu items and validates enabled state locally. System editing items have no explicit target, so the responder chain handles them. A changed callback with the same command definition sends no packet. Changes to titles, keys, enabled state or checkmarks update the bar and invalidate actions waiting on the earlier version. The [worker](../packages/core/src/menu.ts) keeps handlers private until the native update succeeds.
 
-Try **View → Filter by Level** in [Logbook](../apps/logbook/App.ts). ⌘0 clears the filter. ⌘1 through ⌘4 choose a level. ⌘F focuses search and ⌘L focuses the table. The menu and segmented control share one action. File → Open Log calls `OpenFileButton.choose()` to present the same sheet as its toolbar button.
+Try **View → Filter by Level** in [Logbook](../apps/logbook/src/App.ts). ⌘0 clears the filter. ⌘1 through ⌘4 choose a level. ⌘F focuses search and ⌘L focuses the table. The menu and segmented control share one action. File → Open Log calls `OpenFileButton.choose()` to present the same sheet as its toolbar button.
 
 ## Change a segmented control
 
@@ -197,7 +197,7 @@ Each edit replaces all cells of an existing row. Send a group as one array. An i
 
 The [TypeScript table](../packages/appkit/src/table.ts) combines pending edits by key against the last revision accepted by Swift. It keeps an index of offsets into the original bytes and the latest edit for each modified record. Reattachment or replacing and editing in one batch creates a full snapshot. For low-level React or Solid code managing its own revisions, mount with `packRows` and pair `packRowEdits(rows, columnCount, acceptedRevision)` with a higher `revision`. Wait for acceptance before advancing the base. A fresh mount always requires a full snapshot. See the [three-way test](../packages/appkit/tests/adapters.test.tsx).
 
-The `appkit.table@2` binary format sets the high bit on the row count for edits. After the column count comes the base revision in little-endian binary64, then ordinary keyed rows. A stale base fails before mutation. The [Swift data source](../packages/native/Sources/ForeignViewsNative/AppKitRecords.swift) shares lookup tables and copies changed pages of 256 strings. It recomputes search text only for changed rows. A change in filter membership rebuilds the visible index. Otherwise the table reloads just the changed rows.
+The `appkit.table@2` binary format sets the high bit on the row count for edits. After the column count comes the base revision in little-endian binary64, then ordinary keyed rows. A stale base fails before mutation. The [Swift data source](../packages/native/src/ForeignViewsNative/AppKitRecords.swift) shares lookup tables and copies changed pages of 256 strings. It recomputes search text only for changed rows. A change in filter membership rebuilds the visible index. Otherwise the table reloads just the changed rows.
 
 Run `bun run bench:edits`. The [worker](../benchmarks/edits.ts) encodes a change to the sixth Logbook row and the [native fixture](../benchmarks/edits.swift) replays those bytes into AppKit. It checks rollback after a malformed packet, text, selection, focus and the adjacent cell’s identity. These are separate measurements. Worker time includes copying the packet into the test sink. Native application includes validation and table invalidation. Layout ends at display submission. Queueing, FFI and compositor latency are excluded.
 

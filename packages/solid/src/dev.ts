@@ -1,7 +1,7 @@
 import { openRuntime } from "@foreign-views/core";
 import { createComponent, createRoot, openWindow, type View } from "./index";
 import { compileSolid } from "./compiler";
-import { validate, watchSolid } from "../tools/refresh";
+import { validate, watchSolid } from "./refresh";
 
 /** Launch a Solid App.tsx directly, with no file watcher. */
 export async function runSolid(entry: string) {

@@ -1,5 +1,5 @@
 import { strict as assert } from "node:assert";
-import { editPattern, initialPattern, stepDuration, windowSize } from "../../apps/pulse/model";
+import { editPattern, initialPattern, stepDuration, windowSize } from "../../apps/pulse/src/model";
 import type { Usage, WindowInfo } from "../windows/build";
 import { distribution } from "../windows/stats";
 

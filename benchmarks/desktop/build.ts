@@ -65,17 +65,17 @@ async function inputs(scratch: string, variant: Variant) {
       const cache = join(work, "hosts");
       await erase(cache);
       const solid = variant.startsWith("solid");
-      const dir = join(work, solid ? "pulse-solid" : "pulse");
-      await mkdir(dir, { recursive: true });
-      await mkdir(join(work, "pulse"), { recursive: true });
+      const demo = solid ? "pulse-solid" : "pulse";
+      const dir = join(work, demo);
+      await mkdir(join(dir, "src"), { recursive: true });
+      await mkdir(join(work, "pulse/src"), { recursive: true });
       for (const file of ["main.ts", "App.tsx"]) {
-        const src = join(root, solid ? "apps/pulse-solid" : "apps/pulse", file);
-        await copyFile(src, join(dir, file));
+        await copyFile(join(root, "apps", demo, "src", file), join(dir, "src", file));
       }
-      await copyFile(join(root, "apps/pulse/model.ts"), join(work, "pulse/model.ts"));
+      await copyFile(join(root, "apps/pulse/src/model.ts"), join(work, "pulse/src/model.ts"));
       const id = "local.foreign-views.pulse." + variant;
       const build = () => buildApplication({ dir, app, icon, cache, id, name: "Pulse", solid, jsc: variant.endsWith("jsc") });
-      return { ...common, source: join(dir, "App.tsx"), build };
+      return { ...common, source: join(dir, "src/App.tsx"), build };
     }
   }
 }

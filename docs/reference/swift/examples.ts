@@ -107,6 +107,34 @@ import SwiftUI
                           contract: nil, acceptsChildren: false)
 }`, "Send options such as `{\"text\":\"Ready\"}`. This example relies on the default preparation step, so it accepts no binary payload."),
 
+  NativeCommandComponent: sample("Select the text in a custom field", `import AppKit
+import ForeignViewsModules
+
+@MainActor final class NameField: NativeComponent, NativeCommandComponent {
+    struct Options: Decodable { let placeholder: String }
+    enum Command: Decodable, Sendable {
+        case selectAll
+
+        init(from decoder: any Decoder) throws {
+            let call = try NativeCall(decoder)
+            guard call.name == "selectAll" else { throw NativeModuleError.invalidCommand }
+            try call.noValue()
+            self = .selectAll
+        }
+    }
+
+    private let field = NSTextField()
+    var view: NSView { field }
+
+    init(context: NativeContext) {}
+    func update(_ options: Options) { field.placeholderString = options.placeholder }
+    func perform(_ command: Command) {
+        switch command {
+        case .selectAll: field.selectText(nil)
+        }
+    }
+}`, "This manually registered control accepts one operation with no payload. For a generated module, declare selectAll as void in commands and use the generated enum and conformance."),
+
   NativeRegistrar: sample("Install a control for one Swift-owned panel", "import ForeignViewsEmbedded\n" + label + `
 
 func makePanel(script: URL) -> ForeignProgram<String, String> {

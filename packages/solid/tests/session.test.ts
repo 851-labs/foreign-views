@@ -2,7 +2,7 @@ import { test, expect } from "bun:test";
 import { EventID, hotSlot, withHotReload } from "@foreign-views/core";
 import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
 import { withSessionEntry } from "../../core/tests/session-fixture";
-import { createSolidReload } from "../tools/refresh";
+import { createSolidReload } from "../src/refresh";
 
 const dev = test.skipIf(process.env.NODE_ENV === "production");
 

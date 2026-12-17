@@ -1,4 +1,4 @@
-import { clearTimers, fire, host, report } from "./environment";
+import { clearTimers, fire, host, report, scope } from "./environment";
 import { nativeCapabilities, record } from "./runtime";
 import { openServices } from "../services";
 import { requireNativeViews, type NativeRequirement } from "../modules";
@@ -20,7 +20,7 @@ export function connect<Node>(
       : "Use bun run build --jsc for a standalone window");
   }
   if (host.schema !== version) throw Error("Native view schema mismatch. Rebuild the TypeScript bundle.");
-  if ((globalThis as any).__foreignPanel) throw Error("Register only one root per entry");
+  if (scope.__foreignPanel) throw Error("Register only one root per entry");
   requireNativeViews(requires, nativeCapabilities());
 
   let stopped = false;
@@ -34,7 +34,7 @@ export function connect<Node>(
   root.tree.onCommit = host.trace
     ? stats => { record(stats); host.trace!(JSON.stringify(stats)); }
     : record;
-  (globalThis as any).__foreignPanel = {
+  scope.__foreignPanel = {
     update(json: string) { if (!stopped) panel?.update(json); },
     event(id: number, event: number, number: number, second: number, text: string) {
       const input = { id, event, number, second, text };

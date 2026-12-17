@@ -4,7 +4,7 @@ import SwiftUI
 import Testing
 @testable import ForeignViewsNative
 
-@MainActor private final class EditorModule: NativeControllerComponent {
+@MainActor private final class EditorModule: NativeControllerComponent, NativeCommandComponent {
     final class Editor: NSViewController {
         let field = NSSearchField()
         var hadParentAtLoad = false

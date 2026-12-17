@@ -3,8 +3,8 @@ import { strict as assert } from "node:assert";
 import { writeSync } from "node:fs";
 import { batch, column, launch, NSWindow } from "@foreign-views/appkit";
 import { VStack } from "@foreign-views/swiftui";
-import { initialState, reduceMail, visible, type Message } from "../../../apps/mail/model";
-import { mailSnapshot, tableProps } from "../../../apps/mail/table";
+import { initialState, reduceMail, visible, type Message } from "../../../apps/mail/src/model";
+import { mailSnapshot, tableProps } from "../../../apps/mail/src/table";
 import { FrameObserverView, requiredViews } from "./foreign-views.generated";
 
 launch(() => {

@@ -17,7 +17,7 @@ async function temporaryApp(run: (dir: string) => Promise<void>) {
   const root = await mkdtemp(join(tmpdir(), "foreign views manifest "));
   const dir = join(root, "LibraryApp");
   try {
-    await mkdir(join(dir, "native"), { recursive: true });
+    await mkdir(join(dir, "src/native"), { recursive: true });
     await run(dir);
   } finally { await rm(root, { recursive: true, force: true }); }
 }
@@ -60,8 +60,8 @@ test("the project example writes both bindings, detects stale output and recover
   const [project, module] = await configPages();
   const [input] = examples(project), [stepper] = examples(module);
   await temporaryApp(async dir => {
-    const projectFile = join(dir, "foreign-views.json"), moduleFile = join(dir, "native/module.json");
-    const client = join(dir, "foreign-views.generated.ts"), swift = join(dir, "native/ForeignViews.generated.swift");
+    const projectFile = join(dir, "foreign-views.json"), moduleFile = join(dir, "src/native/module.json");
+    const client = join(dir, "src/foreign-views.generated.ts"), swift = join(dir, "src/native/ForeignViews.generated.swift");
     expect(await loadModules(dir)).toEqual([]);
     await writeFile(projectFile, JSON.stringify(input));
     await writeFile(moduleFile, JSON.stringify(stepper));
@@ -80,7 +80,7 @@ test("the project example writes both bindings, detects stale output and recover
     await bindings(dir, false, true);
     expect(await readFile(swift, "utf8")).toContain("doc.pages@2");
     expect(await readFile(client, "utf8")).toContain("doc.pages@2");
-    await writeFile(projectFile, JSON.stringify({ modules: ["./native", "native"] }));
+    await writeFile(projectFile, JSON.stringify({ modules: ["./src/native", "src/native"] }));
     await expect(bindings(dir, true)).rejects.toThrow("Duplicate native module");
   });
 });
@@ -105,8 +105,8 @@ test("local product paths resolve from the module and only that target imports t
   const config = examples(module).find(example => example.packages);
   await temporaryApp(async dir => {
     await writeFile(join(dir, "foreign-views.json"), JSON.stringify(examples(project)[0]));
-    await writeFile(join(dir, "native/module.json"), JSON.stringify(config));
-    await writeFile(join(dir, "native/Panel.swift"), "// fixture");
+    await writeFile(join(dir, "src/native/module.json"), JSON.stringify(config));
+    await writeFile(join(dir, "src/native/Panel.swift"), "// fixture");
     await expect(loadModules(dir)).rejects.toThrow("Missing Package.swift for InkLabels");
     const kit = join(dir, "..", "Color Kit");
     await mkdir(kit);

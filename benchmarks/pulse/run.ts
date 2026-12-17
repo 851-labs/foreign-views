@@ -27,7 +27,7 @@ const env = await environment([
     nativeSources+"/ForeignViewsEmbedded/Standalone.swift",nativeSources+"/ForeignViewsEmbedded/ScriptWorker.swift",
     "packages/core/src/embedded/connect.ts","packages/core/src/embedded/window.ts",
   ] : []),
-  "apps/pulse/model.ts","apps/pulse/App.tsx","apps/pulse-solid/App.tsx",
+  "apps/pulse/src/model.ts","apps/pulse/src/App.tsx","apps/pulse-solid/src/App.tsx",
 ]);
 const smoke = process.argv.includes("--smoke");
 const frames = process.argv.includes("--frames");

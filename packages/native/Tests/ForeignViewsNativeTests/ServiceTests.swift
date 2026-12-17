@@ -3,7 +3,28 @@ import Testing
 import ForeignViewsModules
 @testable import ForeignViewsNative
 
+// Hold one reply until its peers finish, independently of executor scheduling.
+// Cancelling a request also wakes the stream. Return a value anyway so the
+// host must suppress the cancelled reply.
+@MainActor private final class HeldReply {
+    private let signal = AsyncStream<Void>.makeStream()
+    private(set) var started = false
+    private(set) var wasCancelled: Bool?
+
+    func wait() async -> Int {
+        started = true
+        var iterator = signal.stream.makeAsyncIterator()
+        _ = await iterator.next()
+        wasCancelled = Task.isCancelled
+        return 42
+    }
+
+    func release() { signal.continuation.finish() }
+}
+
 private enum ProbeService: NativeService {
+    @TaskLocal static var held: HeldReply?
+
     static func prepare(_ call: NativeCall) throws -> NativeServiceOperation {
         switch call.name {
         case "echo":
@@ -15,11 +36,9 @@ private enum ProbeService: NativeService {
                 try await Task.sleep(for: .milliseconds(n))
                 return n
             }
-        case "ignoreAbort":
-            return NativeServiceOperation {
-                try? await Task.sleep(for: .milliseconds(20))
-                return 42
-            }
+        case "gated":
+            guard let held else { throw NativeModuleError.invalidCommand }
+            return NativeServiceOperation { await held.wait() }
         case "ping":
             try call.noValue()
             return NativeServiceOperation { () -> Void in }
@@ -48,6 +67,14 @@ private func request(_ id: UInt32, _ input: String, name: String = serviceID, st
 }
 private func cancel(_ id: UInt32) -> [UInt8] { [6] + le(id) }
 
+@MainActor private func waitForService(_ message: Comment, until ready: () -> Bool) async throws {
+    let deadline = ContinuousClock.now + .seconds(15)
+    while !ready() {
+        try #require(ContinuousClock.now < deadline, message)
+        try await Task.sleep(for: .milliseconds(5))
+    }
+}
+
 @MainActor private final class ServiceHost {
     let registry = NativeRegistry()
     var results: [(id: Int, status: Int, text: String)] = []
@@ -57,10 +84,15 @@ private func cancel(_ id: UInt32) -> [UInt8] { [6] + le(id) }
         self?.results.append((Int(first), Int(second), text))
     }
     init() throws { try registry.registerService(serviceID, ProbeService.self, contract: fingerprint) }
+    func holdReply(_ id: UInt32) throws -> HeldReply {
+        let reply = HeldReply()
+        try ProbeService.$held.withValue(reply) {
+            try apply(packet(request(id, #"{"name":"gated"}"#)), to: tree)
+        }
+        return reply
+    }
     func drain() async throws {
-        let limit = ContinuousClock.now + .seconds(2)
-        while tree.services.count != 0 && ContinuousClock.now < limit { try await Task.sleep(for: .milliseconds(1)) }
-        #expect(tree.services.count == 0)
+        try await waitForService("Pending service calls did not drain") { tree.services.count == 0 }
     }
 }
 
@@ -99,15 +131,21 @@ private func cancel(_ id: UInt32) -> [UInt8] { [6] + le(id) }
 @Test @MainActor func servicesKeepRepliesIndependentAndHandleCancellation() async throws {
     let a = try ServiceHost(), b = try ServiceHost()
     defer { a.tree.dispose(); b.tree.dispose() }
-    try apply(packet(request(1, #"{"name":"hold","value":80}"#)), to: a.tree)
+    let first = try a.holdReply(1)
     try apply(packet(request(1, #"{"name":"echo","value":"æ\u0000☕"}"#)), to: b.tree)
     try apply(packet(request(2, #"{"name":"ping"}"#)), to: a.tree)
-    try apply(packet(request(3, #"{"name":"ignoreAbort"}"#)), to: a.tree)
+    _ = try a.holdReply(3)
     try apply(packet(cancel(3)), to: a.tree)
     try apply(packet(request(4, #"{"name":"whereAmI"}"#)), to: a.tree)
-    try await a.drain()
+    try await waitForService("The other requests should finish while request 1 is held") {
+        first.started && a.tree.services.count == 1
+    }
     try await b.drain()
+    #expect(a.results.count == 2 && b.results.count == 1)
+    first.release()
+    try await a.drain()
     #expect(a.results.count == 3 && a.results.last?.id == 1)
+    #expect(first.wasCancelled == false && a.results.last?.text == "42")
     #expect(a.results.first { $0.id == 2 }?.text == "null")
     #expect(a.results.first { $0.id == 4 }?.text == "false")
     #expect(a.results.allSatisfy { $0.status == 0 })
@@ -115,10 +153,11 @@ private func cancel(_ id: UInt32) -> [UInt8] { [6] + le(id) }
     #expect(try JSONDecoder().decode(String.self, from: Data(text.utf8)) == "æ\u{0}☕")
     #expect(throws: WireError.self) { try apply(packet(request(1, "{}")), to: a.tree) }
     try apply(packet(cancel(1)), to: a.tree)
-    try apply(packet(request(5, #"{"name":"ignoreAbort"}"#)), to: a.tree)
-    try await Task.sleep(for: .milliseconds(2))
+    let pending = try a.holdReply(5)
+    try await waitForService("Request 5 never started") { pending.started }
     a.tree.dispose()
-    try await Task.sleep(for: .milliseconds(30))
+    try await waitForService("Request 5 did not finish after disposal") { pending.wasCancelled != nil }
+    #expect(pending.wasCancelled == true)
     #expect(a.results.count == 3)
 }
 

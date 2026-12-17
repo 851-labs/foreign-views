@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { cpus } from "node:os";
 import { batch, NSTableView } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
-import { sample } from "../apps/logbook/model";
+import { sample } from "../apps/logbook/src/model";
 import { buildFixture } from "./native";
 
 const binary = await buildFixture("edits.swift", "edits");

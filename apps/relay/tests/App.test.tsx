@@ -1,10 +1,10 @@
 import { expect, test } from "bun:test";
 import { EventID } from "@foreign-views/core";
 import { mount } from "@foreign-views/react/testing";
-import Relay from "../App";
-import { SignalFeed } from "../feed";
-import { createCatalog, coordinates, filtered, initialCamera, particleBuffer, satellite, series } from "../simulation";
-import { world } from "../world";
+import Relay from "../src/App";
+import { SignalFeed } from "../src/feed";
+import { createCatalog, coordinates, filtered, initialCamera, particleBuffer, satellite, series } from "../src/simulation";
+import { world } from "../src/world";
 
 test("Relay keeps drags native and re-centers a paused camera even on repeated commands", () => {
   const app = mount(<Relay />);

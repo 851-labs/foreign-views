@@ -2,7 +2,7 @@ import { strict as assert } from "node:assert";
 import { cpus } from "node:os";
 import { NSTableView, PagedRows, PagedTableView } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
-import { sample, sampleRow } from "../apps/logbook/model";
+import { sample, sampleRow } from "../apps/logbook/src/model";
 import { buildFixture } from "./native";
 
 const binary = await buildFixture("paging.swift", "paging");

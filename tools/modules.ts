@@ -7,6 +7,7 @@ import {
   generateSwift, generateTypeScript, header, parseModule, type NativeModule, type LocalProduct,
 } from "@foreign-views/core/generator";
 
+import { sourceDirectory } from "./project";
 import type { NativeOmission } from "./native-features";
 export { nativeOmissions, type NativeOmission } from "./native-features";
 
@@ -50,7 +51,7 @@ export async function loadModules(app: string): Promise<Source[]> {
 export async function bindings(app: string, check: boolean, swift = false) {
   const sources = await loadModules(app);
   if (!sources.length) return sources;
-  const files = new Map([[join(app, generated), generateTypeScript(sources.map(s => s.definition))]]);
+  const files = new Map([[join(sourceDirectory(app), generated), generateTypeScript(sources.map(s => s.definition))]]);
   if (swift) for (const {dir, definition} of sources) {
     // The module grammar requires one identifier followed by .swift,
     // so this generated name cannot be declared as a handwritten source.

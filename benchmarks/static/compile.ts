@@ -57,7 +57,7 @@ export function compileStatic(path: string, modelPath: string, renderer: Adapter
       else if (ts.isStringLiteral(init) && !/[&\\\n]/.test(init.text)) args.push(key + ":" + JSON.stringify(init.text));
       else if (ts.isJsxExpression(init) && init.expression) {
         const expr = init.expression;
-        const importedConstant = imported(expr, renderer === "react" ? "./model" : "../pulse/model");
+        const importedConstant = imported(expr, renderer === "react" ? "./model" : "../../pulse/src/model");
         if (!primitive(expr) && !(importedConstant && constants.has(importedConstant))) return;
         args.push(key + ":" + expr.getText(source));
       } else return;
@@ -118,18 +118,19 @@ export async function withPulse<T>(run: (pair: Awaited<ReturnType<typeof stage>>
   await mkdir(base, { recursive: true });
   const dir = await mkdtemp(join(base, "static-"));
   try {
-    const model = join(dir, "pulse/model.ts");
-    await mkdir(join(dir, "pulse"));
-    await mkdir(join(dir, "pulse-solid"));
-    await Bun.write(model, Bun.file(resolve(import.meta.dir, "../../apps/pulse/model.ts")));
+    const model = join(dir, "pulse/src/model.ts");
+    await mkdir(join(dir, "pulse/src"), { recursive: true });
+    await mkdir(join(dir, "pulse-solid/src"), { recursive: true });
+    await Bun.write(model, Bun.file(resolve(import.meta.dir, "../../apps/pulse/src/model.ts")));
     return await run([await stage(dir, model, "react"), await stage(dir, model, "solid")]);
   } finally { await rm(dir, { recursive: true, force: true }); }
 }
 
 async function stage(dir: string, model: string, renderer: Adapter) {
   const app = renderer === "react" ? "pulse" : "pulse-solid";
-  const baseline = join(dir, app, "App.tsx"), optimized = join(dir, app, "Optimized.tsx");
-  await Bun.write(baseline, Bun.file(resolve(import.meta.dir, "../../apps", app, "App.tsx")));
+  const source = join(dir, app, "src");
+  const baseline = join(source, "App.tsx"), optimized = join(source, "Optimized.tsx");
+  await Bun.write(baseline, Bun.file(resolve(import.meta.dir, "../../apps", app, "src", "App.tsx")));
   const start = performance.now();
   const { code, templates, hosts } = compileStatic(baseline, model, renderer);
   const compileMs = performance.now() - start;

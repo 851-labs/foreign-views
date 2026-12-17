@@ -1,5 +1,8 @@
 import { expect, test } from "bun:test";
-import { batch, column, row, NSButton, NSTextField, NSSearchField, NSTableView, packRows } from "@foreign-views/appkit";
+import {
+  batch, column, row, NSButton, NSDivider, NSImageView, NSSearchField, NSSpacer, NSSplitView,
+  NSTableView, NSTextField, OpenFileButton, packRows, SplitPane, SplitView,
+} from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { event } from "@foreign-views/core/testing";
 import { signal } from "@foreign-views/core";
@@ -89,7 +92,8 @@ test("binary data is stable across selection and filters, stale record events ar
   const host = mount(table);
   try {
     const node = host.nodes("native")[0];
-    batch(() => table.set({ query: "ł" }).reveal("old"));
+    batch(() => table.set({ query: "ł" }).reveal("old").focus());
+    expect(JSON.parse(String(node.sent.nativeConfig))).toMatchObject({ query: "ł", selection: "old", focusToken: 1 });
     expect(changes(host.packets[1])).toEqual([{ id: node.id, op: "patch", keys: ["nativeConfig"] }]);
     batch(() => table.replaceRows([{ id: "new", cells: ["Kyoto"] }]));
     expect(changes(host.packets[2])[0].keys).toContain("nativeData");
@@ -103,6 +107,31 @@ test("binary data is stable across selection and filters, stale record events ar
     expect(table.props.revision).toBe(2);
     expect(host.errors).toEqual([]);
   } finally { host.unmount(); }
+});
+
+test("a file command targets its mounted button and moves focus only after a choice", () => {
+  const search = new NSSearchField();
+  const open = new OpenFileButton({ title: "Open", onOpen(path) { search.replace(path).focus(); } });
+  const icon = new NSImageView({ icon: "doc", color: 0x446688 });
+  const gap = new NSSpacer();
+  const divider = new NSDivider(true);
+  const split = new NSSplitView([row([icon, gap, open, divider]), search], { position: 160 });
+  const app = mount(new SplitView([new SplitPane([split])]));
+  try {
+    const node = (view: { handle?: number }) => app.tree.mounted.get(view.handle!)!;
+    const config = (view: { handle?: number }) => JSON.parse(String(node(view).sent.nativeConfig));
+    expect(config(split).position).toBe(160);
+    expect(node(gap).sent.grow).toBe(true);
+    expect(config(icon)).toEqual({ icon: "doc", color: 0x446688 });
+    expect(config(divider).vertical).toBe(true);
+    batch(() => open.choose());
+    expect(changes(app.packets[1])).toEqual([{ id: open.handle!, op: "invoke", keys: [] }]);
+    expect(config(search)).toEqual({});
+    app.send(node(open), "native", JSON.stringify({ name: "onOpen", value: "/notes/a.txt" }));
+    expect(config(search)).toMatchObject({ value: "/notes/a.txt", focusToken: 1, reset: 1 });
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+  expect(() => open.choose()).toThrow("mounted");
 });
 
 test("native accessibility visibility is independent of layout and module configuration", () => {

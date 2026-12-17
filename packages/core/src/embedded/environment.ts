@@ -20,7 +20,18 @@ export interface ScriptHost {
   log(message: string): void;
 }
 
-export const host = (globalThis as any).__foreignHost as ScriptHost;
+export interface ScriptScope {
+  __foreignHost: ScriptHost;
+  __foreignPanel?: {
+    update(json: string): void;
+    event(id: number, event: number, value: number, second: number, text: string): void;
+    fire(id: number): void;
+    dispose(): void;
+  };
+}
+
+export let scope: ScriptScope;
+export let host: ScriptHost;
 export function report(error: unknown) {
   const message = error instanceof Error ? error.message + "\n" + (error.stack ?? "") : String(error);
   host.fail(message.slice(0,4096));
@@ -71,9 +82,14 @@ class Cancellation {
   }
 }
 
-if (host) {
-  if (host.protocol !== 1) throw Error("Incompatible Foreign Views script host. Rebuild this bundle.");
-  Object.assign(globalThis, {
+// Each Swift worker provides its own global object and owns one panel.
+export function installEnvironment(target: ScriptScope) {
+  const candidate = target.__foreignHost;
+  if (candidate && candidate.protocol !== 1) throw Error("Incompatible Foreign Views script host. Rebuild this bundle.");
+  scope = target;
+  host = candidate;
+  if (!host) return;
+  return Object.assign(target, {
     TextEncoder: UTF8Encoder,
     ...(host.uuid ? { crypto: { randomUUID: () => host.uuid!() } } : {}),
     performance: { now: () => host.now() },
@@ -88,3 +104,5 @@ if (host) {
     },
   });
 }
+
+installEnvironment(globalThis as unknown as ScriptScope);

@@ -6,15 +6,15 @@ The [site](https://foreign-views.lil.tech/) connects guides, member-level refere
 
 ## Current coverage
 
-The redesigned reader has 24 guides, seven reference indexes and 102 detail pages. [Quick start](https://foreign-views.lil.tech/) uses the [actual context menu](../apps/mail/Mailboxes.tsx) from Mail. The [first project guide](https://foreign-views.lil.tech/first-app) covers creating, testing and signing an app. The [app finder](https://foreign-views.lil.tech/apps) covers all 13 demo directories.
+The redesigned reader has 24 guides, seven reference indexes and 103 detail pages. [Quick start](https://foreign-views.lil.tech/) uses the [actual context menu](../apps/mail/src/Mailboxes.tsx) from Mail. The [first project guide](https://foreign-views.lil.tech/first-app) covers creating, testing and signing an app. The [app finder](https://foreign-views.lil.tech/apps) covers all 13 demo directories.
 
 | Reference | Detail pages | Source of truth |
 | --- | ---: | --- |
 | [Components](https://foreign-views.lil.tech/api/components) | 29 | [28 built-in tags and shared styles](scripts/reference/components.ts) |
 | [AppKit](https://foreign-views.lil.tech/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
 | [Packages](https://foreign-views.lil.tech/api/packages) | 26 | [395 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
-| [Swift](https://foreign-views.lil.tech/api/swift) | 26 | [123 declarations in two products](reference/swift/README.md) |
-| [Commands](https://foreign-views.lil.tech/api/cli) | 5 | [83 SDK and starter commands](scripts/reference/commands.ts) |
+| [Swift](https://foreign-views.lil.tech/api/swift) | 27 | [127 declarations in two products](reference/swift/README.md) |
+| [Commands](https://foreign-views.lil.tech/api/cli) | 5 | [86 SDK and starter commands](scripts/reference/commands.ts) |
 | [Configuration](https://foreign-views.lil.tech/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |
 
 Run `bun docs/scripts/prepare.ts --coverage` to refresh these counts for a new revision.
@@ -55,7 +55,7 @@ A developer wants folders to stay expanded after search. The guide starts with t
 | Where does it belong? | `SplitView → Sidebar → SidebarSection → SidebarItem`. Show nesting, the optional context menu and native outline behavior. Link the toolbar and split pane siblings. |
 | How do I use it? | A switch between React, Solid and plain TypeScript changes both the import and the complete code. Explain the child-array constructor in AppKit. Show one offscreen screenshot of the working result and include a text description. |
 | Who owns expansion? | `defaultExpanded` seeds the initial state. For app-owned state, pair `expanded` with `onExpandedChange?: (expanded: boolean) => void`. Explain the different initial behavior of a section and a nested row. Distinguish selection, expansion and sidebar collapse. |
-| How do I verify it? | Expand a folder, filter and restore it, then open a menu on a different row. Show the affected ID, keyboard path and expected state. Link [Mail](../apps/mail/Mailboxes.tsx), the [three-renderer test](../packages/core/tests/navigation.test.tsx) and [native tests](../packages/native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift). |
+| How do I verify it? | Expand a folder, filter and restore it, then open a menu on a different row. Show the affected ID, keyboard path and expected state. Link [Mail](../apps/mail/src/Mailboxes.tsx), the [three-renderer test](../packages/core/tests/navigation.test.tsx) and [native tests](../packages/native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift). |
 
 Try `SidebarItem.onExpandedChange`, `@foreign-views/appkit`, `outline view` and `keep folders open` in search. The exact member should rank first for the first query and land on the signature. The conceptual query should lead to the guide. Check keyboard selection, Back, refresh, copy link, narrow screens and the offline reader.
 

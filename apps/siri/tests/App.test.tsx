@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { startHotSession, withHotReload } from "@foreign-views/core";
 import { mount } from "@foreign-views/react/testing";
-import Siri from "../App";
-import { filterHistory, initialThreads, mockReply, sendMessage, toggleEvent } from "../model";
+import Siri from "../src/App";
+import { filterHistory, initialThreads, mockReply, sendMessage, toggleEvent } from "../src/model";
 
 function withSiri(run: (app: ReturnType<typeof mount>) => void) {
   const app = mount(<Siri />);

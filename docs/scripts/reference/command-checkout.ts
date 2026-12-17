@@ -27,7 +27,7 @@ function demos(scripts: Record<string, string>): ApiEntry[] {
     const id = match[1] as keyof typeof targets;
     if (!targets[id] || !tryDemo[id]) throw Error("Missing demo command notes for " + script);
     const name = targets[id];
-    const source = id === "swatchbook" ? "apps/swatchbook/Sources/Swatchbook.swift" : "apps/" + id + "/main.ts";
+    const source = id === "swatchbook" ? "apps/swatchbook/src/Swatchbook.swift" : "apps/" + id + "/src/main.ts";
     list.push(command({
       script, source: "tools/build.ts", effect: "Opens a window", terms: [name],
       summary: (script === "start" ? "Shortcut for Pulse React. " : "") + "Build and open `" + name + ".app` in the checkout root.",
@@ -78,12 +78,12 @@ export function checkoutPage(scripts: Record<string, string>): ApiPage {
         command({
           script: "dev", source: "tools/dev.ts", effect: "Opens a window", summary: "Build the debug host, open one Bun window and watch its imported files.",
           usage: "[demo | App.ts | App.tsx] [--solid] [--inspect | --inspect-sources]", args: "mail --inspect",
-          note: "Interactive only. Edit apps/mail/App.tsx and save. Keep this terminal open for diagnostics. Close the window or press Control-C to stop.",
+          note: "Interactive only. Edit apps/mail/src/App.tsx and save. Keep this terminal open for diagnostics. Close the window or press Control-C to stop.",
           details: [
             "The default is Pulse React. Use `--solid` for Pulse Solid or to select the Solid compiler for a JSX entry. TypeScript entries ending in .ts use AppKit. A custom entry exports `windowOptions` and a default component or factory.",
             "Enable the local inspector with `--inspect`. Choose `--inspect-sources` to include available TSX source locations. For a missing entry, check the filename or point directly at it. Swatchbook has a Swift entry and uses the separate build command.",
           ],
-          links: [{ title: "Fast Refresh", id: "refresh" }, { title: "Mail sidebar", source: "apps/mail/Mailboxes.tsx" }],
+          links: [{ title: "Fast Refresh", id: "refresh" }, { title: "Mail sidebar", source: "apps/mail/src/Mailboxes.tsx" }],
         }),
         command({
           script: "inspect", source: "tools/inspect.ts", summary: "Query a running development window from a second terminal. The client opens no window.",
@@ -109,12 +109,12 @@ export function checkoutPage(scripts: Record<string, string>): ApiPage {
       ] },
       { key: "package-windows", title: "Build signed apps", summary: signed, entries: [
         command({
-          script: "build", source: "tools/build.ts", summary: "Build one or more named demos, or a directory that contains main.ts. The default demo is Pulse React.",
+          script: "build", source: "tools/build.ts", summary: "Build one or more named demos, or a project containing src/main.ts. The default demo is Pulse React.",
           usage: "[demo ... | --all | --project directory [--dist] [--solid]] [--jsc] [--all-native] [--open]",
           args: "mail --jsc", note: "Produces .build/jsc/Mail Demo.app without launching it. Omit the runtime flag to produce Mail Demo.app at the repository root.",
           details: [
             "The default includes Bun, except for Swift-hosted Swatchbook. Use `--jsc` for a system JavaScriptCore window. If a dependency imports Node or Bun APIs, build with Bun or replace the dependency with a Swift service.",
-            "For a custom directory use `--project` with its path. Add `--solid` for Solid. Outputs go to `.build/apps` or `.build/jsc`. Add `--dist` only with a project to write to its own `dist` or `dist/jsc`.",
+            "For a custom directory use `--project` with its path. The builder checks `src/main.ts` first and accepts `main.ts` for a flat project. Add `--solid` for Solid. Outputs go to `.build/apps` or `.build/jsc`. Add `--dist` only with a project to write to its own `dist` or `dist/jsc`.",
             "Use `--all-native` to retain controls referenced only by dynamic names. Add `--open` only if you intend to launch every selected app. The internal `swatchbook --preview` pair is reserved for the snapshot helper.",
           ], links: release, terms: ["--preview"],
         }),

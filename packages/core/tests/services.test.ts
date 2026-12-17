@@ -106,6 +106,8 @@ test("service bounds, incompatible descriptors and malformed replies fail locall
     expect(supportsNativeService(index, [{...present,kind:"controller"}])).toBe(false);
     expect(() => requireNativeViews([index], [{ ...present, contract:"bad" }])).toThrow("service");
     await expect(index.ready({timeoutMs:0})).rejects.toThrow("timeout");
+    // @ts-expect-error An AbortController is not itself an AbortSignal.
+    await expect(index.ready({ signal: new AbortController() })).rejects.toThrow("Expected an AbortSignal");
     await expect(index.search({q:"🌲".repeat(65536)})).rejects.toThrow("256 KiB");
     await expect(index.search({q:"X", limit:0.5})).rejects.toThrow("integer");
     // @ts-expect-error Missing the required query.
@@ -120,6 +122,40 @@ test("service bounds, incompatible descriptors and malformed replies fail locall
     await expect(index.ready()).rejects.toBeInstanceOf(NativeServiceError);
     host.close();
     expect((await Promise.allSettled(outstanding)).every(x => x.status === "rejected")).toBe(true);
+  } finally { host.close(); }
+});
+
+test("malformed service errors reject only their request and cannot be replaced by a late success", async () => {
+  const { host, reply } = open();
+  try {
+    const bad = index.ready(), good = index.ready();
+    expect(reply(1, { code: "failed" }, 1)).toBe(true);
+    await expect(bad).rejects.toThrow("Malformed native service reply");
+    reply(1, false);
+    reply(2, true);
+    expect(await good).toBe(true);
+  } finally { host.close(); }
+});
+
+test("a failed cancel send preserves the abort reason and releases its pending request", async () => {
+  const sent: number[] = [];
+  const host = openServices(packet => {
+    sent.push(packet[8]);
+    if (packet[8] === 6) throw Error("host stopped");
+  });
+  try {
+    const controller = new AbortController();
+    const cancelled = index.ready({ signal: controller.signal });
+    const reason = Error("search replaced");
+    controller.abort(reason);
+    await expect(cancelled).rejects.toBe(reason);
+    expect(sent).toEqual([5, 6]);
+    const next = Array.from({ length: 64 }, () => index.ready());
+    const reply = (number: number, text: string) =>
+      host.receive({ id: 0, event: EventID.serviceReply, number, second: 0, text });
+    reply(1, "false");
+    for (let i = 0; i < next.length; i++) reply(i + 2, "true");
+    expect(await Promise.all(next)).toEqual(Array(64).fill(true));
   } finally { host.close(); }
 });
 

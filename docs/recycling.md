@@ -1,6 +1,6 @@
 # Measuring AppKit row reuse
 
-**Decision for FV-08** · Keep view reuse enabled for the AppKit table. On this Mac it reduced expensive cell construction and the time spent submitting large jumps. Leave Mail’s existing [SwiftUI message list](../apps/mail/App.tsx) in place. The experiment compares the same AppKit table with reuse off and on. It does not compare two complete Mail implementations or establish parity for rich message rows and assistive technology.
+**Decision for FV-08** · Keep view reuse enabled for the AppKit table. On this Mac it reduced expensive cell construction and the time spent submitting large jumps. Leave Mail’s existing [SwiftUI message list](../apps/mail/src/App.tsx) in place. The experiment compares the same AppKit table with reuse off and on. It does not compare two complete Mail implementations or establish parity for rich message rows and assistive technology.
 
 ## Reproduce
 

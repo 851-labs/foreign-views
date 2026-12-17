@@ -79,7 +79,7 @@ test("live branches, dynamic namespace access, indirect lists and unused exports
 
 test("JavaScriptCore uses the actual production graph including both Mail lists", async () => {
   for (const name of ["pulse", "pulse-solid", "mail"]) {
-    const { metafile } = await compileWindow("apps/" + name + "/main.ts", name === "pulse-solid");
+    const { metafile } = await compileWindow("apps/" + name + "/src/main.ts", name === "pulse-solid");
     expect(metafile).toBeDefined();
     const common = ["ACTION", "HSTACK", "SPACER", "SYMBOL", "TEXT", "VSTACK"];
     const additional = name === "mail"

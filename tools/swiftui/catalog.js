@@ -11,7 +11,7 @@ function show() {
   get("swift").textContent = samples.call;
   get("command").textContent = "bun run swiftui " + selection.name + " --form " + current.id + " --emit";
   get("usage").textContent = (tab === "json" ? "This declaration is for one view." :
-    "Use this example in " + (tab === "ts" ? "App.ts" : "App.tsx") + " of a " +
+    "Use this example in " + (tab === "ts" ? "src/App.ts" : "src/App.tsx") + " of a " +
     (tab === "ts" ? "plain TypeScript" : tab === "react" ? "React" : "Solid") + " starter.") +
     " The command prints the declaration after checking your installed SDK.";
   for (const [prop, adapter] of Object.entries(d.adapters || {})) {

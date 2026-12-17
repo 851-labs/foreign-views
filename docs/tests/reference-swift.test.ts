@@ -16,13 +16,13 @@ test("the portable reference covers every Swift declaration once with a stable, 
   const { symbols } = checkedSwiftSnapshot();
   const pages = await swiftPages();
   expect(await swiftPages()).toEqual(pages);
-  expect(pages).toHaveLength(26);
-  expect(symbols).toHaveLength(123);
-  expect(symbols.filter(s => s.requirement)).toHaveLength(30);
+  expect(pages).toHaveLength(27);
+  expect(symbols).toHaveLength(127);
+  expect(symbols.filter(s => s.requirement)).toHaveLength(32);
   expect(symbols.filter(s => s.defaultFor)).toHaveLength(10);
   expect(symbols.filter(s => s.extension === "Swift")).toHaveLength(6);
   expect(symbols.filter(s => s.module === "ForeignViewsEmbedded")).toHaveLength(14);
-  expect(symbols.filter(s => s.module === "ForeignViewsModules")).toHaveLength(109);
+  expect(symbols.filter(s => s.module === "ForeignViewsModules")).toHaveLength(113);
   expect(JSON.stringify(symbols)).not.toMatch(/file:\/\/|\/Users\/|::SYNTHESIZED::/);
   expect(pages.flatMap(entries).map(e => e.source + " " + e.signature).sort())
     .toEqual(symbols.map(s => s.source + " " + s.signature).sort());
@@ -43,7 +43,7 @@ test("the portable reference covers every Swift declaration once with a stable, 
       ids.add(id);
       expect(entry.summary.length, id).toBeGreaterThan(20);
       expect(entry.role, id).toBeTruthy();
-      expect(entry.source).toMatch(/^packages\/native\/Sources\/ForeignViews(Modules|Embedded)\/.+\.swift#L[1-9]\d*$/);
+      expect(entry.source).toMatch(/^packages\/native\/src\/ForeignViews(Modules|Embedded)\/.+\.swift#L[1-9]\d*$/);
       expect(entry.terms?.length).toBeGreaterThan(0);
       sources.add(entry.source!);
     }
@@ -52,7 +52,7 @@ test("the portable reference covers every Swift declaration once with a stable, 
       if ("source" in link) sources.add(link.source);
     }
   }
-  expect(ids.size).toBe(26 + 123);
+  expect(ids.size).toBe(27 + 127);
   for (const id of destinations) expect(ids.has(id), id).toBeTrue();
   for (const source of sources) {
     const [path, line = "1"] = source.split("#L");
@@ -71,6 +71,11 @@ test("Swift extension constraints, overloads, protocol defaults and debug-only h
   expect(helper.role).toBe("Default implementation");
   expect(helper.details?.join(" ")).toContain("Self.Options == Self.State");
   expect(helper.links?.[0]).toMatchObject({ id: "api-swift-foreign-views-modules-native-component--prepare-data-previous" });
+  expect(find("NativeComponent", "command-handler").role).toBe("Requirement");
+  expect(find("NativeComponent", "command-handler-default").details?.join(" ")).toContain("Self.Command == NoNativeCommand");
+  expect(find("NativeCommandComponent", "command").role).toBe("Associated type");
+  expect(find("NativeCommandComponent", "command-handler").role).toBe("Type property");
+  expect(find("NativeCommandComponent", "perform").role).toBe("Requirement");
   expect(find("NativeControllerComponent", "view-default").links?.[0])
     .toMatchObject({ id: "api-swift-foreign-views-modules-native-object--view" });
   expect(find("NativeFieldValue", "array-validate-native").details?.join(" ")).toContain("Element: NativeFieldValue");
@@ -157,7 +162,7 @@ test("normalization merges extension graphs by precise ID and drops unsupported 
     const result = normalizeSwiftGraphs(root, root);
     expect(result.symbols).toHaveLength(1);
     expect(result.symbols[0]).toMatchObject({
-      name: "Int.test()", source: "packages/native/Sources/ForeignViewsModules/Field.swift#L1",
+      name: "Int.test()", source: "packages/native/src/ForeignViewsModules/Field.swift#L1",
       availability: ["macOS 26.1+"], extension: "Swift",
     });
     graph("ForeignViewsModules", [symbol]);

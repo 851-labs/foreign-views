@@ -1,5 +1,6 @@
 import { $ } from "bun";
 import { basename, resolve } from "node:path";
+import { sourceDirectory } from "./project";
 import { targets, windowTargets } from "./targets";
 import { buildApplication } from "./release";
 
@@ -14,7 +15,7 @@ const custom = args.includes("--project");
 const jsc = args.includes("--jsc");
 const input = args[args.indexOf("--project") + 1];
 if (custom && (!input || input.startsWith("-") || args.includes("--all")))
-  throw Error("Use --project <app-directory> with a main.ts entry");
+  throw Error("Use --project <app-directory> with src/main.ts or main.ts");
 // Resolve --project in the caller’s directory before running the SDK tools.
 const project = custom ? resolve(input) : undefined;
 process.chdir(resolve(import.meta.dir, ".."));
@@ -32,7 +33,7 @@ if (jsc && args.includes("--all"))
 if (project) {
   if (names.length !== 1 || !/^[A-Za-z][A-Za-z0-9-]{0,79}$/.test(selected[0]))
     throw Error("Choose one project directory with a name containing letters, digits and hyphens");
-  if (!await Bun.file(resolve(project, "main.ts")).exists()) throw Error("Expected a main.ts in " + project);
+  if (!await Bun.file(resolve(sourceDirectory(project), "main.ts")).exists()) throw Error("Expected src/main.ts or main.ts in " + project);
 } else if (!selected.every(key => Object.hasOwn(targets, key))) {
   throw Error("Choose " + Object.keys(targets).join(", ") + ", --all or --project <app-directory>");
 }

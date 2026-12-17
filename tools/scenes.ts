@@ -1,23 +1,24 @@
-import { strands, parameters as knotParameters, startWidth } from "../apps/scope/model";
+import { strands, parameters as knotParameters, startWidth } from "../apps/scope/src/model";
 import { resolve } from "node:path";
 import { mkdir } from "node:fs/promises";
-import { createCatalog, initialCamera, parameters, particleBuffer } from "../apps/relay/simulation";
-import { world } from "../apps/relay/world";
-import { looks, uniforms } from "../apps/lumen/model";
+import { createCatalog, initialCamera, parameters, particleBuffer } from "../apps/relay/src/simulation";
+import { world } from "../apps/relay/src/world";
+import { looks, uniforms } from "../apps/lumen/src/model";
 
 const scenes = looks.map((look, i) => ({
-  name: "lumen-" + i, file: resolve("apps/lumen/silk.metal"),
+  name: "lumen-" + i, file: resolve("apps/lumen/src/silk.metal"),
   width: 1440, height: 1360, time: 0.8, values: [...uniforms(i, look, { x: 0.5, y: 0.5 }, 0)],
 }));
-await mkdir(".build/frames", { recursive: true });
-const texture = resolve(".build/frames/land.r8");
+const frames = resolve(process.env.FV_NATIVE_FRAMES_DIR ?? ".build/frames");
+await mkdir(frames, { recursive: true });
+const texture = resolve(frames, "land.r8");
 await Bun.write(texture, world.pixels);
 const globes = [1000,10000].map(n => {
   const fleet = createCatalog(n);
-  return { name: "relay-" + n, file: resolve("apps/relay/orbit.metal"), width: 1580, height: 1040,
+  return { name: "relay-" + n, file: resolve("apps/relay/src/orbit.metal"), width: 1580, height: 1040,
     time: 90, values: parameters(fleet[0], initialCamera, true, n),
     texture, texWidth: world.width, texHeight: world.height, particles: [...particleBuffer(fleet)] };
 });
-const scope = { name: "scope", file: resolve("apps/scope/knot.metal"), width: 1512, height: 1300,
+const scope = { name: "scope", file: resolve("apps/scope/src/knot.metal"), width: 1512, height: 1300,
   time: 1, values: knotParameters(0, startWidth, 0, true), particles: [...strands()] };
-await Bun.write(".build/frames/manifest.json", JSON.stringify([...scenes, ...globes, scope]));
+await Bun.write(resolve(frames, "manifest.json"), JSON.stringify([...scenes, ...globes, scope]));

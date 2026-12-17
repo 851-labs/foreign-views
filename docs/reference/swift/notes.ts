@@ -13,7 +13,7 @@ interface SwiftNotes {
 const test = (name: string, title: string, line?: number) => ({
   title, source: nativePackage + "/Tests/ForeignViewsNativeTests/" + name + "Tests.swift" + (line ? "#L" + line : ""),
 });
-const studio = (file: string, title: string) => ({ title, source: "apps/swatchbook/Sources/" + file + ".swift" });
+const studio = (file: string, title: string) => ({ title, source: "apps/swatchbook/src/" + file + ".swift" });
 
 export const swiftNotes: Record<string, SwiftNotes> = {
   ForeignProgram: {
@@ -75,8 +75,8 @@ export const swiftNotes: Record<string, SwiftNotes> = {
     summary: "Back a native module with a retained AppKit object that can update without replacing its view.",
     declaration: "Conform on the main actor. The host decodes options and prepares state for the entire batch before it creates or updates a control. A later validation error can reject that batch, so keep preparation free of side effects. Put AppKit work in the initializer, update and child callbacks.",
     terms: ["ForeignViewsModules", "custom AppKit control", "native module", "prepare state", "component registration", "imperative command"],
-    related: ["NativeObject", "NativeRegistrar", "NativeControllerComponent", "NativeContext", "NoNativeCommand"],
-    consumer: { title: "Inspect Scope’s native color well", source: "apps/scope/native/GridInk.swift" },
+    related: ["NativeObject", "NativeRegistrar", "NativeControllerComponent", "NativeCommandComponent", "NativeContext", "NoNativeCommand"],
+    consumer: { title: "Inspect Scope’s native color well", source: "apps/scope/src/native/GridInk.swift" },
     members: {
       Options: "The host decodes these fields from the component’s JSON configuration before preparation. Use the generated options type for a declared module so field names match the TypeScript encoder.",
       State: "The prepared value retained between accepted updates. It defaults to `Options`. Choose a separate type to keep a decoded payload, an index or another reusable result.",
@@ -89,8 +89,20 @@ export const swiftNotes: Record<string, SwiftNotes> = {
       "prepare(_:data:previous:) default": "Returns the decoded options. Any non-nil binary payload throws `NativeModuleError.unexpectedData`. Implement your own preparation to consume binary input.",
       "init(context:)": "Create the control when the host first needs its AppKit view. Retain the supplied context for target-action handlers and asynchronous completion callbacks.",
       "update(_:)": "Apply accepted state to the existing view on first mount and on subsequent updates. Read revisioned fields through the context to preserve an edit the worker has yet to acknowledge.",
+      commandHandler: "The registry uses this closure to deliver decoded commands on the main actor. Use `NativeCommandComponent` to forward requests to `perform`.",
+      "commandHandler default": "Components using `NoNativeCommand` return nil. The registry installs no decoder for these controls.",
+    },
+  },
+  NativeCommandComponent: {
+    summary: "Receive typed, one-time requests on an AppKit view or controller.",
+    declaration: "For a manually registered control, adopt this protocol alongside `NativeComponent` or `NativeControllerComponent`. If your module manifest declares `commands`, the generator adds the conformance. Implement `perform` in your class and use the generated command enum.",
+    terms: ["command decoder", "perform", "imperative command", "NativeComponent.Command", "command handler"],
+    related: ["NativeComponent", "NativeControllerComponent", "NativeCall", "NoNativeCommand"],
+    consumer: { title: "Handle document commands in Folio", source: "apps/folio/src/native/Reader.swift" },
+    members: {
+      Command: "The decodable, sendable request type shared with the view or controller. Use the generated command enum when a module manifest declares the operations.",
       "perform(_:)": "Execute each validated command once after the batch’s state changes. A command queued before a lazy mount waits for the live control. Removal discards pending commands.",
-      "perform(_:) default": "An empty implementation satisfies controls using `NoNativeCommand`. The host rejects commands before they can reach this method.",
+      commandHandler: "Forwards a validated command to `perform` on the current component. This property satisfies the `NativeComponent.commandHandler` requirement.",
     },
   },
   NativeObject: {
@@ -203,9 +215,9 @@ export const swiftNotes: Record<string, SwiftNotes> = {
   },
   NoNativeCommand: {
     summary: "Keep a native component free of imperative commands while still accepting ordinary state updates.",
-    declaration: "This empty enum is the default `NativeComponent.Command`. The registry installs no command decoder for this type. To add an operation, supply a decodable, sendable command type and implement `perform`.",
+    declaration: "This empty enum is the default `NativeComponent.Command`. The registry installs no command decoder for this type. To add an operation, use `NativeCommandComponent` with a decodable, sendable command type and implement `perform`.",
     terms: ["disable commands", "no command decoder", "NativeComponent.Command"],
-    related: ["NativeComponent", "NativeCall"],
+    related: ["NativeComponent", "NativeCommandComponent", "NativeCall"],
     consumer: test("Packet", "Check command acceptance and control lifetime", 249),
     members: {
       "init(from:)": "Always throws `NativeModuleError.invalidCommand`. No payload can construct a valid instance of this empty enum.",
@@ -278,7 +290,7 @@ export const swiftNotes: Record<string, SwiftNotes> = {
     declaration: "Throw this error inside a service operation. An unrelated Swift error becomes the generic `failed` response, preventing accidental disclosure of system details. Errors while decoding or preparing a request become `invalidInput`.",
     terms: ["service rejection", "service error", "error code", "invalidInput", "resultLimit"],
     related: ["NativeService", "NativeServiceOperation"],
-    consumer: { title: "Handle a closed document or long query in Folio", source: "apps/folio/native/Index.swift" },
+    consumer: { title: "Handle a closed document or long query in Folio", source: "apps/folio/src/native/Index.swift" },
     members: {
       code: "A short identifier for choosing recovery behavior. Keep it stable across versions so callers can handle each case without parsing the message.",
       message: "A short explanation for the caller. Include an actionable correction and omit private data, local paths and underlying system errors.",

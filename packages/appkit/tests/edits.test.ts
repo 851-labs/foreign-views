@@ -6,6 +6,33 @@ import { mount } from "@foreign-views/appkit/testing";
 const columns = [{ title: "Record", width: 120 }];
 const record = (id: string, value = id) => ({ id, cells: [value] });
 
+test("the encoder rejects unsupported sizes before reading records", () => {
+  for (const count of [0, 1.5, 65]) expect(() => packRows([], count)).toThrow(RangeError);
+  expect(() => packRows(new Array(1_000_001), 1)).toThrow(RangeError);
+});
+
+test("an edit whose extra header would exceed 60 MiB falls back to a complete snapshot", () => {
+  const table = new NSTableView({ columns, rows: [record("a")] });
+  const errors: unknown[] = [];
+  const root = createViewRoot(() => {}, error => errors.push(error));
+  root.render(table);
+  try {
+    // A sparse edit adds an eight-byte base revision to the snapshot header.
+    const capacity = 60 * 1024 * 1024;
+    const room = capacity - packRows([record("a", "")], 1).length;
+    batch(() => table.updateRows([record("a", "x".repeat(room))]));
+    const snapshot = table.props.data!;
+    expect(snapshot.length).toBe(capacity);
+    expect(new DataView(snapshot.buffer, snapshot.byteOffset).getUint32(0, true)).toBe(1);
+    expect(snapshot.at(-1)).toBe("x".charCodeAt(0));
+    expect(root.tree.mounted.get(table.handle!)!.sent.nativeData).toBe(snapshot);
+    const next = record("a", "short again");
+    batch(() => table.updateRows([next]));
+    expect(table.props.data).toEqual(packRowEdits([next], 1, 2));
+    expect(errors).toEqual([]);
+  } finally { root.unmount(); }
+});
+
 test("single edits have bounded cost and never repack unchanged rows", () => {
   const rows = Array.from({ length: 100_000 }, (_, i) => record(String(i)));
   const hits: string[] = [];

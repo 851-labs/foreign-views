@@ -47,7 +47,7 @@ function show() {
     get("command").textContent = emitCommand(entry, selection);
     color(tab === "json" ? JSON.stringify(manifest,null,2) : snippet(entry,selection,tab));
     get("usage").textContent = tab === "json" ?
-      "In a starter, save the verified declaration as native/module.json or merge its view into an existing module. Run bun run modules to generate the TypeScript API." :
+      "In a starter, save the verified declaration as src/native/module.json or merge its view into an existing module. List ./src/native in foreign-views.json at the project root. Generate the TypeScript API with bun run modules." :
       "Use this " + (tab === "ts" ? "factory in a .ts file" : "component in a .tsx file") +
       " beside foreign-views.generated.ts after exporting the module. Supply initial values appropriate to the control.";
     get("export").hidden = false;

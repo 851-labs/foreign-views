@@ -44,7 +44,7 @@ We timed packaging with downloads and the common icon ready. The clock includes 
 
 ![The Foreign Views version of Pulse, with four rows of colored pads, mute buttons, playback controls and a tempo slider](media/pulse-window.jpg)
 
-All seven builds start paused at 108 BPM, with 24 of 64 pads lit in an 826 × 446 pt window. You can switch pads, mute tracks, play, change tempo, shift the pattern, clear it and reset. Pulse is a visual sequencer. It produces no audio. Tauri and Electron share [one web implementation](../benchmarks/desktop/web). The [SwiftUI reference](../benchmarks/pulse/Reference.swift), [React app](../apps/pulse/App.tsx) and [Solid app](../apps/pulse-solid/App.tsx) use native controls.
+All seven builds start paused at 108 BPM, with 24 of 64 pads lit in an 826 × 446 pt window. You can switch pads, mute tracks, play, change tempo, shift the pattern, clear it and reset. Pulse is a visual sequencer. It produces no audio. Tauri and Electron share [one web implementation](../benchmarks/desktop/web). The [SwiftUI reference](../benchmarks/pulse/Reference.swift), [React app](../apps/pulse/src/App.tsx) and [Solid app](../apps/pulse-solid/src/App.tsx) use native controls.
 
 The [offscreen checks](../benchmarks/desktop/README.md#correctness-checks) exercise key behavior and verify original and edited packages. Every Foreign Views launch reported 234 initial nodes, with 14,001 bytes before the edit and 14,003 bytes after. The [renderer tests](../apps/pulse/tests/parity.test.ts) check actual content separately.
 

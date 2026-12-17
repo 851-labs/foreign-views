@@ -1,8 +1,8 @@
 # Embed TypeScript in a SwiftUI app
 
-Use [ForeignViewsEmbedded](../packages/native/Sources/ForeignViewsEmbedded) when an existing Swift app should keep its own scenes, menus, state and lifecycle. Swift passes a value into a subtree and handles typed replies. The subtree uses real SwiftUI views and AppKit controls, including [your own modules](#link-a-custom-native-control).
+Use [ForeignViewsEmbedded](../packages/native/src/ForeignViewsEmbedded) when an existing Swift app should keep its own scenes, menus, state and lifecycle. Swift passes a value into a subtree and handles typed replies. The subtree uses real SwiftUI views and AppKit controls, including [your own modules](#link-a-custom-native-control).
 
-[Swatchbook](../apps/swatchbook/Sources/Editor.swift) hosts two independently mounted color editors. Swift owns the preview and both colors. Change one hue, switch renderers and reverse the colors. Compare the [imperative](../apps/swatchbook/panels/AppKit.ts), [React](../apps/swatchbook/panels/React.tsx) and [Solid](../apps/swatchbook/panels/Solid.tsx) implementations.
+[Swatchbook](../apps/swatchbook/src/Editor.swift) hosts two independently mounted color editors. Swift owns the preview and both colors. Change one hue, switch renderers and reverse the colors. Compare the [imperative](../apps/swatchbook/src/panels/AppKit.ts), [React](../apps/swatchbook/src/panels/React.tsx) and [Solid](../apps/swatchbook/src/panels/Solid.tsx) implementations.
 
 ![Two TypeScript editors in a Swift gradient designer](media/swatchbook-window.jpg)
 
@@ -135,7 +135,7 @@ Keep reads of `props.input` inside reactive expressions. Destructuring once at t
 
 1. Swift uses `Encodable & Equatable & Sendable` for input and `Decodable & Sendable` for replies. Match those shapes in TypeScript. These are JSON values. Use strings for identifiers above JavaScript’s safe integer range. Treat a Date as an explicit string or timestamp on both ends.
 2. A changed input updates the existing tree. Swift calls the latest message handler even if the input stays equal. The app decides what belongs in Swift state. For an increment, send a delta so that two rapid presses can both land before the next input arrives.
-3. The [worker](../packages/native/Sources/ForeignViewsEmbedded/ScriptWorker.swift) evaluates a bundled script away from the main actor. TypeScript computes binary changes. The worker copies only the occupied bytes of the typed array and waits for main-actor validation. SwiftUI never waits synchronously for the script. Native actions return through a queue.
+3. The [worker](../packages/native/src/ForeignViewsEmbedded/ScriptWorker.swift) evaluates a bundled script away from the main actor. TypeScript computes binary changes. The worker copies only the occupied bytes of the typed array and waits for main-actor validation. SwiftUI never waits synchronously for the script. Native actions return through a queue.
 4. A new script URL or Swift identity starts a new lifetime. A disappearance retires the tree, detaches controls, schedules renderer cleanup and cancels timers. Late commits and messages from that lifetime are ignored. Use the optional `dispose` for imperative cleanup, React effects or Solid `onCleanup` as appropriate.
 5. A startup exception, invalid commit or message decoding failure replaces the affected panel with its failure view. Supply a recovery action or accept the default text. Incrementing the Swift identity retries. The neighboring panel keeps its own context and registrations.
 
@@ -174,7 +174,7 @@ bun run check:swift-consumer
 bun run check:swift-consumer --github
 ```
 
-Checks launch hidden by default. The two Swift executables choose [OffscreenHost](../packages/native/Sources/ForeignViewsEmbedded/OffscreenHost.swift) before starting a SwiftUI scene. This lets them run real controls and message handlers without asking AppKit to activate. For an app with its own Swift entry point, follow the [Swatchbook example](../apps/swatchbook/Sources/Swatchbook.swift). Custom code is responsible for keeping any additional windows hidden.
+Checks launch hidden by default. The two Swift executables choose [OffscreenHost](../packages/native/src/ForeignViewsEmbedded/OffscreenHost.swift) before starting a SwiftUI scene. This lets them run real controls and message handlers without asking AppKit to activate. For an app with its own Swift entry point, follow the [Swatchbook example](../apps/swatchbook/src/Swatchbook.swift). Custom code is responsible for keeping any additional windows hidden.
 
 The first command relocates the signed Swatchbook bundle, checks the native button actions and visible hex fields, switches all three renderers, closes the last window and type-checks the exported SwiftUI. The second generates a new project, builds a Swift app from the vendored package and verifies a custom control after removing the source tree. This works from a source archive without Git metadata. The last command requires a Git checkout and also fetches the checkout’s exact commit from GitHub into a fresh SwiftPM cache. That commit must already be public. [Swift tests](../packages/native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) cover lifetime, message routing, retries and failed scripts.
 

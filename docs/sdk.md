@@ -11,7 +11,7 @@ Read the [searchable guides](https://foreign-views.lil.tech/) or run `bun run do
 | [`@foreign-views/swiftui`](../packages/swiftui) | [Imperative SwiftUI](hybrid.md) with ordered modifiers and AppKit hosting. |
 | [`@foreign-views/metal`](../packages/metal) | [Metal rendering](metal.md) under a native container. |
 
-The seventh SDK workspace, [`@foreign-views/native`](../packages/native), is private. Run `swift build --package-path packages/native` from the SDK root to build the Bun host or `swift test --package-path packages/native` to run the Swift tests.
+The seventh SDK workspace, [`@foreign-views/native`](../packages/native), is private. Run `swift build --package-path packages/native` from the SDK root to build the Bun host. To test it, prepare the demo scenes with `bun tools/scenes.ts`, then run `bun run test:native`.
 
 Run `bun run build --jsc` in a starter to try a [smaller standalone build](standalone.md). Keep the default Bun release for Node imports, filesystem access and other Bun APIs.
 
@@ -103,15 +103,15 @@ The first argument uniquely identifies the mounted value, the second sets its in
 
 ## Window and lifecycle
 
-For a plain TypeScript app, pass a view builder to `runApp` from `@foreign-views/appkit`. It calls `launch` for you. [Logbook’s entry](../apps/logbook/main.ts) shows the complete call. For a standalone JSX entry point, call `launch` from `@foreign-views/core` once. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
+For a plain TypeScript app, pass a view builder to `runApp` from `@foreign-views/appkit`. It calls `launch` for you. [Logbook’s entry](../apps/logbook/src/main.ts) shows the complete call. For a standalone JSX entry point, call `launch` from `@foreign-views/core` once. It starts AppKit on the main thread and runs the callback on a Bun worker in the same process. Keep initialization that must happen once inside the callback. The development runner already does this for you.
 
-- [React](../apps/pulse/main.ts) takes `runApp(windowOptions, createElement(App))`.
-- [Compiled Solid](../apps/pulse-solid/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/src/compiler.ts).
+- [React](../apps/pulse/src/main.ts) takes `runApp(windowOptions, createElement(App))`.
+- [Compiled Solid](../apps/pulse-solid/src/main.ts) takes `runApp(windowOptions, App)`. To launch a source file without watching, use `runSolid("SolidCounter.tsx")` from `@foreign-views/solid/dev` inside the callback. For custom build tooling, see [the Solid compiler](../packages/solid/src/compiler.ts).
 - Both adapters export `openWindow(options)` if you want to defer the first render. The handle exposes `render`, `report`, and `close`. The Bun host supports one window per process. Closing it unmounts the root and ends the app.
 
 Use `host: "appkit"` or `host: "swiftui"` to select [the root hosting mode](hybrid.md). The defaults are AppKit for plain TypeScript and SwiftUI for JSX. `requires` lists the [compiled modules](modules.md) the app needs before startup.
 
-For a native window with resizable columns, place [`SplitView`, `Toolbar` and `Sidebar`](navigation.md) at the root. The [Mail demo](../apps/mail/App.tsx) uses them from React. The same declarations work with Solid and plain TypeScript.
+For a native window with resizable columns, place [`SplitView`, `Toolbar` and `Sidebar`](navigation.md) at the root. The [Mail demo](../apps/mail/src/App.tsx) uses them from React. The same declarations work with Solid and plain TypeScript.
 
 Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
 
@@ -163,13 +163,13 @@ export function Reading() {
 
 This example shares the source across instances. For a source per component, use React’s `useMemo` or create it inside the Solid component. A binding can return a string, number, or object with `text`, optional `color`, and optional `opacity`. A bound label has no children. Omit any props the binding supplies.
 
-Use `binding(getSnapshot, subscribe)` to adapt an external store with immutable snapshots. Pending updates flush during a renderer commit or on the next microtask. Wrap a synchronous group of changes in `batchBindings(() => { ... })` to flush at the end of the outermost batch. Both helpers are in [the core](../packages/core/src/bindings.ts). See [the bindings guide](bindings.md) for subscription lifetime and the external feed used in [Relay](../apps/relay/Catalog.tsx).
+Use `binding(getSnapshot, subscribe)` to adapt an external store with immutable snapshots. Pending updates flush during a renderer commit or on the next microtask. Wrap a synchronous group of changes in `batchBindings(() => { ... })` to flush at the end of the outermost batch. Both helpers are in [the core](../packages/core/src/bindings.ts). See [the bindings guide](bindings.md) for subscription lifetime and the external feed used in [Relay](../apps/relay/src/Catalog.tsx).
 
 ### Input and shortcuts
 
 Assign `shortcut="cmd+n"`, `shortcut="cmd+shift+r"`, or `shortcut="space"` to a `Button` or `Action`. SwiftUI handles the keyboard equivalent on the control. To add a context menu, place one direct `<Menu variant="context" label="…">` inside an `Action`.
 
-Change `TextField.focusToken` to a positive number to request focus or to zero to blur. A single-line field invokes `onSubmit` on Return. A multiline editor inserts a newline on Return, so provide an explicit submit button. [Mail](../apps/mail/App.tsx) demonstrates menus and keyboard shortcuts. [Siri](../apps/siri/App.tsx) uses `useHotState` to retain local conversations and drafts through edit-time remounts. Both apps use simulated data.
+Change `TextField.focusToken` to a positive number to request focus or to zero to blur. A single-line field invokes `onSubmit` on Return. A multiline editor inserts a newline on Return, so provide an explicit submit button. [Mail](../apps/mail/src/App.tsx) demonstrates menus and keyboard shortcuts. [Siri](../apps/siri/src/App.tsx) uses `useHotState` to retain local conversations and drafts through edit-time remounts. Both apps use simulated data.
 
 ### Layout, materials, and motion
 
@@ -198,11 +198,11 @@ Keep the same view mounted and pass the animated property at both ends of a chan
 
 Return one native root per item. The fixed height includes any gap. The React row function receives the item and its absolute index. The Solid row function receives accessors. Read `item().name` and `index()` so replacements and moves update the row with the same stable key.
 
-SwiftUI reports the visible range. The renderer mounts a slice with extra rows on both sides. Rows leaving the slice unmount. Store durable state by ID in a parent or store. With `windowed={false}` the whole dataset stays mounted in the renderer and native model. SwiftUI still draws only a page of rows. [Relay](../apps/relay/Catalog.tsx) uses this mode to stress-test updates.
+SwiftUI reports the visible range. The renderer mounts a slice with extra rows on both sides. Rows leaving the slice unmount. Store durable state by ID in a parent or store. With `windowed={false}` the whole dataset stays mounted in the renderer and native model. SwiftUI still draws only a page of rows. [Relay](../apps/relay/src/Catalog.tsx) uses this mode to stress-test updates.
 
 ## Interactive web views
 
-Run `bun run dev waveform` to edit [Waveform](../apps/waveform/App.tsx) or `bun run waveform` to build and open its standalone app. SwiftUI renders the controls, React holds the cycle count and harmonic setting, and WebKit draws the SVG that Bun generates. The chart runs with page scripts disabled.
+Run `bun run dev waveform` to edit [Waveform](../apps/waveform/src/App.tsx) or `bun run waveform` to build and open its standalone app. SwiftUI renders the controls, React holds the cycle count and harmonic setting, and WebKit draws the SVG that Bun generates. The chart runs with page scripts disabled.
 
 `WebView` embeds one local `WKWebView` in SwiftUI. Static markup is the default. Set `interactive` for trusted inline scripts. A string `payload` arrives as the detail of a `foreignViews` event. Send a string back using the page’s message handler.
 
@@ -227,7 +227,7 @@ function HybridCounter() {
 }
 ```
 
-Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit argument. The document receives the latest value once ready. The coordinator uses nonpersistent storage, limits navigation to the local document, and accepts main-frame strings up to 65,536 UTF-8 bytes. Give the component trusted markup and validate messages in TypeScript. See [the web adapter](../packages/native/Sources/ForeignViewsNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/curve.html).
+Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit argument. The document receives the latest value once ready. The coordinator uses nonpersistent storage, limits navigation to the local document, and accepts main-frame strings up to 65,536 UTF-8 bytes. Give the component trusted markup and validate messages in TypeScript. See [the web adapter](../packages/native/src/ForeignViewsNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/src/curve.html).
 
 ## Metal surfaces
 
@@ -244,7 +244,7 @@ fragment float4 fvFragment(FVVertex v [[stage_in]],
   onStats={(fps, time) => console.log(fps, time)} />
 ```
 
-The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../packages/native/Sources/ForeignViewsNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
+The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../packages/native/src/ForeignViewsNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
 
 | Resource | Binding |
 | --- | --- |
@@ -319,7 +319,7 @@ Give a component an optional [`Clock`](../packages/core/src/clock.ts) and defaul
 ```tsx
 import { expect, test } from "bun:test";
 import { createTestClock, mount } from "@foreign-views/react/testing";
-import Pulse from "./apps/pulse/App";
+import Pulse from "./apps/pulse/src/App";
 
 test("wrap on the next sixteenth note", () => {
   const clock = createTestClock();
@@ -367,9 +367,9 @@ bun run dev
 
 Choose a new directory whose name starts with a letter and contains up to 80 letters, digits and hyphens. The [generator](../tools/create-app.ts) refuses an existing path. It writes source without installing anything. Choose `--react` or `--solid` to use JSX. The default AppKit project uses no JSX renderer or Babel.
 
-The app exports a window configuration and a view from `App.ts` or `App.tsx`. Click **Add one** and edit the button title. The counter survives an edit through [development state](session.md). If you rename the button, update the [generated test](../tools/starter.ts) as well. Run `bun run check` to type-check the app and mount it headlessly.
+The app exports a window configuration and a view from `src/App.ts` or `src/App.tsx`. Click **Add one** and edit the button title. The counter survives an edit through [development state](session.md). If you rename the button, update the [generated test](../tools/starter.ts) as well. Run `bun run check` to type-check the app and mount it headlessly.
 
-Close the development window, run `bun run build` and open `dist/MyCounter.app`. The local bundle is ad hoc signed for development. For a [custom module](modules.md) put the manifest next to `main.ts` and use `bun run modules`. Code in that module runs with the app’s permissions.
+Close the development window, run `bun run build` and open `dist/MyCounter.app`. The local bundle is ad hoc signed for development. For a [custom module](modules.md) put `foreign-views.json` at the project root, list `./src/native` as a module and use `bun run modules`. Code in that module runs with the app’s permissions.
 
 The project carries a source snapshot in `vendor/foreign-views`, including the MIT license, native runtime, build tools, common packages and selected renderer. Commit the snapshot and your own lockfile. No path back to the SDK checkout is required. SDK changes in the original repository do not propagate automatically. To adopt a newer version, generate a sibling project, review the changes to the vendor directory and manifests, and rerun the checks.
 
@@ -393,6 +393,6 @@ Add `--react` or `--solid` on the first line for JSX. The plain TypeScript versi
 
 Use the Stepper to turn a page, turn on **Show pages left** or press Return to advance by ten. Click **Start over** to return to zero. The app remembers the page during a live edit. Closing the window ends the session. The [template](../tools/reading.ts) includes a test for both page limits, the binding values and the gauge.
 
-Run `bun run swiftui Stepper Gauge Toggle --emit` in the project to see the definitions on your Mac. The starter pins those initializer calls and adds [ordered modifiers](modules.md#apply-swiftui-modifiers-in-order) for the gauge style, stepper help and native switch. It uses the switch title again as the accessibility label. App creation itself needs no SDK scan. Edit the declarations in `native/module.json` and run `bun run modules` to regenerate the TypeScript bindings. Restart the app to rebuild the linked Swift implementation. See [discovery and the offline catalog](modules.md#discover-swiftui-controls).
+Run `bun run swiftui Stepper Gauge Toggle --emit` in the project to see the definitions on your Mac. The starter pins those initializer calls and adds [ordered modifiers](modules.md#apply-swiftui-modifiers-in-order) for the gauge style, stepper help and native switch. It uses the switch title again as the accessibility label. App creation itself needs no SDK scan. Edit the declarations in `src/native/module.json` and run `bun run modules` to regenerate the TypeScript bindings. Restart the app to rebuild the linked Swift implementation. See [discovery and the offline catalog](modules.md#discover-swiftui-controls).
 
 In the SDK checkout, `bun run check:swiftui-projects` checks each project after moving it to a new path. It regenerates bindings, runs the app tests, changes a button label in a running window, checks the retained page, verifies the local signature and launches the app after deleting the temporary project.

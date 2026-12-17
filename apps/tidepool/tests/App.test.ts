@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { segments } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { changes } from "../../../packages/core/src/inspect/changes";
-import App from "../App";
-import { TidePlot } from "../foreign-views.generated";
-import { harbors, height, risingAt, samples, time, turns } from "../model";
+import App from "../src/App";
+import { TidePlot } from "../src/foreign-views.generated";
+import { harbors, height, risingAt, samples, time, turns } from "../src/model";
 
 test("each fictional harbor has four turns and a complete 24-hour series", () => {
   for (const i of harbors.keys()) {

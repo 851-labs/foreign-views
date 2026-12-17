@@ -26,12 +26,17 @@ export function nativeCapabilities() {
  * worker runs this entry again and invokes main. Keep side effects inside it.
  */
 export function launch(main: () => unknown) {
-  if (Bun.isMainThread) {
+  return runHost(Bun.isMainThread, () => {
     const { openLibrary } = require("./native") as typeof import("./native");
-    runHost(openLibrary().symbols);
-  } else {
-    return main();
-  }
+    return openLibrary().symbols;
+  }, main);
+}
+
+function errorMessage(error: unknown) {
+  // Renderer callbacks can throw arbitrary values, including objects with no
+  // string conversion. Reporting them must be safe inside a native callback.
+  try { return String(error instanceof Error ? error.stack ?? error.message : error); }
+  catch { return "Unable to format the renderer error."; }
 }
 
 export function openRuntime<View>(
@@ -46,31 +51,45 @@ export function openRuntime<View>(
   let inspector: ReturnType<typeof startInspector>;
   let stopped = false;
   const report = (error: unknown) => {
-    const message = error instanceof Error ? error.stack ?? error.message : String(error);
+    const message = errorMessage(error);
     if (message) {
       inspector?.error();
       console.error(message);
     }
     native.report(message);
   };
-  const root = createRoot(native.submit, report);
-  const services = openServices(native.submit);
-  if (inspect) {
-    const service = require("./inspect") as typeof import("./inspect");
-    inspector = service.startInspector({ tree: root.tree, dispatch: root.dispatch, renderer, title: options.title,
-      geometry: native.geometry });
+  let root: RendererRoot<View>;
+  let services: ReturnType<typeof openServices>;
+  let stop: () => void;
+  try {
+    root = createRoot(native.submit, report);
+    services = openServices(native.submit);
+    if (inspect) {
+      const service = require("./inspect") as typeof import("./inspect");
+      inspector = service.startInspector({ tree: root.tree, dispatch: root.dispatch, renderer, title: options.title,
+        geometry: native.geometry });
+    }
+    root.tree.onCommit = (s, packet, lifetime) => {
+      metrics.commits++;
+      metrics.nodes = s.nodes;
+      metrics.commands += s.commands;
+      metrics.bytes += s.bytes;
+      metrics.encodeMs += s.encodeMs;
+      metrics.nativeMs += s.nativeMs;
+      inspector?.commit(s, packet, lifetime);
+      if (process.env.FOREIGN_VIEWS_TRACE) console.log("commit", JSON.stringify(s));
+    };
+    stop = startScheduler(Bun.isMainThread, native, dispatch, close, report);
+    // A direct quit runs inside an FFI callback. Return to Swift so AppKit
+    // can finish termination without freeing the executing callback.
+    native.beforeDirectQuit(unmountSafely);
+  } catch (error) {
+    // Report renderer teardown failures separately from the startup error.
+    try { unmountSafely(); } finally { native.close(); }
+    throw error;
   }
-  root.tree.onCommit = (s, packet, lifetime) => {
-    metrics.commits++;
-    metrics.nodes = s.nodes;
-    metrics.commands += s.commands;
-    metrics.bytes += s.bytes;
-    metrics.encodeMs += s.encodeMs;
-    metrics.nativeMs += s.nativeMs;
-    inspector?.commit(s, packet, lifetime);
-    if (process.env.FOREIGN_VIEWS_TRACE) console.log("commit", JSON.stringify(s));
-  };
-  const stop = startScheduler(native, () => {
+
+  function dispatch() {
     const start = inspector ? performance.now() : 0;
     const events = native.events();
     try {
@@ -87,21 +106,19 @@ export function openRuntime<View>(
         inspector.frame(elapsed);
       }
     }
-  }, close, report);
+  }
 
   function unmount() {
     if (stopped) return;
     stopped = true;
-    stop();
-    services.close();
+    stop?.();
+    services?.close();
     inspector?.close();
-    root.unmount();
+    root?.unmount();
   }
-  // A direct quit runs inside an FFI callback. Return to Swift so AppKit
-  // can finish termination without freeing the executing callback.
-  native.beforeDirectQuit(() => {
+  function unmountSafely() {
     try { unmount(); } catch (error) { report(error); }
-  });
+  }
   function close() {
     if (stopped) return;
     try { unmount(); }

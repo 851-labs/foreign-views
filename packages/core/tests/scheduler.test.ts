@@ -25,7 +25,7 @@ if (Bun.isMainThread) {
   test("main-thread fallback bounds its wait and cancels after close", async () => {
     const log: string[] = [];
     const done = Promise.withResolvers<void>();
-    const stop = startScheduler({
+    const stop = startScheduler(Bun.isMainThread, {
       wait(ms) { log.push("wait " + ms); return true; },
       wakeFD() { throw Error("unexpected worker connection"); },
       step() { log.push("step"); return false; },
@@ -42,7 +42,7 @@ if (Bun.isMainThread) {
   if (symbols.socketpair(1, 1, 0, fds)) throw Error("socketpair failed");
   const wake = () => writeSync(fds[1], Buffer.of(1));
   let steps = 0;
-  const stop = startScheduler({
+  const stop = startScheduler(Bun.isMainThread, {
     wait() { throw Error("unexpected worker wait"); },
     wakeFD() { return fds[0]; },
     step() { postMessage("step"); return ++steps < 3; },

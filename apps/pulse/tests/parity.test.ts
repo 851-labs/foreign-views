@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { createTestClock as reactClock } from "@foreign-views/react/testing";
 import { createTestClock as solidClock } from "@foreign-views/solid/testing";
 import { control, input, pulseApps, snapshot } from "../../../benchmarks/compare-apps";
-import { tracks } from "../model";
+import { tracks } from "../src/model";
 
 const renderers = await pulseApps();
 

@@ -4,9 +4,9 @@ import { Button, TextField, VStack, createRoot } from "@foreign-views/react";
 import { EventID } from "@foreign-views/core";
 import type { Dashboard, Detail, Info, Page } from "@foreign-views/core/inspect/client";
 import { monitor } from "../../../packages/core/src/inspect/monitor";
-import Inspector from "../App";
-import { visibleRows } from "../Hierarchy";
-import { nameOf, pageSize, type Client } from "../model";
+import Inspector from "../src/App";
+import { visibleRows } from "../src/Hierarchy";
+import { nameOf, pageSize, type Client } from "../src/model";
 import { mount } from "@foreign-views/react/testing";
 
 async function until(ready: () => boolean) {

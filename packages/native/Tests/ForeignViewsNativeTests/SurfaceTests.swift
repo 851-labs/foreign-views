@@ -68,7 +68,8 @@ func demoFrames() throws {
     // Test sources live in packages/native/Tests/<target>.
     let root = URL(filePath: #filePath).deletingLastPathComponent()
         .appending(path: "../../../..", directoryHint: .isDirectory).standardizedFileURL
-    let output = root.appendingPathComponent(".build/frames")
+    let output = ProcessInfo.processInfo.environment["FV_NATIVE_FRAMES_DIR"].map { URL(filePath: $0) }
+        ?? root.appendingPathComponent(".build/frames")
     let json = output.appendingPathComponent("manifest.json")
     guard FileManager.default.fileExists(atPath: json.path) else {
         print("Run bun tools/scenes.ts before swift test to include demo frames.")

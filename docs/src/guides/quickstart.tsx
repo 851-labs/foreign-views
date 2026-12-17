@@ -18,7 +18,7 @@ bun run dev mail`}</Snippet>
       <p>The first run compiles the Swift host. Mail opens with local sample messages. Select the first message, then right-click <strong>All Inboxes</strong> in the sidebar. Look for <strong>Open Mailbox</strong> and press <kbd>Esc</kbd> to dismiss the menu.</p>
 
       <h2 id="edit-mail-menu">Edit a native menu</h2>
-      <p>Open <a href={menu.href}>apps/mail/Mailboxes.tsx</a>. Each <GuideLink id="api-components-sidebar-item"><code>SidebarItem</code></GuideLink> contains a <GuideLink id="api-components-menu"><code>Menu</code></GuideLink>. AppKit displays its actions when you right-click the row.</p>
+      <p>Open <a href={menu.href}>apps/mail/src/Mailboxes.tsx</a>. Each <GuideLink id="api-components-sidebar-item"><code>SidebarItem</code></GuideLink> contains a <GuideLink id="api-components-menu"><code>Menu</code></GuideLink>. AppKit displays its actions when you right-click the row.</p>
       <Snippet file={menu.file} excerpt>{menu.code}</Snippet>
       <p>Change <code>Open Mailbox</code> to <code>Open Folder</code> and save. Right-click <strong>All Inboxes</strong> again. The new label appears and the message you selected stays open. <GuideLink id="refresh">Fast Refresh</GuideLink> applies the edit to the running app.</p>
 
@@ -26,7 +26,7 @@ bun run dev mail`}</Snippet>
       <p>Click <strong>Downloading Messages</strong> in the sidebar to finish the simulated sync. Open <strong>View Options</strong> (•••) above the message list and choose <strong>Use AppKit List</strong>. The message stays open as the app switches to a native table.</p>
       <Screenshot name="Mail" file="mail-appkit-window.jpg" width={1800} height={1129}
         alt="Mail with the AppKit message list, a selected message, the mailbox sidebar and the native toolbar." />
-      <p>Follow the <GuideLink id="mail-navigation">window layout</GuideLink> from <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">App.tsx</a> into the <GuideLink id="api-components-toolbar">toolbar</GuideLink>, <GuideLink id="api-components-sidebar">sidebar</GuideLink> and <GuideLink id="mail-appkit">AppKit list</GuideLink>. Press <kbd>Control</kbd> <kbd>C</kbd> in Terminal to stop the app.</p>
+      <p>Follow the <GuideLink id="mail-navigation">window layout</GuideLink> from <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/App.tsx">App.tsx</a> into the <GuideLink id="api-components-toolbar">toolbar</GuideLink>, <GuideLink id="api-components-sidebar">sidebar</GuideLink> and <GuideLink id="mail-appkit">AppKit list</GuideLink>. Press <kbd>Control</kbd> <kbd>C</kbd> in Terminal to stop the app.</p>
 
       <h2 id="test-mail-menu">Test the change</h2>
       <p>The Mail tests find menu items by their visible labels. In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/tests/App.test.tsx#L74-L112">apps/mail/tests/App.test.tsx</a>, change both occurrences of <code>Open Mailbox</code> to <code>Open Folder</code>. Run the tests from the repository root.</p>

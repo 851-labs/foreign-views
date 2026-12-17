@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { defineNativeView, EventID, HostTree, Instance } from "@foreign-views/core";
+import { defineNativeView, dispatchModule, encodeModule, EventID, HostTree, Instance, ModuleView, View } from "@foreign-views/core";
 import { nativeComponent as reactComponent } from "@foreign-views/react";
 import { nativeComponent as solidComponent } from "@foreign-views/solid";
 import { mount as react } from "@foreign-views/react/testing";
@@ -14,6 +14,12 @@ const spec = defineNativeView({
 
 test("versioned definitions reject ambiguous names, invalid options and unexpected events", () => {
   expect(() => defineNativeView({ ...spec, name: "tests.meter" })).toThrow("versioned");
+  expect(() => defineNativeView({ ...spec, contract: "bad" })).toThrow("Invalid native component declaration");
+  expect(() => defineNativeView({ ...spec, textInput: true })).toThrow("require a string onChange");
+  expect(() => defineNativeView({ ...spec, textInput: true, props: { revision: "integer" }, events: { onChange: "string" } }))
+    .toThrow("manage their own revision");
+  // @ts-expect-error A decoded declaration must use a command map.
+  expect(() => defineNativeView({ ...spec, commands: ["reset"] })).toThrow("Invalid native commands");
   expect(() => defineNativeView({ ...spec, props: { onChoose: "boolean" } })).toThrow("property");
   const tree = new HostTree(() => {}, e => { throw e; });
   const props = { definition: spec, value: 2 };
@@ -24,6 +30,40 @@ test("versioned definitions reject ambiguous names, invalid options and unexpect
   const node = new Instance(tree, "native", props);
   expect(() => node.update({ ...props, definition: { ...spec, name: "other@1" } })).toThrow("Remount");
   expect(() => node.add(new Instance(tree, "text", {}))).toThrow("children");
+});
+
+test("a leaf module refuses children without taking ownership of the proposed child", () => {
+  const meter = new ModuleView(spec, { value: 1 });
+  const label = new View("text", { children: "dB" });
+  expect(() => meter.setChildren([label])).toThrow("tests.meter@1 cannot have children");
+  expect(meter.children).toHaveLength(0);
+  expect(new View("vstack", {}, [meter, label]).children[1]).toBe(label);
+});
+
+test("config and event limits count the encoded UTF-8 bytes, including JSON framing", () => {
+  const values: number[] = [];
+  const props = { definition: spec, value: 2, onChoose: (s: string) => values.push(s.length) };
+  // Each é uses one JS code unit but two bytes on the wire.
+  const large = "é".repeat(2 * 1024 * 1024);
+  const event = (value: string) => JSON.stringify({ name: "onChoose", value });
+  const fits = large.slice(0, -32);
+  expect(encodeModule({ ...props, unit: fits }).nativeType).toBe(spec.name);
+  dispatchModule(props, event(fits));
+  expect(() => encodeModule({ ...props, unit: large })).toThrow("Native configuration exceeds 4 MiB");
+  expect(() => dispatchModule(props, event(large))).toThrow("Native event exceeds 4 MiB");
+  expect(values).toEqual([fits.length]);
+});
+
+test("a module event targeting a built-in control cannot invoke its press handler", () => {
+  const tree = new HostTree(() => {}, error => { throw error; });
+  let presses = 0;
+  const button = new Instance(tree, "button", { label: "Save", onPress: () => { presses++; } });
+  tree.installRoot(button);
+  const input = { id: button.id, number: 0, text: '{"name":"onPress"}' };
+  button.dispatch({ ...input, event: EventID.native });
+  expect(presses).toBe(0);
+  button.dispatch({ ...input, event: EventID.press });
+  expect(presses).toBe(1);
 });
 
 test("React and Solid agree on module packets, retain the handle and route only live callbacks", () => {

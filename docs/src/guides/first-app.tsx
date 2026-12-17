@@ -34,7 +34,7 @@ cd ../MyCounter
 bun install --ignore-scripts
 bun run check
 bun run dev`,
-          after: <p>Use <GuideLink id="appkit">AppKit</GuideLink> for plain TypeScript. In <code>App.ts</code>, an <code>NSButton</code> updates an <code>NSTextField</code>. The counter reads <code>count.value</code> from <code>createHotState</code>.</p>,
+          after: <p>Use <GuideLink id="appkit">AppKit</GuideLink> for plain TypeScript. In <code>src/App.ts</code>, an <code>NSButton</code> updates an <code>NSTextField</code>. The counter reads <code>count.value</code> from <code>createHotState</code>.</p>,
         },
         {
           code: `bun run create-app ../MyCounter --react
@@ -42,7 +42,7 @@ cd ../MyCounter
 bun install --ignore-scripts
 bun run check
 bun run dev`,
-          after: <p>Use <GuideLink id="react">React</GuideLink> for JSX and hooks. In <code>App.tsx</code>, <code>useHotState</code> returns <code>count</code> and its setter. The component renders the current count in a SwiftUI text view.</p>,
+          after: <p>Use <GuideLink id="react">React</GuideLink> for JSX and hooks. In <code>src/App.tsx</code>, <code>useHotState</code> returns <code>count</code> and its setter. The component renders the current count in a SwiftUI text view.</p>,
         },
         {
           code: `bun run create-app ../MyCounter --solid
@@ -50,21 +50,21 @@ cd ../MyCounter
 bun install --ignore-scripts
 bun run check
 bun run dev`,
-          after: <p>Use <GuideLink id="solid">Solid</GuideLink> for JSX and signals. In <code>App.tsx</code>, the first line selects the Solid compiler. The text expression reads <code>count()</code> and updates when the signal from <code>createHotSignal</code> changes.</p>,
+          after: <p>Use <GuideLink id="solid">Solid</GuideLink> for JSX and signals. In <code>src/App.tsx</code>, the first line selects the Solid compiler. The text expression reads <code>count()</code> and updates when the signal from <code>createHotSignal</code> changes.</p>,
         },
       ]} />
       <p>The first run compiles the Swift host. Look for a window showing <strong>0</strong> above an <strong>Add one</strong> button. Bun owns one window per process. Leave the command running.</p>
       <h2 id="edit-counter">Edit and test the counter</h2>
       <ol>
         <li>Click <strong>Add one</strong> twice. The counter should read <strong>2</strong>.</li>
-        <li>In <code>MyCounter/App.ts</code> or <code>MyCounter/App.tsx</code>, replace <strong>Add one</strong> with <strong>Increment</strong> and save. <GuideLink id="refresh">Fast Refresh</GuideLink> updates the button in the same window. The count stays at <strong>2</strong>.</li>
+        <li>In <code>MyCounter/src/App.ts</code> or <code>MyCounter/src/App.tsx</code>, replace <strong>Add one</strong> with <strong>Increment</strong> and save. <GuideLink id="refresh">Fast Refresh</GuideLink> updates the button in the same window. The count stays at <strong>2</strong>.</li>
         <li>Replace both occurrences of <strong>Add one</strong> in <code>tests/App.test.ts</code> too. The test uses the caption to find the button. Close the window or press <kbd>Control</kbd> <kbd>C</kbd> in Terminal.</li>
       </ol>
       <p>Run the <GuideLink id="api-cli-project--check">project check</GuideLink> again from <code>MyCounter/</code>.</p>
       <Snippet>{`bun run check`}</Snippet>
       <p>Expect a clean type check and one passing <GuideLink id="testing">headless test</GuideLink>. It presses the button in a fresh counter, checks that the label changes from 0 to 1 in one update command and checks for errors. If the test cannot find the button, compare both captions or <GuideLink id="troubleshooting">troubleshoot the setup</GuideLink>.</p>
       <h2 id="bundle-counter">Build a signed local app</h2>
-      <p>Stay in <code>MyCounter/</code>. The <GuideLink id="api-cli-project--build">project build</GuideLink> uses <code>main.ts</code> as its entry and signs the bundle locally. Verify the signature, then launch the app.</p>
+      <p>Stay in <code>MyCounter/</code>. The <GuideLink id="api-cli-project--build">project build</GuideLink> uses <code>src/main.ts</code> as its entry and signs the bundle locally. Verify the signature, then launch the app.</p>
       <Snippet>{`bun run build
 codesign --verify --deep --verbose=2 dist/MyCounter.app
 open dist/MyCounter.app`}</Snippet>
@@ -80,14 +80,14 @@ cd ../Reading
 bun install --ignore-scripts
 bun run check
 bun run dev`}</Snippet>
-      <p>The tracker starts at page 48 of 120. Use the Stepper to turn one page or press Return to advance by ten. Turn on <strong>Show pages left</strong> and edit the book title in <code>App.ts</code> or <code>App.tsx</code>. The setting and page survive the edit.</p>
+      <p>The tracker starts at page 48 of 120. Use the Stepper to turn one page or press Return to advance by ten. Turn on <strong>Show pages left</strong> and edit the book title in <code>src/App.ts</code> or <code>src/App.tsx</code>. The setting and page survive the edit.</p>
       <Screenshot name="Reading" file="reading-window.jpg" width={460} height={316}
         alt="The Long Crossing at 40 percent with native SwiftUI controls" />
-      <p>The app uses <GuideLink id="module-initializers">generated initializers</GuideLink> with <GuideLink id="module-styles">SwiftUI modifiers</GuideLink>. After editing <code>native/module.json</code>, stop the app, run <code>bun run modules</code> in <code>Reading/</code> to regenerate TypeScript, then restart with <code>bun run dev</code>.</p>
+      <p>The app uses <GuideLink id="module-initializers">generated initializers</GuideLink> with <GuideLink id="module-styles">SwiftUI modifiers</GuideLink>. After editing <code>src/native/module.json</code>, stop the app, run <code>bun run modules</code> in <code>Reading/</code> to regenerate TypeScript, then restart with <code>bun run dev</code>.</p>
       <h2 id="run-native">Run an AppKit app</h2>
       <p>For the rest of this guide, run the <GuideLink id="api-cli-checkout">checkout commands</GuideLink> in <code>foreign-views/</code>. This command opens the native Logbook window and watches its source files.</p>
       <Snippet>{`bun run dev logbook`}</Snippet>
-      <p>Type <strong>queue</strong> into <GuideLink id="logbook">Logbook</GuideLink> and choose <strong>Errors</strong>. Search and selection run against 100,000 local sample records. In <code>apps/logbook/App.ts</code>, change the <strong>Details</strong> label to <strong>Record details</strong> and save. The new label should appear with your search and filter intact.</p>
+      <p>Type <strong>queue</strong> into <GuideLink id="logbook">Logbook</GuideLink> and choose <strong>Errors</strong>. Search and selection run against 100,000 local sample records. In <code>apps/logbook/src/App.ts</code>, change the <strong>Details</strong> label to <strong>Record details</strong> and save. The new label should appear with your search and filter intact.</p>
       <p>Close the window. Run the tests and build a signed <code>Logbook.app</code> in the checkout root. Both commands run without opening the app.</p>
       <Snippet>{`bun test ./apps/logbook/tests
 bun run build logbook`}</Snippet>
@@ -121,7 +121,7 @@ export default function Hello() {
       <Snippet>{`bun run dev Hello.tsx`}</Snippet>
       <p>Look for <strong>Hello, macOS</strong> in the new window. Keep the entry inside this checkout so it can resolve the package. See <GuideLink id="windows">Windows</GuideLink> for a direct launch without the watcher.</p>
       <h2 id="build">Build the apps</h2>
-      <p>Run this from <code>foreign-views/</code> to build all thirteen <GuideLink id="apps">apps</GuideLink> in the checkout root without launching them. For your own app with a <code>main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <GuideLink id="module-build">module build</GuideLink> for an example.</p>
+      <p>Run this from <code>foreign-views/</code> to build all thirteen <GuideLink id="apps">apps</GuideLink> in the checkout root without launching them. For your own app with a <code>src/main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <GuideLink id="module-build">module build</GuideLink> for an example.</p>
       <Snippet>{`bun run build:all`}</Snippet>
       <p>Twelve apps include Bun, the JavaScript dependencies and the Swift dynamic library. <GuideLink id="swatchbook">Swatchbook</GuideLink> links the SDK into a Swift app and loads local scripts with JavaScriptCore. Every bundle includes the <a href="https://github.com/851-labs/foreign-views/blob/main/LICENSE">Foreign Views MIT license</a>. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
       <h2 id="jsc">Choose a release runtime</h2>
@@ -142,7 +142,8 @@ export default function Hello() {
       <h2 id="checks">Check your setup</h2>
       <p>In <code>foreign-views/</code>, run <code>bun run test</code> for the package, app and tool tests. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>. Both run without foreground windows.</p>
       <p>Run <code>bun test ./apps/pulse/tests</code> to check the Pulse score and compare the two JSX renderers. For a <GuideLink id="testing">headless test</GuideLink>, import <code>mount</code> from <code>@foreign-views/appkit/testing</code>, <code>@foreign-views/react/testing</code> or <code>@foreign-views/solid/testing</code>. Each uses <code>@foreign-views/core/testing</code> to capture packets and commits. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/sdk.md#test-a-view-without-a-window">counter tests</a>.</p>
-      <p><code>bun run check</code> verifies generated types, TypeScript, Bun tests, Swift tests and offscreen GPU frames. Use <code>check:appkit-refresh</code>, <code>check:refresh</code> or <code>check:solid-refresh</code> with <code>bun run</code> to test a live edit. <code>bun run check:bundles</code> checks signatures, licenses and launches outside the checkout.</p>
+      <p>Run <GuideLink id="api-cli-checks--check-coverage"><code>bun run check:coverage</code></GuideLink> to measure package line coverage across the Bun and Swift suites. Add <code>--ts</code> to measure TypeScript alone. Every executable package line must run.</p>
+      <p><code>bun run check</code> includes coverage, generated types, TypeScript, offscreen GPU frames and signed app size checks. Use <code>check:appkit-refresh</code>, <code>check:refresh</code> or <code>check:solid-refresh</code> with <code>bun run</code> to test a live edit. <code>bun run check:bundles</code> checks signatures, licenses and launches outside the checkout.</p>
     </article>
   );
 }

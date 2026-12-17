@@ -2,12 +2,12 @@ import { strict as assert } from "node:assert";
 import { mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
 import { request } from "@foreign-views/core/inspect/client";
-import { initialState, visible } from "../apps/mail/model";
+import { initialState, visible } from "../apps/mail/src/model";
 import { checkWindow } from "./window-check";
 
 const [first] = visible(initialState());
 const files = Array.from(new Bun.Glob("**/*").scanSync("apps/mail"));
-assert(!files.some(path => /\.swift$|^foreign-views\.(generated\.ts|json)$/.test(path)), "Mail must use the stock SDK");
+assert(!files.some(path => /\.swift$|(?:^|\/)foreign-views\.(generated\.ts|json)$/.test(path)), "Mail must use the stock SDK");
 const capture = process.env.FOREIGN_VIEWS_SNAPSHOT;
 const env = {
   FOREIGN_VIEWS_MAIL_TABLE: "0", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1",
@@ -85,8 +85,8 @@ const dir = await mkdtemp(resolve(".build/mail-window-"));
 try {
   const setup = [
     'import { summaryList, SummaryListView } from "@foreign-views/appkit";',
-    'import { mailSnapshot, tableProps } from "../../apps/mail/table";',
-    'import { initialState, reduceMail, visible } from "../../apps/mail/model";',
+    'import { mailSnapshot, tableProps } from "../../apps/mail/src/table";',
+    'import { initialState, reduceMail, visible } from "../../apps/mail/src/model";',
     'import type { NativeHandle } from "@foreign-views/core";',
     'export const windowOptions = { title: "Messages", width: 400, height: 470, requires: [summaryList] };',
     'const data = mailSnapshot(visible(reduceMail(initialState(), { type: "finishSync" })));',

@@ -29,7 +29,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui:
     name: name.toLowerCase(), private: true, type: "module",
     scripts: {
       dev: (swiftui ? "" : "swift build --package-path " + vendor + "/" + nativePackage + " && ") +
-        "bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
+        "bun " + vendor + "/tools/dev.ts src/" + (ts ? "App.ts" : "App.tsx"),
       modules: "bun " + vendor + "/tools/modules.ts ./",
       swiftui: "bun " + vendor + "/tools/swiftui.ts",
       appkit: "bun " + vendor + "/tools/appkit.ts",
@@ -74,7 +74,10 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
       else if (accepts.test(file.name)) await include(child);
     }
   }
-  for (const p of packages) await sources("packages/" + p, /^(?:package\.json|.+\.tsx?)$/);
+  for (const p of packages) {
+    await include("packages/" + p + "/package.json");
+    await sources("packages/" + p + "/src", /\.tsx?$/);
+  }
   // Only SwiftPM consumes the native package in a starter. The private Bun
   // workspace scripts and Swift test targets belong to the SDK checkout.
   await sources(nativeSources, /\.swift$/);
@@ -87,7 +90,7 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
                       "tools/appkit.ts", "tools/appkit/compiler.ts", "tools/appkit/properties.ts",
                       "tools/sdk/compiler.ts", "tools/sdk/symbols.ts", "tools/swiftui.ts", "tools/swiftui/compiler.ts", "tools/swiftui/signatures.ts",
                       "tools/swiftui/examples.ts", "tools/swiftui/catalog.html", "tools/swiftui/catalog.js",
-                      "tools/schema.ts", "tools/native-features.ts", "tools/panel-host.ts", "tools/modules.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
+                      "tools/schema.ts", "tools/native-features.ts", "tools/panel-host.ts", "tools/modules.ts", "tools/project.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
   if (adapter === "react") await include("tools/refresh.ts");
   return files;
 }

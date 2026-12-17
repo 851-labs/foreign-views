@@ -19,10 +19,10 @@ function tag(name: string, summary: string, react: Use, solid = react): Notes {
   }
 }
 
-const pulse = (title: string, line: number) => link(title, "apps/pulse/App.tsx#L" + line)
-const signals = (title: string, line: number) => link(title, "apps/pulse-solid/App.tsx#L" + line)
-const mail = (title: string, line: number) => link(title, "apps/mail/Mailboxes.tsx#L" + line)
-const tools = (title: string, line: number) => link(title, "apps/mail/controls.tsx#L" + line)
+const pulse = (title: string, line: number) => link(title, "apps/pulse/src/App.tsx#L" + line)
+const signals = (title: string, line: number) => link(title, "apps/pulse-solid/src/App.tsx#L" + line)
+const mail = (title: string, line: number) => link(title, "apps/mail/src/Mailboxes.tsx#L" + line)
+const tools = (title: string, line: number) => link(title, "apps/mail/src/controls.tsx#L" + line)
 const library = (line: number) => link("Library in Solid", "packages/core/tests/navigation.test.tsx#L" + line)
 const fixture = (title: string, line: number) => link(title, "packages/solid/tests/fixtures/Renderer.tsx#L" + line)
 const renderer = (title: string, line: number) => link(title, "packages/solid/tests/renderer.test.ts#L" + line)
@@ -32,12 +32,12 @@ const upstream = (path: string) => ({
   url: "https://cdn.jsdelivr.net/npm/solid-js@1.9.21/types/" + path + ".d.ts",
 })
 
-const reactRows = link("Relay’s satellite rows", "apps/relay/Catalog.tsx#L80")
+const reactRows = link("Relay’s satellite rows", "apps/relay/src/Catalog.tsx#L80")
 const solidRows = fixture("Rows that track their item and index", 50)
-const reactPanel = link("Swatchbook’s React panel", "apps/swatchbook/panels/React.tsx#L9")
-const solidPanel = link("Swatchbook’s Solid panel", "apps/swatchbook/panels/Solid.tsx#L10")
+const reactPanel = link("Swatchbook’s React panel", "apps/swatchbook/src/panels/React.tsx#L9")
+const solidPanel = link("Swatchbook’s Solid panel", "apps/swatchbook/src/panels/Solid.tsx#L10")
 const commandRefs = link("Commands through both kinds of ref", "packages/core/tests/commands.test.tsx#L44")
-const solidEntry = link("Pulse’s Solid entry", "apps/pulse-solid/main.ts#L5")
+const solidEntry = link("Pulse’s Solid entry", "apps/pulse-solid/src/main.ts#L5")
 const solidPragma = "/** @jsxImportSource @foreign-views/solid */\n"
 const rows = "Use a finite `rowHeight` of at least one point. By default, only the visible range and nearby rows stay mounted. Keep durable state above `List` or set `windowed={false}` to retain every row."
 const hot = "Choose a unique key for each mounted value. A development reload skips ambiguous keys. Bump the positive integer version when the data format changes. Restarting the app clears the saved state."
@@ -48,9 +48,9 @@ const panel = "Use as the single entry for a Swift-owned panel. The host sends a
 
 export const jsx: Notes = {
   ...tag("SplitView", "Use as the window root. Put the optional toolbar and sidebar before the resizable content panes.",
-    link("Mail’s three columns", "apps/mail/App.tsx#L115"), library(29)),
+    link("Mail’s three columns", "apps/mail/src/App.tsx#L115"), library(29)),
   ...tag("SplitPane", "Wrap one content view per pane. Set `width` for the starting size and `minWidth` or `maxWidth` to constrain dragging.",
-    link("Mail’s message list and detail", "apps/mail/App.tsx#L119"), library(37)),
+    link("Mail’s message list and detail", "apps/mail/src/App.tsx#L119"), library(37)),
   ...tag("Toolbar", "Place window commands in a `SplitView` toolbar. A single `TextField` supplies native search and a `Divider` follows a pane boundary.",
     tools("Mail’s toolbar", 41), library(30)),
   ...tag("ToolbarGroup", "Keep related buttons and menus together in a toolbar. Set `disabled` on the group when all its commands depend on a selection.",
@@ -69,13 +69,13 @@ export const jsx: Notes = {
   ...tag("HStack", "Lay out a row of views. Set `alignY` to line up children of different heights and `spacing` for the gap between them.",
     pulse("Track controls", 82), signals("Track controls", 84)),
   ...tag("ZStack", "Layer later children over earlier ones. Use `align` and `alignY` to position an overlay against its background.",
-    link("Lumen’s palette checkmark", "apps/lumen/App.tsx#L40")),
+    link("Lumen’s palette checkmark", "apps/lumen/src/App.tsx#L40")),
   ...tag("Spacer", "Let a flexible gap take the remaining space in a stack, for example between a heading and a slider.",
     pulse("Tempo control layout", 55), signals("Tempo control layout", 57)),
   ...tag("Divider", "Separate groups of views or menu commands. Use `vertical` for a rule between controls in a horizontal row.",
-    link("Relay’s transport controls", "apps/relay/App.tsx#L143"), library(31)),
+    link("Relay’s transport controls", "apps/relay/src/App.tsx#L143"), library(31)),
   ...tag("ScrollView", "Scroll variable-height content vertically. Native layout is lazy by default. Change the `scrollToEnd` token to follow new messages.",
-    link("A growing transcript", "apps/siri/Transcript.tsx#L115"), fixture("A scrolling collection", 34)),
+    link("A growing transcript", "apps/siri/src/Transcript.tsx#L115"), fixture("A scrolling collection", 34)),
   ...tag("FixedRows", "Supply a fixed-height slice with `first` and the full `itemCount`. Use `onRange` to replace the slice as the user scrolls. `List` handles this bookkeeping for arrays.",
     link("React list implementation", "packages/react/src/list.tsx#L21"), link("Solid list implementation", "packages/solid/src/list.ts#L42")),
 
@@ -84,28 +84,28 @@ export const jsx: Notes = {
   ...tag("Symbol", "Pass an SF Symbols name to `icon`. Use `symbolSize` for the glyph and `width` to reserve space when the icon changes.",
     pulse("Track visibility icons", 85), signals("Track visibility icons", 87)),
   ...tag("Image", "Pass base64 image bytes or a base64 image data URL to `source`. Supply `accessible` when the image conveys information.",
-    link("A labeled route preview", "apps/siri/Transcript.tsx#L62")),
+    link("A labeled route preview", "apps/siri/src/Transcript.tsx#L62")),
   ...tag("Action", "Build a custom press target from child views. Give the entire target a `label` and update `selected` when its state changes.",
     pulse("A sequencer pad", 13), signals("A sequencer pad", 15)),
   ...tag("Button", "Handle activation with `onPress`. Text children supply the title when you omit `label`. Keep a descriptive label on icon buttons.",
-    link("Relay’s zoom buttons", "apps/relay/App.tsx#L130"), fixture("A changing button label", 32)),
+    link("Relay’s zoom buttons", "apps/relay/src/App.tsx#L130"), fixture("A changing button label", 32)),
   ...tag("Menu", "Group commands as `Button` children with optional dividers. Use `variant=\"context\"` inside an `Action` or `SidebarItem` for a row menu.",
     mail("Mailbox context commands", 39)),
   ...tag("TextField", "Accept text by updating `value` in `onChange`. Edits in the same event batch reach the renderer before Return triggers `onSubmit`.",
     link("Return after an edit", "packages/react/tests/renderer.test.tsx#L151"), renderer("Filtering edits before Return", 110)),
   ...tag("Toggle", "Update the boolean `value` from `onChange` to accept a switch change. Keeping the old value restores the previous setting.",
-    link("Waveform’s harmonics switch", "apps/waveform/App.tsx#L48"), renderer("Reverting a switch change", 129)),
+    link("Waveform’s harmonics switch", "apps/waveform/src/App.tsx#L48"), renderer("Reverting a switch change", 129)),
   ...tag("Slider", "Keep `value` within `min` and `max`, which default to 0 and 1. Round in `onChange` for whole-number settings.",
     pulse("Tempo in beats per minute", 56), signals("Tempo in beats per minute", 58)),
 
   ...tag("LinearGradient", "Supply RGB colors in order from leading to trailing. Set `vertical` to run the palette from top to bottom.",
-    link("Lumen’s palette previews", "apps/lumen/App.tsx#L41")),
+    link("Lumen’s palette previews", "apps/lumen/src/App.tsx#L41")),
   ...tag("MeshGradient", "Pair each grid point with a color. Supply at least two rows and two columns. A `Wave` coordinate lets SwiftUI animate the point.",
     link("Mesh dimension checks", "packages/core/tests/controls.test.ts#L6")),
   ...tag("MetalView", "Pass Metal shader source and update its inputs through `uniforms`. Use `onDrag` for pointer movement and `onDragEnd` for the final position.",
-    link("Relay’s globe and camera", "apps/relay/App.tsx#L104"), renderer("Metal uniforms and drag input", 182)),
+    link("Relay’s globe and camera", "apps/relay/src/App.tsx#L104"), renderer("Metal uniforms and drag input", 182)),
   ...tag("WebView", "Render trusted inline `html`. Enable `interactive` for scripts and send changing data through `payload` to keep the page loaded.",
-    link("Relay’s telemetry chart", "apps/relay/Telemetry.tsx#L49"), renderer("Page messages and updates", 178)),
+    link("Relay’s telemetry chart", "apps/relay/src/Telemetry.tsx#L49"), renderer("Page messages and updates", 178)),
 
   "react.List": {
     summary: "Render a keyed row for each item in the current scroll range. The child function receives the item and its zero-based index in the full array.",
@@ -148,7 +148,7 @@ import { runApp, Text } from "@foreign-views/react"
 
 const options = { title: "Inbox", width: 360, height: 240 }
 launch(() => runApp(options, <Text>Ready</Text>))`, host, "tsx"),
-    links: [link("Pulse’s React entry", "apps/pulse/main.ts#L6")],
+    links: [link("Pulse’s React entry", "apps/pulse/src/main.ts#L6")],
   },
   "solid.runApp": {
     summary: "Open a window and render a zero-argument factory inside a Solid root. Pass the compiled component itself so native children are created under that root.",
@@ -171,7 +171,7 @@ launch(() => {
   const app = openWindow({ title: "Inbox", width: 360, height: 240 })
   app.render(<Text>Ready</Text>)
 })`, host, "tsx"),
-    links: [link("React refresh in one window", "tools/dev.ts#L43")],
+    links: [link("React refresh in one window", "tools/dev.ts#L49")],
   },
   "solid.openWindow": {
     summary: "Create a window and call `render` when the Solid factory is ready. A successful replacement disposes the previous component tree.",
@@ -236,7 +236,7 @@ try {
   ui.send("Add", "press")
   console.log(presses) // 1
 } finally { ui.unmount() }`, "Run in a Bun test. Use compileSolid for a TSX fixture."),
-    links: [renderer("Mount a compiled component", 18), compiler("Shared test context", 67)],
+    links: [renderer("Mount a compiled component", 18), compiler("Shared test context", 71)],
   },
   "react.createTestClock": {
     summary: "Inject a deterministic clock into a component that schedules work. Advancing time flushes React updates and passive effects after each due callback.",
@@ -260,7 +260,7 @@ import { nativeComponent } from "@foreign-views/react"
 
 const Save = nativeComponent(button)
 export const Footer = () => <Save title="Save" onPress={() => console.log("Saved")} />`, "The host must include the AppKit button definition.", "tsx"),
-    links: [link("Swatchbook’s AppKit controls", "apps/swatchbook/panels/React.tsx#L6"), commandRefs],
+    links: [link("Swatchbook’s AppKit controls", "apps/swatchbook/src/panels/React.tsx#L6"), commandRefs],
   },
   "solid.nativeComponent": {
     summary: "Wrap an installed native definition as a typed Solid component. Read signals in JSX props so changes update the mounted native instance.",
@@ -270,7 +270,7 @@ import { nativeComponent } from "@foreign-views/solid"
 
 const Save = nativeComponent(button)
 export const Footer = () => <Save title="Save" onPress={() => console.log("Saved")} />`, "The host must include the AppKit button definition.", "tsx"),
-    links: [link("Swatchbook’s AppKit controls", "apps/swatchbook/panels/Solid.tsx#L7"), commandRefs],
+    links: [link("Swatchbook’s AppKit controls", "apps/swatchbook/src/panels/Solid.tsx#L7"), commandRefs],
   },
   "react.embed": {
     summary: "Register a React panel in Swift’s JavaScriptCore host. Each input update renders the component with new props. Send JSON messages from event handlers.",
@@ -302,7 +302,7 @@ export function Draft() {
   const [text, setText] = useHotState("compose/body", "")
   return <TextField label="Draft" value={text} onChange={setText} />
 }`, "Mount Draft in a development window and edit the component after typing.", "tsx"),
-    links: [link("Conversation layout preference", "apps/siri/History.tsx#L55"), link("Hook changes and versions", "packages/react/tests/session.test.ts#L9")],
+    links: [link("Conversation layout preference", "apps/siri/src/History.tsx#L55"), link("Hook changes and versions", "packages/react/tests/session.test.ts#L9")],
   },
   "solid.createHotSignal": {
     summary: "Create a signal inside a Solid component. A development reload can restore its last value when it replaces the component’s owner.",
@@ -338,7 +338,7 @@ export function Counter() {
 export function Heading(): JSX.Element {
   return <Text weight="bold">Inbox</Text>
 }`, "Save in a Solid TSX module.", "tsx"),
-    links: [signals("Pulse’s JSX import source", 1), compiler("Compile native JSX", 30)],
+    links: [signals("Pulse’s JSX import source", 1), compiler("Compile native JSX", 34)],
   },
   "solid.runtime": {
     summary: "Use the Solid client runtime in Bun code that runs outside the JSX compiler, including renderer tests. This keeps signals, effects and the renderer in the same reactive graph.",
@@ -400,12 +400,12 @@ export function Heading(props: { size?: number }) {
 
   "solid.SolidApp": {
     summary: "The source entry for `runSolid` and `devSolid` exports a default component and named `windowOptions`. Both runners validate these exports before rendering.",
-    links: [signals("Pulse’s window options and component", 11), link("Entry validation", "packages/solid/tools/refresh.ts#L7")],
+    links: [signals("Pulse’s window options and component", 11), link("Entry validation", "packages/solid/src/refresh.ts#L7")],
   },
   "solid.ModuleCache": {
     summary: "Keep compiled exports by absolute module path across calls to `compileSolid`. A matching compiled string reuses the exports when the call has no `hot` callback.",
     details: ["Use a fresh map when a test needs module initialization to run again. The development watcher stages a copy so failed edits leave the working cache intact."],
-    links: [link("Stage a reload cache", "packages/solid/tools/refresh.ts#L53"), compiler("Recover from a failed edit", 134)],
+    links: [link("Stage a reload cache", "packages/solid/src/refresh.ts#L53"), compiler("Recover from a failed edit", 138)],
   },
   "solid.compileSolid": {
     summary: "Compile and evaluate a Solid module in Bun. The result includes its exports under `app` and a set of imported source and asset paths under `files`.",
@@ -414,13 +414,13 @@ export function Heading(props: { size?: number }) {
 import { compileSolid } from "@foreign-views/solid/compiler"
 import { mount } from "@foreign-views/solid/testing"
 
-const { app } = await compileSolid("apps/pulse-solid/App.tsx")
+const { app } = await compileSolid("apps/pulse-solid/src/App.tsx")
 const ui = mount(() => createComponent(app.default, {}))
 try {
   ui.send("Clear", "press")
   console.log(ui.labels().includes("0 active pads")) // true
 } finally { ui.unmount() }`, "Run with Bun from the SDK root. No window opens."),
-    links: [compiler("Compiled assets and file tracking", 48), renderer("Type extra fixture exports", 12)],
+    links: [compiler("Compiled assets and file tracking", 52), renderer("Type extra fixture exports", 12)],
   },
   "solid.solidPlugin": {
     summary: "Add the native JSX transform to a custom Bun build. The plugin resolves shared Solid client imports and loads local HTML, text, JSON and Metal assets.",
@@ -429,28 +429,28 @@ try {
 
 const files = new Set<string>()
 await Bun.build({
-  entrypoints: ["apps/pulse-solid/App.tsx"],
+  entrypoints: ["apps/pulse-solid/src/App.tsx"],
   target: "bun",
   plugins: [solidPlugin({ files })]
 })
 console.log(files)`, "Run from the SDK root. This builds in memory and lists the inputs."),
-    links: [link("JavaScriptCore build plugin", "tools/embed.ts#L31"), compiler("Shared test context", 67)],
+    links: [link("JavaScriptCore build plugin", "tools/embed.ts#L31"), compiler("Shared test context", 71)],
   },
   "solid.buildSolid": {
     summary: "Compile a standalone `main.ts` entry into a minified Bun executable at `outfile`. The returned build metafile lets the release tool select native features.",
     details: ["The macOS app still needs its native host library, resources and signature. Use the release tool for the complete bundle."],
     examples: sample(`import { buildSolid } from "@foreign-views/solid/compiler"
 
-const graph = await buildSolid("apps/pulse-solid/main.ts", ".build/PulseSolid")`,
+const graph = await buildSolid("apps/pulse-solid/src/main.ts", ".build/PulseSolid")`,
       "Run with Bun from the SDK root to write the executable without launching it."),
-    links: [link("Stage the executable and native host", "tools/release.ts#L49"), solidEntry],
+    links: [link("Stage the executable and native host", "tools/release.ts#L50"), solidEntry],
   },
   "solid.runSolid": {
     summary: "Compile a source component once and open its native window without a watcher. Await the returned window handle to render again, report an error or close the app.",
     examples: sample(`import { launch } from "@foreign-views/core"
 import { runSolid } from "@foreign-views/solid/dev"
 
-await launch(() => runSolid("apps/pulse-solid/App.tsx"))`, "Use a Bun entry at the SDK root with a built native host. This opens Pulse."),
+await launch(() => runSolid("apps/pulse-solid/src/App.tsx"))`, "Use a Bun entry at the SDK root with a built native host. This opens Pulse."),
     links: [link("Launch a Solid source file", "docs/sdk.md#L107"), signals("Pulse’s source module", 11)],
   },
   "solid.devSolid": {
@@ -460,8 +460,8 @@ import { devSolid } from "@foreign-views/solid/dev"
 
 await launch(() => {
   startHotSession()
-  return devSolid("apps/pulse-solid/App.tsx")
+  return devSolid("apps/pulse-solid/src/App.tsx")
 })`, "Use a Bun development entry at the SDK root with a built native host. This opens Pulse and watches edits."),
-    links: [link("The SDK’s development runner", "tools/dev.ts#L33"), compiler("Refresh after a broken save", 90)],
+    links: [link("The SDK’s development runner", "tools/dev.ts#L39"), compiler("Refresh after a broken save", 94)],
   },
 }

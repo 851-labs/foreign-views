@@ -5,6 +5,6 @@
   "license": "MIT",
   "scripts": {
     "build": "swift build",
-    "test": "swift test"
+    "test": "swift test --no-parallel"
   }
 }

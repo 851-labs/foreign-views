@@ -31,7 +31,7 @@ const records = field({ Query: { text: "string", start: "integer?" } },
     links: [
       { id: "module-records", title: "Records and arrays" },
       { source: "packages/core/src/records.ts", title: "Field and value checks" },
-      { source: "apps/tidepool/native/module.json", title: "Tidepool’s nested cursor" },
+      { source: "apps/tidepool/src/native/module.json", title: "Tidepool’s nested cursor" },
     ],
   });
 
@@ -45,7 +45,7 @@ const argumentsBase = {
 
 const palette = {
   module: "PaletteControls", sources: ["Panel.swift"],
-  packages: ["InkLabels", "TitleFormat"].map(product => ({ path: "../../Color Kit", product })),
+  packages: ["InkLabels", "TitleFormat"].map(product => ({ path: "../../../Color Kit", product })),
   views: [{ type: "SwatchPanel", name: "test.swatch-panel@1", kind: "swiftui", props: {}, events: { onReady: "string" } }],
 };
 
@@ -82,16 +82,16 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
 
   const project: ApiPage = {
     path: projectPath, group: "Configuration", title: "foreign-views.json",
-    summary: "Choose the local native modules to compile into one app. Save this file beside the app’s `main.ts` or in the project directory you pass to the module generator.",
+    summary: "Choose the local native modules to compile into one app. Save this file at the root of the project you pass to the module generator.",
     source: "tools/modules.ts", terms: ["app manifest", "project configuration", "module directories"],
     context: ["Bun", "JavaScriptCore", "Swift-owned panels", "Development"],
     details: [
       "Omit the file for an app with no local modules. When it exists, the only key is `modules`. Each listed directory needs its own `module.json`. Include only code you trust to run in the app.",
-      "The generator writes `foreign-views.generated.ts` next to the project manifest. Edit the two JSON inputs and regenerate after a contract change. Restart the host after editing Swift code or package resources.",
+      "The generator writes `src/foreign-views.generated.ts` in a starter. In a flat project it writes `foreign-views.generated.ts` beside the manifest. Edit the two JSON inputs and regenerate after a contract change. Restart the host after editing Swift code or package resources.",
     ],
     examples: [
       { title: "One module in the app’s native directory", language: "json", source: scope, code: (await read(scope)).trim(),
-        note: "In Scope this loads PlaybackRate.swift and GridInk.swift through native/module.json. A new starter can use the Stepper declaration on the module.json page in the same location." },
+        note: "In Scope this loads PlaybackRate.swift and GridInk.swift through src/native/module.json. A new starter can use the Stepper declaration on the module.json page in the same location." },
       { title: "From a generated project with Bun dependencies installed", language: "sh",
         code: "bun run modules\nbun run modules --check",
         note: "The first command generates TypeScript bindings. The second checks them without writing. Neither opens a window or compiles Swift." },
@@ -100,11 +100,11 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
       { id: pageId(modulePath), title: "Write module.json" },
       { id: "api-cli-project--modules", title: "Generate bindings in a starter" },
       { id: "extensions-contract", title: "Connect an inbox’s views and search service" },
-      { source: "apps/scope/native/module.json", title: "Scope’s two declarations" },
+      { source: "apps/scope/src/native/module.json", title: "Scope’s two declarations" },
       { source: "tools/tests/modules.test.ts", title: "Generator tests" },
     ],
     sections: [section("project", "Module directories", "Paths start at the directory that contains this file.", {
-      modules: field(["./native"], "List 1–128 trusted directories. Each entry must be a nonempty relative path with no NUL character. A sibling module can use a path such as `../SharedControls`.", {
+      modules: field(["./src/native"], "List 1–128 trusted directories. Each entry must be a nonempty relative path with no NUL character. A sibling module can use a path such as `../SharedControls`.", {
         role: required, terms: ["Stale generated bindings", "ForeignViews.generated.swift", "No foreign-views.json"],
         details: [
           "If the generator reports `No foreign-views.json`, check the directory argument. In the SDK checkout, `scope` selects `apps/scope` and `./scope` selects a directory beside the checkout’s package.json.",
@@ -146,8 +146,8 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
       "After editing the manifest, regenerate the bindings and rebuild the host. In an existing module, merge new declarations into the arrays to preserve the other exports.",
     ],
     examples: [
-      moduleExample(stepper, starter, "A Stepper in native/module.json",
-        "This is the Stepper from the reading starter. In a generated project, point foreign-views.json at ./native and run bun run modules from the project root. It creates SystemStepper and SystemStepperView in foreign-views.generated.ts without opening a window."),
+      moduleExample(stepper, starter, "A Stepper in src/native/module.json",
+        "This is the Stepper from the reading starter. In a generated project, point foreign-views.json at ./src/native and run bun run modules from the project root. It creates SystemStepper and SystemStepperView in src/foreign-views.generated.ts without opening a window."),
     ],
     links: [
       { id: pageId(projectPath), title: "Select this module in foreign-views.json" },
@@ -166,7 +166,7 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
             "Each file must be a regular file with a lowercase `.swift` extension. Start its 1–120 character stem with an ASCII letter and use only letters, digits, underscores, plus signs and hyphens. Paths and names that differ only in case are rejected.",
             "The names `Package.swift`, `main.swift` and `Bindings.swift` are reserved. Leave the generated `ForeignViews.generated.swift` out of this list.",
           ],
-          links: [{ source: "apps/scope/native/module.json", title: "Two Swift sources in Scope" }],
+          links: [{ source: "apps/scope/src/native/module.json", title: "Two Swift sources in Scope" }],
         }),
         views: field([{ type: "Spinner", name: "reader.spinner@1", kind: "swiftui", initializer: { type: "ProgressView", arguments: [] } }],
           "Declare the components this module exposes. An omitted array defaults to empty and requires a nonempty `services` array.", {
@@ -177,7 +177,7 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
         services: field([{ type: "BookIndex", name: "test.index@1", methods: { count: { input: "void", output: "integer" } } }],
           "Expose asynchronous Swift operations. Supply a nonempty array when present. A service-only module can omit `views`.", {
             role: conditional, details: ["The generator exports `requiredServices` alongside `requiredNative`, which combines views and services. Use the combined list to check both contracts at startup."],
-            links: [{ source: "apps/folio/native/module.json", title: "A document controller and an index service" }],
+            links: [{ source: "apps/folio/src/native/module.json", title: "A document controller and an index service" }],
           }),
         packages: field(palette.packages, "Link 1–128 trusted local Swift package products to this module’s target. Omit the array when no products are needed.", {
           details: ["List each path and product pair once. Multiple products can come from one package. SwiftPM evaluates the package manifest and resolves its dependencies during the build."],
@@ -219,7 +219,7 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
             "Start with a lowercase letter and use up to 64 ASCII letters, digits or underscores. Omit `children`. At mount time supply content for every name. The same view instance cannot fill two slots.",
             "SwiftUI exposes each group through the generated slots type. A generated initializer or modifier consumes the name with an argument such as `{ \"label\": \"label\", \"slot\": \"caption\" }`.",
           ],
-          links: [{ id: "module-slots", title: "Fill a popover’s label and heading" }, { source: "apps/scope/native/PlaybackRate.swift", title: "Scope’s SwiftUI implementation" }],
+          links: [{ id: "module-slots", title: "Fill a popover’s label and heading" }, { source: "apps/scope/src/native/PlaybackRate.swift", title: "Scope’s SwiftUI implementation" }],
         }),
         binary: field(true, "Enable a separate optional `data` prop of type `Uint8Array` for a handwritten AppKit component or controller. The default is `false`.", {
           details: ["Keep ordinary properties in `props`. A binary payload can carry a large dataset independently of a layout or configuration change. SwiftUI and generated controls reject binary data."],
@@ -227,8 +227,8 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
         records,
         commands: field({ zoomIn: "void", show: "Destination" }, "Expose 1–128 operations on a retained AppKit view or controller. Each command names one payload type or `void`.", {
           details: ["Start each name with a lowercase letter and use up to 64 ASCII letters, digits or underscores. " + valueTypes + " Optional payload types are invalid. Call the command on a mounted handle. It runs once and has no return value. Send a result through an event.",
-            "Implement `perform` with the generated command enum. For example, Folio declares the `Destination` record used by `show`."],
-          links: [{ id: "module-commands", title: "Send a command" }, { source: "apps/folio/native/Reader.swift", title: "Folio’s document controller" }],
+            "Implement `perform` with the generated command enum. The generator adds the `NativeCommandComponent` conformance for you. For example, Folio declares the `Destination` record used by `show`."],
+          links: [{ id: "module-commands", title: "Send a command" }, { source: "apps/folio/src/native/Reader.swift", title: "Folio’s document controller" }],
         }),
         bindings: field({ speed: "onRate" }, "Pair each editable prop with its own event. The prop and event must share the same required scalar type.", {
           details: [
@@ -242,7 +242,7 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
         }),
         control: field({ type: "NSSwitch", properties: ["state"] }, "Generate an AppKit NSControl wrapper. Use required scalar props. Write a custom component if you need records, commands, binary data or children.", {
           examples: [moduleExample(slider, controls, "A slider with a renamed value",
-            "Use this as native/module.json in a generated project. Run bun run modules at the project root to generate GainView. The level prop drives doubleValue after the limits are assigned.")],
+            "Use this as src/native/module.json in a generated project. Run bun run modules at the project root to generate GainView. The level prop drives doubleValue after the limits are assigned.")],
           links: [{ id: "module-controls", title: "Choose an AppKit control" }, { id: "api-cli-project--appkit", title: "Check available setters" }, { source: "packages/core/src/control-generator.ts", title: "AppKit generator" }],
         }),
         adapters: field({ dateValue: "UnixMilliseconds" }, "Map 1–64 required scalar props to Swift value adapter types for a generated initializer or control.", {
@@ -316,13 +316,13 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
         }),
       }),
       section("packages[]", "Local Swift library products", "Resolve each package from the directory containing this module.json.", {
-        path: field("../../Color Kit", "Use a nonblank relative directory path of at most 4,096 characters. The directory must contain a regular `Package.swift` file.", {
+        path: field("../../../Color Kit", "Use a nonblank relative directory path of at most 4,096 characters. The directory must contain a regular `Package.swift` file.", {
           role: required, details: [
-            "Avoid a leading slash or tilde, backslashes, colons and control characters. If you see `Missing Package.swift`, count parent directories starting at the module directory. For an app and a package that are siblings, `native/module.json` needs two parent steps.",
+            "Avoid a leading slash or tilde, backslashes, colons and control characters. If you see `Missing Package.swift`, count parent directories starting at the module directory. For an app and a package that are siblings, `src/native/module.json` needs three parent steps.",
             "The loader resolves symlinks in the directory path. Use different checkout directory names for distinct packages to avoid ambiguous SwiftPM identities.",
           ],
           examples: [moduleExample(palette, "tools/verify-swiftpm.ts", "Two products from one sibling package",
-            "Place this manifest and Panel.swift in LibraryApp/native. Color Kit sits beside LibraryApp. The linked example includes both Swift targets and the package manifest.")],
+            "Place this manifest and Panel.swift in LibraryApp/src/native. Color Kit sits beside LibraryApp. The linked example includes both Swift targets and the package manifest.")],
         }),
         product: field("InkLabels", "Use the library product declared in `Package.swift`. In Swift, import the target module it exposes. For example, the `InkLabels` product exposes `Swatches`.", {
           role: required, details: ["Start with an ASCII letter or underscore. Use up to 128 letters, digits, periods, underscores, plus signs or hyphens. `ForeignViewsNative` and `ForeignViewsModules` are reserved.",

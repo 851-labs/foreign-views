@@ -1,4 +1,4 @@
-// The same score as apps/pulse/model.ts, with no bundler or runtime dependencies.
+// The same score as apps/pulse/src/model.ts, with no bundler or runtime dependencies.
 const tracks = [
   ["Coral", "#ff836f", "x...x...x...x..."],
   ["Gold",  "#fec96d", "..x...xx..x...x."],

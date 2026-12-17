@@ -1,1 +1,1 @@
-{ "modules": ["./native"] }
+{ "modules": ["./src/native"] }

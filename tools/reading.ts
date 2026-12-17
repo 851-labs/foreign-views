@@ -135,12 +135,12 @@ export default function App() {
 
 function test(adapter: Adapter) {
   const imports = {
-    appkit: 'import App from "../App";',
-    react: 'import { createElement } from "react";\nimport App from "../App";',
+    appkit: 'import App from "../src/App";',
+    react: 'import { createElement } from "react";\nimport App from "../src/App";',
     solid: `import { resolve } from "node:path";
 import { compileSolid } from "@foreign-views/solid/compiler";
 
-const { app } = await compileSolid<typeof import("../App")>(resolve(import.meta.dir, "../App.tsx"));`,
+const { app } = await compileSolid<typeof import("../src/App")>(resolve(import.meta.dir, "../src/App.tsx"));`,
   };
   const element = { appkit:"App()", react:"createElement(App)", solid:"app.default" };
   return `import { expect, test } from "bun:test";
@@ -178,12 +178,12 @@ test("edits stay in sync with the gauge and respect both page limits", () => {
 }
 
 export function reading(adapter: Adapter, name: string) {
-  const file = adapter === "appkit" ? "App.ts" : "App.tsx";
+  const file = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
   return {
     [file]: (adapter === "appkit" ? appkit : jsx(adapter === "solid")).replace("__NAME__",name),
-    "foreign-views.json": '{ "modules": ["./native"] }\n',
-    "native/module.json": JSON.stringify(declaration,null,2) + "\n",
-    "foreign-views.generated.ts": generateTypeScript([parseModule(declaration)]),
+    "foreign-views.json": '{ "modules": ["./src/native"] }\n',
+    "src/native/module.json": JSON.stringify(declaration,null,2) + "\n",
+    "src/foreign-views.generated.ts": generateTypeScript([parseModule(declaration)]),
     "tests/App.test.ts": test(adapter),
   };
 }

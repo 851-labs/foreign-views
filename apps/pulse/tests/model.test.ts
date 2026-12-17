@@ -1,5 +1,5 @@
 import { expect, test } from "bun:test";
-import { advance, beats, countPads, editPattern, initialPattern, stepDuration } from "../model";
+import { advance, beats, countPads, editPattern, initialPattern, stepDuration } from "../src/model";
 
 test("Pulse wraps after four beats of four sixteenth notes", () => {
   let step = 0;

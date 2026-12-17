@@ -3,9 +3,9 @@ import { mount as react } from "@foreign-views/react/testing";
 import { mount as solid } from "@foreign-views/solid/testing";
 import { nativeComponent as reactView, Text } from "@foreign-views/react";
 import { nativeComponent as solidView, Text as SolidText } from "@foreign-views/solid";
-import { GridInk, PlaybackRate } from "../foreign-views.generated";
+import { GridInk, PlaybackRate } from "../src/foreign-views.generated";
 import { mount } from "@foreign-views/appkit/testing";
-import App from "../App";
+import App from "../src/App";
 
 test("generated SwiftUI wrappers place named content and callbacks in both JSX renderers", () => {
   const Rate = reactView(PlaybackRate), SolidRate = solidView(PlaybackRate);

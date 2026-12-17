@@ -6,14 +6,14 @@ export default function Troubleshooting() {
     <article id="troubleshooting">
       <h1>Troubleshooting</h1>
       <p>Find the first error in Terminal. Search this page for the part before a file path, control label or module name. Each entry gives a fix and a way to check it.</p>
-      <p>First check which folder you’re in. The <GuideLink id="api-cli-checkout">SDK checkout</GuideLink> contains <code>apps/</code> and <code>packages/</code>. A <GuideLink id="api-cli-project">generated project</GuideLink> has <code>main.ts</code> and its own SDK in <code>vendor/foreign-views/</code>. Run commands in the checkout unless an entry says otherwise.</p>
+      <p>First check which folder you’re in. The <GuideLink id="api-cli-checkout">SDK checkout</GuideLink> contains <code>apps/</code> and <code>packages/</code>. A <GuideLink id="api-cli-project">generated project</GuideLink> has <code>src/main.ts</code> and its own SDK in <code>vendor/foreign-views/</code>. Run commands in the checkout unless an entry says otherwise.</p>
 
       <h2 id="fix-startup">Start the app</h2>
       <dl>
         <dt>Directory already exists at</dt>
-        <dd>The project generator needs a new directory. Pick an unused sibling name and retry <code>bun run create-app ../MyCounter2 --react</code>. Confirm that the new folder contains <code>main.ts</code> before following the <GuideLink id="starter-react">React setup</GuideLink> there.</dd>
+        <dd>The project generator needs a new directory. Pick an unused sibling name and retry <code>bun run create-app ../MyCounter2 --react</code>. Confirm that the new folder contains <code>src/main.ts</code> before following the <GuideLink id="starter-react">React setup</GuideLink> there.</dd>
         <dt>Missing entry</dt>
-        <dd>The development runner resolves a short name under <code>apps/</code>. Check the absolute path in the error. For an existing file, pass the extension, as in <code>bun run dev ./apps/pulse/App.tsx</code>. Inside a generated project, run <code>bun run dev</code> with no target.</dd>
+        <dd>The development runner resolves a short name under <code>apps/</code>. Check the absolute path in the error. For an existing file, pass the extension, as in <code>bun run dev ./apps/pulse/src/App.tsx</code>. Inside a generated project, run <code>bun run dev</code> with no target.</dd>
         <dt>Foreign Views ABI mismatch. Rebuild the native library.</dt>
         <dd>The loaded Swift library and the TypeScript encoder disagree about the protocol version. Stop the old process and check for a stale <code>FOREIGN_VIEWS_DEVELOPMENT_LIBRARY</code> override. Use the matching source tree. In the checkout, run the two checks below. The second rebuilds the library and exercises both renderers offscreen.</dd>
       </dl>
@@ -81,8 +81,8 @@ bun run check:inspector`}</Snippet>
         <dd>Supply a lowercase <code>.png</code> extension. Try <code>bun run snapshot pulse .build/snapshots/test.png</code> and look for the saved path.</dd>
         <dt>No snapshot for</dt>
         <dd>The temporary host exited early or timed out. Read the first compiler or startup error above this message. Confirm a Mac graphics session is available and try <GuideLink id="snapshots">a Pulse preview</GuideLink>. A capture delay only starts after the first successful native update.</dd>
-        <dt>Expected a main.ts in</dt>
-        <dd><code>--project</code> takes the directory containing the launch entry. A development view alone does not provide it. Use <code>bun run build pulse</code> for the checkout demo or <code>bun run build</code> in a generated project. Verify the resulting bundle using the <GuideLink id="shipping">signing guide</GuideLink>.</dd>
+        <dt>Expected src/main.ts or main.ts in</dt>
+        <dd><code>--project</code> takes the project root. It looks for <code>src/main.ts</code> first, then <code>main.ts</code>. A development view alone does not provide it. Use <code>bun run build pulse</code> for the checkout demo or <code>bun run build</code> in a generated project. Verify the resulting bundle using the <GuideLink id="shipping">signing guide</GuideLink>.</dd>
       </dl>
 
       <h2 id="fix-upgrade">Upgrade a generated project</h2>
@@ -95,10 +95,10 @@ bun run check:inspector`}</Snippet>
         <dt><a href="https://github.com/851-labs/foreign-views/commit/a2aed17">a2aed17</a></dt>
         <dd>Choose the matching starter when comparing projects. Each renderer has a counter and a <GuideLink id="reading-project">SwiftUI variant</GuideLink>. Add <code>--swiftui</code> for the latter to include the module declaration and generated bindings.</dd>
         <dt>Swift package path</dt>
-        <dd>For a generated project, point custom build scripts and local Xcode dependencies at <code>vendor/foreign-views/packages/native</code>. Keep your app’s <code>native/</code> directory and module declarations in place.</dd>
+        <dd>For a generated project, point custom build scripts and local Xcode dependencies at <code>vendor/foreign-views/packages/native</code>. Keep app modules in <code>src/native/</code> and the app manifest at the project root.</dd>
       </dl>
       <ol>
-        <li>From the target SDK checkout, <GuideLink id="new-project">generate a sibling project</GuideLink> with the same renderer and SwiftUI option. Compare its <code>package.json</code>, <code>tsconfig.json</code>, <code>main.ts</code> and vendor tree with your project.</li>
+        <li>From the target SDK checkout, <GuideLink id="new-project">generate a sibling project</GuideLink> with the same renderer and SwiftUI option. Compare its <code>package.json</code>, <code>tsconfig.json</code>, <code>src/main.ts</code> and vendor tree with your project.</li>
         <li>Update the vendor sources, workspace dependencies and build scripts together. Preserve your app code and native declarations. In the updated project run <code>bun install --ignore-scripts</code> and regenerate any app modules.</li>
         <li>Run <code>bun run check</code> and <code>bun run build</code> in that project. Compare a representative interaction in development and in the new bundle before retiring the previous build.</li>
       </ol>

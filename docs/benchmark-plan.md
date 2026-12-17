@@ -18,7 +18,7 @@ Record launch to window appearance and launch to readable text separately. Use t
 
 ### 2. How quickly does the interface respond?
 
-[Pulse](pulse.md) has a [handwritten SwiftUI reference](../benchmarks/pulse/Reference.swift) with the same four tracks, 16 steps, tempo slider and controls. Run `bun run bench:pulse` for CPU and `bun run bench:pulse:frames` for visual response. Append `--jsc` to both for the [two-runtime comparison](window-benchmarks.md#compare-pulse-on-two-runtimes). The [results](window-benchmarks.md#let-appkit-schedule-the-display) separate the first edit from repeated actions. Keep the [initial pattern and timing](../apps/pulse/model.ts), window size, typography, animations and shortcuts aligned across ports.
+[Pulse](pulse.md) has a [handwritten SwiftUI reference](../benchmarks/pulse/Reference.swift) with the same four tracks, 16 steps, tempo slider and controls. Run `bun run bench:pulse` for CPU and `bun run bench:pulse:frames` for visual response. Append `--jsc` to both for the [two-runtime comparison](window-benchmarks.md#compare-pulse-on-two-runtimes). The [results](window-benchmarks.md#let-appkit-schedule-the-display) separate the first edit from repeated actions. Keep the [initial pattern and timing](../apps/pulse/src/model.ts), window size, typography, animations and shortcuts aligned across ports.
 
 | Interaction | What it isolates | What to record |
 | --- | --- | --- |

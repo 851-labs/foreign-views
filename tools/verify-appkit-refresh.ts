@@ -93,7 +93,7 @@ try {
   const scope = join(dir, "scope");
   await cp("apps/scope", scope, { recursive: true });
   await buildModules(scope, "debug");
-  await checkWindow([process.execPath, "tools/dev.ts", join(scope, "App.ts"), "--inspect"], { env },
+  await checkWindow([process.execPath, "tools/dev.ts", join(scope, "src/App.ts"), "--inspect"], { env },
     async ({ pid, commits, until }) => {
       const id = async (label: string) => {
         const node = (await request(pid, { cmd: "tree", search: label })).nodes.find(n => n.label === label);
@@ -103,7 +103,7 @@ try {
       await request(pid, { cmd: "press", id: await id("Pause") });
       await request(pid, { cmd: "slider", id: await id("Ribbon width"), value: 0.37 });
       const old = await id("Play");
-      const asset = join(scope, "knot.metal");
+      const asset = join(scope, "src/knot.metal");
       const before = commits.length;
       await Bun.write(asset, (await readFile(asset, "utf8")) + "\n// saved from the reload check\n");
       await until(() => commits.length > before, "Scope shader reload");

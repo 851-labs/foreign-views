@@ -17,7 +17,7 @@ test("each starter tab matches its generated entry, state and button lookup", ()
     expect(commands).toEqual(["bun install --ignore-scripts", "bun run check", "bun run dev"]);
 
     const files: Record<string, string> = starter(adapter, "MyCounter");
-    const entry = adapter === "appkit" ? "App.ts" : "App.tsx";
+    const entry = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
     const state = { appkit: "createHotState", react: "useHotState", solid: "createHotSignal" }[adapter];
     expect(tab.text()).toContain(entry);
     expect(tab.text()).toContain(state);
@@ -34,7 +34,7 @@ test("each starter tab matches its generated entry, state and button lookup", ()
 test("the Quick start edit matches Mail’s live menu and both headless test lookups", async () => {
   const QuickStart = (await import("../src/guides/quickstart")).default;
   const guide = load(renderToStaticMarkup(createElement(QuickStart)));
-  const source = await Bun.file(new URL("../../apps/mail/Mailboxes.tsx", import.meta.url)).text();
+  const source = await Bun.file(new URL("../../apps/mail/src/Mailboxes.tsx", import.meta.url)).text();
   const tests = await Bun.file(new URL("../../apps/mail/tests/App.test.tsx", import.meta.url)).text();
   const edit = guide("#edit-mail-menu").nextUntil("h2");
   const check = guide("#test-mail-menu").nextUntil("h2");

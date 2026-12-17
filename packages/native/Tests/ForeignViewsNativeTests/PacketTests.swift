@@ -100,7 +100,7 @@ import Testing
     }
 }
 
-@MainActor private final class ProbeControl: NativeComponent {
+@MainActor private final class ProbeControl: NativeComponent, NativeCommandComponent {
     struct Options: Decodable { let amount: Int }
     enum Command: Decodable {
         case increment(Int), reset

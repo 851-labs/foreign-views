@@ -11,9 +11,9 @@ import { checkWindow } from "./window-check";
 const base = await mkdtemp(join(tmpdir(), "foreign views library "));
 const name = "LibraryApp";
 const src = join(base, "workspace"), kit = join(src, "Color Kit");
-const project = join(src, name), native = join(project, "native");
+const project = join(src, name), native = join(project, "src/native");
 const built = join(project, "dist", name + ".app"), moved = join(base, name + ".app");
-const entry = join(project, "App.ts");
+const entry = join(project, "src/App.ts");
 const external = join(kit, "Sources", "Swatches", "Violet.swift");
 const resource = join(kit, "Sources", "Swatches", "shade.txt");
 const sdk = join(project, "vendor", "foreign-views");
@@ -69,10 +69,10 @@ let package = Package(name: "LocalPalette", platforms: [.macOS(.v26)],
   ])
 `);
   await writeFile(join(kit, "Sources/Formatting/Title.swift"), 'public func formatTitle(_ s: String) -> String { "[" + s + "]" }\n');
-  await writeFile(join(project, "foreign-views.json"), '{"modules":["native"]}');
+  await writeFile(join(project, "foreign-views.json"), '{"modules":["./src/native"]}');
   await writeFile(join(native, "module.json"), JSON.stringify({
     module: "PaletteControls", sources: ["Panel.swift"],
-    packages: ["InkLabels","TitleFormat"].map(product => ({ product, path: "../../Color Kit" })),
+    packages: ["InkLabels","TitleFormat"].map(product => ({ product, path: "../../../Color Kit" })),
     views: [{ type: "SwatchPanel", name: "test.swatch-panel@1", kind: "swiftui", props: {}, events: { onReady: "string" } }],
   }));
   await writeFile(join(native, "Panel.swift"), `import SwiftUI
@@ -91,7 +91,7 @@ struct SwatchPanel: View {
   await version(1, "indigo");
   await $`bun run modules`.cwd(project);
   await $`bun --no-install tsc --noEmit`.cwd(project);
-  const generated = await Bun.file(join(project, "foreign-views.generated.ts")).text();
+  const generated = await Bun.file(join(project, "src/foreign-views.generated.ts")).text();
   assert(!generated.includes(base));
   const dev = [process.execPath, join(sdk, "tools/dev.ts"), entry];
   await screen(dev, project, "original dynamic library, static library and resource");

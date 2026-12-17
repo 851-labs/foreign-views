@@ -1,7 +1,7 @@
 import { expect, test } from "bun:test";
-import { useState, useEffect, useRef, createContext, useContext, memo } from "react";
+import { Activity, useState, useEffect, useRef, createContext, useContext, memo } from "react";
 import { Button, Text, Slider, ScrollView, VStack, TextField, Toggle, WebView, MetalView } from "@foreign-views/react";
-import { mount } from "@foreign-views/react/testing";
+import { createTestClock, mount } from "@foreign-views/react/testing";
 import { fieldID, version, Packet } from "@foreign-views/core";
 
 function Mixer() {
@@ -213,4 +213,32 @@ test("invalid numbers can be fixed without replacing the tree or re-sending unre
   app.render(<Text color={0x3366ff} size={24}>Value</Text>);
   expect(app.commits.at(-1)).toMatchObject({commands:1, properties:1, nodes:1});
   app.unmount();
+});
+
+test("Activity pauses effects and restores the same native text and counter when shown", () => {
+  const clock = createTestClock();
+  function Counter() {
+    const [count, setCount] = useState(0);
+    useEffect(() => clock.every(10, () => setCount(n => n + 1)), []);
+    return <Text>{count}</Text>;
+  }
+  const view = (mode: "visible" | "hidden") => <Activity mode={mode}><Counter /></Activity>;
+  const app = mount(view("visible"));
+  try {
+    const [label] = app.nodes("text");
+    clock.advanceBy(20);
+    expect(label.sent.text).toBe("2");
+    app.render(view("hidden"));
+    expect(label.sent.hidden).toBeTrue();
+    expect(clock.pending).toBe(0);
+    clock.advanceBy(100);
+    app.render(view("visible"));
+    expect(app.nodes("text")[0]).toBe(label);
+    expect(label.sent.hidden).toBeUndefined();
+    expect(label.sent.text).toBe("2");
+    clock.advanceBy(10);
+    expect(label.sent.text).toBe("3");
+    expect(app.errors).toEqual([]);
+  } finally { app.unmount(); }
+  expect(clock.pending).toBe(0);
 });

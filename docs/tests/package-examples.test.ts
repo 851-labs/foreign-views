@@ -17,7 +17,7 @@ test("package examples type-check as independent modules against the SDK", () =>
       const language = example.language ?? "ts";
       if (language !== "ts" && language !== "tsx") continue;
       // Folio's service and record examples import the app's actual generated contracts.
-      const dir = example.code.includes("./foreign-views.generated") ? "apps/folio" : "";
+      const dir = example.code.includes("./foreign-views.generated") ? "apps/folio/src" : "";
       const file = resolve(root, dir, `example-${key}-${index + 1}.${language}`);
       expect(example.code.trim(), file).toBeTruthy();
       samples.set(file, example.code);

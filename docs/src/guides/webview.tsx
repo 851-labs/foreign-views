@@ -54,15 +54,15 @@ export default function Hybrid() {
       <h2 id="web-lumen">Edit a curve in Lumen</h2>
       <p>Close the counter. On a Mac with Metal support, run <code>bun run dev lumen</code> from the checkout. Press Space to pause, then drag the middle point under <strong>Flow curve</strong>. The artwork changes even though the clock is stopped.</p>
       <ol>
-        <li>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/curve.html">SVG editor</a> posts a string such as <code>2,0.875</code>. The zero-based index identifies the third point.</li>
-        <li><a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/model.ts">readPoint</a> checks the field count, requires an integer index from 0 to 4 and clamps a finite level to the range 0–1.</li>
-        <li><a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/App.tsx">Lumen</a> replaces that point, sends the curve and palette back as JSON and updates <GuideLink id="bindings">Metal uniform</GuideLink> 9. <strong>Reset curve</strong> restores the preset without rebuilding the document.</li>
+        <li>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/src/curve.html">SVG editor</a> posts a string such as <code>2,0.875</code>. The zero-based index identifies the third point.</li>
+        <li><a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/src/model.ts">readPoint</a> checks the field count, requires an integer index from 0 to 4 and clamps a finite level to the range 0–1.</li>
+        <li><a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/src/App.tsx">Lumen</a> replaces that point, sends the curve and palette back as JSON and updates <GuideLink id="bindings">Metal uniform</GuideLink> 9. <strong>Reset curve</strong> restores the preset without rebuilding the document.</li>
       </ol>
       <p>Focus a point with the keyboard. Up and Down adjust it by one percentage point, Shift changes the step to ten, and Home and End jump to the limits. Each point exposes its own slider role, name and value to assistive technology.</p>
 
       <h2 id="web-lifecycle">Keep data separate from markup</h2>
       <p>Changing <code>html</code> or <code>interactive</code> reloads the document and loses page-local state. Keep the markup fixed when a drag or keyboard focus must survive an edit. Send data through <code>payload</code>, parse it in the page and use <code>textContent</code> for text. Accept only expected commands in <code>onMessage</code>.</p>
-      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Sources/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> uses a nonpersistent store, allows local document navigation, inline styles and data images, and blocks external resources. When the view unmounts, it stops loading, clears the navigation delegate and removes the message handler.</p>
+      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/src/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> uses a nonpersistent store, allows local document navigation, inline styles and data images, and blocks external resources. When the view unmounts, it stops loading, clears the navigation delegate and removes the message handler.</p>
       <p>If a button stays silent, check <code>interactive</code>, the exact name <code>foreignViews</code> and the message type. Objects and oversized strings are ignored. From the checkout, run this <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/tests/App.test.tsx">headless test</a> to check input validation and the resulting uniform change. It simulates the message without starting WebKit.</p>
       <Snippet>{`bun test ./apps/lumen/tests`}</Snippet>
     </article>

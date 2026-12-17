@@ -12,9 +12,9 @@ export default function Testing() {
       <h2 id="testing-state">Follow a pad press</h2>
       <p>Pressing <strong>Coral step 1</strong> turns off a pad and changes the count from 24 to 23. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/tests/parity.test.ts">parity tests</a> make the same edit in both renderers. They compare the resulting trees and packet sizes and check that each renderer keeps its mounted node IDs.</p>
       <dl>
-        <dt><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/App.tsx">React hooks</a></dt>
+        <dt><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/src/App.tsx">React hooks</a></dt>
         <dd><code>useState</code> holds the pattern. The updater replaces the edited row and keeps the others. React runs the parent again to compute the count. Each memoized pad receives a stable handler so pads with unchanged props can skip rendering.</dd>
-        <dt><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid signals and stores</a></dt>
+        <dt><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/src/App.tsx">Solid signals and stores</a></dt>
         <dd><code>setRows(row, "pads", column, on =&gt; !on)</code> changes one store entry. The pad and count read that entry and update. A separate signal tracks the playhead. <code>createSelector(step)</code> lets a column subscribe to whether it is current.</dd>
         <dt>Direct bindings</dt>
         <dd>When a value only changes a property, such as the text on a step counter, bind that property to a <GuideLink id="api-packages-core--signal">core signal</GuideLink>. This skips a component render. Keep the pattern in framework state when other views need to derive their contents from it.</dd>
@@ -25,7 +25,7 @@ export default function Testing() {
       <p>Save this test as <code>Pulse.test.tsx</code> in the checkout root. Import the clock from the same renderer as <GuideLink id="api-packages-react-testing--mount"><code>mount</code></GuideLink> so each tick flushes that renderer’s work. The test sends input to controls by label and reads the properties sent to the in-memory host.</p>
       <Snippet file="Pulse.test.tsx">{`import { expect, test } from "bun:test";
 import { createTestClock, mount } from "@foreign-views/react/testing";
-import Pulse from "./apps/pulse/App";
+import Pulse from "./apps/pulse/src/App";
 
 test("wrap once, then stop the timer", () => {
   const clock = createTestClock();
@@ -68,7 +68,7 @@ import { compileSolid } from "@foreign-views/solid/compiler";
 import { mount } from "@foreign-views/solid/testing";
 
 const { app: Pulse } = await compileSolid(
-  import.meta.dir + "/apps/pulse-solid/App.tsx"
+  import.meta.dir + "/apps/pulse-solid/src/App.tsx"
 );
 
 test("publish the latest tempo before clearing the pads", () => {
@@ -93,7 +93,7 @@ test("publish the latest tempo before clearing the pads", () => {
       <p>The slider changes share one update. The press flushes the latest tempo first, then clearing the pads produces the second packet. Use separate calls to <code>app.send</code> when you need to observe each intermediate value.</p>
 
       <h2 id="testing-bindings">Test a direct binding and a late press</h2>
-      <p>Imagine replacing a Next button with a readout while a press is still queued. Save this second test as <code>Step.test.tsx</code> in the checkout root. Keep the old button handle so the test can deliver that exact press after removal.</p>
+      <p>Imagine replacing a Next button with a readout while a press is still queued. Save this test as <code>Step.test.tsx</code> in the checkout root. Keep the old button handle so the test can deliver that exact press after removal.</p>
       <Snippet file="Step.test.tsx">{`import { expect, test } from "bun:test";
 import { batchBindings, signal } from "@foreign-views/core";
 import { Button, Text } from "@foreign-views/react";

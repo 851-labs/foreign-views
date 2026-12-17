@@ -242,13 +242,13 @@ test("point queries and source locations are independent of labels and never exp
   const id = f.button.id;
   f.host.geometry = target => target === id || (typeof target === "object" && target.x === 12 && target.y === 21)
     ? { id, bounds } : undefined;
-  f.button.update({ ...f.button.input, sourceLocation: "apps/demo/App.tsx:11:15" });
+  f.button.update({ ...f.button.input, sourceLocation: "apps/demo/src/App.tsx:11:15" });
   f.tree.flush();
   const local = monitor(f.host, false, false), optIn = monitor(f.host, false, false, true);
   const q = { cmd: "hit", x: 12, y: 21 } as const;
   expect(local.query(q)).toMatchObject({ id, bounds, label: undefined, source: undefined });
   expect(optIn.query(q)).toEqual(optIn.query({ cmd: "node", id }));
-  expect(optIn.query(q)).toMatchObject({ source: { file: "apps/demo/App.tsx", line: 11, column: 15 } });
+  expect(optIn.query(q)).toMatchObject({ source: { file: "apps/demo/src/App.tsx", line: 11, column: 15 } });
   expect(optIn.query({ cmd: "tree", search: "@12, 21" })).toMatchObject({ total: 1, nodes: [{ id }] });
   expect(() => optIn.query({ ...q, x: null })).toThrow("point");
   expect(() => optIn.query({ ...q, y: Infinity })).toThrow("point");

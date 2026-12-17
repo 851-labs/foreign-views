@@ -5,8 +5,9 @@ import { join } from "node:path";
 import { nativePackage, nativeSources } from "../../packages/core/src/native-paths";
 import { createProject } from "../create-app";
 import { bindings } from "../modules";
+import type { Adapter } from "../starter";
 
-async function verifyVendoredSdk(dir: string) {
+async function verifyVendoredSdk(dir: string, adapter: Adapter) {
   const vendor = "vendor/foreign-views";
   const sdk = join(dir, vendor);
   const project = await Bun.file(join(dir, "package.json")).json();
@@ -14,7 +15,7 @@ async function verifyVendoredSdk(dir: string) {
   expect(await Bun.file(join(sdk, "tools/build.ts")).exists()).toBe(true);
   expect(await Bun.file(join(sdk, "build.ts")).exists()).toBe(false);
   const swift = join(sdk, nativePackage);
-  expect((await readdir(swift)).sort()).toEqual(["Package.swift", "Sources"]);
+  expect((await readdir(swift)).sort()).toEqual(["Package.swift", "src"]);
   expect(await readdir(sdk)).not.toContain("native");
   expect(await Bun.file(join(sdk, "packages/core/src/native-paths.ts")).exists()).toBe(true);
   const source = await Bun.file(join(swift, "Package.swift")).text();
@@ -33,7 +34,17 @@ async function verifyVendoredSdk(dir: string) {
   expect(project.devDependencies["@foreign-views/native"]).toBeUndefined();
   const readme = await Bun.file(join(dir, "README.md")).text();
   expect(readme).toContain(vendor + "/" + nativePackage);
-  expect(readme).toContain("native/module.json");
+  expect(readme).toContain("src/native/module.json");
+  const entry = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
+  expect(project.scripts.dev).toEndWith("/tools/dev.ts " + entry);
+  expect(readme).toContain(entry);
+  for (const file of [entry, "src/main.ts", "tests/App.test.ts"]) {
+    expect(await Bun.file(join(dir, file)).exists()).toBe(true);
+  }
+  const rootFiles = await readdir(dir);
+  expect(rootFiles.filter(file => /\.tsx?$/.test(file))).toEqual([]);
+  expect(rootFiles).not.toContain("native");
+  expect(await Bun.file(join(sdk, "tools/project.ts")).exists()).toBe(true);
 }
 
 test("projects include a local SDK, one renderer, and no other projects or caches", async () => {
@@ -47,13 +58,14 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       expect((await readdir(join(sdk, "packages"))).sort()).toEqual([...workspaces, "native"].sort());
       expect(manifest.workspaces.sort()).toEqual(workspaces.map(key => "vendor/foreign-views/packages/" + key));
       expect(manifest.scripts.dev).toStartWith("swift build --package-path vendor/foreign-views/" + nativePackage + " && ");
-      await verifyVendoredSdk(dir);
+      await verifyVendoredSdk(dir, adapter);
       const config = await Bun.file(join(dir, "tsconfig.json")).json();
       for (const declaration of config.files) {
         expect(await Bun.file(join(dir, declaration)).exists()).toBe(true);
       }
       for (const workspace of workspaces) {
         const root = join(sdk, "packages", workspace);
+        expect((await readdir(root)).sort()).toEqual(["package.json", "src"]);
         const pkg = await Bun.file(join(root, "package.json")).json();
         for (const entry of Object.values<string>(pkg.exports)) {
           expect(await Bun.file(join(root, entry)).exists()).toBe(true);
@@ -85,12 +97,12 @@ test("the optional SwiftUI starter carries complete bindings and no handwritten 
   try {
     for (const adapter of ["appkit","react","solid"] as const) {
       const dir = await createProject(join(base,"Read-" + adapter),adapter,{swiftui:true});
-      await verifyVendoredSdk(dir);
+      await verifyVendoredSdk(dir, adapter);
       const [module] = await bindings(dir,true);
       expect(module.definition.sources).toEqual([]);
       expect(module.definition.views.map(v=>v.initializer?.type)).toEqual(["Stepper","Gauge","Toggle"]);
-      expect(await readdir(join(dir,"native"))).toEqual(["module.json"]);
-      const entry = await Bun.file(join(dir,adapter === "appkit" ? "App.ts" : "App.tsx")).text();
+      expect(await readdir(join(dir,"src/native"))).toEqual(["module.json"]);
+      const entry = await Bun.file(join(dir,"src",adapter === "appkit" ? "App.ts" : "App.tsx")).text();
       expect(entry).toContain('title: "Read-' + adapter + '"');
       expect(entry).toContain("requires: requiredViews");
       expect(entry).toContain("Show pages left");

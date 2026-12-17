@@ -8,12 +8,12 @@ Choose who owns the window, then choose how to describe the views. TypeScript ca
 
 | Goal | API or guide | Working application |
 | --- | --- | --- |
-| Build a direct AppKit interface | [AppKit](appkit.md), [menus](appkit.md#application-menus) and [paged tables](appkit.md#paging-on-demand) | [Logbook](../apps/logbook/App.ts) |
-| Mix controls and a GPU surface | [Embedding in both directions](hybrid.md) | [Scope](../apps/scope/App.ts) |
-| Use JSX with native views | [React and Solid](comparison.md) | [Pulse in React](../apps/pulse/App.tsx) and [Solid](../apps/pulse-solid/App.tsx) |
-| Reach an Apple API outside the SDK | [Generate a control or link a native module](modules.md) | [Tidepool](../apps/tidepool/App.ts) and [the reading tracker](sdk.md#try-generated-swiftui-controls) |
+| Build a direct AppKit interface | [AppKit](appkit.md), [menus](appkit.md#application-menus) and [paged tables](appkit.md#paging-on-demand) | [Logbook](../apps/logbook/src/App.ts) |
+| Mix controls and a GPU surface | [Embedding in both directions](hybrid.md) | [Scope](../apps/scope/src/App.ts) |
+| Use JSX with native views | [React and Solid](comparison.md) | [Pulse in React](../apps/pulse/src/App.tsx) and [Solid](../apps/pulse-solid/src/App.tsx) |
+| Reach an Apple API outside the SDK | [Generate a control or link a native module](modules.md) | [Tidepool](../apps/tidepool/src/App.ts) and [the reading tracker](sdk.md#try-generated-swiftui-controls) |
 | Integrate a controller or asynchronous service | [Native controllers](modules.md#bring-an-nsviewcontroller) and [Swift services](modules.md#call-a-swift-service) | [Folio](folio.md) |
-| Extend an existing SwiftUI app | [Swift package and local script](embedded.md) | [Swatchbook](../apps/swatchbook/Sources/Editor.swift) |
+| Extend an existing SwiftUI app | [Swift package and local script](embedded.md) | [Swatchbook](../apps/swatchbook/src/Editor.swift) |
 
 The common contract is a retained [host tree](../packages/core/src/tree.ts). TypeScript sends compact [updates](architecture.md#a-button-press-in-bytes). Swift checks each batch before applying it. AppKit and SwiftUI own layout and input. Work such as table scrolling, input method composition and frame drawing can continue while JavaScript is busy.
 

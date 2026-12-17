@@ -19,7 +19,6 @@ import AppKit
     private let panel = Panel()
     var controller: NSViewController { panel }
     typealias Options = ProbeMeterOptions
-    typealias Command = ProbeMeterCommand
     private let meter = Meter()
     private let events: ProbeMeterEvents
     private var ready = false
@@ -65,7 +64,8 @@ import AppKit
         }
     }
 
-    func perform(_ command: Command) {
+    // The generated conformance infers Command from this parameter.
+    func perform(_ command: ProbeMeterCommand) {
         switch command {
         case let .increment(amount):
             meter.doubleValue = max(0, min(meter.maxValue, meter.doubleValue + Double(amount)))

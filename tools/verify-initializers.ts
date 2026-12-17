@@ -171,7 +171,7 @@ try {
   const entries: Record<string,string> = { "App.ts":imperative, "React.tsx":jsx(false), "Solid.tsx":jsx(true) };
   for (const adapter of ["appkit","react","solid"] as const) {
     const suffix = adapter === "appkit" ? ".ts" : ".tsx";
-    await writeFile(file("Book-" + adapter + suffix),reading(adapter,"Reader")["App" + suffix]);
+    await writeFile(file("Book-" + adapter + suffix),reading(adapter,"Reader")["src/App" + suffix]);
     entries["Reader-" + adapter + suffix] = testReader(adapter);
   }
   for (const [name, source] of Object.entries(entries)) await writeFile(file(name), source);

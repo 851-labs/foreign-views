@@ -6,13 +6,18 @@ import type { Input } from "./tree";
 import { version } from "./schema";
 import { requireNativeViews, type NativeCapability } from "./modules";
 
+/** A packaged app always uses its own signed framework. Only development
+ * builds can select a different library for app-owned native modules. */
+export function libraryPath(directory: string, executable: string, development?: string) {
+  const name = "libForeignViewsNative.dylib";
+  if (directory.startsWith("/$bunfs/")) return resolve(executable, "../../Frameworks", name);
+  return development ?? resolve(directory, "../../..", nativeDebug, name);
+}
+
 // Keep the FFI module out of the headless renderer and the Fast Refresh bundle.
 // A development process creates exactly one native window and one callback.
 export function openLibrary() {
-  const path = import.meta.dir.startsWith("/$bunfs/")
-    ? resolve(process.execPath, "../../Frameworks/libForeignViewsNative.dylib")
-    : process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY ??
-      resolve(import.meta.dir, "../../..", nativeDebug, "libForeignViewsNative.dylib");
+  const path = libraryPath(import.meta.dir, process.execPath, process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY);
   const lib = dlopen(path, {
     ui_version: { args: [], returns: "u32" },
     ui_modules: { args: ["ptr", "u32"], returns: "i32" },
@@ -43,6 +48,7 @@ export function capabilities(ui = openLibrary().symbols): NativeCapability[] {
 export function openNative({ requires, ...options }: WindowOptions, inspect: boolean) {
   const ui = openLibrary().symbols;
   if (requires?.length) requireNativeViews(requires, capabilities(ui));
+  const config = Buffer.from(JSON.stringify({ ...options, inspect }) + "\0");
   const queue: Input[] = [];
   let directQuit: JSCallback | undefined;
   const utf8 = new TextDecoder();
@@ -52,7 +58,7 @@ export function openNative({ requires, ...options }: WindowOptions, inspect: boo
     const text = ptr && n ? utf8.decode(toArrayBuffer(ptr, 0, n)) : "";
     queue.push({ id, event, number, second, text });
   }, { args: ["u32", "u32", "f64", "f64", "ptr", "u32"], returns: "void" });
-  if (!ui.ui_open(Buffer.from(JSON.stringify({ ...options, inspect }) + "\0"), callback.ptr)) {
+  if (!ui.ui_open(config, callback.ptr)) {
     callback.close();
     throw Error("Failed to open native window");
   }

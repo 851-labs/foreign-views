@@ -6,10 +6,10 @@ import { nativeComponent as reactView } from "@foreign-views/react";
 import { nativeComponent as solidView } from "@foreign-views/solid";
 import { mount as react } from "@foreign-views/react/testing";
 import { mount as solid } from "@foreign-views/solid/testing";
-import Mail from "../App";
+import Mail from "../src/App";
 import { summaryList, SummaryListView } from "@foreign-views/appkit";
-import { initialState, reduceMail, visible, type MailEvent } from "../model";
-import { mailSnapshot, tableProps } from "../table";
+import { initialState, reduceMail, visible, type MailEvent } from "../src/model";
+import { mailSnapshot, tableProps } from "../src/table";
 
 const synced = reduceMail(initialState(), { type: "finishSync" });
 const rows = visible(synced);

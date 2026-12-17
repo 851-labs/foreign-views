@@ -14,8 +14,9 @@ interface NativeLoop {
 // The same entry works from source and inside a Bun standalone executable.
 // The app's JS, timers and watchers all run on the worker. Only the small
 // launcher on the process main thread waits inside AppKit.
-export function runHost(ui: Host) {
-  if (!Bun.isMainThread) throw Error("Launch the Foreign Views host on the main thread");
+export function runHost(mainThread: boolean, open: () => Host, main: () => unknown) {
+  if (!mainThread) return main();
+  const ui = open();
   const worker = new Worker(Bun.main, { argv: process.argv.slice(2), name: "Foreign Views" });
   worker.addEventListener("close", event => process.exit(event.code));
   worker.onerror = event => {
@@ -40,6 +41,7 @@ export function runHost(ui: Host) {
 }
 
 export function startScheduler(
+  mainThread: boolean,
   native: NativeLoop,
   dispatch: () => void,
   close: () => void,
@@ -53,7 +55,7 @@ export function startScheduler(
 
   // A caller can also open a window directly from a main-thread script.
   // Share that thread with Bun, limiting each idle wait to one 60 Hz frame.
-  if (Bun.isMainThread) {
+  if (mainThread) {
     function wait() {
       if (stopped) return;
       if (!native.wait(16)) return close();

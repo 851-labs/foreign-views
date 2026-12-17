@@ -32,7 +32,7 @@ bun run inspect events --limit 5`}</Snippet>
       <h2 id="inspect-trace">Trace a change</h2>
       <p>Stop the first development process with <kbd>Control</kbd> <kbd>C</kbd> and restart it with <code>bun run dev pulse --inspect-sources</code> to include local TSX locations. From a second terminal, look up the first Coral pad in the default window. Coordinates are in points from the top left of the content area.</p>
       <Snippet>{`bun run inspect hit 150 170`}</Snippet>
-      <p>Note the ID and the source location in <code>apps/pulse/App.tsx</code>. Press the first Coral pad once in Pulse. Before touching another control, ask for the most recent input batch.</p>
+      <p>Note the ID and the source location in <code>apps/pulse/src/App.tsx</code>. Press the first Coral pad once in Pulse. Before touching another control, ask for the most recent input batch.</p>
       <Snippet>{`bun run inspect explain`}</Snippet>
       <Screenshot name="Update trace" file="inspector-trace-window.jpg" width={1800} height={1174}
         alt="The native Inspector tracing a Pulse event to the changed nodes and update bytes" />
