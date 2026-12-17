@@ -11,7 +11,7 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 Follow the [site plan](docs/site-plan.md). Start with a real lookup in the Library and Mail examples, then expand the verified template.
 
 - [ ] <a name="fv-77"></a>**FV-77 · Inventory the public API**. Classify every import, declaration, command and configuration field. Verify that an extra export appears as missing and two unchanged runs match byte for byte.
-- [ ] <a name="fv-78"></a>**FV-78 · Connect the first guide, reference page and app**. Find `SidebarItem.onExpandedChange`, use it in three renderers and open the Mail implementation. Exercise the same links offline and preserve all 132 existing destinations.
+- [ ] <a name="fv-78"></a>**FV-78 · Connect the first guide, reference page and app**. Find `SidebarItem.onExpandedChange`, use it in three renderers and open the Mail implementation. Exercise the same links offline and preserve all existing destinations, including the 132 in the initial audit.
 - [ ] <a name="fv-79"></a>**FV-79 · Generate TypeScript and component reference pages**. Resolve aliases and member links for all six packages. Verify the 28 host tags, 14 AppKit descriptors, shared styles and their examples against the current SDK.
 - [ ] <a name="fv-80"></a>**FV-80 · Document Swift, commands and project configuration**. Verify both Swift products against symbol graphs, run every example in the correct project context and validate positive and negative cases for both manifests.
 - [ ] <a name="fv-81"></a>**FV-81 · Write task guides and index the working apps**. Test all starting paths from a clean checkout. Cover development through distribution, with feature, source and test links for all 13 demo directories.
@@ -21,7 +21,7 @@ Follow the [site plan](docs/site-plan.md). Start with a real lookup in the Libra
 
 - [x] <a name="fv-76"></a>**FV-76 · Plan complete SDK documentation**. The [audit and rollout](docs/site-plan.md) identify the public TypeScript and Swift surfaces, missing search results, example gaps and acceptance checks.
 
-- [x] <a name="fv-75"></a>**FV-75 · Compare desktop release builds**. The [Pulse study](docs/desktop-benchmarks.md) compares seven implementations across 49 paired trials. Each passed offscreen checks before and after the edit. The [label and Mail table](docs/standalone.md#measured-size) includes pure Swift references.
+- [x] <a name="fv-75"></a>**FV-75 · Compare desktop release builds**. The [Pulse study](docs/desktop-benchmarks.md) compares seven implementations across 49 paired trials. The [report generator](benchmarks/desktop/README.md#inspect-and-share) produces landscape and portrait charts from the raw data. Each build passed offscreen checks before and after the edit. The [label and Mail table](docs/standalone.md#measured-size) includes pure Swift references.
 
 - [x] <a name="fv-74"></a>**FV-74 · Catch bundle size regressions automatically**. The [gate](tools/bundle-size.ts) measures 24 signed apps with separate total, native and program budgets. [Tests](tools/tests/bundle-size.test.ts) reject one-byte excesses and partial baselines. [Reproduce the checks](docs/standalone.md#catch-regressions).
 - [x] <a name="fv-73"></a>**FV-73 · Select native features across the SDK**. The [feature map](tools/native-features.ts) covers 34 groups, including [lazy imports](tools/tests/native-lazy.test.ts) and [multi-panel builds](tools/tests/panel-host.test.ts). Signed apps passed [binary checks](tools/verify-bundles.ts) and offscreen launch tests.

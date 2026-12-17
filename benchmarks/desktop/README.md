@@ -19,13 +19,13 @@ See `.build/bench/desktop.json` for the environment, source revision, warm-up, 4
 
 ## Inspect and share
 
-[See the published sample](../../docs/desktop-benchmarks.md) or re-create the two charts from the [recorded trials](results/m4-max.json) without building the apps.
+[See the published sample](../../docs/desktop-benchmarks.md) or re-create the charts from the [recorded trials](results/m4-max.json) without building the apps.
 
 ```sh
 bun benchmarks/desktop/report.ts benchmarks/desktop/results/m4-max.json
 ```
 
-For your own finished run, use `bun benchmarks/desktop/report.ts`. The optional arguments are an input JSON file followed by a destination directory. The script recalculates each summary and rejects incomplete or inconsistent data. Swift renders the two PNGs on macOS. The destination defaults to `.build/bench/report/` and includes 49 trial pairs, the original report, summaries, image descriptions and two draft posts. Check the draft text and link against your own run before sharing.
+For your own finished run, use `bun benchmarks/desktop/report.ts`. The optional arguments are an input JSON file followed by a destination directory. The script recalculates each summary and rejects incomplete or inconsistent data. Swift renders three PNGs on macOS. Use `pulse-portrait.png` for a narrow screen. It combines the [Foreign Views window](../../docs/media/pulse-window.jpg) with all seven size results. The two landscape images cover signed and zipped sizes and time to build and sign. The destination defaults to `.build/bench/report/` and includes 49 trial pairs, the original report, summaries, image descriptions and two draft posts. Check the draft text and link against your own run before sharing.
 
 ## What counts
 

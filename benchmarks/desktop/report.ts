@@ -70,6 +70,7 @@ export function reports(report: Report) {
   const intro = `Pulse, a 64-pad sequencer. Medians of 7 builds on ${chip}, macOS ${macOS}, arm64. `;
   const jsc = "JSC means system JavaScriptCore.";
   const sizeAlt = intro + sizes.join(" ") + ` Same ${mib(iconBytes)} MiB icon in all apps. ${jsc}`;
+  const portraitAlt = "The Foreign Views window shows four rows of pads, 24 lit, paused at 108 BPM. " + sizeAlt;
   const timeAlt = intro + times.join(" ") + ` Dependencies prepared. Electron starts prebuilt. The edit reuses cached build products. ${jsc}`;
   const byID = (key: Variant) => summary.find(row => row.variant === key)!;
   const swift = byID("swiftui"), solid = byID("solid-jsc"), react = byID("react-jsc");
@@ -77,12 +78,12 @@ export function reports(report: Report) {
   const difference = solid.zipBytes.median - swift.zipBytes.median;
   const first = `I built the same 64-pad Mac sequencer seven ways.
 
-Signed app size
+Median signed size, 7 runs on ${chip}
 SwiftUI — ${mib(swift.appBytes.median)} MiB
-Foreign Views + Solid — ${mib(solid.appBytes.median)} MiB
-Foreign Views + React — ${mib(react.appBytes.median)} MiB
+Foreign Views (Solid + JSC) — ${mib(solid.appBytes.median)} MiB
+Foreign Views (React + JSC) — ${mib(react.appBytes.median)} MiB
 
-Both TS builds here use system JavaScriptCore. Zipped, Solid was ${mib(Math.abs(difference))} MiB ${difference >= 0 ? "larger" : "smaller"} than SwiftUI.
+Zipped, Solid + JSC was ${mib(Math.abs(difference))} MiB ${difference >= 0 ? "larger" : "smaller"} than SwiftUI.
 
 ${url}`;
   const second = `Electron starts with prebuilt Chromium. Tauri compiles Rust dependencies. Foreign Views builds a Swift host once and reuses it.
@@ -95,7 +96,8 @@ ${url}
 
 In this folder
 • pulse-sizes.png and pulse-builds.png show the same 64-pad sequencer in seven configurations.
-• pulse-posts.txt contains two drafts in image order. Attach the corresponding description from pulse-alt-text.txt.
+• pulse-portrait.png combines the Foreign Views screenshot with the same size figures for a phone.
+• Use pulse-portrait.png or pulse-sizes.png for the first draft in pulse-posts.txt. Use pulse-builds.png for the second. Each image has its own description in pulse-alt-text.txt.
 • pulse-summary.csv gives the minimum, median and maximum of seven runs per configuration.
 • pulse-trials.csv lists 49 pairs in measured order. Each pair is a clean build and one cached rebuild.
 • pulse-results.json adds the seven excluded warmup pairs, versions, fixture, environment and revision.
@@ -113,7 +115,7 @@ https://github.com/851-labs/foreign-views/tree/${report.git.commit}/benchmarks/d
     "pulse-trials.csv": trials.join("\n") + "\n",
     "pulse-summary.csv": table.join("\n") + "\n",
     "pulse-posts.txt": [first, second].join("\n\n---\n\n") + "\n",
-    "pulse-alt-text.txt": `pulse-sizes.png\n\n${sizeAlt}\n\npulse-builds.png\n\n${timeAlt}\n`,
+    "pulse-alt-text.txt": `pulse-sizes.png\n\n${sizeAlt}\n\npulse-builds.png\n\n${timeAlt}\n\npulse-portrait.png\n\n${portraitAlt}\n`,
   };
 }
 
@@ -123,7 +125,8 @@ if (import.meta.main) {
   const files = reports(raw);
   await mkdir(output, { recursive: true });
   const logo = resolve(import.meta.dir, "../../docs/media/fold-rounded-256.png");
-  await $`swift ${join(import.meta.dir, "Cards.swift")} ${input} ${output} ${logo}`;
+  const pulse = resolve(import.meta.dir, "../../docs/media/pulse-window.jpg");
+  await $`swift ${join(import.meta.dir, "Cards.swift")} ${input} ${output} ${logo} ${pulse}`;
   for (const [filename, content] of Object.entries(files)) await Bun.write(join(output, filename), content);
-  console.log("Wrote two charts, their alt text, post drafts, and both CSV files to", output);
+  console.log("Wrote three charts, their alt text, post drafts, and both CSV files to", output);
 }

@@ -63,4 +63,4 @@ Follow the [setup instructions](../benchmarks/desktop/README.md#reproduce) to me
 bun benchmarks/desktop/report.ts benchmarks/desktop/results/m4-max.json
 ```
 
-The [report generator](../benchmarks/desktop/report.ts) checks the order, sample count and summaries before writing both PNGs, alt text, raw data, CSVs and post drafts to `.build/bench/report/`.
+The [report generator](../benchmarks/desktop/report.ts) checks the order, sample count and summaries before writing two landscape tables, a portrait chart with the Pulse window, alt text, raw data, CSVs and post drafts to `.build/bench/report/`.

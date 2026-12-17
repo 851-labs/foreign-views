@@ -1,7 +1,7 @@
 import AppKit
 
-// Render both share cards straight from a completed Pulse report.
-// swift Cards.swift report.json output-directory path-to-fold-rounded-256.png
+// Render share cards straight from a completed Pulse report.
+// swift Cards.swift report.json output-directory path-to-fold-rounded-256.png path-to-pulse-window.jpg
 struct Metric: Decodable { let median: Double }
 struct Row: Decodable {
     let variant: String
@@ -20,7 +20,7 @@ struct Report: Decodable {
 }
 
 let arguments = CommandLine.arguments
-precondition(arguments.count == 4, "Supply the measured report, an output directory and the Fold PNG")
+precondition(arguments.count == 5, "Supply the report, output directory, Fold PNG and Pulse screenshot")
 let data = try Data(contentsOf: URL(fileURLWithPath: arguments[1]))
 let report = try JSONDecoder().decode(Report.self, from: data)
 let machine = report.environment
@@ -29,7 +29,7 @@ let folder = URL(fileURLWithPath: arguments[2], isDirectory: true)
 try FileManager.default.createDirectory(at: folder, withIntermediateDirectories: true)
 let logo = NSImage(contentsOfFile: arguments[3])!
 
-let width = 1800, height = 1160
+let width = 1800
 func rgb(_ hex: Int) -> NSColor {
     NSColor(srgbRed: CGFloat(hex >> 16) / 255, green: CGFloat((hex >> 8) & 255) / 255, blue: CGFloat(hex & 255) / 255, alpha: 1)
 }
@@ -75,7 +75,7 @@ let names = [
 let mib = 1_048_576.0
 func number(_ value: Double) -> String { String(format: "%.2f", locale: Locale(identifier: "en_US_POSIX"), value) }
 
-func draw(builds: Bool) throws {
+func render(_ name: String, height: Int = 1160, draw: () -> Void) throws {
     let image = NSBitmapImageRep(bitmapDataPlanes: nil, pixelsWide: width, pixelsHigh: height, bitsPerSample: 8,
         samplesPerPixel: 4, hasAlpha: true, isPlanar: false, colorSpaceName: .deviceRGB, bytesPerRow: 0, bitsPerPixel: 0)!
     let context = NSGraphicsContext(bitmapImageRep: image)!
@@ -84,6 +84,12 @@ func draw(builds: Bool) throws {
     context.cgContext.scaleBy(x: 1, y: -1)
     NSGraphicsContext.current = NSGraphicsContext(cgContext: context.cgContext, flipped: true)
     block(0, 0, CGFloat(width), CGFloat(height), 0xFFFFFF)
+    draw()
+    NSGraphicsContext.restoreGraphicsState()
+    try image.representation(using: .png, properties: [:])!.write(to: folder.appendingPathComponent(name))
+}
+
+func comparison(builds: Bool) {
     logo.draw(in: CGRect(x: 78, y: 57, width: 60, height: 60), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
     let end = label("Foreign Views", 155, 87, 37, .semibold, ink, spacing: -0.8)
     block(end + 26, 70, 2, 36, 0xD3D3D8)
@@ -117,9 +123,42 @@ func draw(builds: Bool) throws {
         "All apps include the same \(number(machine.iconBytes / mib)) MiB icon. JSC = JavaScriptCore."
     label(note, 79, 1091, 30, .regular, secondary, maxWidth: 1090)
     label("github.com/851-labs/foreign-views", 1720, 1091, 30, .medium, accent, right: true)
-    NSGraphicsContext.restoreGraphicsState()
-    let file = folder.appendingPathComponent(builds ? "pulse-builds.png" : "pulse-sizes.png")
-    try image.representation(using: .png, properties: [:])!.write(to: file)
 }
-try draw(builds: false)
-try draw(builds: true)
+
+// The portrait version shows the actual fixture and uses wider type on a phone.
+func portrait() {
+    let pulse = NSImage(contentsOfFile: arguments[4])!
+    logo.draw(in: CGRect(x: 78, y: 55, width: 69, height: 69), from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: nil)
+    label("Foreign Views", 168, 89, 45, .semibold, ink, spacing: -0.6)
+    label("Pulse  /  64-pad sequencer", 1721, 89, 42, .medium, gray, right: true, spacing: -0.5)
+    label("One Mac app, seven builds", 74, 208, 108, .bold, ink, spacing: -1.9)
+    let frame = CGRect(x: 78, y: 315, width: 1644, height: round(1644 * pulse.size.height / pulse.size.width))
+    precondition(frame.maxY < 1220, "Check the Pulse window aspect ratio")
+    pulse.draw(in: frame, from: .zero, operation: .sourceOver, fraction: 1, respectFlipped: true, hints: [.interpolation: NSImageInterpolation.high.rawValue])
+
+    let cols: [CGFloat] = [100, 1340, 1700]
+    block(76, 1252, 1648, 91, 0xF1F2F5, 16)
+    for (i, name) in ["Implementation", "Signed app", "ZIP"].enumerated() {
+        label(name, cols[i], 1297, 47, .semibold, gray, right: i > 0, spacing: -0.45)
+    }
+    let rows = report.summary.sorted { $0.appBytes.median < $1.appBytes.median }
+    for (i, row) in rows.enumerated() {
+        let (framework, stack) = names[row.variant]!
+        let y = CGFloat(1393 + i * 96)
+        let end = label(framework, cols[0], y, 56, .semibold, ink, spacing: -0.75)
+        if framework == "Foreign Views" {
+            label("·  " + stack, end + 18, y, 55, .regular, gray, spacing: -0.7, maxWidth: 970 - end)
+        }
+        for (j, bytes) in [row.appBytes.median, row.zipBytes.median].enumerated() {
+            let start = label("MiB", cols[j + 1], y + 5, 40, .medium, gray, right: true)
+            label(number(bytes / mib), start - 14, y, 57, .semibold, j == 0 ? ink : 0x34446A, right: true, digits: true, spacing: -0.5, maxWidth: 240)
+        }
+        block(99, y + 48, 1602, 2, rule)
+    }
+    label("Median of 7 runs  ·  \(machine.chip)  ·  macOS \(machine.macOS)  ·  \(machine.arch)  ·  \(report.git.commit.prefix(7))", 79, 2088, 41, .medium, gray, spacing: -0.4)
+    label("Each app includes the same \(number(machine.iconBytes / mib)) MiB icon. JSC = system JavaScriptCore.", 79, 2148, 40, .regular, gray)
+}
+
+try render("pulse-sizes.png") { comparison(builds: false) }
+try render("pulse-builds.png") { comparison(builds: true) }
+try render("pulse-portrait.png", height: 2250, draw: portrait)
