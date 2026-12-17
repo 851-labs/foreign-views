@@ -28,6 +28,11 @@ bun run dev mail`}</Snippet>
         alt="Mail with the AppKit message list, a selected message, the mailbox sidebar and the native toolbar." />
       <p>Follow the <GuideLink id="mail-navigation">window layout</GuideLink> from <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">App.tsx</a> into the <GuideLink id="api-components-toolbar">toolbar</GuideLink>, <GuideLink id="api-components-sidebar">sidebar</GuideLink> and <GuideLink id="mail-appkit">AppKit list</GuideLink>. Press <kbd>Control</kbd> <kbd>C</kbd> in Terminal to stop the app.</p>
 
+      <h2 id="test-mail-menu">Test the change</h2>
+      <p>The Mail tests find menu items by their visible labels. In <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/tests/App.test.tsx#L74-L112">apps/mail/tests/App.test.tsx</a>, change both occurrences of <code>Open Mailbox</code> to <code>Open Folder</code>. Run the tests from the repository root.</p>
+      <Snippet>bun test ./apps/mail/tests</Snippet>
+      <p>The tests open a mailbox from its menu and check which folder is selected, all without opening a window. To undo the exercise, restore the original label in both files.</p>
+
       <h2 id="choose-start">Build your own app</h2>
       <ul>
         <li><GuideLink id="new-project">Create a project</GuideLink> with AppKit, React or Solid.</li>

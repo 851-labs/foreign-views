@@ -30,3 +30,19 @@ test("each starter tab matches its generated entry, state and button lookup", ()
   expect(edits.text()).toContain("tests/App.test.ts");
   expect(edits.find("pre code").text()).toBe("bun run check");
 });
+
+test("the Quick start edit matches Mail’s live menu and both headless test lookups", async () => {
+  const QuickStart = (await import("../src/guides/quickstart")).default;
+  const guide = load(renderToStaticMarkup(createElement(QuickStart)));
+  const source = await Bun.file(new URL("../../apps/mail/Mailboxes.tsx", import.meta.url)).text();
+  const tests = await Bun.file(new URL("../../apps/mail/tests/App.test.tsx", import.meta.url)).text();
+  const edit = guide("#edit-mail-menu").nextUntil("h2");
+  const check = guide("#test-mail-menu").nextUntil("h2");
+  expect(guide("#open-mail").nextUntil("h2").find("pre code").text().split("\n").at(-1)).toBe("bun run dev mail");
+  expect(source.match(/label="Open Mailbox"/g)).toHaveLength(1);
+  expect(tests.match(/menuItem\(\w+, "Open Mailbox"\)/g)).toHaveLength(2);
+  expect(edit.find("pre code").text()).toContain('<Button label="Open Mailbox"');
+  expect(edit.text()).toContain("Open Folder");
+  expect(check.text()).toContain("Open Folder");
+  expect(check.find("pre code").text()).toBe("bun test ./apps/mail/tests");
+});
