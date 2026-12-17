@@ -4,7 +4,7 @@ import { strict as assert } from "node:assert";
 import { readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { load } from "cheerio/slim";
-import { content } from "./content";
+import { content, readSnippets } from "./content";
 import { articleElements } from "./markdown";
 import { pageMarkdown } from "../src/markdown";
 import { href, pages, type Page } from "../src/navigation";
@@ -85,9 +85,7 @@ async function verify(page: Page) {
     assert(label?.trim(), "Unnamed " + el.name + " in " + route);
   }
   for (const img of $("img").toArray()) assert("alt" in img.attribs, "Missing image alternative in " + route);
-  copies.set(page.id, $("pre").toArray().map(node => ({
-    file: node.attribs["data-file"], text: $(node).find("code").text(),
-  })));
+  copies.set(page.id, readSnippets($));
   for (const node of $("a").toArray()) {
     const target = node.attribs.href;
     assert(target && ($(node).text().trim() || node.attribs["aria-label"]), "Empty link in " + route);

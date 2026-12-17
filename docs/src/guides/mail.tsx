@@ -35,7 +35,7 @@ export default function MailGuide() {
 
       <h2 id="mail-target">Act on another mailbox</h2>
       <p>Place a <GuideLink id="menus">context menu</GuideLink> directly inside the <code>SidebarItem</code>. In <a href={menu.href}>Mail’s row builder</a>, each action captures that row’s mailbox as <code>box</code>. The menu disables the read action when the mailbox has no unread messages.</p>
-      <Snippet file="Mailboxes.tsx · inside SidebarItem">{menu.code}</Snippet>
+      <Snippet file={menu.file} excerpt>{menu.code}</Snippet>
       <p>Try this with a fresh Mail window. You’ll mark a different inbox as read while keeping your current message open.</p>
       <ol>
         <li>Under Favorites, expand <strong>All Archive</strong> and choose <strong>Personal</strong>. Press <kbd>⌘ F</kbd>, search for <code>nina</code> and open the first <strong>A new reading list</strong> message.</li>
@@ -46,7 +46,7 @@ export default function MailGuide() {
 
       <h2 id="mail-undo">Move focus and undo an edit</h2>
       <p>Place a single search field in the <a href={search.href}>window toolbar</a>. Update the query on each edit. When the user presses Return, send a focus command through the AppKit list’s ref. The optional ref is empty when the list has no matches.</p>
-      <Snippet file="controls.tsx · inside Toolbar">{search.code}</Snippet>
+      <Snippet file={search.file} excerpt>{search.code}</Snippet>
       <ol>
         <li>Select <strong>All Inboxes</strong> and click <strong>Downloading Messages</strong> at the bottom of the sidebar. The inbox grows to 145 messages. Open one and choose <strong>… → Use AppKit List</strong> above the list. The reader keeps the same message.</li>
         <li>Press <kbd>⌘ F</kbd>, type <code>miller</code> and press Return. The <code>focusList</code> callback runs <code>table.current?.command("focus")</code>. Select Robin Miller’s message. Clear the search and press <kbd>⌘ L</kbd> to move through the full list with the arrow keys.</li>

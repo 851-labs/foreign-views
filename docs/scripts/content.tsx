@@ -6,6 +6,14 @@ import { Sidebar } from "../src/components/Sidebar";
 import { guides } from "../src/guides";
 import type { Section } from "../src/search";
 
+export function readSnippets($: ReturnType<typeof load>) {
+  return $("pre").toArray().map(node => ({
+    file: node.attribs["data-file"],
+    excerpt: node.attribs["data-excerpt"] === "true",
+    text: $(node).find("code").text(),
+  }));
+}
+
 // Render the same components used by Start and the offline export. Derive
 // sections, links, code and media from the rendered text, including tab panels.
 export async function content(verify = false) {
@@ -64,8 +72,5 @@ export async function content(verify = false) {
     assert.match(img.attribs.src, /^media\/[\w.-]+\.(jpg|png)$/);
     media.add(img.attribs.src.slice(6));
   }
-  const snippets = $("pre").toArray().map(node => ({
-    file: node.attribs["data-file"], text: $(node).find("code").text(),
-  }));
-  return { html, snippets, search, metadata, anchors, media: [...media], references };
+  return { html, snippets: readSnippets($), search, metadata, anchors, media: [...media], references };
 }

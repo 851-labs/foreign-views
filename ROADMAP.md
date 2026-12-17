@@ -12,6 +12,7 @@ The [site](https://foreign-views-docs.851.workers.dev/) covers the [API referenc
 
 ## Shipped
 
+- [x] <a name="fv-90"></a>**FV-90 · Keep excerpt headers to the filename**. [Quick start](https://foreign-views-docs.851.workers.dev/#edit-mail-menu) and [Mail](https://foreign-views-docs.851.workers.dev/mail#mail-target) show the original filename for each excerpt. The [guide tests](docs/tests/onboarding.test.ts) check the header, copy label and JSX against the Mail source.
 - [x] <a name="fv-89"></a>**FV-89 · Restore the Foreign Views wordmark**. [Quick start](https://foreign-views-docs.851.workers.dev/) pairs the Fold icon with the project name. The [reader checks](docs/tests/reader.js) verify the home link, focus and fit down to 320px.
 - [x] <a name="fv-88"></a>**FV-88 · Follow the system color scheme**. The site and offline reader use the browser’s color scheme. The [WebKit test](docs/tests/Reader.swift) switches one open view from light to dark and back and checks the page and code backgrounds.
 - [x] <a name="fv-87"></a>**FV-87 · Lighten the docs typography**. [Layout & styling](https://foreign-views-docs.851.workers.dev/layout) uses 13px desktop navigation and lighter headings. [Tests](docs/tests/reader.js) cover both sidebars, regular body text and 40px mobile targets.

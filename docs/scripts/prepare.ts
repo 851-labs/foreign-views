@@ -13,8 +13,8 @@ for (const id of guides.references) assert(api.ids.includes(id), "Guide points t
 const { html, snippets, media } = guides;
 
 if (process.argv.includes("--inspect")) {
-  // tools/verify-docs.ts runs these exact snippets against the native SDK.
-  console.log(JSON.stringify({ html, snippets, referenceIds: api.ids }));
+  // tools/verify-docs.ts compiles complete files. Excerpts share their source's filename.
+  console.log(JSON.stringify({ html, snippets: snippets.filter(s => !s.excerpt), referenceIds: api.ids }));
 } else {
   const dir = join(import.meta.dir, "../src/generated");
   const data = join(dir, "pages");

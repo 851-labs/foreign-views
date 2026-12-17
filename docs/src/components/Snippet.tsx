@@ -117,7 +117,10 @@ async function copyText(source: string, code: HTMLElement) {
   }
 }
 
-export function Snippet({ file, children, language = inferLanguage(file) }: CodeProps & { file?: string }) {
+export function Snippet({ file, excerpt, children, language = inferLanguage(file) }: CodeProps & {
+  file?: string;
+  excerpt?: boolean;
+}) {
   const pre = useRef<HTMLPreElement>(null);
   const [feedback, setFeedback] = useState<{ message: string } | null>(null);
   const shell = language === "sh";
@@ -146,7 +149,7 @@ export function Snippet({ file, children, language = inferLanguage(file) }: Code
           <span role="status" className="feedback-text">{feedback?.message}</span>
         </button>
       </div>
-      <pre data-file={file} ref={pre} className={shell && children.includes("\n") ? "multiline" : undefined}>
+      <pre data-file={file} data-excerpt={excerpt} ref={pre} className={shell && children.includes("\n") ? "multiline" : undefined}>
         <HighlightedCode language={language}>{children}</HighlightedCode>
       </pre>
     </div>

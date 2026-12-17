@@ -19,7 +19,7 @@ bun run dev mail`}</Snippet>
 
       <h2 id="edit-mail-menu">Edit a native menu</h2>
       <p>Open <a href={menu.href}>apps/mail/Mailboxes.tsx</a>. Each <GuideLink id="api-components-sidebar-item"><code>SidebarItem</code></GuideLink> contains a <GuideLink id="api-components-menu"><code>Menu</code></GuideLink>. AppKit displays its actions when you right-click the row.</p>
-      <Snippet file="Mailboxes.tsx · inside SidebarItem">{menu.code}</Snippet>
+      <Snippet file={menu.file} excerpt>{menu.code}</Snippet>
       <p>Change <code>Open Mailbox</code> to <code>Open Folder</code> and save. Right-click <strong>All Inboxes</strong> again. The new label appears and the message you selected stays open. <GuideLink id="refresh">Fast Refresh</GuideLink> applies the edit to the running app.</p>
 
       <h2 id="mail-window">Explore the window</h2>

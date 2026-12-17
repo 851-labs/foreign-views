@@ -18,6 +18,7 @@ async function excerpt(file: string, matches: (node: ts.Node) => boolean) {
   const start = source.getLineAndCharacterOfPosition(node.getStart());
   const end = source.getLineAndCharacterOfPosition(node.getEnd());
   return {
+    file,
     code: node.getText().replaceAll("\n" + " ".repeat(start.character), "\n"),
     href: `https://github.com/851-labs/foreign-views/blob/main/apps/mail/${file}#L${start.line + 1}-L${end.line + 1}`,
   };

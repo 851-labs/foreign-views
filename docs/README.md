@@ -31,7 +31,7 @@ The [guide list](src/guides.ts) determines the sidebar, previous and next links 
 
 Use a unique, stable `id` on every `h2`. The first paragraph supplies the page description. The [indexer](scripts/content.tsx) renders the components to derive the section list, search entries and image imports. A `GuideLink` can target any article, section or example by ID. The [TanStack Start reader](src/reader.tsx) resolves guide and API routes from one catalog. The [offline reader](src/offline.tsx) keeps the same content and controls with fragment links.
 
-Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/verify-docs.ts) use the exact text the reader copies. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
+Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/verify-docs.ts) use the exact text the reader copies. For a partial example, use `<Snippet file="Mailboxes.tsx" excerpt>` and explain its location in the surrounding paragraph. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
 
 ## Update the API reference
 

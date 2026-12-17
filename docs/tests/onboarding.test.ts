@@ -46,3 +46,21 @@ test("the Quick start edit matches Mail’s live menu and both headless test loo
   expect(check.text()).toContain("Open Folder");
   expect(check.find("pre code").text()).toBe("bun test ./apps/mail/tests");
 });
+
+test("Mail excerpts show just the source filename and copy the original JSX", async () => {
+  const QuickStart = (await import("../src/guides/quickstart")).default;
+  const Mail = (await import("../src/guides/mail")).default;
+  const { menu, search } = await import("../src/generated/library.json");
+  for (const [Page, excerpts] of [[QuickStart, [menu]], [Mail, [menu, search]]] as const) {
+    const guide = load(renderToStaticMarkup(createElement(Page)));
+    const blocks = guide('pre[data-excerpt="true"]');
+    expect(blocks).toHaveLength(excerpts.length);
+    excerpts.forEach(({ file, code }, index) => {
+      const snippet = blocks.eq(index).closest(".snippet");
+      expect(snippet.find(".filename").text()).toBe(file);
+      expect(snippet.find(".file-label").attr("title")).toBe(file);
+      expect(snippet.find(".copy").attr("aria-label")).toBe("Copy " + file);
+      expect(snippet.find("pre code").text()).toBe(code);
+    });
+  }
+});
