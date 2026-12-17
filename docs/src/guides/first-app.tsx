@@ -27,32 +27,32 @@ cd foreign-views`}</Snippet>
       <Snippet>{`bun install --frozen-lockfile --ignore-scripts`}</Snippet>
       <h2 id="new-project">Start an independent project</h2>
       <p>Pick one renderer. Start in <code>foreign-views/</code> and make sure <code>../MyCounter</code> doesn’t exist yet. The <GuideLink id="api-cli-checkout--create-app">starter commands</GuideLink> create the project, switch into it, install dependencies and run the first test. Only <code>bun run dev</code> opens a window.</p>
-      <Examples section="new-project" name="Starter">
-        <>
-          <p>Use <GuideLink id="appkit">AppKit</GuideLink> for plain TypeScript. In <code>App.ts</code>, an <code>NSButton</code> updates an <code>NSTextField</code>. The counter reads <code>count.value</code> from <code>createHotState</code>.</p>
-          <Snippet>{`bun run create-app ../MyCounter --appkit
+      <Examples section="new-project" name="Starter" items={[
+        {
+          code: `bun run create-app ../MyCounter --appkit
 cd ../MyCounter
 bun install --ignore-scripts
 bun run check
-bun run dev`}</Snippet>
-        </>
-        <>
-          <p>Use <GuideLink id="react">React</GuideLink> for JSX and hooks. In <code>App.tsx</code>, <code>useHotState</code> returns <code>count</code> and its setter. The component renders the current count in a SwiftUI text view.</p>
-          <Snippet>{`bun run create-app ../MyCounter --react
+bun run dev`,
+          after: <p>Use <GuideLink id="appkit">AppKit</GuideLink> for plain TypeScript. In <code>App.ts</code>, an <code>NSButton</code> updates an <code>NSTextField</code>. The counter reads <code>count.value</code> from <code>createHotState</code>.</p>,
+        },
+        {
+          code: `bun run create-app ../MyCounter --react
 cd ../MyCounter
 bun install --ignore-scripts
 bun run check
-bun run dev`}</Snippet>
-        </>
-        <>
-          <p>Use <GuideLink id="solid">Solid</GuideLink> for JSX and signals. In <code>App.tsx</code>, the first line selects the Solid compiler. The text expression reads <code>count()</code> and updates when the signal from <code>createHotSignal</code> changes.</p>
-          <Snippet>{`bun run create-app ../MyCounter --solid
+bun run dev`,
+          after: <p>Use <GuideLink id="react">React</GuideLink> for JSX and hooks. In <code>App.tsx</code>, <code>useHotState</code> returns <code>count</code> and its setter. The component renders the current count in a SwiftUI text view.</p>,
+        },
+        {
+          code: `bun run create-app ../MyCounter --solid
 cd ../MyCounter
 bun install --ignore-scripts
 bun run check
-bun run dev`}</Snippet>
-        </>
-      </Examples>
+bun run dev`,
+          after: <p>Use <GuideLink id="solid">Solid</GuideLink> for JSX and signals. In <code>App.tsx</code>, the first line selects the Solid compiler. The text expression reads <code>count()</code> and updates when the signal from <code>createHotSignal</code> changes.</p>,
+        },
+      ]} />
       <p>The first run compiles the Swift host. Look for a window showing <strong>0</strong> above an <strong>Add one</strong> button. Bun owns one window per process. Leave the command running.</p>
       <h2 id="edit-counter">Edit and test the counter</h2>
       <ol>

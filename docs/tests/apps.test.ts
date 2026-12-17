@@ -13,12 +13,19 @@ const repository = "https://github.com/851-labs/foreign-views/blob/main/";
 const $ = load(renderToStaticMarkup(createElement(Apps)));
 const results = (filters: Parameters<typeof findApps>[0]) => findApps(filters).map(app => app.key);
 
+test("static finder keeps a usable index without exposing generated control IDs as anchors", () => {
+  const finder = $(".app-finder");
+  expect(finder.find('form[hidden][role="search"]')).toHaveLength(1);
+  expect(finder.find("[id], [aria-controls]")).toHaveLength(0);
+  expect(finder.find(".app-gallery a").toArray().map(link => link.attribs.href))
+    .toEqual(apps.map(app => "#" + app.id));
+});
+
 test("each demo has a static link, a searchable heading, a real source file and a test", () => {
   const directories = readdirSync(resolve(root, "apps"), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !entry.name.startsWith(".")).map(entry => entry.name).sort();
   expect(directories).toEqual(apps.map(app => app.key).sort());
   expect(directories).toEqual(Object.keys(targets).sort());
-  expect($(".app-finder form[hidden]")).toHaveLength(1);
   expect($(".app-gallery a")).toHaveLength(directories.length);
   for (const app of apps) {
     const heading = $("#apps > h2#" + app.id);
@@ -62,6 +69,7 @@ test("finder combines task words, API names, renderer, runtime and host", () => 
   expect(results({ query: "webview", capabilities: "Metal", runtimes: "JavaScriptCore" })).toEqual(["lumen"]);
   expect(results({ host: "SwiftUI host", renderers: "AppKit" })).toEqual(["swatchbook"]);
   expect(results({ renderers: "React", host: "SwiftUI host", runtimes: "Bun" })).toEqual([]);
+  expect(results({ renderers: "Solid", host: "", runtimes: "", capabilities: "" })).toEqual(["pulse-solid", "swatchbook"]);
   expect(results({ query: "   " })).toHaveLength(apps.length);
   for (const [field, { options }] of Object.entries(facets)) {
     for (const value of options) expect(results({ [field]: value }).length).toBeGreaterThan(0);

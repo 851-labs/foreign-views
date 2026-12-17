@@ -12,6 +12,9 @@ The [site](https://foreign-views-docs.851.workers.dev/) covers the [API referenc
 
 ## Shipped
 
+- [x] <a name="fv-92"></a>**FV-92 · Use Base UI for the documentation controls**. The web and offline readers share [search](docs/src/components/Search.tsx), [filters](docs/src/components/AppFinder.tsx) and [navigation](docs/src/components/Manual.tsx). [WebKit checks](docs/tests/Reader.swift) cover focus, dialogs and direct links to collapsed API members at desktop and phone widths.
+- [x] <a name="fv-91"></a>**FV-91 · Put renderer tabs in snippet headers**. [Code examples](docs/src/components/Snippet.tsx) share one header with the copy button. [Reader checks](docs/tests/reader.js) cover linked imports and examples, keyboard navigation, copying and deep links. [Markdown tests](docs/tests/markdown.test.ts) check every variant.
+
 - [x] <a name="fv-93"></a>**FV-93 · Move the shared Swift runtime into packages/native**. The [private Swift workspace](packages/native) and [public SwiftPM package](Package.swift) share one source tree. All six [starter projects](tools/verify-projects.ts) launched with Bun and JavaScriptCore after source removal. All 24 [signed bundles](tools/check-size.ts) stayed within budget.
 
 - [x] <a name="fv-90"></a>**FV-90 · Keep excerpt headers to the filename**. [Quick start](https://foreign-views-docs.851.workers.dev/#edit-mail-menu) and [Mail](https://foreign-views-docs.851.workers.dev/mail#mail-target) show the original filename for each excerpt. The [guide tests](docs/tests/onboarding.test.ts) check the header, copy label and JSX against the Mail source.

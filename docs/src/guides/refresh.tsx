@@ -24,9 +24,10 @@ export default function Refresh() {
       <p>Imported <code>.metal</code> changes rebuild the GPU pipeline. Editing a <code>WebView</code>’s HTML reloads its document. Changing only the <code>payload</code> keeps the page alive.</p>
       <h2 id="hot-state">Restore a draft after a remount</h2>
       <p>Opt in to restoring a specific value even if an edit replaces its component. Choose a renderer, save its file at the root of <code>foreign-views/</code> and run the command there to open a blank editor.</p>
-      <Examples section="hot-state" name="Draft">
-        <>
-          <Snippet file="Draft.ts">{`import {
+      <Examples section="hot-state" name="Draft" items={[
+        {
+          file: "Draft.ts",
+          code: `import {
   column, createHotState, NSTextView,
 } from "@foreign-views/appkit";
 
@@ -44,12 +45,16 @@ export default function Draft() {
     },
   });
   return column([editor], { padding: 38 });
-}`}</Snippet>
-          <Snippet>{`bun run dev Draft.ts`}</Snippet>
-          <p>Type a sentence. Change the padding to 46 and save. The new editor starts with your sentence. AppKit hot state uses a structured clone, so keep the draft as data and recreate the controls on each edit.</p>
-        </>
-        <>
-          <Snippet file="Draft.tsx">{`import { TextField, useHotState } from "@foreign-views/react";
+}`,
+          after: <>
+            <p>Save as <code>Draft.ts</code>.</p>
+            <Snippet>{`bun run dev Draft.ts`}</Snippet>
+            <p>Type a sentence. Change the padding to 46 and save. The new editor starts with your sentence. AppKit hot state uses a structured clone, so keep the draft as data and recreate the controls on each edit.</p>
+          </>,
+        },
+        {
+          file: "Draft.tsx",
+          code: `import { TextField, useHotState } from "@foreign-views/react";
 
 export const windowOptions = {
   title: "Draft", width: 420, height: 220,
@@ -61,12 +66,16 @@ export default function Draft() {
     <TextField label="Draft" multiline
       value={body} onChange={setBody} />
   );
-}`}</Snippet>
-          <Snippet>{`bun run dev Draft.tsx`}</Snippet>
-          <p>Type a sentence. Import <code>useState</code> from React, call <code>useState(0)</code> before the draft hook, and save. Changing hook order remounts the component. Your sentence should return.</p>
-        </>
-        <>
-          <Snippet file="SolidDraft.tsx">{`/** @jsxImportSource @foreign-views/solid */
+}`,
+          after: <>
+            <p>Save as <code>Draft.tsx</code>.</p>
+            <Snippet>{`bun run dev Draft.tsx`}</Snippet>
+            <p>Type a sentence. Import <code>useState</code> from React, call <code>useState(0)</code> before the draft hook, and save. Changing hook order remounts the component. Your sentence should return.</p>
+          </>,
+        },
+        {
+          file: "SolidDraft.tsx",
+          code: `/** @jsxImportSource @foreign-views/solid */
 import { TextField, createHotSignal } from "@foreign-views/solid";
 
 export const windowOptions = {
@@ -79,11 +88,14 @@ export default function Draft() {
     <TextField label="Draft" multiline
       value={body()} onChange={setBody} />
   );
-}`}</Snippet>
-          <Snippet>{`bun run dev --solid SolidDraft.tsx`}</Snippet>
-          <p>Type a sentence, rename the component to <code>Editor</code>, and save. The replacement component should recover the same draft.</p>
-        </>
-      </Examples>
+}`,
+          after: <>
+            <p>Save as <code>SolidDraft.tsx</code>.</p>
+            <Snippet>{`bun run dev --solid SolidDraft.tsx`}</Snippet>
+            <p>Type a sentence, rename the component to <code>Editor</code>, and save. The replacement component should recover the same draft.</p>
+          </>,
+        },
+      ]} />
       <p>The first argument is a stable key. Give simultaneous drafts distinct keys such as <code>compose/42/body</code> and <code>compose/83/body</code>. The runner skips duplicate keys. The second argument is the initial value. Change the optional version from 1 to 2 and save to reset this draft.</p>
       <p>Keep plain data in this temporary snapshot. React and Solid retain references to objects, while AppKit clones them. Recreate subscriptions and controls after a remount. Focus, cursor and scroll position depend on the native view.</p>
       <p>Ordinary unmounts and app restarts discard these values. Save user drafts separately if they need to survive a relaunch. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/session.md">session lifetime and resets</a>.</p>

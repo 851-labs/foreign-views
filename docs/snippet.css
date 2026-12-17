@@ -1,24 +1,26 @@
 /* The filename strip and code area share a single border. */
-.snippet {
+.snippet, .snippet-tabs {
   --snippet-strip: #fafafa;
   --snippet-hover: #eaeaea;
   min-width: 0;
   max-width: 100%;
-  overflow: hidden;
   margin-block: 16px;
+}
+.snippet {
+  overflow: hidden;
   border: 1px solid var(--line);
   border-radius: 10px;
   background: var(--code-bg);
   color: var(--code);
 }
 @media (prefers-color-scheme: dark) {
-  .snippet {
+  .snippet, .snippet-tabs {
     --snippet-strip: var(--raised);
     --snippet-hover: var(--line);
   }
 }
 
-.snippet .filename {
+.filename {
   display: flex;
   align-items: center;
   gap: 6px;
@@ -38,7 +40,7 @@
   overflow: hidden;
   text-overflow: ellipsis;
 }
-.snippet .copy {
+.filename .copy {
   display: inline-flex;
   flex: none;
   align-items: center;
@@ -51,28 +53,80 @@
   color: var(--muted);
   line-height: 1;
 }
-.snippet .copy:hover {
+.filename .copy:hover {
   color: var(--text);
   background: var(--snippet-hover);
 }
-.snippet .copy:focus-visible {
+.filename .copy:focus-visible {
   outline: 2px solid currentColor;
   outline-offset: -2px;
 }
-.snippet .filename svg { width: 16px; height: 16px; }
-.snippet .copy.feedback {
+.filename svg { width: 16px; height: 16px; }
+.filename .copy.feedback {
   padding-inline: 8px;
   gap: 5px;
   font-size: 12px;
   font-weight: var(--weight-label);
   white-space: nowrap;
 }
-.static-reader .snippet .copy { display: none; }
+.static-reader .filename .copy { display: none; }
+
+/* The active tab covers the strip divider and meets the code without a seam. */
+.snippet-tabs > .filename {
+  height: 36px;
+  padding-left: 0;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-bottom: 0;
+  border-radius: 10px 10px 0 0;
+  box-shadow: inset 0 -1px var(--line);
+}
+.snippet-tabs [role=tablist] {
+  display: flex;
+  align-self: stretch;
+  margin-right: auto;
+  overflow-x: auto;
+  scrollbar-width: none;
+}
+.snippet-tabs [role=tab] {
+  flex: none;
+  padding-inline: 13px;
+  font: 400 13px/20px var(--mono);
+  letter-spacing: normal;
+  color: var(--body);
+}
+.snippet-tabs [role=tab]:hover { background: var(--snippet-hover); }
+.snippet-tabs [role=tab][aria-selected=true] {
+  background: var(--code-bg);
+  color: var(--code);
+  box-shadow: 1px 0 var(--line), -1px 0 var(--line);
+}
+.snippet-tabs [role=tab]:focus-visible { outline-offset: -3px; }
+.snippet-tabs > [role=tabpanel] { min-width: 0; }
+.snippet-tabs > [role=tabpanel]:focus-visible { border-radius: 0 0 10px 10px; }
+@media screen {
+  .enhanced .snippet-tabs > [role=tabpanel] > .snippet:first-child {
+    margin-top: 0;
+    margin-bottom: 0;
+    border-radius: 0 0 10px 10px;
+    border-top: 0;
+  }
+  .enhanced .snippet-tabs > [role=tabpanel] > .snippet + p { margin-top: 14px; }
+  .enhanced .snippet-tabs > [role=tabpanel] > :last-child { margin-bottom: 0; }
+}
+.static-reader .snippet-tabs > .filename { display: none; }
+.static-reader .snippet[data-label]::before {
+  content: attr(data-label);
+  display: block;
+  padding: 7px 12px;
+  background: var(--snippet-strip);
+  border-bottom: 1px solid var(--line);
+  font: 13px/20px var(--mono);
+}
 
 /* Keep long source lines inside their own scroll area. Terminal commands can
    wrap naturally, while their underlying text remains identical for copying. */
-.snippet > pre,
-.api-variant .snippet > pre[data-file] {
+.snippet > pre {
   margin: 0;
   padding: 10px 12px;
   background: var(--code-bg);
@@ -94,12 +148,19 @@
   overflow-wrap: anywhere;
 }
 @media (pointer: coarse) {
-  .snippet .filename { height: 40px; }
-  .snippet .copy { min-width: 38px; height: 36px; }
+  .filename, .snippet-tabs > .filename { height: 40px; }
+  .filename .copy { min-width: 38px; height: 36px; }
+}
+@media (max-width: 480px) {
+  .snippet-tabs > .filename .feedback-text {
+    position: absolute; width: 1px; height: 1px; clip-path: inset(50%); overflow: hidden;
+  }
 }
 @media print {
-  .snippet .copy { display: none; }
-  .snippet > pre, .api-variant .snippet > pre[data-file] { white-space: pre-wrap; overflow-wrap: anywhere; }
+  .filename .copy, .snippet-tabs > .filename { display: none; }
+  .snippet-tabs > [hidden] { display: block !important; }
+  .snippet[data-label]::before { content: attr(data-label); padding-inline: 12px; }
+  .snippet > pre { white-space: pre-wrap; overflow-wrap: anywhere; }
 }
 
 code.highlight {

@@ -1,4 +1,7 @@
-import { useEffect, useMemo, useRef, useState, type ReactNode } from "react";
+import { Button } from "@base-ui/react/button";
+import { Tabs } from "@base-ui/react/tabs";
+import { useEffect, useMemo, useRef, useState, type ReactNode, type RefObject } from "react";
+import { useHydrated } from "./useHydrated";
 import { Icon } from "./Icon";
 
 type Language = "tsx" | "ts" | "swift" | "json" | "sh";
@@ -117,16 +120,12 @@ async function copyText(source: string, code: HTMLElement) {
   }
 }
 
-export function Snippet({ file, excerpt, children, language = inferLanguage(file) }: CodeProps & {
-  file?: string;
-  excerpt?: boolean;
-}) {
-  const pre = useRef<HTMLPreElement>(null);
-  const [feedback, setFeedback] = useState<{ message: string } | null>(null);
-  const shell = language === "sh";
-  const title = file || labels[language];
-  const label = "Copy " + (shell && !file ? "command" : title);
+type Source = { file?: string; language?: Language; excerpt?: boolean; code: string };
+type PreRef = RefObject<HTMLPreElement | null>;
 
+function CopyButton({ label, source, pre }: { label: string; source: string; pre: PreRef }) {
+  const [feedback, setFeedback] = useState<{ message: string } | null>(null);
+  useEffect(() => setFeedback(null), [source]);
   useEffect(() => {
     if (!feedback) return;
     const timer = window.setTimeout(() => setFeedback(null), 1700);
@@ -135,23 +134,76 @@ export function Snippet({ file, excerpt, children, language = inferLanguage(file
 
   async function copy() {
     const code = pre.current?.querySelector("code");
-    if (code) setFeedback({ message: await copyText(children, code) });
+    if (!code) return;
+    const message = await copyText(source, code);
+    if (pre.current?.contains(code)) setFeedback({ message });
   }
 
-  return (
-    <div className={shell ? "snippet shell" : "snippet"}>
-      <div className="filename">
-        {shell && <Icon name="terminal" />}
-        <span className="file-label" title={title}>{title}</span>
-        <button type="button" aria-label={label} title={label} onClick={copy}
-          className={feedback ? "copy icon-button feedback" : "copy icon-button"}>
-          <Icon name={feedback?.message === "Copied" ? "check" : "copy"} />
-          <span role="status" className="feedback-text">{feedback?.message}</span>
-        </button>
-      </div>
-      <pre data-file={file} data-excerpt={excerpt} ref={pre} className={shell && children.includes("\n") ? "multiline" : undefined}>
-        <HighlightedCode language={language}>{children}</HighlightedCode>
-      </pre>
+  return <Button aria-label={label} title={label} onClick={copy}
+    className={feedback ? "copy icon-button feedback" : "copy icon-button"}>
+    <Icon name={feedback?.message === "Copied" ? "check" : "copy"} />
+    <span role="status" className="feedback-text">{feedback?.message}</span>
+  </Button>;
+}
+
+function SourceCode({ file, code, language, excerpt, pre }: Source & { pre?: PreRef }) {
+  return <pre data-file={file} data-excerpt={excerpt} ref={pre}
+    className={language === "sh" && code.includes("\n") ? "multiline" : undefined}>
+    <HighlightedCode language={language}>{code}</HighlightedCode>
+  </pre>;
+}
+
+export function Snippet({ file, excerpt, children, language = inferLanguage(file) }: CodeProps & {
+  file?: string;
+  excerpt?: boolean;
+}) {
+  const pre = useRef<HTMLPreElement>(null);
+  const shell = language === "sh";
+  const title = file || labels[language];
+  const label = "Copy " + (shell && !file ? "command" : title);
+  return <div className={shell ? "snippet shell" : "snippet"}>
+    <div className="filename">
+      {shell && <Icon name="terminal" />}
+      <span className="file-label" title={title}>{title}</span>
+      <CopyButton label={label} source={children} pre={pre} />
     </div>
-  );
+    <SourceCode file={file} excerpt={excerpt} language={language} code={children} pre={pre} />
+  </div>;
+}
+
+export type SnippetItem = Source & { after?: ReactNode };
+
+export function SnippetTabs({ label, prefix, section, tabs, active, onSelect }: {
+  label: string;
+  prefix: string;
+  section?: string;
+  tabs: (SnippetItem & { label: string })[];
+  active: number;
+  onSelect: (index: number) => void;
+}) {
+  const pre = useRef<HTMLPreElement>(null);
+  const ready = useHydrated();
+  const selected = tabs[active];
+  const panelId = (name: string) => prefix + "-" + name.toLowerCase();
+
+  // Keep the shareable guide fragments stable across server, browser and offline renders.
+  return <Tabs.Root className="snippet-tabs" data-section={section} value={active} onValueChange={onSelect}>
+    <div className="filename" data-markdown-ignore="">
+      <Tabs.List activateOnFocus aria-label={label}>
+        {tabs.map(({ label: name }, i) =>
+          <Tabs.Tab key={name} value={i} id={panelId(name) + "-tab"} aria-controls={panelId(name)}
+            data-renderer={name.toLowerCase()}>{name}</Tabs.Tab>)}
+      </Tabs.List>
+      <CopyButton pre={pre} source={selected.code}
+        label={"Copy " + selected.label + (selected.file === "Import" ? " import" : " example")} />
+    </div>
+    {tabs.map(({ label: name, file, language = inferLanguage(file), code, after }, i) =>
+      <Tabs.Panel key={name} keepMounted value={i} id={panelId(name)} aria-labelledby={panelId(name) + "-tab"}
+        data-markdown-label={name} hidden={ready && i !== active} inert={ready && i !== active}>
+        <div className={language === "sh" ? "snippet shell" : "snippet"} data-label={name}>
+          <SourceCode file={file} language={language} code={code} pre={i === active ? pre : undefined} />
+        </div>
+        {after}
+      </Tabs.Panel>)}
+  </Tabs.Root>;
 }

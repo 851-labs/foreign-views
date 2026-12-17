@@ -9,6 +9,7 @@ import IconBraces from "@tabler/icons-react/icons/IconBraces";
 import IconBrandGithub from "@tabler/icons-react/icons/IconBrandGithub";
 import IconBrowser from "@tabler/icons-react/icons/IconBrowser";
 import IconCheck from "@tabler/icons-react/icons/IconCheck";
+import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
 import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconCopy from "@tabler/icons-react/icons/IconCopy";
 import IconDots from "@tabler/icons-react/icons/IconDots";
@@ -32,6 +33,7 @@ const icons = {
   book: IconBook,
   bridge: IconHierarchy2,
   check: IconCheck,
+  chevron: IconChevronRight,
   close: IconX,
   code: IconCode,
   controls: IconAdjustmentsHorizontal,

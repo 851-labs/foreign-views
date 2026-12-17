@@ -5,7 +5,7 @@
 }
 
 .app-search,
-.app-filters select {
+.app-filter-trigger {
   width: 100%;
   border: 1px solid var(--line);
   border-radius: 9px;
@@ -44,23 +44,62 @@
   margin-top: 10px;
 }
 
+.app-filters > div { min-width: 0; }
 .app-filters label {
-  min-width: 0;
   font-size: 13px;
   color: var(--muted);
   font-weight: var(--weight-label);
 }
 
-.app-filters select {
-  display: block;
+.app-filter-trigger {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 4px;
   margin-top: 5px;
   padding: 0 8px;
   height: 38px;
-  font-family: inherit;
   font-size: 14px;
-  cursor: pointer;
+}
+.app-filter-trigger > :first-child {
+  overflow: hidden;
+  white-space: nowrap;
   text-overflow: ellipsis;
 }
+.app-filter-trigger > :last-child { color: var(--muted); }
+.app-filter-trigger:hover { background: var(--hover); }
+.app-filter-trigger[data-popup-open] { border-color: var(--accent); }
+
+.app-filter-positioner { z-index: 7; }
+.app-filter-popup {
+  min-width: var(--anchor-width);
+  max-width: var(--available-width);
+  border: 1px solid var(--line);
+  border-radius: 10px;
+  background: var(--bg);
+  color: var(--text);
+  box-shadow: 0 8px 28px #0002;
+}
+.app-filter-list {
+  max-height: min(20rem, var(--available-height) - 2px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  padding: 4px;
+}
+.app-filter-list [role="option"] {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  padding: 7px 9px;
+  border-radius: 6px;
+  font-size: 14px;
+  line-height: 1.4;
+  cursor: default;
+  outline: none;
+}
+.app-filter-list [data-selected] { color: var(--accent); font-weight: var(--weight-medium); }
+.app-filter-list [data-highlighted] { background: var(--active); color: var(--accent); }
 
 .app-count {
   display: flex;
@@ -153,7 +192,8 @@
 .app-links a:last-child { margin-left: auto; color: var(--muted); }
 @media (max-width: 660px) {
   .app-filters { grid-template-columns: repeat(2, minmax(0, 1fr)); }
-  .app-filters select { height: 42px; font-size: 16px; }
+  .app-filter-trigger { height: 42px; font-size: 16px; }
+  .app-filter-list [role="option"] { min-height: 42px; font-size: 16px; }
   .app-links a:last-child { margin-left: 0; }
 }
 

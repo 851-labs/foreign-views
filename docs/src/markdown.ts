@@ -20,7 +20,7 @@ const controls = new Set("dialog form input nav noscript script select style svg
 function skip(el: Element) {
   return controls.has(el.localName) || el.hasAttribute("data-markdown-ignore") ||
     el.getAttribute("aria-hidden") === "true" || el.getAttribute("role") === "status" ||
-    has(el, "choice") || has(el, "jump") || has(el, "library-controls") || has(el, "app-finder");
+    has(el, "jump") || has(el, "library-controls") || has(el, "app-finder");
 }
 
 function plain(value: string) {
@@ -177,16 +177,14 @@ export function articleMarkdown(article: HTMLElement, pageId: string): string {
       case "hr": return "---";
       case "blockquote": return "> " + flow(el).replaceAll("\n", "\n> ");
     }
+    if (has(el, "disclosure-heading")) return "**" + plain(text(el)) + "**";
     if (has(el, "snippet")) {
       const pre = children(el).find(c => c.localName === "pre");
       return pre ? snippet(pre, pageId, has(el, "shell") ? "sh" : context.language, context.label) : "";
     }
-    if (has(el, "variants")) {
-      const parts = children(el);
-      const buttons = parts.find(c => has(c, "choice"));
-      const labels = new Map(buttons && children(buttons).map(b => [b.getAttribute("aria-controls"), text(b)]));
-      return join(parts.filter(c => !skip(c)).map(panel => {
-        const label = labels.get(panel.getAttribute("id"));
+    if (has(el, "snippet-tabs") && el.hasAttribute("data-section")) {
+      return join(children(el).filter(c => c.getAttribute("role") === "tabpanel").map(panel => {
+        const label = panel.getAttribute("data-markdown-label");
         return join([label ? "### " + plain(label) : "", flow(panel)]);
       }));
     }

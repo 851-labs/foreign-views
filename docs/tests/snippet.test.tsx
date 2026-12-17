@@ -1,7 +1,29 @@
 import { expect, test } from "bun:test";
 import { load } from "cheerio";
 import { renderToStaticMarkup } from "react-dom/server";
-import { HighlightedCode, Snippet } from "../src/components/Snippet";
+import { HighlightedCode, Snippet, SnippetTabs } from "../src/components/Snippet";
+
+test("one tab strip identifies both source panels and the active copy action before hydration", () => {
+  const tabs = [
+    { label: "React", file: "Import", code: 'import { Button } from "@foreign-views/react";' },
+    { label: "Solid", file: "Import", code: 'import { Button } from "@foreign-views/solid";' },
+  ];
+  const $ = load(renderToStaticMarkup(<SnippetTabs label="Import renderer" prefix="import"
+    tabs={tabs} active={1} onSelect={() => {}} />));
+  expect($(".filename")).toHaveLength(1);
+  expect($(".filename [role=tablist]").attr("aria-label")).toBe("Import renderer");
+  expect($(".copy")).toHaveLength(1);
+  expect($(".copy").attr("aria-label")).toBe("Copy Solid import");
+  expect($("[role=tab][aria-selected=true]").text()).toBe("Solid");
+  for (const { label, code } of tabs) {
+    const id = "import-" + label.toLowerCase();
+    expect($("#" + id + "-tab").attr("aria-controls")).toBe(id);
+    const panel = $("#" + id);
+    expect(panel.attr("aria-labelledby")).toBe(id + "-tab");
+    expect(panel.attr("data-markdown-label")).toBe(label);
+    expect(panel.find("pre code").text()).toBe(code);
+  }
+});
 
 test("JSX keeps the source intact and separates tags, attributes, strings and expressions", () => {
   const source = '<body>\n  <div className="root">\n    {children}\n  </div>\n</body>';

@@ -6,8 +6,8 @@ import { GuideLink } from "./GuideLink";
 
 const featured = ["Button", "Toggle", "Slider", "Menu", "Text", "TextField", "Image", "ScrollView"];
 
-export function Sidebar({ current, open = false, close, catalog }: {
-  current?: string; open?: boolean; close?: () => void; catalog?: Map<string, Page>;
+export function Sidebar({ current, close, catalog }: {
+  current?: string; close?: () => void; catalog?: Map<string, Page>;
 }) {
   const nav = useRef<HTMLElement>(null);
   const page = current && catalog?.get(current);
@@ -16,7 +16,6 @@ export function Sidebar({ current, open = false, close, catalog }: {
     const list = nav.current;
     const link = list?.querySelector<HTMLAnchorElement>("a[aria-current=page]");
     if (!link || !list) return;
-    if (open) link.focus({ preventScroll: true });
     const reveal = () => {
       if (!list.clientHeight) return;
       const { top, bottom } = link.getBoundingClientRect();
@@ -30,7 +29,7 @@ export function Sidebar({ current, open = false, close, catalog }: {
     const observer = new ResizeObserver(reveal);
     observer.observe(list);
     return () => observer.disconnect();
-  }, [current, open]);
+  }, [current]);
 
   function item({ id, title }: { id: string; title: string }) {
     return <GuideLink key={id} id={id} aria-current={current === id ? "page" : undefined} onClick={close}>

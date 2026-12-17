@@ -1,27 +1,17 @@
-import { Children, createContext, useContext, type ReactNode } from "react";
+import { createContext, useContext } from "react";
+import { SnippetTabs, type SnippetItem } from "./Snippet";
 
 const renderers = ["AppKit", "React", "Solid"];
 export const Renderer = createContext<{ current: string; select: (anchor: string) => void }>({
   current: "appkit", select: () => {},
 });
 
-export function Examples({ name, section, children }: { name: string; section: string; children: ReactNode }) {
+export function Examples({ name, section, items }: { name: string; section: string; items: SnippetItem[] }) {
   const { current, select } = useContext(Renderer);
-  const prefix = name.toLowerCase() + "-";
-  const panels = Children.toArray(children);
-  if (panels.length !== renderers.length) throw Error("Missing " + name + " example");
-
-  return <div className="variants" data-section={section}>
-    <div className="choice" role="group" aria-label={name + " renderer"}>
-      {renderers.map(label => {
-        const id = label.toLowerCase();
-        return <button key={id} type="button" data-renderer={id} aria-controls={prefix + id}
-          aria-pressed={id === current} onClick={() => select(prefix + id)}>{label}</button>;
-      })}
-    </div>
-    {renderers.map((label, i) => {
-      const id = label.toLowerCase();
-      return <div id={prefix + id} key={id} hidden={current !== id}>{panels[i]}</div>;
-    })}
-  </div>;
+  if (items.length !== renderers.length) throw Error("Missing " + name + " example");
+  const prefix = name.toLowerCase();
+  return <SnippetTabs label={name + " renderer"} prefix={prefix} section={section}
+    tabs={renderers.map((label, i) => ({ label, ...items[i] }))}
+    active={renderers.findIndex(label => label.toLowerCase() === current)}
+    onSelect={i => select(prefix + "-" + renderers[i].toLowerCase())} />;
 }

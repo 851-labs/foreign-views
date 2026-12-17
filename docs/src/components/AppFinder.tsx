@@ -1,50 +1,92 @@
-import { useContext, useLayoutEffect, useRef, useState } from "react";
+import { useContext, useRef, useState } from "react";
+import { useHydrated } from "./useHydrated";
+import { Button } from "@base-ui/react/button";
+import { Field } from "@base-ui/react/field";
+import { Form } from "@base-ui/react/form";
+import { Input } from "@base-ui/react/input";
+import { Select } from "@base-ui/react/select";
+import IconSelector from "@tabler/icons-react/icons/IconSelector";
 import { apps, facets, findApps, type Filters } from "../apps-data";
 import { GuideLink } from "./GuideLink";
 import { Icon } from "./Icon";
 import { Media } from "./Screenshot";
 
-const fields = Object.keys(facets) as (keyof typeof facets)[];
+const fields = (Object.keys(facets) as (keyof typeof facets)[]).map(key => ({
+  key,
+  label: facets[key].label,
+  items: [{ value: "", label: "All" }, ...facets[key].options.map(value => ({ value, label: value }))],
+}));
+
+function FilterSelect({ field, value, onChange }: {
+  field: typeof fields[number];
+  value: string;
+  onChange: (value: string | null) => void;
+}) {
+  const { key, label, items } = field;
+  return <Field.Root name={key}>
+    <Field.Label>{label}</Field.Label>
+    <Select.Root items={items} value={value} onValueChange={onChange}>
+      <Select.Trigger className="app-filter-trigger" data-filter={key}>
+        <Select.Value />
+        <Select.Icon><IconSelector size={16} stroke={1.75} aria-hidden="true" /></Select.Icon>
+      </Select.Trigger>
+      <Select.Portal>
+        <Select.Positioner className="app-filter-positioner" alignItemWithTrigger={false} align="start" sideOffset={5}>
+          <Select.Popup className="app-filter-popup">
+            <Select.List className="app-filter-list">
+              {items.map(item => <Select.Item key={item.value} value={item.value} data-value={item.value}>
+                <Select.ItemText>{item.label}</Select.ItemText>
+                <Select.ItemIndicator><Icon name="check" /></Select.ItemIndicator>
+              </Select.Item>)}
+            </Select.List>
+          </Select.Popup>
+        </Select.Positioner>
+      </Select.Portal>
+    </Select.Root>
+  </Field.Root>;
+}
 
 export function AppFinder() {
-  const [ready, setReady] = useState(false);
+  const ready = useHydrated();
   const [filters, setFilters] = useState<Filters>({});
   const input = useRef<HTMLInputElement>(null);
   const results = useRef<HTMLUListElement>(null);
   const media = useContext(Media);
   const matches = findApps(filters);
   const active = Object.values(filters).some(Boolean);
-  useLayoutEffect(() => setReady(true), []);
+
+  function update(key: keyof Filters, value: string | null) {
+    setFilters(current => ({ ...current, [key]: value ?? "" }));
+  }
 
   // Only filter the index. Every walkthrough remains a valid destination for
   // the page outline, history, global search and links from the offline reader.
   return <div className="app-finder">
-    <form hidden={!ready} role="search" aria-label="Find an example app" onSubmit={event => {
-      event.preventDefault();
-      results.current?.querySelector("a")?.click();
-    }}>
-      <label className="app-search">
-        <Icon name="search" />
-        <input ref={input} type="search" aria-label="Search example apps" autoComplete="off" spellCheck={false}
-          placeholder="Search by app, task or API" value={filters.query ?? ""}
-          onChange={event => setFilters({ ...filters, query: event.target.value })} />
-      </label>
-      <div className="app-filters">
-        {fields.map(key => <label key={key}>{facets[key].label}
-          <select value={filters[key] ?? ""} onChange={event => setFilters({ ...filters, [key]: event.target.value })}>
-            <option value="">All</option>
-            {facets[key].options.map(value => <option key={value}>{value}</option>)}
-          </select>
-        </label>)}
-      </div>
-      <div className="app-count">
-        <span role="status" aria-atomic="true">{matches.length} of {apps.length} examples</span>
-        <button type="button" disabled={!active} onClick={() => {
-          setFilters({});
-          input.current?.focus();
-        }}>Clear filters</button>
-      </div>
-    </form>
+    <Form hidden={!ready} role="search" aria-label="Find an example app"
+      onFormSubmit={() => results.current?.querySelector("a")?.click()}>
+      {/* Mount controls after hydration so generated field IDs stay out of the guide index. */}
+      {ready && <>
+        <Field.Root name="query" className="app-search">
+          <Icon name="search" />
+          <Input ref={input} type="search" aria-label="Search example apps" autoComplete="off" spellCheck={false}
+            placeholder="Search by app, task or API" value={filters.query ?? ""}
+            onValueChange={value => update("query", value)} />
+        </Field.Root>
+        {/* Keep Return in the search box working alongside the select inputs. */}
+        <Button type="submit" hidden>Open first match</Button>
+        <div className="app-filters">
+          {fields.map(field => <FilterSelect key={field.key} field={field} value={filters[field.key] ?? ""}
+            onChange={value => update(field.key, value)} />)}
+        </div>
+        <div className="app-count">
+          <span role="status" aria-atomic="true">{matches.length} of {apps.length} examples</span>
+          <Button type="button" disabled={!active} onClick={() => {
+            setFilters({});
+            input.current?.focus();
+          }}>Clear filters</Button>
+        </div>
+      </>}
+    </Form>
     {!matches.length && <p className="app-empty">
       <strong>No matching apps.</strong> Clear a filter or try a shorter search like “PDF”, “sidebar” or “Metal”.
     </p>}

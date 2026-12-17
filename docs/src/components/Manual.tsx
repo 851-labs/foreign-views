@@ -1,4 +1,7 @@
-import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { Drawer } from "@base-ui/react/drawer";
+import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
+import { useLayoutEffect, useRef, useState, type ReactNode } from "react";
+import { useHydrated } from "./useHydrated";
 import { guides } from "../guides";
 import { owner, pages } from "../navigation";
 import { fragmentOf, home } from "../site";
@@ -35,11 +38,10 @@ function Pager({ guide }: { guide: string }) {
 }
 
 export function Manual({ guide, hash, media, href, navigate, offline, children }: ManualProps) {
-  const [ready, setReady] = useState(false);
-  useLayoutEffect(() => setReady(true), []);
+  const ready = useHydrated();
   const [open, setOpen] = useState(false);
-  const menu = useRef<HTMLButtonElement>(null);
-  const preview = useRef<HTMLDialogElement>(null);
+  const mobile = useMediaQuery("(max-width: 900px)", {});
+  const navigating = useRef(false);
   const [picture, setPicture] = useState<Picture>();
   const [renderer, setRenderer] = useState("appkit");
   const selected = useRef<string | null>(null);
@@ -50,27 +52,19 @@ export function Manual({ guide, hash, media, href, navigate, offline, children }
   const view = offline ? actions.view : undefined;
 
   function enterGuide() {
-    setOpen(false);
-    if (open) window.setTimeout(() => document.getElementById("main")?.focus({ preventScroll: true }));
+    if (open) {
+      navigating.current = true;
+      setOpen(false);
+    }
   }
 
-  function closeMenu() {
-    setOpen(false);
-    menu.current?.focus();
-  }
-
-  useEffect(() => {
-    const mobile = matchMedia("(max-width: 900px)");
-    const reset = () => setOpen(false);
-    mobile.addEventListener("change", reset);
-    return () => mobile.removeEventListener("change", reset);
-  }, []);
+  useLayoutEffect(() => {
+    if (!mobile) setOpen(false);
+  }, [mobile]);
 
   useLayoutEffect(() => {
-    if (picture) preview.current?.showModal();
-  }, [picture]);
-
-  useLayoutEffect(() => {
+    // Wait for the static disclosures to be replaced before focusing a member.
+    if (!ready) return;
     setOpen(false);
     if (previous.current !== guide) {
       previous.current = guide;
@@ -88,7 +82,7 @@ export function Manual({ guide, hash, media, href, navigate, offline, children }
     // Wait for the selected example to commit, even in a background tab.
     const timer = window.setTimeout(() => scrollToAnchor(hash));
     return () => window.clearTimeout(timer);
-  }, [guide, hash]);
+  }, [guide, hash, ready]);
 
   function openResult(id: string) {
     if (id === (hash || guide)) scrollToAnchor(id);
@@ -102,8 +96,15 @@ export function Manual({ guide, hash, media, href, navigate, offline, children }
     navigate(id, true);
   }
 
-  return <div className={!ready ? "static-reader" : open ? "enhanced nav-open" : "enhanced"}
-    onKeyDown={event => { if (open && event.key === "Escape") closeMenu(); }}>
+  const topics = <>
+    <Sidebar catalog={pages} current={guide} close={enterGuide} />
+    <footer className="rail-footer">
+      <a href="https://github.com/851-labs/foreign-views" className="github" aria-label="Foreign Views on GitHub">
+        <Icon name="github" />GitHub<Icon name="external" />
+      </a>
+    </footer>
+  </>;
+  return <div className={ready ? "enhanced" : "static-reader"}>
     <a className="skip" href="#main" onClick={event => {
       event.preventDefault();
       setOpen(false);
@@ -114,26 +115,36 @@ export function Manual({ guide, hash, media, href, navigate, offline, children }
       <aside className="rail" aria-label="Documentation sidebar">
         <header className="masthead">
           {!ready && <a className="icon-button menu" href="#topics" aria-label="Documentation menu"><Icon name="menu" /></a>}
-          <button type="button" className="icon-button menu" ref={menu} aria-controls="topics"
-            aria-expanded={open} aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
-            <Icon name={open ? "close" : "menu"} />
-          </button>
+          {mobile && <Drawer.Root open={open} swipeDirection="left" onOpenChange={next => {
+            navigating.current = false;
+            setOpen(next);
+          }}>
+            <Drawer.Trigger className="icon-button menu" aria-label="Open navigation"><Icon name="menu" /></Drawer.Trigger>
+            <Drawer.Portal>
+              <Drawer.Backdrop className="scrim" />
+              <Drawer.Viewport className="drawer-viewport">
+                <Drawer.Popup className="nav-drawer"
+                  initialFocus={() => document.querySelector("#topics a[aria-current]")}
+                  finalFocus={() => !navigating.current}>
+                  <div className="drawer-header">
+                    <Drawer.Close className="icon-button" aria-label="Close navigation"><Icon name="close" /></Drawer.Close>
+                    <Drawer.Title render={<strong />}>Foreign Views</Drawer.Title>
+                  </div>
+                  {topics}
+                </Drawer.Popup>
+              </Drawer.Viewport>
+            </Drawer.Portal>
+          </Drawer.Root>}
           <GuideLink className="brand" id={home} aria-label="Foreign Views docs home" onClick={enterGuide}>
             <img src={media("fold-rounded-64.png")} width="32" height="32" alt="" />
             Foreign Views
           </GuideLink>
           <Search href={href} navigate={openResult}
-            onOpen={() => { setOpen(false); preview.current?.close(); }} />
+            onOpen={() => { setOpen(false); setPicture(undefined); }} />
         </header>
-        <Sidebar catalog={pages} current={guide} open={open} close={enterGuide} />
-        <footer className="rail-footer">
-          <a href="https://github.com/851-labs/foreign-views" className="github" aria-label="Foreign Views on GitHub">
-            <Icon name="github" />GitHub<Icon name="external" />
-          </a>
-        </footer>
+        {!mobile && topics}
       </aside>
-      <button type="button" hidden={!open} className="scrim" aria-label="Dismiss navigation" tabIndex={-1} onClick={closeMenu} />
-      <main id="main" tabIndex={-1} inert={open}>
+      <main id="main" tabIndex={-1}>
         <PageActions key={guide} guide={guide} view={view} copy={actions.copy} copied={actions.copied} />
         <Renderer value={{ current: renderer, select }}>
           <Media value={media}>
@@ -145,6 +156,6 @@ export function Manual({ guide, hash, media, href, navigate, offline, children }
       <Outline hash={hash} headings={headings} key={guide} guide={guide} view={view} />
     </div>
     {actions.dialog}
-    <Preview dialog={preview} picture={picture} onClose={() => setPicture(undefined)} />
+    <Preview picture={picture} onClose={() => setPicture(undefined)} />
   </div>;
 }

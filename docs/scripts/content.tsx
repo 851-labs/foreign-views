@@ -33,7 +33,7 @@ export async function content(verify = false) {
   const metadata = articles.map((node, i) => {
     const { id, title, group } = guides[i];
     const article = $(node);
-    for (const target of [node, ...article.find("[id]").not("svg, svg *").toArray()]) anchors[target.attribs.id] = id;
+    for (const target of [node, ...article.find("[id]").not("svg, svg *, [role=tab]").toArray()]) anchors[target.attribs.id] = id;
     const headings: { id: string; title: string }[] = [];
     for (const [index, child] of article.children().toArray().entries()) {
       const el = $(child);

@@ -33,6 +33,8 @@ Use a unique, stable `id` on every `h2`. The first paragraph supplies the page d
 
 Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/verify-docs.ts) use the exact text the reader copies. For a partial example, use `<Snippet file="Mailboxes.tsx" excerpt>` and explain its location in the surrounding paragraph. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
 
+Use [Base UI](https://base-ui.com/) primitives for interactive controls. Import each primitive from its own `@base-ui/react` entry point. Keep links as anchors and use [Tabler icons](src/components/Icon.tsx) for actions. Use [Examples](src/components/Examples.tsx) for AppKit, React and Solid variants. [SnippetTabs](src/components/Snippet.tsx) places the renderer choices in the code header. The copy button uses the selected source. The prerendered article, print view and page Markdown include all variants.
+
 ## Update the API reference
 
 Run `bun docs/scripts/prepare.ts --coverage` at the checkout root to see the documented surfaces. The full inventory is generated at `docs/src/generated/coverage.json`. The [reference generator](scripts/reference/index.ts) combines declarations, [authored notes](scripts/reference/notes) and examples. Edit those inputs and run `bun run docs:build`. The build runs `--check` to reject a second pass that would change the output.

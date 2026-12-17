@@ -1,3 +1,4 @@
+import { Disclosure } from "./Disclosure";
 import { GuideLink } from "./GuideLink";
 import { environment, summary } from "../../../benchmarks/desktop/results/m4-max.json";
 
@@ -18,8 +19,7 @@ export function DesktopResults() {
           <tr key={row.variant}><td>{row.label}</td><td>{mib(row.appBytes.median)}</td><td>{mib(row.zipBytes.median)}</td></tr>)}</tbody>
       </table>
     </div>
-    <details className="release-times">
-      <summary>Compare clean builds and rebuilds after an edit</summary>
+    <Disclosure className="release-times" title="Compare clean builds and rebuilds after an edit">
       <p>Both columns include signing. Dependencies were downloaded first. The clean build starts without project outputs.
         The second changes a subtitle, reuses the build cache and produces another signed app. Neither time measures hot reload.</p>
       <div className="table-scroll release-table" tabIndex={0} role="region" aria-label="Pulse release build times">
@@ -31,6 +31,6 @@ export function DesktopResults() {
       </div>
       <p>Each pipeline does different work. Electron copies a prebuilt distribution. Tauri compiles its Rust dependencies.
         Foreign Views compiles a Swift host and reuses it on the next build. The direct SwiftUI build recompiles its sources each time.</p>
-    </details>
+    </Disclosure>
   </>;
 }

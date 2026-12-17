@@ -57,16 +57,35 @@ let url = URL(string: path).flatMap { ["http", "https"].contains($0.scheme) ? $0
 let test = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("reader.js")
 let script = try String(contentsOf: test, encoding: .utf8)
 
-Task { @MainActor in
-    for width in [1320, 390, 320] {
-        do {
-            try await exercise(url, width: width, script: script)
-        } catch {
-            let error = error as NSError
-            print("\(width) px · \(error.userInfo["WKJavaScriptExceptionMessage"] ?? error.localizedDescription)")
-            exit(1)
-        }
+@MainActor
+func run(_ url: URL, width: Int, script: String) async {
+    do {
+        try await exercise(url, width: width, script: script)
+    } catch {
+        let error = error as NSError
+        print("\(width) px · \(error.userInfo["WKJavaScriptExceptionMessage"] ?? error.localizedDescription)")
+        exit(1)
     }
+}
+
+Task { @MainActor in
+    // Each width has a separate, windowless view. Let WebKit run their timers
+    // together so background timer throttling does not add up across widths.
+    async let desktop: Void = run(url, width: 1320, script: script)
+    async let mobile: Void = run(url, width: 390, script: script)
+    async let compact: Void = run(url, width: 320, script: script)
+    var member = URLComponents(url: url, resolvingAgainstBaseURL: true)!
+    if !url.isFileURL { member.path = "/api/packages/solid" }
+    member.fragment = url.isFileURL ? "api-packages-solid--ListProps--children" : "ListProps--children"
+    await run(member.url!, width: 390, script: """
+        const deadline = performance.now() + 10000;
+        while (document.activeElement?.id !== "ListProps--children" || !document.activeElement.offsetHeight) {
+          if (performance.now() > deadline) throw Error("Direct link did not reveal the nested API member");
+          await new Promise(resolve => setTimeout(resolve, 35));
+        }
+        return 1;
+        """)
+    _ = await (desktop, mobile, compact)
     exit(0)
 }
 Task { @MainActor in

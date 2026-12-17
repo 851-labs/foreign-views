@@ -1,3 +1,4 @@
+import { Button } from "@base-ui/react/button";
 import { useState, type KeyboardEvent } from "react";
 import { examples } from "../generated/library.json";
 import { Examples } from "./Examples";
@@ -60,12 +61,12 @@ export function LibrarySteps() {
       )}
     </div>
     <div className="library-controls" role="group" aria-label="Walkthrough controls" onKeyDown={move}>
-      <button type="button" aria-disabled={index === 0}
-        onClick={() => setIndex(Math.max(0, index - 1))}>Previous</button>
+      <Button disabled={index === 0} focusableWhenDisabled
+        onClick={() => setIndex(Math.max(0, index - 1))}>Previous</Button>
       <span>{index + 1} of {steps.length}</span>
-      <button type="button" onClick={() => setIndex(index === last ? 0 : index + 1)}>
+      <Button onClick={() => setIndex(index === last ? 0 : index + 1)}>
         {index === last ? "Replay" : "Next"}
-      </button>
+      </Button>
     </div>
   </div>;
 }
@@ -73,14 +74,14 @@ export function LibrarySteps() {
 export function LibraryExamples({ name = "Library", section = "library-code" }: {
   name?: string; section?: string;
 }) {
-  return <Examples name={name} section={section}>
-    {examples.map(({ file, code }) =>
-      <div key={file}>
-        <p>From the SDK checkout root, open the example in a native window.</p>
-        <Snippet>{`bun run dev ${file === "Solid.tsx" ? "--solid " : ""}docs/library/${file}`}</Snippet>
+  return <>
+    <p>From the SDK checkout root, open the example in a native window.</p>
+    <Examples name={name} section={section} items={examples.map(({ file, code }) => ({
+      code: `bun run dev ${file === "Solid.tsx" ? "--solid " : ""}docs/library/${file}`,
+      after: <>
         <p>Edit <a href={`https://github.com/851-labs/foreign-views/blob/main/docs/library/${file}`}><code>docs/library/{file}</code></a> to try your changes.</p>
         <Snippet file={file}>{code}</Snippet>
-      </div>
-    )}
-  </Examples>;
+      </>,
+    }))} />
+  </>;
 }

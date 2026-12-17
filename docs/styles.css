@@ -63,7 +63,6 @@
 [hidden] { display: none !important; }
 html { scroll-padding-top: 34px; }
 body { margin: 0; background: var(--bg); color: var(--body); }
-body:has(dialog[open]) { overflow: hidden; }
 a { color: inherit; text-decoration: none; }
 button, input, select, textarea { text-rendering: inherit; font-kerning: inherit; }
 button, input { color: inherit; font: inherit; letter-spacing: inherit; border: none; background: none; margin: 0; padding: 0; }
@@ -97,7 +96,12 @@ dt, dd { padding-block: 12px; margin: 0; border-top: 1px solid var(--line); }
 dt { color: var(--text); font-weight: var(--weight-medium); padding-right: 18px; }
 dt:last-of-type, dd:last-of-type { border-bottom: 1px solid var(--line); }
 .release-times { margin-block: 16px; }
-.release-times summary { cursor: pointer; color: var(--accent); font-weight: var(--weight-medium); }
+.release-times summary, .disclosure-heading button { cursor: pointer; color: var(--accent); font-weight: var(--weight-medium); }
+.disclosure-heading button { display: inline-flex; align-items: center; gap: 5px; text-align: left; }
+.disclosure-heading button[aria-expanded="true"] svg { transform: rotate(90deg); }
+@media print {
+  .disclosure-panel[hidden] { display: block !important; }
+}
 .table-scroll { overflow-x: auto; margin-block: 16px; }
 table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 th, td { border-bottom: 1px solid var(--line); padding: 8px 10px; }
@@ -117,21 +121,18 @@ figure[data-app=Pulse] :is(button, img) { border-radius: 2% / 3.7%; }
 .pager a.next { text-align: right; margin-left: auto; }
 .pager small { font-size: 13px; font-weight: 400; color: var(--muted); margin-bottom: 4px; }
 
-.choice {
-  display: inline-flex; align-items: center; gap: 3px; padding: 3px;
-  background: var(--raised); border: 1px solid var(--line); border-radius: 10px;
+.dialog-backdrop {
+  position: fixed; inset: 0; z-index: 20;
+  background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px);
 }
-.choice button {
-  min-width: 80px; padding: 6px 15px; border-radius: 7px; font-size: 14px;
-  line-height: 1.5; font-weight: var(--weight-medium); color: var(--muted);
+.dialog {
+  position: fixed; inset: 0; z-index: 21; margin: auto;
+  width: min(580px, calc(100% - 28px)); height: fit-content; max-height: calc(100dvh - 28px);
+  overflow: auto; border: 1px solid var(--line); border-radius: 16px;
+  background: var(--bg); color: var(--text); box-shadow: 0 20px 64px #0005;
 }
-.choice button:hover { color: var(--text); }
-.choice button[aria-pressed=true] { color: var(--accent); background: var(--active); }
-.choice button:focus-visible { outline-offset: 0; }
-.variants > div[id] > :first-child { margin-top: 14px; }
-
-dialog { width: min(580px, calc(100% - 28px)); margin: min(12vh, 108px) auto 0; padding: 0; border: 1px solid var(--line); border-radius: 16px; background: var(--bg); color: var(--text); box-shadow: 0 20px 64px #0005; }
-dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
+.dialog:focus { outline: none; }
+.search-window { margin-top: min(12dvh, 108px); max-height: calc(100dvh - min(12dvh, 108px) - 14px); }
 .preview { width: fit-content; max-width: calc(100vw - 24px); max-height: calc(100dvh - 24px); margin: auto; }
 .preview-bar { display: flex; align-items: center; gap: 16px; padding: 8px 10px 8px 18px; }
 .preview-bar .zoom { margin-left: auto; color: var(--accent); font-size: 14px; font-weight: var(--weight-label); }
@@ -145,7 +146,7 @@ dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
 .results { max-height: min(53dvh, 460px); padding: 8px; overflow: auto; }
 .results a { display: flex; align-items: center; gap: 14px; padding: 12px; font-size: 15px; border-radius: 8px; line-height: 1.4; }
 .results a > span { margin-left: auto; font-size: 13px; color: var(--muted); text-align: right; }
-.results a[aria-selected="true"] { background: var(--active); color: var(--accent); }
+.results a[data-highlighted] { background: var(--active); color: var(--accent); }
 .empty { padding: 20px 22px; margin: 0; }
 .search-help { border-top: 1px solid var(--line); color: var(--muted); font-size: 13px; padding: 12px 20px; }
 
@@ -168,7 +169,4 @@ dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
   .release-table td:not(:first-child) { white-space: nowrap; }
   .results a { flex-wrap: wrap; gap: 3px 12px; }
   .search-help { display: none; }
-}
-@media (max-width: 380px) {
-  .choice button { min-width: 0; padding-inline: 12px; }
 }

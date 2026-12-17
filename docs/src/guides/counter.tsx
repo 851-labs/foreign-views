@@ -10,10 +10,10 @@ export default function CounterGuide() {
 
       <h2 id="counter">Your first window</h2>
       <p>Start with a native AppKit button, or use JSX and let SwiftUI draw the controls. After <GuideLink id="setup">setup</GuideLink>, save one version in the repository root and run the command below it.</p>
-      <Examples section="counter" name="Counter">
-        <>
-          <p>Save as <code>AppKitCounter.ts</code>.</p>
-          <Snippet file="AppKitCounter.ts">{`import {
+      <Examples section="counter" name="Counter" items={[
+        {
+          file: "AppKitCounter.ts",
+          code: `import {
   column, createHotState, NSButton, NSTextField,
 } from "@foreign-views/appkit";
 
@@ -33,12 +33,15 @@ export default function Counter() {
   return column([label, add], {
     align: "center", spacing: 18, padding: 48,
   });
-}`}</Snippet>
-          <Snippet>{`bun run dev AppKitCounter.ts`}</Snippet>
-        </>
-        <>
-          <p>Save as <code>Counter.tsx</code>.</p>
-          <Snippet file="Counter.tsx">{`import { useState } from "react";
+}`,
+          after: <>
+            <p>Save as <code>AppKitCounter.ts</code>.</p>
+            <Snippet>{`bun run dev AppKitCounter.ts`}</Snippet>
+          </>,
+        },
+        {
+          file: "Counter.tsx",
+          code: `import { useState } from "react";
 import { Button, Text, VStack } from "@foreign-views/react";
 
 export const windowOptions = {
@@ -55,12 +58,15 @@ export default function Counter() {
       </Button>
     </VStack>
   );
-}`}</Snippet>
-          <Snippet>{`bun run dev Counter.tsx`}</Snippet>
-        </>
-        <>
-          <p>Save as <code>SolidCounter.tsx</code>.</p>
-          <Snippet file="SolidCounter.tsx">{`/** @jsxImportSource @foreign-views/solid */
+}`,
+          after: <>
+            <p>Save as <code>Counter.tsx</code>.</p>
+            <Snippet>{`bun run dev Counter.tsx`}</Snippet>
+          </>,
+        },
+        {
+          file: "SolidCounter.tsx",
+          code: `/** @jsxImportSource @foreign-views/solid */
 import { createSignal } from "solid-js";
 import { Button, Text, VStack } from "@foreign-views/solid";
 
@@ -78,10 +84,13 @@ export default function Counter() {
       </Button>
     </VStack>
   );
-}`}</Snippet>
-          <Snippet>{`bun run dev --solid SolidCounter.tsx`}</Snippet>
-        </>
-      </Examples>
+}`,
+          after: <>
+            <p>Save as <code>SolidCounter.tsx</code>.</p>
+            <Snippet>{`bun run dev --solid SolidCounter.tsx`}</Snippet>
+          </>,
+        },
+      ]} />
       <p>Click <strong>Add one</strong> a few times. Change the button label in the file and save. <GuideLink id="refresh">Fast Refresh</GuideLink> updates compatible edits in the same window.</p>
 
       <p>Next, <GuideLink id="mail-guide">build a Mail sidebar</GuideLink> that remembers which folders you opened, or <GuideLink id="apps">find an example app</GuideLink> by renderer and feature. Look up <GuideLink id="api-appkit-ns-button">NSButton</GuideLink> and <GuideLink id="api-components-button">Button</GuideLink> to compare how each handles clicks.</p>

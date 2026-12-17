@@ -1,7 +1,11 @@
-import { useEffect, useRef, useState, type ReactNode } from "react";
+import { Disclosure } from "../components/Disclosure";
+import { Form } from "@base-ui/react/form";
+import { Input } from "@base-ui/react/input";
+import { useRef, useState, type ReactNode } from "react";
+import { useHydrated } from "../components/useHydrated";
 import { GuideLink } from "../components/GuideLink";
 import { Icon } from "../components/Icon";
-import { HighlightedCode, Snippet } from "../components/Snippet";
+import { HighlightedCode, Snippet, SnippetTabs } from "../components/Snippet";
 import { codeLink, fragmentOf } from "../site";
 import { groupFor, sectionKey } from "./groups";
 import { Inline, Related } from "./Inline";
@@ -39,10 +43,10 @@ function Entry({ item, parent, nested = false }: { item: ApiEntry; parent: strin
     {!!item.imports?.length && <Snippet file="Import">{item.imports.join("\n")}</Snippet>}
     {item.examples?.map((example, i) => <ExampleCode key={i} example={example} />)}
     <Related links={item.links} />
-    {!!item.members?.length && <details className="members">
-      <summary>{item.members.length} {item.members.length === 1 ? "member" : "members"} of {item.name}</summary>
+    {!!item.members?.length && <Disclosure className="members"
+      title={`${item.members.length} ${item.members.length === 1 ? "member" : "members"} of ${item.name}`}>
       {item.members.map(m => <Entry nested key={m.key} item={m} parent={id} />)}
-    </details>}
+    </Disclosure>}
   </section>;
 }
 
@@ -50,20 +54,19 @@ function Jump({ page }: { page: ApiPage }) {
   const items = page.sections.flatMap(s => s.entries);
   const id = pageId(page.path);
   const [query, setQuery] = useState("");
-  const [ready, setReady] = useState(false);
+  const ready = useHydrated();
   const list = useRef<HTMLUListElement>(null);
-  useEffect(() => setReady(true), []);
   if (items.length < 2) return null;
   const long = items.length > 15;
   const hits = items.filter(i => i.name.toLowerCase().includes(query.trim().toLowerCase()));
   return <div className="jump">
-    {long && <form className="api-filter" role="search" aria-label="Find on this page" hidden={!ready}
+    {long && <Form className="api-filter" role="search" aria-label="Find on this page" hidden={!ready}
       onSubmit={e => { e.preventDefault(); list.current?.querySelector("a")?.click(); }}>
       <Icon name="search" />
-      <input type="search" aria-label="Find on this page" placeholder="Find on this page" spellCheck={false}
+      <Input type="search" aria-label="Find on this page" placeholder="Find on this page" spellCheck={false}
         autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} />
       <span role="status">{hits.length} of {items.length}</span>
-    </form>}
+    </Form>}
     <ul className={"member-list" + (long ? " scrollable" : "")} aria-label="Jump to a member" ref={list}>
       {hits.map(entry => <li key={entry.key}><GuideLink id={memberId(id, entry.key)}>{entry.name}</GuideLink></li>)}
       {!hits.length && <li>No matches. Try part of a name.</li>}
@@ -75,7 +78,10 @@ export function ReferencePage({ page, walkthrough }: { page: ApiPage; walkthroug
   const group = groupFor(page.group);
   const id = pageId(page.path);
   const [variant, setVariant] = useState(0);
-  const pair = page.group === "Components" && page.examples?.length === 2;
+  const examples = page.examples;
+  const pair = page.group === "Components" && examples?.length === 2 &&
+    examples[0].title === "React" && examples[1].title === "Solid" ? examples : undefined;
+  const sharedNote = pair && pair[0].note === pair[1].note ? pair[0].note : undefined;
   return <article className="api-page" id={id}>
     <nav className="crumb" aria-label="Breadcrumb">
       <GuideLink id="api">API reference</GuideLink><span aria-hidden="true">/</span><GuideLink id={group.id}>{group.title}</GuideLink>
@@ -85,23 +91,28 @@ export function ReferencePage({ page, walkthrough }: { page: ApiPage; walkthroug
     <div className="context">{page.context?.map(t => <span key={t}>{t}</span>)}
       {page.source && <a className="code-source" href={codeLink(page.source)}>Source <Icon name="external" /></a>}
     </div>
-    {pair && <div className="choice" role="group" aria-label="Component renderer">
-      {page.examples!.map((ex, i) => <button type="button" key={i} aria-pressed={i === variant}
-        onClick={() => setVariant(i)}>{ex.title}</button>)}
-    </div>}
-    {page.imports?.map((line, i) => <div className="api-variant" data-markdown-label={pair ? page.examples?.[i].title : undefined} key={line} hidden={pair && variant !== i}>
-      <Snippet file="Import">{line}</Snippet></div>)}
+    {pair && page.imports?.length === pair.length
+      ? <SnippetTabs prefix={id + "-import"} label="Component import" active={variant} onSelect={setVariant}
+          tabs={page.imports.map((code, i) => ({ label: pair[i].title!, file: "Import", language: "ts", code }))} />
+      : page.imports?.map(line => <Snippet key={line} file="Import">{line}</Snippet>)}
     <Jump page={page} />
     <Details item={page} />
     {walkthrough}
     {!!page.examples?.length && <>
       <h2 id="examples">{page.examples.length === 1 ? "Example" : "Examples"}</h2>
-      {pair && <div className="choice" role="group" aria-label="Example renderer">
-        {page.examples.map((ex, i) => <button type="button" key={i} aria-pressed={i === variant}
-          onClick={() => setVariant(i)}>{ex.title}</button>)}
-      </div>}
-      {page.examples.map((example, i) =>
-        <div className="api-variant" key={i} hidden={pair && variant !== i}><ExampleCode example={example} /></div>)}
+      {pair
+        ? <div className="api-example">
+          {sharedNote && <p><Inline>{sharedNote}</Inline></p>}
+          <SnippetTabs prefix={id + "-example"} label="Component example" active={variant} onSelect={setVariant}
+            tabs={pair.map(({ title, code, language, note, source }) => ({
+              label: title!, file: title, language, code,
+              after: <>
+                {!sharedNote && note && <p><Inline>{note}</Inline></p>}
+                {source && <a className="code-source" href={codeLink(source)}>Example source <Icon name="external" /></a>}
+              </>,
+            }))} />
+        </div>
+        : page.examples.map((example, i) => <ExampleCode key={i} example={example} />)}
     </>}
     {page.sections.map(block => <section key={block.key} className="entry-group">
       <h2 id={sectionKey(block.key)}>{block.title}</h2>

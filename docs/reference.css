@@ -67,14 +67,13 @@ main .crumb a:hover, .api-page .code-source:hover { text-decoration: underline; 
 .api-entry p { margin-bottom: 12px; }
 .api-entry > :last-child { margin-bottom: 0; }
 .members { margin-top: 16px; border-left: 2px solid var(--line); padding-left: 17px; }
-.members > summary { cursor: pointer; font-size: 15px; font-weight: var(--weight-medium); color: var(--accent); }
+.members > summary, .members .disclosure-heading { cursor: pointer; font-size: 15px; font-weight: var(--weight-medium); color: var(--accent); }
 .api-entry.nested { font-size: 15px; padding-block: 16px; }
-.members > .api-entry:first-of-type { margin-top: 14px; }
+.members .api-entry:first-of-type { margin-top: 14px; }
 .api-entry.nested:last-child { padding-bottom: 0; }
 .api-example { margin-block: 16px; }
 .api-example p { font-size: 15px; }
 .api-example .snippet { margin-block: 10px; }
-.api-variant .snippet:has(.filename) pre { white-space: pre-wrap; }
 .related { display: flex; align-items: baseline; flex-wrap: wrap; gap: 8px 18px; margin-block: 14px 22px; }
 .related a { display: inline; font-size: 14px; }
 .related a span { color: var(--muted); font-size: 12px; }

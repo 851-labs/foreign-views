@@ -1,4 +1,8 @@
-import { useLayoutEffect, useRef, useState } from "react";
+import { Form } from "@base-ui/react/form";
+import { Input } from "@base-ui/react/input";
+import { Button } from "@base-ui/react/button";
+import { useRef, useState } from "react";
+import { useHydrated } from "../components/useHydrated";
 import { GuideLink } from "../components/GuideLink";
 import { Icon } from "../components/Icon";
 import { pages } from "../navigation";
@@ -17,10 +21,9 @@ const curated = [
 
 export function ReferenceIndex({ id }: { id: string }) {
   const [query, setQuery] = useState("");
-  const [ready, setReady] = useState(false);
+  const ready = useHydrated();
   const first = useRef<HTMLUListElement>(null);
   const input = useRef<HTMLInputElement>(null);
-  useLayoutEffect(() => setReady(true), []);
   const group = groups.find(g => g.id === id);
   const current = group ?? directory;
   const catalog = all.filter(p => !group || group.group === p.group);
@@ -33,14 +36,14 @@ export function ReferenceIndex({ id }: { id: string }) {
     {group && <nav className="crumb" aria-label="Breadcrumb"><GuideLink id="api">API reference</GuideLink></nav>}
     <h1>{current.title}</h1>
     <p>{current.description}</p>
-    <form role="search" aria-label="Filter API pages" className="api-filter" hidden={!ready}
+    <Form role="search" aria-label="Filter API pages" className="api-filter" hidden={!ready}
       onSubmit={e => { e.preventDefault(); first.current?.querySelector("a")?.click(); }}>
       <Icon name="search" />
-      <input type="search" ref={input} autoComplete="off" value={query} spellCheck={false}
+      <Input type="search" ref={input} autoComplete="off" value={query} spellCheck={false}
         aria-label="Filter API pages" placeholder={group ? "Filter " + group.title.toLowerCase() : "Find a component, package or tool"}
         onChange={e => setQuery(e.target.value)} />
       <span role="status" aria-live="polite">{matches.length} {matches.length === 1 ? "page" : "pages"}</span>
-    </form>
+    </Form>
     {showFamilies ? <>
       <ul className="families" ref={first} aria-label="Reference categories">
         {groups.map(g => <li key={g.id}>
@@ -64,9 +67,9 @@ export function ReferenceIndex({ id }: { id: string }) {
             <span>{item.description}</span>
           </GuideLink>
         </li>)}
-        {!matches.length && <li>No pages match. <button type="button" onClick={() => {
+        {!matches.length && <li>No pages match. <Button onClick={() => {
           setQuery(""); input.current?.focus();
-        }}>Clear filter</button> or search all API members with <kbd>⌘ K</kbd>.</li>}
+        }}>Clear filter</Button> or search all API members with <kbd>⌘ K</kbd>.</li>}
       </ul>}
   </article>;
 }

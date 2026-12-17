@@ -1,3 +1,4 @@
+import { flushSync } from "react-dom";
 import { fragmentOf } from "../site";
 import { createContext, useContext, type ComponentProps, type ComponentType } from "react";
 
@@ -14,7 +15,11 @@ export function scrollToAnchor(id: string) {
   const destination = section ? document.getElementById(section) : target;
   if (!destination) return;
   for (let el = destination.parentElement; el; el = el.parentElement) {
-    if (el instanceof HTMLDetailsElement) el.open = true;
+    // Deep links and search can land inside a closed API disclosure.
+    if (el.classList.contains("disclosure-panel") && el.hidden) {
+      const trigger = el.previousElementSibling?.querySelector("button");
+      if (trigger) flushSync(() => trigger.click());
+    }
   }
   if (destination.localName === "article") window.scrollTo(0, 0);
   else destination.scrollIntoView({ block: "start" });
