@@ -1,4 +1,4 @@
-export const origin = "https://foreign-views.851.workers.dev";
+export const origin = "https://foreign-views.lil.tech";
 export const home = "quickstart";
 export const repository = "https://github.com/851-labs/foreign-views";
 export const codeLink = (source: string) => repository + "/blob/main/" + source;

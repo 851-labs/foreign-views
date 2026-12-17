@@ -1,21 +1,21 @@
 # A complete documentation site for Foreign Views
 
-The [site](https://foreign-views.851.workers.dev/) connects guides, member-level reference pages and tested examples. The [TanStack Start site and offline reader](README.md) share the articles, UI components and search data. Cloudflare serves the prerendered site.
+The [site](https://foreign-views.lil.tech/) connects guides, member-level reference pages and tested examples. The [TanStack Start site and offline reader](README.md) share the articles, UI components and search data. Cloudflare serves the prerendered site.
 
 [Current coverage](#current-coverage) · [Original audit](#original-audit) · [Delivery order](#delivery-order) · [Roadmap](../ROADMAP.md#documentation)
 
 ## Current coverage
 
-The redesigned reader has 24 guides, seven reference indexes and 102 detail pages. [Quick start](https://foreign-views.851.workers.dev/) uses the [actual context menu](../apps/mail/Mailboxes.tsx) from Mail. The [first project guide](https://foreign-views.851.workers.dev/first-app) covers creating, testing and signing an app. The [app finder](https://foreign-views.851.workers.dev/apps) covers all 13 demo directories.
+The redesigned reader has 24 guides, seven reference indexes and 102 detail pages. [Quick start](https://foreign-views.lil.tech/) uses the [actual context menu](../apps/mail/Mailboxes.tsx) from Mail. The [first project guide](https://foreign-views.lil.tech/first-app) covers creating, testing and signing an app. The [app finder](https://foreign-views.lil.tech/apps) covers all 13 demo directories.
 
 | Reference | Detail pages | Source of truth |
 | --- | ---: | --- |
-| [Components](https://foreign-views.851.workers.dev/api/components) | 29 | [28 built-in tags and shared styles](scripts/reference/components.ts) |
-| [AppKit](https://foreign-views.851.workers.dev/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
-| [Packages](https://foreign-views.851.workers.dev/api/packages) | 26 | [395 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
-| [Swift](https://foreign-views.851.workers.dev/api/swift) | 26 | [123 declarations in two products](reference/swift/README.md) |
-| [Commands](https://foreign-views.851.workers.dev/api/cli) | 5 | [83 SDK and starter commands](scripts/reference/commands.ts) |
-| [Configuration](https://foreign-views.851.workers.dev/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |
+| [Components](https://foreign-views.lil.tech/api/components) | 29 | [28 built-in tags and shared styles](scripts/reference/components.ts) |
+| [AppKit](https://foreign-views.lil.tech/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
+| [Packages](https://foreign-views.lil.tech/api/packages) | 26 | [395 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
+| [Swift](https://foreign-views.lil.tech/api/swift) | 26 | [123 declarations in two products](reference/swift/README.md) |
+| [Commands](https://foreign-views.lil.tech/api/cli) | 5 | [83 SDK and starter commands](scripts/reference/commands.ts) |
+| [Configuration](https://foreign-views.lil.tech/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |
 
 Run `bun docs/scripts/prepare.ts --coverage` to refresh these counts for a new revision.
 
@@ -50,7 +50,7 @@ Keep a short, ordered sidebar for tutorials. Give the reference its own index, p
 
 A developer wants folders to stay expanded after search. The guide starts with the [Library window](navigation.md), adds a nested item and an expansion state keyed by the folder ID, then exercises filtering. The reference answers four questions on the same page.
 
-| Question | What to check on the [SidebarItem page](https://foreign-views.851.workers.dev/api/components/sidebar-item) |
+| Question | What to check on the [SidebarItem page](https://foreign-views.lil.tech/api/components/sidebar-item) |
 | --- | --- |
 | Where does it belong? | `SplitView → Sidebar → SidebarSection → SidebarItem`. Show nesting, the optional context menu and native outline behavior. Link the toolbar and split pane siblings. |
 | How do I use it? | A switch between React, Solid and plain TypeScript changes both the import and the complete code. Explain the child-array constructor in AppKit. Show one offscreen screenshot of the working result and include a text description. |
@@ -93,7 +93,7 @@ Use these tasks to review guide coverage as the SDK evolves.
 ## Check the website and offline reader
 
 - The [registry](src/registry.tsx) combines guides and API data. [Navigation](src/navigation.ts) resolves each internal ID into a page and fragment. The offline reader qualifies members with their page IDs to distinguish names shared by multiple pages.
-- Check [search](src/search.ts) with a qualified member such as `SidebarItem.onExpandedChange` and a task such as `keep folders open`. Confirm that keyboard navigation reaches the [callback](https://foreign-views.851.workers.dev/api/components/sidebar-item#onExpandedChange) and the [guide](https://foreign-views.851.workers.dev/mail#keep-folders-open) respectively.
+- Check [search](src/search.ts) with a qualified member such as `SidebarItem.onExpandedChange` and a task such as `keep folders open`. Confirm that keyboard navigation reaches the [callback](https://foreign-views.lil.tech/api/components/sidebar-item#onExpandedChange) and the [guide](https://foreign-views.lil.tech/mail#keep-folders-open) respectively.
 - Run the [site checker](scripts/check.ts), [reader walkthrough](tests/Reader.swift) and [Mac verifier](../tools/verify-docs.ts) locally. See the [commands](README.md#verify-the-reader). Keep native checks offscreen.
 - Check [Markdown export](tests/markdown.test.ts) across all registered articles. [Code blocks](tests/snippet.test.tsx) must preserve source text, including indentation and JSX markup.
 

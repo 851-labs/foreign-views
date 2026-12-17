@@ -168,7 +168,7 @@ test("the docs release is marked as production and the copyable example is a loc
   expect(release.summary).toContain(worker.name);
   expect(worker.workers_dev).toBe(true);
   expect(worker.preview_urls).toBe(true);
-  expect(origin).toBe("https://" + worker.name + ".851.workers.dev");
+  expect(worker.routes).toContainEqual({ pattern: new URL(origin).hostname, custom_domain: true });
   expect(release.details?.join(" ")).toContain(new URL(origin).hostname);
   expect(release.details?.join(" ")).toContain("public version URL");
   expect(worker.assets.directory).toBe("./dist/client");
