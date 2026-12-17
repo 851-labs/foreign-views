@@ -181,11 +181,14 @@ test("every visible benchmark opts in explicitly and verification examples stay 
   }
 });
 
-test("the docs release is marked as production and the copyable example is a local Wrangler dry run", async () => {
+test("the docs explain automatic releases from main and keep the manual example a local dry run", async () => {
   const release = list(docs).find(e => e.key === "docs-deploy")!;
   const worker = JSON.parse(await read("docs/wrangler.jsonc"));
   expect(release.role).toBe("Publishes");
   expect(release.summary).toContain(worker.name);
+  expect(release.summary).toContain("manual fallback");
+  expect(release.details?.join(" ")).toContain("Cloudflare Workers Builds");
+  expect(release.details?.join(" ")).toContain("`main`");
   expect(worker.workers_dev).toBe(true);
   expect(worker.preview_urls).toBe(true);
   expect(worker.routes).toContainEqual({ pattern: new URL(origin).hostname, custom_domain: true });

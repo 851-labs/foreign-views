@@ -58,7 +58,11 @@ swift docs/tests/Reader.swift http://127.0.0.1:8796
 
 ## Publish to Cloudflare
 
-Run `bun run docs deploy` from the repository root with Wrangler authenticated to the 851 account. The command rebuilds and checks the site before deploying [the Worker](wrangler.jsonc). Only `docs/dist/client` is published. Cloudflare serves each guide as static HTML, redirects trailing slashes, and returns an HTTP 404 for missing pages. No running JavaScript server or API is required.
+Each push to `main` triggers Cloudflare Workers Builds through its GitHub integration. After the build and checks pass, Cloudflare publishes `docs/dist/client` to [foreign-views.lil.tech](https://foreign-views.lil.tech/). This runs without a GitHub Actions workflow.
+
+The Worker serves static HTML, redirects trailing slashes and returns HTTP 404 for missing pages.
+
+For a manual release, authenticate Wrangler to the 851 account and run `bun run docs deploy` from the repository root. This rebuilds and checks your local checkout before publishing it to [the production Worker](wrangler.jsonc).
 
 Each upload gets a public [version URL](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/), even before it receives production traffic. To open a past build, run `./node_modules/.bin/wrangler versions list` in `docs/` and prefix `foreign-views.851.workers.dev` with the first eight characters of the version ID and a hyphen. For example, the [original Overview](https://7b4beb70-foreign-views.851.workers.dev/) uses `7b4beb70`. The link works while Cloudflare retains the version.
 
@@ -68,4 +72,4 @@ To check the live routes, anchors, snippets and asset contents against that buil
 bun docs/scripts/check.ts https://foreign-views.lil.tech
 ```
 
-Publishing is manual. The [site origin](src/site.ts) supplies canonical URLs and the sitemap. Keep it aligned with the [custom domain](wrangler.jsonc) when changing the public address.
+The [site origin](src/site.ts) supplies canonical URLs and the sitemap. Keep it aligned with the [custom domain](wrangler.jsonc) when changing the public address.

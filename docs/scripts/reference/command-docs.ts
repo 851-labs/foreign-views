@@ -4,7 +4,7 @@ import { command } from "./command-entries";
 export function docsPage(): ApiPage {
   return {
     path: "api/cli/docs", group: "Commands", title: "Documentation commands", source: "docs/package.json",
-    summary: "Read the site locally, check a static build or export the offline reader. Publishing is a separate manual step.",
+    summary: "Preview the docs, check a static build, export the offline reader or run a manual release.",
     context: ["SDK checkout", "Bun", "Node.js"],
     details: [
       "Install the locked workspace dependencies at the repository root. The portable site uses Bun and Node.js. Native snippet verification and Swift symbol regeneration use the Mac toolchain separately.",
@@ -37,9 +37,11 @@ export function docsPage(): ApiPage {
         {
           key: "docs-deploy", name: "bun run docs deploy", signature: "bun run docs deploy", role: "Publishes",
           source: "docs/package.json", terms: ["docs deploy", "Wrangler", "--dry-run", "Cloudflare"],
-          summary: "Rebuild, verify and publish docs/dist/client to the production foreign-views Worker.",
+          summary: "Publish your local checkout to the production foreign-views Worker as a manual fallback.",
           details: [
-            "The release command requires authorization to publish and Wrangler authentication for the 851 account. The production target is `foreign-views.lil.tech`. Each upload also has a public version URL while Cloudflare retains it, even before it receives production traffic.",
+            "Cloudflare Workers Builds runs on each push to `main` and deploys to `foreign-views.lil.tech` after the checks pass.",
+            "For a manual release, authenticate Wrangler to the 851 account. The command rebuilds and checks the site before publishing `docs/dist/client`.",
+            "Each upload has a public version URL while Cloudflare retains it, even before it receives production traffic.",
             "To check packaging locally, use the dry run below. If validation fails, check the static build and asset directory before considering a release.",
           ],
           examples: [{ title: "SDK checkout · Local dry run", language: "sh", code: "bun run docs build && (cd docs && ./node_modules/.bin/wrangler deploy --dry-run)",
