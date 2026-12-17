@@ -6,6 +6,7 @@ import { mkdir, mkdtemp, readdir, rm, stat } from "node:fs/promises";
 import { cpus, tmpdir, totalmem } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { buildSolid } from "@foreign-views/solid/compiler";
+import { nativePackage } from "../../packages/core/src/native-paths";
 import { stageHost, stageWindow } from "../../tools/bundle";
 import { buildWindowHost } from "../../tools/modules";
 import { bundleWindow } from "../../tools/embed";
@@ -42,7 +43,8 @@ export async function environment(files: string[]) {
   const git = Bun.spawnSync(["git","-C",root,"rev-parse","--show-toplevel","HEAD"]);
   const [checkout, head] = git.stdout.toString().trim().split("\n");
   const sources = files.concat(["benchmarks/windows/build.ts","benchmarks/windows/observe.ts","benchmarks/windows/stats.ts",
-    "benchmarks/windows/SwiftWindow.swift","benchmarks/windows/WindowProbe.swift","tools/bundle.ts","bun.lock"]);
+    "benchmarks/windows/SwiftWindow.swift","benchmarks/windows/WindowProbe.swift","packages/core/src/native-paths.ts",
+    "tools/bundle.ts","bun.lock"]);
   return {
     revision:git.success && checkout === root ? head : undefined,
     fixtures:Object.fromEntries(await Promise.all(sources.map(async file=>[file,await digest(join(root,file))]))),
@@ -64,8 +66,8 @@ export async function withApps<P extends Programs>(project:string,programs:P,
   try {
     const swiftOptions = options.accessibility ? ["--scratch-path",join(root,".build","accessibility"),
       "-Xswiftc","-DFOREIGN_VIEWS_ACCESSIBILITY_TESTING"] : [];
-    await $`swift build --package-path native -c release ${swiftOptions}`.cwd(root).quiet();
-    const release = (await $`swift build --package-path native -c release ${swiftOptions} --show-bin-path`.cwd(root).quiet()).text().trim();
+    await $`swift build --package-path ${nativePackage} -c release ${swiftOptions}`.cwd(root).quiet();
+    const release = (await $`swift build --package-path ${nativePackage} -c release ${swiftOptions} --show-bin-path`.cwd(root).quiet()).text().trim();
     const library = join(release,"libForeignViewsNative.dylib");
     const probe = join(scratch,observer);
     const sources = [join(shared,"WindowProbe.swift"),join(project,"Measure.swift"),...(options.files ?? []).map(s=>join(project,s))];

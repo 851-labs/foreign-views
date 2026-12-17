@@ -2,6 +2,7 @@ import { $ } from "bun";
 import { createHash } from "node:crypto";
 import { lstat, mkdir, readFile, readdir, realpath, rename, rm, writeFile } from "node:fs/promises";
 import { basename, isAbsolute, join, resolve } from "node:path";
+import { nativeSources } from "../packages/core/src/native-paths";
 import {
   generateSwift, generateTypeScript, header, parseModule, type NativeModule, type LocalProduct,
 } from "@foreign-views/core/generator";
@@ -163,7 +164,7 @@ async function buildHost(sources: Source[], configuration: "debug" | "release", 
     }
   }
   for (const target of targets) {
-    const path = resolve(root, "native/Sources", target);
+    const path = resolve(root, nativeSources, target);
     for (const file of (await readdir(path)).sort()) {
       if (!file.endsWith(".swift") || file === "LinkedModules.swift") continue;
       files.set(join("Sources", target, file), await readFile(join(path, file), "utf8"));

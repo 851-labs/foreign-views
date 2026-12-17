@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { nativeSources } from "../../packages/core/src/native-paths";
 import { environment, launch, withApps } from "../windows/build";
 import { order } from "../windows/stats";
 import { packetSequence, summarize, validate, type Host, type Result, type Trial } from "./results";
@@ -17,14 +18,13 @@ const variants = Object.keys(programs) as Host[];
 const env = await environment([
   ...["run.ts","results.ts","record.ts","react.ts","solid.ts","Commit.swift","Frames.swift","Measure.swift",
     "Reference.swift"].map(f=>"benchmarks/pulse/"+f),
-  "native/Sources/ForeignViewsNative/Renderer.swift", "native/Sources/ForeignViewsNative/Controls.swift",
-  "native/Sources/ForeignViewsNative/Scheduler.swift", "native/Sources/ForeignViewsNative/Effects.swift",
-  "native/Sources/ForeignViewsNative/Bridge.swift", "native/Sources/ForeignViewsNative/WindowPresentation.swift",
+  ...["Renderer","Controls","Scheduler","Effects","Bridge","WindowPresentation"]
+    .map(f=>nativeSources+"/ForeignViewsNative/"+f+".swift"),
   "packages/core/src/clock.ts", "packages/core/src/interval.ts",
   ...(jsc ? [
     "benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
     "benchmarks/pulse/jsc-react.ts","benchmarks/pulse/jsc-solid.ts",
-    "native/Sources/ForeignViewsEmbedded/Standalone.swift","native/Sources/ForeignViewsEmbedded/ScriptWorker.swift",
+    nativeSources+"/ForeignViewsEmbedded/Standalone.swift",nativeSources+"/ForeignViewsEmbedded/ScriptWorker.swift",
     "packages/core/src/embedded/connect.ts","packages/core/src/embedded/window.ts",
   ] : []),
   "apps/pulse/model.ts","apps/pulse/App.tsx","apps/pulse-solid/App.tsx",

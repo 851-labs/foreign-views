@@ -76,7 +76,7 @@ Choose one `bindings` pair to receive the current value from target-action. The 
 
 This shorthand covers up to 64 required scalar properties. Use `layout` for visibility, disabled state, accessibility and dimensions. Set `minimumMacOS` inside `control` for newer classes. AppKit may impose additional value constraints or require a particular configuration. For delegates, continuous text editing, custom validation, data sources and non-scalar values, [implement a Swift module](#build-a-new-module).
 
-Run `bun run check:controls` in the SDK checkout to drive 68 slider actions, a switch and a reset. The [test](../tools/verify-controls.ts) checks AppKit objects and displayed values under both AppKit and SwiftUI parents. The [packet test](../native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) exercises late responses, rejected transactions and teardown separately.
+Run `bun run check:controls` in the SDK checkout to drive 68 slider actions, a switch and a reset. The [test](../tools/verify-controls.ts) checks AppKit objects and displayed values under both AppKit and SwiftUI parents. The [packet test](../packages/native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) exercises late responses, rejected transactions and teardown separately.
 
 ## Discover SwiftUI controls
 
@@ -430,7 +430,7 @@ bun run appkit NSColorWell --bind color --emit
 
 For the first pair, keep a single instant in integer milliseconds since the Unix epoch. The range covers Gregorian years 1 through 9999 in UTC. Native edits round to the nearest millisecond. The picker uses the system calendar and time zone for display. A day without a time zone needs a separate representation.
 
-For the second pair, use an unsigned integer from 0 to `0xffffffff`, in `0xRRGGBBAA` order. The final byte controls opacity. If you assemble the number with bitwise operators, use `>>> 0` to keep the result unsigned. The [conversions](../native/Sources/ForeignViewsModules/SystemValues.swift) resolve a solid color, clip to sRGB and round each channel to 8 bits. Patterns without a solid color are rejected. A dynamic appearance or wide-gamut color needs a custom adapter.
+For the second pair, use an unsigned integer from 0 to `0xffffffff`, in `0xRRGGBBAA` order. The final byte controls opacity. If you assemble the number with bitwise operators, use `>>> 0` to keep the result unsigned. The [conversions](../packages/native/Sources/ForeignViewsModules/SystemValues.swift) resolve a solid color, clip to sRGB and round each channel to 8 bits. Patterns without a solid color are rejected. A dynamic appearance or wide-gamut color needs a custom adapter.
 
 Handle `onChange` by setting the new number on both controls or storing it in shared state. Run `bun run check:pickers` in the checkout. The [live test](../tools/verify-pickers.ts) edits each native control and checks that both copies and the TypeScript app agree, including a partially transparent color.
 
@@ -438,7 +438,7 @@ Handle `onChange` by setting the new number on both controls or storing it in sh
 
 The same value can have different representations in TypeScript and Swift. For example, keep volume as a percentage from 0 through 100 in the app and use a normalized `Double` on each native slider.
 
-Put [Percent.swift](../packages/core/tests/fixtures/adapters/Percent.swift) in the module’s `sources`. It implements [NativeValueAdapter](../native/Sources/ForeignViewsModules/NativeValues.swift).
+Put [Percent.swift](../packages/core/tests/fixtures/adapters/Percent.swift) in the module’s `sources`. It implements [NativeValueAdapter](../packages/native/Sources/ForeignViewsModules/NativeValues.swift).
 
 ```swift
 import ForeignViewsModules
@@ -459,13 +459,13 @@ The Swift compiler checks both sides of the conversion. `accepts` is a pure chec
 
 Use an adapter on a required scalar of a generated initializer or control. An adapter name is a Swift type defined in the same module or exported by ForeignViewsModules. Only the scalar crosses the bridge. AppKit’s on/off state, min and max, step increment and tick count keep their built-in validation. Use a Swift implementation to customize those or to coordinate several fields.
 
-Run `bun run check:initializers` to compile the example and a deliberately mismatched variant. [Native tests](../native/Tests/ForeignViewsNativeTests/NativeValueTests.swift) cover rounding, invalid edits, late acknowledgements, escaped event size and view removal.
+Run `bun run check:initializers` to compile the example and a deliberately mismatched variant. [Native tests](../packages/native/Tests/ForeignViewsNativeTests/NativeValueTests.swift) cover rounding, invalid edits, late acknowledgements, escaped event size and view removal.
 
 ## AppKit lifecycle
 
 [Mail’s message list](mail-table.md) uses this API for a real data source, including native selection, keyboard input and recycled cells.
 
-For `kind: "appkit"`, implement [NativeComponent](../native/Sources/ForeignViewsModules/NativeComponent.swift). Set `typealias Options = YourTypeOptions`, initialize `YourTypeEvents(context: context)` and expose the retained NSView. The host owns each instance from mount through teardown.
+For `kind: "appkit"`, implement [NativeComponent](../packages/native/Sources/ForeignViewsModules/NativeComponent.swift). Set `typealias Options = YourTypeOptions`, initialize `YourTypeEvents(context: context)` and expose the retained NSView. The host owns each instance from mount through teardown.
 
 1. During validation, `prepare(_:data:previous:)` converts options and bytes into a state value. Keep this function pure. A later command in the same packet can still fail. The default accepts plain options with no buffer.
 2. After validation, the main actor creates the instance, calls `update` and passes children to `setChildren` when supported. Container classes must declare `static var acceptsChildren: Bool { true }` and provide their own layout.
@@ -494,7 +494,7 @@ import ForeignViewsModules
 
 The window or a SwiftUI island adds the child before installing its view. An AppKit stack inherits that owner, even when the controller arrives later. SwiftUI controls the [outer frame of a representable](https://developer.apple.com/documentation/swiftui/nsviewcontrollerrepresentable). Leave the outer layout to the host and manage internal children in the controller. There are no TypeScript child slots on this kind of leaf. A parent may temporarily hide a view. Use appearance callbacks for visible work and `dismantle()` for final cleanup after removal.
 
-The [meter](../packages/core/tests/fixtures/native/ProbeMeter.swift) waits until `viewDidAppear` to invoke a native shortcut. [Tests](../native/Tests/ForeignViewsNativeTests/ControllerTests.swift) exercise insertion, responder order and removal under four host arrangements.
+The [meter](../packages/core/tests/fixtures/native/ProbeMeter.swift) waits until `viewDidAppear` to invoke a native shortcut. [Tests](../packages/native/Tests/ForeignViewsNativeTests/ControllerTests.swift) exercise insertion, responder order and removal under four host arrangements.
 
 ## Tie an event to a snapshot
 
@@ -644,7 +644,7 @@ Start a new controller for each search. Call `pending?.abort()` when the query c
 
 Each window or embedded panel owns a separate queue. Up to 64 requests can be in flight. Method names and arguments share a 256 KiB request budget. Replies have a separate 256 KiB limit and the usual [record bounds](#records-and-arrays). Large data should stay native or use paging. A call and its eventual result use independent messages. They do not count as view commits or alter the view tree. Cancellation requests Swift task cancellation and suppresses late replies. Check for cancellation inside long loops. A job that ignores cancellation holds a slot until it finishes.
 
-The host decodes requests off the main actor. Use `@MainActor` explicitly for methods accessing AppKit. The host isolates request IDs and lifetimes. If a service uses mutable static Swift state, the app must choose how to synchronize and separate that state. Use [the live checks](../tools/verify-modules.ts) and [two-panel test](../native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) as examples.
+The host decodes requests off the main actor. Use `@MainActor` explicitly for methods accessing AppKit. The host isolates request IDs and lifetimes. If a service uses mutable static Swift state, the app must choose how to synchronize and separate that state. Use [the live checks](../tools/verify-modules.ts) and [two-panel test](../packages/native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) as examples.
 
 ## Reuse a local Swift package
 

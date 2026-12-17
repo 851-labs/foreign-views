@@ -1,6 +1,7 @@
 import { readFileSync, readdirSync } from "node:fs";
 import { relative, resolve } from "node:path";
 import ts from "typescript";
+import { nativePackage } from "../../../packages/core/src/native-paths";
 import { memberId, pageId } from "../../src/reference/model";
 
 const root = resolve(import.meta.dir, "../../..");
@@ -64,6 +65,8 @@ function entryPoints(): Endpoint[] {
     const prefix = "packages/" + dir.name;
     const manifest = JSON.parse(readFileSync(resolve(root, prefix, "package.json"), "utf8"));
     if (manifest.name !== "@foreign-views/" + dir.name) throw Error("Check the package name in " + prefix);
+    // The root Swift package supplies the public API for this workspace.
+    if (prefix === nativePackage && manifest.private && manifest.exports === undefined) continue;
     for (const [key, file] of Object.entries(manifest.exports)) {
       if ((key !== "." && !/^\.\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(key)) || typeof file !== "string" || !file.startsWith("./src/"))
         throw Error("Unclassified export mapping " + manifest.name + " " + key);

@@ -180,7 +180,7 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
 
       <h2 id="module-controller">Host an NSViewController</h2>
       <p>Use <code>kind: "controller"</code> and <code>NativeControllerComponent</code> for a leaf with native appearance and focus handling. Return one stable <code>controller</code>. Load its view in Swift. The host manages containment and the outer frame. Keep internal children in the controller.</p>
-      <p>A parent can hide the view temporarily. Use appearance callbacks for work that depends on visibility and <code>dismantle()</code> for final cleanup. See <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/native/Reader.swift">Folio’s PDF reader</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/native/Tests/ForeignViewsNativeTests/ControllerTests.swift">containment tests</a>.</p>
+      <p>A parent can hide the view temporarily. Use appearance callbacks for work that depends on visibility and <code>dismantle()</code> for final cleanup. See <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/native/Reader.swift">Folio’s PDF reader</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/ControllerTests.swift">containment tests</a>.</p>
 
       <h2 id="module-commands">Send a command to a mounted view</h2>
       <p>A meter’s limit is a property. An increment is a request. Declare <code>{`"commands": { "increment": "integer", "reset": "void" }`}</code> on a retained AppKit view or controller. Implement <code>perform</code> in Swift with the generated command enum. Call <code>meter.command("increment", 3)</code> on a mounted view or JSX ref. Two calls advance the meter twice.</p>

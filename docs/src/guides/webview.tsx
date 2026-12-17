@@ -62,7 +62,7 @@ export default function Hybrid() {
 
       <h2 id="web-lifecycle">Keep data separate from markup</h2>
       <p>Changing <code>html</code> or <code>interactive</code> reloads the document and loses page-local state. Keep the markup fixed when a drag or keyboard focus must survive an edit. Send data through <code>payload</code>, parse it in the page and use <code>textContent</code> for text. Accept only expected commands in <code>onMessage</code>.</p>
-      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> uses a nonpersistent store, allows local document navigation, inline styles and data images, and blocks external resources. When the view unmounts, it stops loading, clears the navigation delegate and removes the message handler.</p>
+      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Sources/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> uses a nonpersistent store, allows local document navigation, inline styles and data images, and blocks external resources. When the view unmounts, it stops loading, clears the navigation delegate and removes the message handler.</p>
       <p>If a button stays silent, check <code>interactive</code>, the exact name <code>foreignViews</code> and the message type. Objects and oversized strings are ignored. From the checkout, run this <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/tests/App.test.tsx">headless test</a> to check input validation and the resulting uniform change. It simulates the message without starting WebKit.</p>
       <Snippet>{`bun test ./apps/lumen/tests`}</Snippet>
     </article>

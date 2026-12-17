@@ -1,5 +1,6 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
+import { nativeSources } from "../../packages/core/src/native-paths";
 import { kinds, kindsByName } from "@foreign-views/core";
 import { compileWindow } from "../embed";
 import { nativeOmissions, packageSource } from "../modules";
@@ -54,7 +55,7 @@ test("each AppKit definition and constructor retains exactly its own native regi
     APPKIT_EDITOR: ["editor", "NSTextView"], APPKIT_TABLE: ["table", "NSTableView"],
     APPKIT_PAGED_TABLE: ["pagedTable", "PagedTableView"], SUMMARY_LIST: ["summaryList", "SummaryListView"],
   };
-  const registry = await Bun.file(resolve(import.meta.dir, "../../native/Sources/ForeignViewsNative/BuiltinModules.swift")).text();
+  const registry = await Bun.file(resolve(import.meta.dir, "../..", nativeSources, "ForeignViewsNative/BuiltinModules.swift")).text();
   expect(registry.match(/registry\.register\("appkit\./g)).toHaveLength(Object.keys(controls).length);
   for (const [flag, names] of Object.entries(controls)) {
     expect(registry).toContain("#if !FV_OMIT_" + flag + "\n        try registry.register(");

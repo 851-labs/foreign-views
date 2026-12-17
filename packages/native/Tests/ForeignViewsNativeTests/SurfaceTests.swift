@@ -65,8 +65,9 @@ private func render(_ scene: Scene, output: URL) throws {
 
 @Test @MainActor
 func demoFrames() throws {
-    let root = URL(filePath: #filePath).deletingLastPathComponent().deletingLastPathComponent()
-        .deletingLastPathComponent().deletingLastPathComponent()
+    // Test sources live in packages/native/Tests/<target>.
+    let root = URL(filePath: #filePath).deletingLastPathComponent()
+        .appending(path: "../../../..", directoryHint: .isDirectory).standardizedFileURL
     let output = root.appendingPathComponent(".build/frames")
     let json = output.appendingPathComponent("manifest.json")
     guard FileManager.default.fileExists(atPath: json.path) else {

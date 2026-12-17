@@ -2,6 +2,7 @@ import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { basename, resolve, join } from "node:path";
 import { $ } from "bun";
+import { nativeDebug } from "../packages/core/src/native-paths";
 import { generateSwift, parseModule } from "@foreign-views/core/generator";
 import { request } from "@foreign-views/core/inspect/client";
 import { bindings, buildModules } from "./modules";
@@ -83,7 +84,7 @@ try {
   const bad = structuredClone(fixture);
   bad.views[0].control.properties[3] = { property:"invalidValueMember", value:"level" };
   await writeFile(file("Invalid.swift"),generateSwift(parseModule(bad)));
-  const result = await $`xcrun --sdk macosx swiftc -typecheck -swift-version 6 -I native/.build/debug -I native/.build/debug/Modules ${file("Invalid.swift")}`.quiet().nothrow();
+  const result = await $`xcrun --sdk macosx swiftc -typecheck -swift-version 6 -I ${nativeDebug} -I ${nativeDebug}/Modules ${file("Invalid.swift")}`.quiet().nothrow();
   assert.notEqual(result.exitCode,0);
   assert.match(result.stderr.toString(),/invalidValueMember/);
 

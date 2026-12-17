@@ -55,4 +55,4 @@ The same component names are available from `@foreign-views/solid`. With plain T
 
 Release builds use the public imports to decide whether to include these controllers. See [what ships in the app](standalone.md#what-ships-in-the-app) for `--all-native` and size measurements.
 
-[Window tests](../native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift) exercise real AppKit objects offscreen, including removal, focus and rejected layout changes.
+[Window tests](../packages/native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift) exercise real AppKit objects offscreen, including removal, focus and rejected layout changes.

@@ -1,12 +1,13 @@
 import { readFileSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
+import { nativeSources } from "../../../packages/core/src/native-paths";
 import { pageId, type ApiEntry, type ApiPage } from "../../src/reference/model";
 import { controls, type Guide } from "./appkit-content";
 import { location, readExports, type Binding } from "./ts-source";
 
 const root = resolve(import.meta.dir, "../../..");
-const native = "native/Sources/ForeignViewsNative/";
+const native = nativeSources + "/ForeignViewsNative/";
 const api = "@foreign-views/appkit";
 const format = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.UseAliasDefinedOutsideCurrentScope;
 const pathFor = (name: string) => "api/appkit/" + name

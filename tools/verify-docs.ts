@@ -4,6 +4,7 @@ import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { $ } from "bun";
+import { nativeDebug } from "../packages/core/src/native-paths";
 import { request } from "@foreign-views/core/inspect/client";
 import { bindings, buildModules } from "./modules";
 import { bundlePanel } from "./embed";
@@ -123,7 +124,7 @@ try {
     assert(script.includes("__foreignPanel"), "Embedded program " + entry);
   }
   if (process.argv.includes("--windows")) {
-    const modules = join(root, "native/.build/debug");
+    const modules = join(root, nativeDebug);
     await $`xcrun --sdk macosx swiftc -typecheck -I ${modules} -I ${join(modules,"Modules")} ${join(dir,"PanelView.swift")}`;
   }
   const sizes = await $`${process.execPath} ${join(dir,"Packets.ts")}`.text();

@@ -2,8 +2,36 @@ import { test, expect } from "bun:test";
 import { mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
+import { nativePackage, nativeSources } from "../../packages/core/src/native-paths";
 import { createProject } from "../create-app";
 import { bindings } from "../modules";
+
+async function verifySwiftPackage(dir: string) {
+  const vendor = "vendor/foreign-views";
+  const sdk = join(dir, vendor);
+  const swift = join(sdk, nativePackage);
+  expect((await readdir(swift)).sort()).toEqual(["Package.swift", "Sources"]);
+  expect(await readdir(sdk)).not.toContain("native");
+  expect(await Bun.file(join(sdk, "packages/core/src/native-paths.ts")).exists()).toBe(true);
+  const source = await Bun.file(join(swift, "Package.swift")).text();
+  expect(source).not.toContain(".testTarget");
+  for (const target of ["ForeignViewsNative", "ForeignViewsModules", "ForeignViewsEmbedded"]) {
+    expect(source).toContain('.library(name: "' + target + '"');
+    expect(source).toContain('.target(name: "' + target + '"');
+  }
+  const original = join(import.meta.dir, "../..", nativeSources);
+  for await (const file of new Bun.Glob("**/*.swift").scan({ cwd: original })) {
+    const copied = await Bun.file(join(sdk, nativeSources, file)).text();
+    expect(copied).toBe(await Bun.file(join(original, file)).text());
+  }
+  const project = await Bun.file(join(dir, "package.json")).json();
+  expect(project.workspaces).not.toContain(vendor + "/" + nativePackage);
+  expect(project.dependencies["@foreign-views/native"]).toBeUndefined();
+  expect(project.devDependencies["@foreign-views/native"]).toBeUndefined();
+  const readme = await Bun.file(join(dir, "README.md")).text();
+  expect(readme).toContain(vendor + "/" + nativePackage);
+  expect(readme).toContain("native/module.json");
+}
 
 test("projects include a local SDK, one renderer, and no other projects or caches", async () => {
   const base = await mkdtemp(join(tmpdir(), "fv-starter "));
@@ -12,8 +40,11 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       const dir = await createProject(join(base, adapter + "-example"), adapter);
       const manifest = await Bun.file(join(dir, "package.json")).json();
       const sdk = join(dir, "vendor/foreign-views");
-      const workspaces = (await readdir(join(sdk, "packages"))).sort();
-      expect(workspaces).toEqual(["appkit", "core", "swiftui", "metal", ...(adapter === "appkit" ? [] : [adapter])].sort());
+      const workspaces = ["appkit", "core", "swiftui", "metal", ...(adapter === "appkit" ? [] : [adapter])].sort();
+      expect((await readdir(join(sdk, "packages"))).sort()).toEqual([...workspaces, "native"].sort());
+      expect(manifest.workspaces.sort()).toEqual(workspaces.map(key => "vendor/foreign-views/packages/" + key));
+      expect(manifest.scripts.dev).toStartWith("swift build --package-path vendor/foreign-views/" + nativePackage + " && ");
+      await verifySwiftPackage(dir);
       const config = await Bun.file(join(dir, "tsconfig.json")).json();
       for (const declaration of config.files) {
         expect(await Bun.file(join(dir, declaration)).exists()).toBe(true);
@@ -26,7 +57,6 @@ test("projects include a local SDK, one renderer, and no other projects or cache
         }
       }
       expect(await Bun.file(join(sdk, "LICENSE")).text()).toContain("MIT License");
-      expect(await Bun.file(join(sdk, "native/Sources/ForeignViewsNative/Bridge.swift")).exists()).toBe(true);
       expect(await Bun.file(join(sdk, "tools/swiftui/compiler.ts")).exists()).toBe(true);
       for (const piece of ["release.ts", "native-features.ts", "panel-host.ts", "sdk/catalog.html","sdk/catalog.ts","sdk/catalog.js","swiftui/catalog.html",
         "swiftui/catalog.js","appkit/catalog.js","appkit/catalog.html","appkit/catalog.css","appkit/selection.ts"])
@@ -41,7 +71,7 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       expect(manifest.dependencies.react !== undefined).toBe(adapter === "react");
       expect(manifest.dependencies["solid-js"] !== undefined).toBe(adapter === "solid");
       for await (const file of new Bun.Glob("**/*").scan({ cwd: sdk, dot: true })) {
-        expect(file).not.toMatch(/(^|\/)(node_modules|tests|apps|\.build|\.git)\//);
+        expect(file).not.toMatch(/(^|\/)(node_modules|tests|apps|\.build|\.git)\//i);
       }
     }
   } finally { await rm(base, { recursive: true }); }
@@ -52,6 +82,7 @@ test("the optional SwiftUI starter carries complete bindings and no handwritten 
   try {
     for (const adapter of ["appkit","react","solid"] as const) {
       const dir = await createProject(join(base,"Read-" + adapter),adapter,{swiftui:true});
+      await verifySwiftPackage(dir);
       const [module] = await bindings(dir,true);
       expect(module.definition.sources).toEqual([]);
       expect(module.definition.views.map(v=>v.initializer?.type)).toEqual(["Stepper","Gauge","Toggle"]);

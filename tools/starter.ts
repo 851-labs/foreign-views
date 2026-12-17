@@ -1,3 +1,4 @@
+import { nativePackage } from "../packages/core/src/native-paths";
 import { reading } from "./reading";
 
 export type Adapter = "appkit" | "react" | "solid";
@@ -141,14 +142,16 @@ imports and Bun APIs. See [the runtime guide](https://github.com/851-labs/foreig
 Each bundle is signed locally for development. To change its name, use a project
 directory named with letters, digits and hyphens, starting with a letter. The
 window title is set in \`${file}\`. Commit your Bun lockfile and the source under
-\`vendor/foreign-views\`. Those local workspaces include the native runtime and
-build tools so the original SDK checkout is no longer needed.
+\`vendor/foreign-views\`. The SDK includes the TypeScript workspaces, build tools
+and Swift package at \`vendor/foreign-views/${nativePackage}\`. You can move the
+project without the original SDK checkout.
 
 Use [a native module](https://github.com/851-labs/foreign-views/blob/main/docs/modules.md)
 to add a control. Run \`bun run appkit --html > AppKit.html\` to select AppKit
 properties and preview code offline. For SwiftUI calls, use
-\`bun run swiftui --html > SwiftUI.html\`. Place \`foreign-views.json\` beside main.ts, then run
-\`bun run modules\` after changing a module declaration.
+\`bun run swiftui --html > SwiftUI.html\`. Keep your own declarations in
+\`native/module.json\` at the project root. List \`./native\` in \`foreign-views.json\`
+beside \`main.ts\`, then run \`bun run modules\` after changing a declaration.
 `,
   };
 }

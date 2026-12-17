@@ -1,4 +1,5 @@
 import type { ComponentName } from "../../../packages/core/src/describe";
+import { nativePackage, nativeSources } from "../../../packages/core/src/native-paths";
 import type { Link } from "../../src/reference/model";
 
 type Note = {
@@ -20,7 +21,7 @@ const lumen = sample("Lumen controls", "apps/lumen/App.tsx");
 const relay = sample("Relay catalog", "apps/relay/Catalog.tsx");
 const siri = sample("Siri conversation", "apps/siri/Transcript.tsx");
 const navigation = sample("Compare the three renderers", "packages/core/tests/navigation.test.tsx");
-const nativeNavigation = sample("Native window tests", "native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift");
+const nativeNavigation = sample("Native window tests", nativePackage + "/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift");
 const accessibility = sample("Accessibility tests", "packages/core/tests/accessibility.test.tsx");
 const controlValidation = sample("Control validation tests", "packages/core/tests/controls.test.ts");
 
@@ -34,7 +35,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["shared props", "layout", "modifiers", "padding", "color", "motion", "a11y", "VoiceOver", "Liquid Glass"],
     related: ["VStack", "Text", "Action", "Button"], native: "Renderer",
-    links: [sample("Motion and materials", "native/Sources/ForeignViewsNative/Effects.swift"),
+    links: [sample("Motion and materials", nativeSources + "/ForeignViewsNative/Effects.swift"),
       sample("Direct binding tests", "packages/core/tests/property-bindings.test.tsx"), accessibility],
   },
   SplitView: {
@@ -289,7 +290,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["MetalKit", "MTKView", "GPU", "MSL", "fvFragment", "FVFrame", "FVVertex", "shader", "PNG", "orbit"],
     related: ["Slider", "ZStack", "MeshGradient"], native: "MetalSurface",
-    links: [lumen, sample("Shader interface", "native/Sources/ForeignViewsNative/MetalProgram.swift"), sample("Metal tests", "packages/core/tests/metal.test.ts")],
+    links: [lumen, sample("Shader interface", nativeSources + "/ForeignViewsNative/MetalProgram.swift"), sample("Metal tests", "packages/core/tests/metal.test.ts")],
   },
   WebView: {
     summary: "Embed a trusted HTML document in a nonpersistent WKWebView.",

@@ -2,6 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtemp, readFile, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { nativePackage } from "../../packages/core/src/native-paths";
 import { commandPages } from "../scripts/reference/commands";
 import { memberId, pageId, type ApiPage } from "../src/reference/model";
 import { targets } from "../../tools/targets";
@@ -46,6 +47,8 @@ test("commands cover the right package scripts with unique anchors and working s
   }
   for (const id of links) expect(ids.has(id), id).toBe(true);
   expect(list(checks).find(e => e.key === "check-size-all")!.name).toBe("bun run check:size:all");
+  expect(list(checkout).find(e => e.key === "build-native")!.role).toBe("Terminal");
+  expect(list(checks).find(e => e.key === "test-native")!.role).toBe("Offscreen");
   for (const name of Object.keys(targets)) {
     const demo = list(checkout).find(e => e.key === name)!;
     expect(demo.role).toBe("Opens a window");
@@ -64,6 +67,10 @@ test("a new script, changed wrapper, missing option or undocumented option fails
     .rejects.toThrow("Undocumented starter command future");
   await expect(change("package.json", "bun run --cwd docs build", "bun run --cwd docs export"))
     .rejects.toThrow("Changed docs shortcut docs:build");
+  await expect(change("package.json", "bun run --cwd " + nativePackage + " build", "swift build"))
+    .rejects.toThrow("Changed Swift workspace shortcut build:native");
+  await expect(change(nativePackage + "/package.json", "swift test", "swift build"))
+    .rejects.toThrow("Changed Swift workspace shortcut test:native");
   // The option still appears in help strings and usages. Its parser entry is gone.
   await expect(change("tools/swiftui.ts", 'form:{type:"string"},', ""))
     .rejects.toThrow("Stale command flag tools/swiftui.ts --form");
@@ -96,6 +103,8 @@ test("the real starter CLI accepts all adapter choices with and without SwiftUI 
       expect(Object.keys(scripts).sort()).toEqual(commands);
       expect(scripts.build).toBe("bun vendor/foreign-views/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""));
       expect(scripts.dev).toEndWith("tools/dev.ts App." + (adapter === "appkit" ? "ts" : "tsx"));
+      if (!reading) expect(scripts.dev).toStartWith("swift build --package-path vendor/foreign-views/" + nativePackage + " && ");
+      expect(await Bun.file(join(path, "vendor/foreign-views", nativePackage, "Package.swift")).exists()).toBeTrue();
       expect(scripts.check).toBe("tsc --noEmit && bun test ./tests");
       expect(scripts.modules).toEndWith("tools/modules.ts ./");
       for (const name of ["appkit", "swiftui", "embed"]) expect(scripts[name]).toEndWith("/tools/" + name + ".ts");

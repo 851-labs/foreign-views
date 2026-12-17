@@ -3,6 +3,7 @@ import { resolve } from "node:path";
 import ts from "typescript";
 import { components, style } from "../../../packages/core/src/component-data.generated";
 import { componentNames, describeComponent, type ComponentName, type Property } from "../../../packages/core/src/describe";
+import { nativeSources } from "../../../packages/core/src/native-paths";
 import { pageId, type ApiEntry, type ApiPage } from "../../src/reference/model";
 import { componentExamples } from "./component-examples";
 import { fields, styleFields } from "./component-fields";
@@ -155,7 +156,7 @@ export async function componentPages(): Promise<ApiPage[]> {
         ...(name === "Style" ? [] : [{ title: "Shared style properties", id: pageId(pathFor("Style")) }]),
         ...note.related.map(other => ({ title: other, id: pageId(pathFor(other)) })),
         ...note.links,
-        { title: "Native implementation", source: "native/Sources/ForeignViewsNative/" + note.native + ".swift" },
+        { title: "Native implementation", source: nativeSources + "/ForeignViewsNative/" + note.native + ".swift" },
       ],
       examples: componentExamples(name),
       sections: sections(name, location),

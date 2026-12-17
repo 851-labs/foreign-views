@@ -6,6 +6,7 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
+import { nativePackage } from "../packages/core/src/native-paths";
 import { createProject } from "./create-app";
 import { checkWindow } from "./window-check";
 
@@ -21,8 +22,9 @@ try {
     await rename(src, project);
     // Reuse the checkout's installed Bun dependencies in the local cache.
     await $`bun install --offline --ignore-scripts`.cwd(project).quiet();
+    const lock = await Bun.file(join(project, "bun.lock")).text();
+    assert(!lock.includes("@foreign-views/native"), "The vendored Swift package must stay outside Bun's dependency graph");
     if (adapter === "appkit") {
-      const lock = await Bun.file(join(project, "bun.lock")).text();
       assert.doesNotMatch(lock, /"(?:react|solid-js|react-reconciler|@babel\/core)"/);
     }
     if (swiftui) {
@@ -47,7 +49,7 @@ try {
         await Bun.write(join(project,file), Bun.file(join("packages/core/tests/fixtures/embedded",file)));
       await $`bun run embed ${panel} Panel.js`.cwd(project);
       assert((await Bun.file(join(project,"Panel.js")).text()).includes("__foreignPanel"));
-      await $`swift build --package-path ${sdk}/native`.cwd(project).quiet();
+      await $`swift build --package-path ${join(sdk, nativePackage)}`.cwd(project).quiet();
     }
     const entry = adapter === "appkit" ? "App.ts" : "App.tsx";
     const file = join(project, entry);

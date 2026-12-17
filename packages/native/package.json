@@ -1,0 +1,10 @@
+{
+  "name": "@foreign-views/native",
+  "version": "0.2.0",
+  "private": true,
+  "license": "MIT",
+  "scripts": {
+    "build": "swift build",
+    "test": "swift test"
+  }
+}

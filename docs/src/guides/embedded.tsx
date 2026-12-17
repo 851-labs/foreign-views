@@ -43,7 +43,7 @@ embed<number, number>((count, send) => {
 
       <h2 id="swift-owner">Mount the panel in your Swift app</h2>
       <ol>
-        <li>Use a macOS 26 or newer app with Swift 6.2 or newer. In Xcode, add <a href="https://github.com/851-labs/foreign-views">Foreign Views</a> as a Swift package at the same revision as the TypeScript SDK. A local checkout also works. For a starter, use <code>vendor/foreign-views/native</code>.</li>
+        <li>Use a macOS 26 or newer app with Swift 6.2 or newer. In Xcode, add <a href="https://github.com/851-labs/foreign-views">Foreign Views</a> as a Swift package at the same revision as the TypeScript SDK. For a local checkout, select the <a href="https://github.com/851-labs/foreign-views/blob/main/Package.swift">repository root</a>. For a starter, select <code>vendor/foreign-views/packages/native</code>.</li>
         <li>Link the <GuideLink id="api-swift">ForeignViewsEmbedded product</GuideLink> to the app target. Add <code>Resources/Panel.js</code> to that target’s <strong>Copy Bundle Resources</strong> phase.</li>
         <li>Add <code>PanelView.swift</code> to the app target. Keep the count in Swift so it survives a panel retry.</li>
       </ol>
@@ -140,7 +140,7 @@ bun run modules --check --swift benchmarks/embedded`}</Snippet>
         <li><code>Panel message does not match the Swift type</code> means decoding failed. Compare the value passed to <code>send</code> with the Swift reply type. Inputs and replies each have a 4 MiB limit.</li>
         <li><code>Native view schema mismatch</code> calls for rebuilding the script and Swift target from the same SDK version. For a missing component or service, recheck the generated contracts and the registration closure.</li>
       </ul>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift">Message, failure and retry tests</a> · <GuideLink id="api-cli-project">Project commands</GuideLink> · <GuideLink id="troubleshooting">Troubleshooting</GuideLink></p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift">Message, failure and retry tests</a> · <GuideLink id="api-cli-project">Project commands</GuideLink> · <GuideLink id="troubleshooting">Troubleshooting</GuideLink></p>
     </article>
   );
 }

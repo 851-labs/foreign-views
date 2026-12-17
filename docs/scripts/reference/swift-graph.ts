@@ -2,6 +2,7 @@ import { createHash } from "node:crypto";
 import { readdirSync, readFileSync } from "node:fs";
 import { join, relative, resolve, sep } from "node:path";
 import { fileURLToPath } from "node:url";
+import { nativeSources } from "../../../packages/core/src/native-paths";
 
 export const repo = resolve(import.meta.dir, "../../..");
 export const snapshotPath = join(repo, "docs/reference/swift/symbols.json");
@@ -37,7 +38,7 @@ const portable = (path: string) => path.split(sep).join("/");
 export function swiftSourceHash(root = repo) {
   const inputs = ["Package.swift"];
   for (const product of products) {
-    const folder = join(root, "native/Sources", product);
+    const folder = join(root, nativeSources, product);
     for (const file of readdirSync(folder, { recursive: true, withFileTypes: true })) {
       if (file.isFile() && file.name.endsWith(".swift")) {
         inputs.push(portable(relative(root, join(file.parentPath, file.name))));
@@ -138,7 +139,7 @@ export function normalizeSwiftGraphs(directory: string, root = repo): SwiftSnaps
       const id = symbol.identifier.precise;
       if (!symbol.location || id.includes("::SYNTHESIZED::") || !["public", "open"].includes(symbol.accessLevel)) continue;
       const path = portable(relative(root, fileURLToPath(symbol.location.uri)));
-      if (!path.startsWith("native/Sources/" + module + "/")) continue;
+      if (!path.startsWith(nativeSources + "/" + module + "/")) continue;
       if (!files.has(path)) files.set(path, readFileSync(join(root, path), "utf8").split(/\r?\n/));
       const row = symbol.location.position.line;
       const line = files.get(path)![row];

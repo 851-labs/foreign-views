@@ -1,4 +1,5 @@
 import { strict as assert } from "node:assert";
+import { nativeSources } from "../../packages/core/src/native-paths";
 import { environment, launch, withApps, type Usage, type WindowInfo } from "../windows/build";
 import { distribution, order } from "../windows/stats";
 import { measureLabel, type Observation } from "./label";
@@ -23,10 +24,9 @@ type Variant = keyof typeof programs;
 const variants = Object.keys(programs) as Variant[];
 const env = await environment(["options.ts","swiftui.ts","appkit.ts","solid.tsx","react.tsx",
   "Reference.swift","Measure.swift","run.ts","label.ts"].map(f=>"benchmarks/launch/"+f)
-  .concat(["native/Sources/ForeignViewsNative/Scheduler.swift","native/Sources/ForeignViewsNative/Bridge.swift",
-    "native/Sources/ForeignViewsNative/WindowPresentation.swift"])
+  .concat(["Scheduler","Bridge","WindowPresentation"].map(f=>nativeSources+"/ForeignViewsNative/"+f+".swift"))
   .concat(jsc ? ["benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
-    "native/Sources/ForeignViewsEmbedded/Standalone.swift","packages/core/src/embedded/window.ts"] : []));
+    nativeSources+"/ForeignViewsEmbedded/Standalone.swift","packages/core/src/embedded/window.ts"] : []));
 const smoke = process.argv.includes("--smoke");
 const rounds = smoke ? 1 : 2*variants.length;
 const warmups = smoke ? 0 : 2;

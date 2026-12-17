@@ -28,6 +28,11 @@ test("package manifests, reviewed exports and page anchors agree", () => {
   for (const dir of readdirSync(resolve(root, "packages"), { withFileTypes: true })) {
     if (!dir.isDirectory() || dir.name.startsWith(".")) continue;
     const manifest = JSON.parse(readFileSync(resolve(root, "packages", dir.name, "package.json"), "utf8"));
+    if (manifest.name === "@foreign-views/native") {
+      expect(manifest.private).toBeTrue();
+      expect(manifest.exports).toBeUndefined();
+      continue;
+    }
     for (const key of Object.keys(manifest.exports)) specifiers.push(manifest.name + key.slice(1));
   }
   expect(pages.map(p => p.title).sort()).toEqual(specifiers.sort());

@@ -29,7 +29,7 @@ export default function Spotlight() {
 }
 ```
 
-The [native view](../native/Sources/ForeignViewsNative/MetalSurface.swift) updates frame buffer 0 directly. No pointer events cross into JavaScript unless you supply a handler. Paused surfaces redraw on input, prop edits, resize and export. During those redraws `f.time` and `f.frame` stay fixed and `f.delta` is zero.
+The [native view](../packages/native/Sources/ForeignViewsNative/MetalSurface.swift) updates frame buffer 0 directly. No pointer events cross into JavaScript unless you supply a handler. Paused surfaces redraw on input, prop edits, resize and export. During those redraws `f.time` and `f.frame` stay fixed and `f.delta` is zero.
 
 | Prop | Behavior |
 | --- | --- |
@@ -56,4 +56,4 @@ Changing the two source angles or the offset sets a new camera pose. Other edits
 
 ## Check the behavior
 
-Run `bun test ./apps/lumen/tests ./packages/react/tests/metal.test.ts ./packages/core/tests/metal.test.ts` to check Metal parameters, callback subscriptions and the absence of React commits during a simulated Lumen drag. The [Swift tests](../native/Tests/ForeignViewsNativeTests/PointerTests.swift) cover coordinate conversion, callback delivery, camera limits, unrelated edits and both reset paths. Run `bun run check` to include the offscreen GPU renders.
+Run `bun test ./apps/lumen/tests ./packages/react/tests/metal.test.ts ./packages/core/tests/metal.test.ts` to check Metal parameters, callback subscriptions and the absence of React commits during a simulated Lumen drag. The [Swift tests](../packages/native/Tests/ForeignViewsNativeTests/PointerTests.swift) cover coordinate conversion, callback delivery, camera limits, unrelated edits and both reset paths. Run `bun run check` to include the offscreen GPU renders.

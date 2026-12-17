@@ -23,7 +23,7 @@ xcrun --sdk macosx --show-sdk-version`}</Snippet>
       <p>From the folder where you keep projects, clone <a href="https://github.com/851-labs/foreign-views">the repository</a>. If you already have a checkout, open Terminal at its root.</p>
       <Snippet>{`git clone https://github.com/851-labs/foreign-views.git
 cd foreign-views`}</Snippet>
-      <p>Install the pinned dependencies once from <code>foreign-views/</code>. Bun links the six local <code>@foreign-views</code> packages without launching an app.</p>
+      <p>Install the pinned dependencies once from <code>foreign-views/</code>. Bun links the six TypeScript packages without launching an app. A seventh SDK workspace, <code>@foreign-views/native</code>, holds the Swift runtime and its tests.</p>
       <Snippet>{`bun install --frozen-lockfile --ignore-scripts`}</Snippet>
       <h2 id="new-project">Start an independent project</h2>
       <p>Pick one renderer. Start in <code>foreign-views/</code> and make sure <code>../MyCounter</code> doesn’t exist yet. The <GuideLink id="api-cli-checkout--create-app">starter commands</GuideLink> create the project, switch into it, install dependencies and run the first test. Only <code>bun run dev</code> opens a window.</p>

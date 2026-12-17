@@ -106,7 +106,7 @@ These are local, compiled extensions. The scope still excludes downloaded code, 
 
 ### Results and the author experience
 
-The [controller tests](../native/Tests/ForeignViewsNativeTests/ControllerTests.swift) cover both hosting directions. [Folio](folio.md) combines a PDFKit controller with background services. The original PDF stays in Swift, while TypeScript receives six thumbnails, page metadata and search results. The [SwiftUI initializer check](../tools/verify-initializers.ts) verified native actions, bindings and labels across three renderers without an app-specific Swift view.
+The [controller tests](../packages/native/Tests/ForeignViewsNativeTests/ControllerTests.swift) cover both hosting directions. [Folio](folio.md) combines a PDFKit controller with background services. The original PDF stays in Swift, while TypeScript receives six thumbnails, page metadata and search results. The [SwiftUI initializer check](../tools/verify-initializers.ts) verified native actions, bindings and labels across three renderers without an app-specific Swift view.
 
 Two steps still depended on knowing Apple’s signatures and the SDK build process in advance.
 

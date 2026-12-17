@@ -3,6 +3,7 @@ import { mkdirSync, mkdtempSync, readFileSync, renameSync, rmSync, writeFileSync
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
 import { pathToFileURL } from "node:url";
+import { nativeSources } from "../../packages/core/src/native-paths";
 import { swiftPages, swiftReference } from "../scripts/reference/swift";
 import {
   checkedSwiftSnapshot, normalizeSwiftGraphs, products, repo, swiftSourceHash,
@@ -35,14 +36,14 @@ test("the portable reference covers every Swift declaration once with a stable, 
     expect(page.summary.length).toBeGreaterThan(15);
     expect(page.examples?.[0]?.language).toBe("swift");
     expect(page.examples?.[0]?.code).toContain(page.imports![0]);
-    expect(page.links?.some(link => "source" in link && /^(apps|native\/Tests)\//.test(link.source))).toBeTrue();
+    expect(page.links?.some(link => "source" in link && /^(apps|packages\/native\/Tests)\//.test(link.source))).toBeTrue();
     for (const entry of entries(page)) {
       const id = memberId(pageId(page.path), entry.key);
       expect(ids.has(id), id).toBeFalse();
       ids.add(id);
       expect(entry.summary.length, id).toBeGreaterThan(20);
       expect(entry.role, id).toBeTruthy();
-      expect(entry.source).toMatch(/^native\/Sources\/ForeignViews(Modules|Embedded)\/.+\.swift#L[1-9]\d*$/);
+      expect(entry.source).toMatch(/^packages\/native\/Sources\/ForeignViews(Modules|Embedded)\/.+\.swift#L[1-9]\d*$/);
       expect(entry.terms?.length).toBeGreaterThan(0);
       sources.add(entry.source!);
     }
@@ -96,7 +97,7 @@ function fixture(check: (root: string) => void) {
   const root = mkdtempSync(join(tmpdir(), "foreign-views-swift-docs-"));
   try {
     writeFileSync(join(root, "Package.swift"), "// fixture");
-    for (const product of products) mkdirSync(join(root, "native/Sources", product), { recursive: true });
+    for (const product of products) mkdirSync(join(root, nativeSources, product), { recursive: true });
     check(root);
   } finally {
     rmSync(root, { recursive: true, force: true });
@@ -112,7 +113,7 @@ test("portable builds detect additions, moves and edits in either public target 
     save();
     expect(checkedSwiftSnapshot(root).sourceHash).toBe(swiftSourceHash(root));
     for (const product of products) {
-      const source = join(root, "native/Sources", product, "Nested", "Example.swift");
+      const source = join(root, nativeSources, product, "Nested", "Example.swift");
       mkdirSync(dirname(source));
       writeFileSync(source, "public struct Example {}\n");
       stale();
@@ -131,7 +132,7 @@ test("portable builds detect additions, moves and edits in either public target 
 
 test("normalization merges extension graphs by precise ID and drops unsupported symbol noise", () => {
   fixture(root => {
-    const file = join(root, "native/Sources/ForeignViewsModules/Field.swift");
+    const file = join(root, nativeSources, "ForeignViewsModules/Field.swift");
     writeFileSync(file, "extension Int { public func test() {} }\n");
     const symbol = {
       kind: { identifier: "swift.method" }, identifier: { precise: "s:test" },
@@ -156,7 +157,7 @@ test("normalization merges extension graphs by precise ID and drops unsupported 
     const result = normalizeSwiftGraphs(root, root);
     expect(result.symbols).toHaveLength(1);
     expect(result.symbols[0]).toMatchObject({
-      name: "Int.test()", source: "native/Sources/ForeignViewsModules/Field.swift#L1",
+      name: "Int.test()", source: "packages/native/Sources/ForeignViewsModules/Field.swift#L1",
       availability: ["macOS 26.1+"], extension: "Swift",
     });
     graph("ForeignViewsModules", [symbol]);

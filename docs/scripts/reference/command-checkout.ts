@@ -1,3 +1,4 @@
+import { nativeDebug, nativePackage } from "../../../packages/core/src/native-paths";
 import { targets, windowTargets } from "../../../tools/targets";
 import type { ApiEntry, ApiPage } from "../../src/reference/model";
 import { command, mac, nativeTools, release, signed } from "./command-entries";
@@ -64,6 +65,15 @@ export function checkoutPage(scripts: Record<string, string>): ApiPage {
             "Use a new directory with 1–80 ASCII letters, digits or hyphens, starting with a letter. If the destination already exists, choose another path. Existing directories and symlinks are never replaced.",
           ],
           links: [{ title: "Use the seven project scripts", id: "api-cli-project" }, { title: "Creation tests", source: "tools/tests/create-app.test.ts" }],
+        }),
+        command({
+          script: "build:native", source: "package.json", summary: "Compile the debug Swift host used by Bun without opening an app.",
+          note: "Look for `libForeignViewsNative.dylib` in `" + nativeDebug + "`. If compilation fails, fix the first Swift diagnostic and repeat the command before starting the watcher.",
+          details: [
+            "The checkout runs SwiftPM inside `" + nativePackage + "`. Development and snapshot commands already build this host. Use this command to check a Swift change on its own.",
+          ],
+          links: [{ title: "Swift workspace", source: nativePackage + "/Package.swift" },
+            { title: "Run native tests", id: "api-cli-checks--test-native" }],
         }),
         command({
           script: "dev", source: "tools/dev.ts", effect: "Opens a window", summary: "Build the debug host, open one Bun window and watch its imported files.",

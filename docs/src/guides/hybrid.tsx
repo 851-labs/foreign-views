@@ -50,7 +50,7 @@ export default function Mixed() {
       <p>Run both checks from the checkout. The first exercises stable view identity, late replies and cancellation without a window. The second checks six thumbnails, search, focus and navigation in a hidden Folio window using only the sample document.</p>
       <Snippet>{`bun test ./apps/scope ./apps/folio
 bun run check:folio`}</Snippet>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/native/Tests/ForeignViewsNativeTests/HybridTests.swift">Native teardown test</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/tests/App.test.ts">Folio tests</a> · <GuideLink id="native-modules">Add a native module</GuideLink> · <GuideLink id="shipping">Build a signed app</GuideLink></p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/HybridTests.swift">Native teardown test</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/tests/App.test.ts">Folio tests</a> · <GuideLink id="native-modules">Add a native module</GuideLink> · <GuideLink id="shipping">Build a signed app</GuideLink></p>
     </article>
   );
 }

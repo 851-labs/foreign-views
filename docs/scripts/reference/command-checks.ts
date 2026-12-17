@@ -1,3 +1,4 @@
+import { nativePackage } from "../../../packages/core/src/native-paths";
 import type { ApiEntry, ApiPage } from "../../src/reference/model";
 import { command, mac } from "./command-entries";
 
@@ -42,6 +43,16 @@ export function checksPage(): ApiPage {
         command({
           script: "test", source: "package.json", summary: "Run the Bun tests under packages, apps and tools/tests.",
           note: "The terminal lists failed assertions by file. Isolate a failure with Bun’s test runner on the named file before repeating the complete suite.",
+        }),
+        command({
+          script: "test:native", source: "package.json", effect: "Offscreen",
+          summary: "Run the Swift tests for the native host and embedded panels in the private Swift workspace.",
+          note: "SwiftPM lists the test count and any failed assertions. To regenerate the demo scene inputs before running these tests, use `bun run check`.",
+          details: [
+            "This runs `swift test` in `" + nativePackage + "`. The panel tests use Bun to bundle local fixtures. Install the checkout dependencies first and use a Metal-capable Mac.",
+          ],
+          links: [{ title: "Swift workspace scripts", source: nativePackage + "/package.json" },
+            { title: "Build the debug host", id: "api-cli-checkout--build-native" }],
         }),
         command({
           script: "check", source: "package.json", effect: "Offscreen",

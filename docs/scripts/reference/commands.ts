@@ -1,5 +1,6 @@
 import { readFile } from "node:fs/promises";
 import ts from "typescript";
+import { nativePackage } from "../../../packages/core/src/native-paths";
 import type { ApiPage } from "../../src/reference/model";
 import { benchmarksPage } from "./command-benchmarks";
 import { checkoutPage } from "./command-checkout";
@@ -49,6 +50,11 @@ export async function commandPages(read = readSource): Promise<ApiPage[]> {
   checkScripts("docs", Object.keys(JSON.parse(site).scripts), names(docs).map(name => name.replace(/^docs:/, "")));
   for (const alias of aliases) {
     if (scripts[alias] !== "bun run --cwd docs " + alias.slice(5)) throw Error("Changed docs shortcut " + alias);
+  }
+  const native = JSON.parse(await read(nativePackage + "/package.json")).scripts;
+  for (const name of ["build", "test"]) {
+    if (scripts[name + ":native"] !== "bun run --cwd " + nativePackage + " " + name || native[name] !== "swift " + name)
+      throw Error("Changed Swift workspace shortcut " + name + ":native");
   }
   const pages = [checkout[0], project, ...checkout.slice(1), docs];
   await checkCommandFlags(pages, read);

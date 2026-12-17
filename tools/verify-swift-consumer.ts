@@ -3,6 +3,7 @@ import { strict as assert } from "node:assert";
 import { cp, mkdtemp, rename, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
+import { nativePackage } from "../packages/core/src/native-paths";
 import { createProject } from "./create-app";
 import { sample, stageSwiftHost } from "../benchmarks/embedded/fixture";
 import { visibleTests } from "./verification";
@@ -61,7 +62,7 @@ try {
     await rm(consumer, {recursive:true});
     return executable;
   }
-  const local = await test("Local", manifest.replace('"../.."', '"../Sample/vendor/foreign-views/native"'));
+  const local = await test("Local", manifest.replace('"../.."', '"../Sample/vendor/foreign-views/' + nativePackage + '"'));
   const git = head ? await test("Git", manifest
     .replace('.package(name: "ForeignViews", path: "../..")', '.package(url: "' + repo + '", revision: "' + head + '")')
     .replaceAll('package: "ForeignViews"', 'package: "foreign-views"')) : undefined;

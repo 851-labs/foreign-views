@@ -65,9 +65,9 @@ private struct Outgoing: Codable, Equatable { let title: String; let count: Int 
 /// temporary directory and exercise the release versions of the renderers.
 private func bundle(_ name: String) async throws -> URL {
     try await Task.detached {
-        let repo = URL(fileURLWithPath: #filePath)
-            .deletingLastPathComponent().deletingLastPathComponent()
-            .deletingLastPathComponent().deletingLastPathComponent()
+        // Test sources live in packages/native/Tests/<target>.
+        let repo = URL(filePath: #filePath).deletingLastPathComponent()
+            .appending(path: "../../../..", directoryHint: .isDirectory).standardizedFileURL
         let file = FileManager.default.temporaryDirectory.appendingPathComponent(UUID().uuidString + ".js")
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/env")

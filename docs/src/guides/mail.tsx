@@ -42,7 +42,7 @@ export default function MailGuide() {
         <li>Expand <strong>All Inboxes</strong>. Right-click its <strong>Work</strong> row and choose <strong>Mark All as Read</strong>. The unread badge disappears. The search still says <code>nina</code> and the reader still shows Nina Park’s message.</li>
         <li>Click <strong>Undo</strong> under the message to bring back the unread count. To open the same menu from the keyboard, focus a sidebar row and press <kbd>⇧ F10</kbd>. The row also supports the VoiceOver Show Menu action.</li>
       </ol>
-      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/native/Sources/ForeignViewsNative/WindowSidebar.swift">native outline view</a> opens the menu attached to the clicked row. Its handler dispatches <code>{`{ type: "markRead", box }`}</code> with that mailbox’s folder and account. The toolbar omits <code>box</code>, so the same command during a search applies only to matching messages.</p>
+      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Sources/ForeignViewsNative/WindowSidebar.swift">native outline view</a> opens the menu attached to the clicked row. Its handler dispatches <code>{`{ type: "markRead", box }`}</code> with that mailbox’s folder and account. The toolbar omits <code>box</code>, so the same command during a search applies only to matching messages.</p>
 
       <h2 id="mail-undo">Move focus and undo an edit</h2>
       <p>Place a single search field in the <a href={search.href}>window toolbar</a>. Update the query on each edit. When the user presses Return, send a focus command through the AppKit list’s ref. The optional ref is empty when the list has no matches.</p>
@@ -72,7 +72,7 @@ export default function MailGuide() {
 bun test ./apps/mail/tests ./packages/core/tests/navigation.test.tsx
 bun run check:mail`}</Snippet>
       <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/docs/library/check.ts">Library check</a> compares 11 states across three renderers. It sends a late event to a removed row and verifies that the restored folder stays open. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/tests/App.test.tsx">mailbox tests</a> check the reader and command target. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/tests/table.test.tsx">list tests</a> cover changes to selection and stale actions.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/navigation.test.tsx">Renderer parity</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift">Native focus and menu tests</a> · <GuideLink id="inspector">Inspect your own window</GuideLink></p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/navigation.test.tsx">Renderer parity</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift">Native focus and menu tests</a> · <GuideLink id="inspector">Inspect your own window</GuideLink></p>
     </article>
   );
 }

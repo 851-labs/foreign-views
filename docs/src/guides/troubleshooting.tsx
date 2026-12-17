@@ -91,9 +91,11 @@ bun run check:inspector`}</Snippet>
         <dt><a href="https://github.com/851-labs/foreign-views/commit/299268e">299268e</a> and <a href="https://github.com/851-labs/foreign-views/commit/327b838">327b838</a></dt>
         <dd>SDK tests moved beside their owners. Update checkout test scripts to call <code>bun run test</code> or a focused path such as <code>bun test ./apps/pulse/tests</code>. A generated project still runs its own tests with <code>bun run check</code>.</dd>
         <dt><a href="https://github.com/851-labs/foreign-views/commit/c8f9cec">c8f9cec</a></dt>
-        <dd>Package sources moved under <code>src/</code>. Use public package imports. Compare any hardcoded declaration paths in <code>tsconfig.json</code> with a fresh starter, including <code>vendor/foreign-views/packages/core/src/toolchain.d.ts</code>.</dd>
+        <dd>TypeScript package sources moved under <code>src/</code>. Use public package imports. Compare any hardcoded declaration paths in <code>tsconfig.json</code> with a fresh starter, including <code>vendor/foreign-views/packages/core/src/toolchain.d.ts</code>.</dd>
         <dt><a href="https://github.com/851-labs/foreign-views/commit/a2aed17">a2aed17</a></dt>
         <dd>Choose the matching starter when comparing projects. Each renderer has a counter and a <GuideLink id="reading-project">SwiftUI variant</GuideLink>. Add <code>--swiftui</code> for the latter to include the module declaration and generated bindings.</dd>
+        <dt>Swift package path</dt>
+        <dd>For a generated project, point custom build scripts and local Xcode dependencies at <code>vendor/foreign-views/packages/native</code>. Keep your app’s <code>native/</code> directory and module declarations in place.</dd>
       </dl>
       <ol>
         <li>From the target SDK checkout, <GuideLink id="new-project">generate a sibling project</GuideLink> with the same renderer and SwiftUI option. Compare its <code>package.json</code>, <code>tsconfig.json</code>, <code>main.ts</code> and vendor tree with your project.</li>

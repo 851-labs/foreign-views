@@ -1,3 +1,5 @@
+import { nativePackage } from "../../../packages/core/src/native-paths";
+
 interface SwiftNotes {
   summary: string;
   declaration: string;
@@ -9,7 +11,7 @@ interface SwiftNotes {
 }
 
 const test = (name: string, title: string, line?: number) => ({
-  title, source: "native/Tests/ForeignViewsNativeTests/" + name + "Tests.swift" + (line ? "#L" + line : ""),
+  title, source: nativePackage + "/Tests/ForeignViewsNativeTests/" + name + "Tests.swift" + (line ? "#L" + line : ""),
 });
 const studio = (file: string, title: string) => ({ title, source: "apps/swatchbook/Sources/" + file + ".swift" });
 
@@ -29,7 +31,7 @@ export const swiftNotes: Record<string, SwiftNotes> = {
     declaration: "The worker runs JavaScript on a private serial queue. Swift applies accepted updates and delivers decoded messages on the main actor. Input and message JSON can each be at most 4 MiB. Keep Swift’s message type in sync with the panel’s `send` payload.",
     terms: ["ForeignViewsEmbedded", "embed a panel", "SwiftUI host", "panel lifetime", "JavaScriptCore", "ForeignView.input", "ForeignView.onMessage"],
     related: ["ForeignProgram", "ForeignViewError", "OffscreenHost"],
-    consumer: { title: "Exercise the AppKit, React and Solid panels", source: "native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift#L84" },
+    consumer: { title: "Exercise the AppKit, React and Solid panels", source: nativePackage + "/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift#L84" },
     members: {
       "init(_:input:onMessage:failure:)": "Pass a typed program and an equatable input. Each successfully decoded message invokes `onMessage`. The `failure` builder replaces the panel after a load, script, message or native update error. Use this form to offer a retry button.",
       "init(_:input:onMessage:)": "Use the built-in `Text` fallback to display the error message. The callback and input updates behave the same as in the initializer with a custom failure view.",

@@ -2,7 +2,7 @@
 
 Read the [searchable guides](https://foreign-views-docs.851.workers.dev/) or run `bun run docs:export` from the repo root and open `.build/Foreign-Views-Docs.html` offline. Run examples from this checkout after [setup](../README.md). Bun resolves the SDK packages through local workspaces. For a separate directory, [start an independent project](#start-an-independent-project).
 
-| Package | Responsibility |
+| TypeScript package | Responsibility |
 | --- | --- |
 | [`@foreign-views/core`](../packages/core) | Shared control types, native node model, binary protocol, events, Swift bridge, and diagnostics. The core runs independently of React and Solid. |
 | [`@foreign-views/react`](../packages/react) | Typed React components and a custom React reconciler. Import hooks from `react`. |
@@ -11,9 +11,11 @@ Read the [searchable guides](https://foreign-views-docs.851.workers.dev/) or run
 | [`@foreign-views/swiftui`](../packages/swiftui) | [Imperative SwiftUI](hybrid.md) with ordered modifiers and AppKit hosting. |
 | [`@foreign-views/metal`](../packages/metal) | [Metal rendering](metal.md) under a native container. |
 
+The seventh SDK workspace, [`@foreign-views/native`](../packages/native), is private. Run `swift build --package-path packages/native` from the SDK root to build the Bun host or `swift test --package-path packages/native` to run the Swift tests.
+
 Run `bun run build --jsc` in a starter to try a [smaller standalone build](standalone.md). Keep the default Bun release for Node imports, filesystem access and other Bun APIs.
 
-To use a panel in an existing Swift app, follow [Embed TypeScript in SwiftUI](embedded.md). Each renderer exposes an `/embedded` entry point. The Swift package supplies `ForeignViewsEmbedded` for the host and `ForeignViewsModules` for custom components.
+To use a panel in an existing Swift app, follow [Embed TypeScript in SwiftUI](embedded.md). Each renderer exposes an `/embedded` entry point. The [public Swift package at the repository root](../Package.swift) supplies `ForeignViewsEmbedded` for the host and `ForeignViewsModules` for custom components.
 
 ## Look up a component
 
@@ -225,7 +227,7 @@ function HybridCounter() {
 }
 ```
 
-Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit argument. The document receives the latest value once ready. The coordinator uses nonpersistent storage, limits navigation to the local document, and accepts main-frame strings up to 65,536 UTF-8 bytes. Give the component trusted markup and validate messages in TypeScript. See [the web adapter](../native/Sources/ForeignViewsNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/curve.html).
+Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit argument. The document receives the latest value once ready. The coordinator uses nonpersistent storage, limits navigation to the local document, and accepts main-frame strings up to 65,536 UTF-8 bytes. Give the component trusted markup and validate messages in TypeScript. See [the web adapter](../packages/native/Sources/ForeignViewsNative/LocalWebView.swift) and [Lumen’s curve editor](../apps/lumen/curve.html).
 
 ## Metal surfaces
 
@@ -242,7 +244,7 @@ fragment float4 fvFragment(FVVertex v [[stage_in]],
   onStats={(fps, time) => console.log(fps, time)} />
 ```
 
-The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../native/Sources/ForeignViewsNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
+The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../packages/native/Sources/ForeignViewsNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
 
 | Resource | Binding |
 | --- | --- |
@@ -343,7 +345,7 @@ The test clock starts at zero and advances synchronously. Callbacks scheduled fo
 
 Run `bun run snapshot pulse` to save `.build/snapshots/pulse.png` without presenting the app. To choose a location, run `bun run snapshot lumen path.png`. The optional `FOREIGN_VIEWS_SNAPSHOT_DELAY` value is in seconds.
 
-The [snapshot helper](../tools/snapshot.ts) mounts the real view hierarchy offscreen. AppKit draws the content and window background into a bitmap. Each SDK Metal surface renders a copy of its current frame into a private texture. WebKit supplies its own image. PDFKit draws each visible page at its current position and zoom. The helper places those images in the view hierarchy for one drawing pass and removes them afterwards. The [pixel tests](../native/Tests/ForeignViewsNativeTests/SnapshotTests.swift) check these layers. A failed preview never retries with a visible window.
+The [snapshot helper](../tools/snapshot.ts) mounts the real view hierarchy offscreen. AppKit draws the content and window background into a bitmap. Each SDK Metal surface renders a copy of its current frame into a private texture. WebKit supplies its own image. PDFKit draws each visible page at its current position and zoom. The helper places those images in the view hierarchy for one drawing pass and removes them afterwards. The [pixel tests](../packages/native/Tests/ForeignViewsNativeTests/SnapshotTests.swift) check these layers. A failed preview never retries with a visible window.
 
 This is a layout preview. It excludes system window chrome and shadows. Glass effects, focus rings, third-party layers and view controllers that load content only in `viewDidAppear` can differ. A logged-in macOS graphics session is still required. For a composited screenshot on a dedicated desktop, run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run snapshot pulse`. That version deliberately activates the app and asks ScreenCaptureKit only for its own window. For an interactive export of just the Metal artwork, increment the view’s `capture` prop.
 

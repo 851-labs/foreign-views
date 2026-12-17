@@ -97,15 +97,17 @@ Mail and Siri are offline UI studies with mock data. They never access your acco
 
 ## How the packages fit together
 
+The SDK has seven workspaces under [`packages/`](packages). Apps import the six TypeScript packages by their scoped names. The private [`@foreign-views/native`](packages/native) workspace builds and tests the Swift runtime. Swift apps add the [public package at the repository root](Package.swift) through SwiftPM.
+
 - [`@foreign-views/core`](packages/core) owns the mounted tree, [direct property bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
 - [`@foreign-views/appkit`](packages/appkit) exposes AppKit controls, tables and windows directly to TypeScript. See [the counter and Logbook](docs/appkit.md).
 - [`@foreign-views/swiftui`](packages/swiftui) and [`@foreign-views/metal`](packages/metal) add typed SwiftUI and Metal views to [mixed windows](docs/hybrid.md).
 - [`@foreign-views/react`](packages/react) uses the React reconciler. See the [React counter](docs/sdk.md#react-counter).
 - [`@foreign-views/solid`](packages/solid) compiles JSX to Solid's universal renderer and tracks individual property reads. See the [Solid counter](docs/sdk.md#solid-counter).
 - [ForeignViewsEmbedded](docs/embedded.md) mounts a local TypeScript panel inside an existing SwiftUI scene. Try [Swatchbook](apps/swatchbook/Sources/Editor.swift).
-- [ForeignViewsNative](native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
+- [ForeignViewsNative](packages/native/Sources/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
-Import the scoped packages directly. Bun resolves them through local workspaces. A Bun process hosts one window. A SwiftUI app can embed several independent panels. To ship an Apple API the SDK does not expose, [build an app-owned native module](docs/modules.md) and reuse it from TypeScript, React and Solid.
+A Bun process hosts one window. A SwiftUI app can embed several independent panels. To ship an Apple API the SDK does not expose, [build an app-owned native module](docs/modules.md) and reuse it from TypeScript, React and Solid.
 
 ## Develop and inspect
 
@@ -121,7 +123,9 @@ Run `bun run describe Button` for accepted props, callbacks and a JSX example. A
 
 ## Verify and package
 
-Each SDK package keeps its implementation in `src/` and its tests in `tests/`. Import the entry points in its `package.json` from apps. App tests live alongside each app in `tests/`. From the repository root, run `bun test ./packages/core/tests` for [core behavior](packages/core/tests) or `bun test ./apps/pulse/tests` for the [Pulse score and React–Solid parity checks](apps/pulse/tests).
+Each TypeScript package keeps its implementation in `src/` and its tests in `tests/`. App tests live in each app’s `tests/` directory. From the repository root, run `bun test ./packages/core/tests` for [core behavior](packages/core/tests) or `bun test ./apps/pulse/tests` for the [Pulse score and React–Solid parity checks](apps/pulse/tests).
+
+The Swift workspace uses [`Sources/`](packages/native/Sources) and [`Tests/`](packages/native/Tests). Run `swift test --package-path packages/native` from the repository root. Each app keeps its own modules in a local [`native/`](apps/scope/native) directory.
 
 [React](packages/react/src/testing.ts) and [Solid](packages/solid/src/testing.ts) use the same [core utilities](packages/core/src/testing.ts) to [test views without a window](docs/sdk.md#test-a-view-without-a-window).
 
@@ -137,7 +141,7 @@ The launch, Pulse, embedded and Mail window benchmarks require a real display. T
 
 | Command | What it does |
 | --- | --- |
-| `bun run test` | Run all package and app tests, including cross-renderer checks. |
+| `bun run test` | Run Bun tests for packages, apps and tools, including cross-renderer checks. |
 | `bun run check` | Check the schema and TypeScript, run the Bun and Swift suites and draw offscreen Metal frames. |
 | `bun run check:appkit-refresh` | Edit TypeScript and Metal in real windows, reject a bad build and verify handler replacement and cleanup. |
 | `bun run check:refresh` and `bun run check:solid-refresh` | Edit temporary projects in real windows and verify recovery and state restoration. |

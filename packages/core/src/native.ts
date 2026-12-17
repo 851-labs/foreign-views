@@ -1,5 +1,6 @@
 import { dlopen, JSCallback, toArrayBuffer, type Pointer } from "bun:ffi";
 import { resolve } from "node:path";
+import { nativeDebug } from "./native-paths";
 import type { WindowOptions } from "./components";
 import type { Input } from "./tree";
 import { version } from "./schema";
@@ -11,7 +12,7 @@ export function openLibrary() {
   const path = import.meta.dir.startsWith("/$bunfs/")
     ? resolve(process.execPath, "../../Frameworks/libForeignViewsNative.dylib")
     : process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY ??
-      resolve(import.meta.dir, "../../../native/.build/debug/libForeignViewsNative.dylib");
+      resolve(import.meta.dir, "../../..", nativeDebug, "libForeignViewsNative.dylib");
   const lib = dlopen(path, {
     ui_version: { args: [], returns: "u32" },
     ui_modules: { args: ["ptr", "u32"], returns: "i32" },

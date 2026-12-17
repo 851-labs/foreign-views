@@ -15,7 +15,7 @@ const smoke = args.length > 0;
 assert(process.platform === "darwin" && arch() === "arm64", "This comparison targets Apple silicon");
 const command = (cmd: string, ...flags: string[]) => execFileSync(cmd, flags, { encoding: "utf8", stdio: "pipe" }).trim();
 const power = () => command("pmset", "-g", "batt").split("\n")[0].match(/'(.+)'/)?.[1] ?? "unknown";
-const tracked = ["packages", "bun.lock", "native", "tools", "Info.plist", "LICENSE", "package.json", "tsconfig.json", "apps/pulse", "apps/pulse-solid",
+const tracked = ["packages", "bun.lock", "tools", "Info.plist", "LICENSE", "package.json", "tsconfig.json", "apps/pulse", "apps/pulse-solid",
   "benchmarks/pulse/Reference.swift", "benchmarks/compare-apps.ts", "benchmarks/desktop"];
 const revision = () => command("git", "rev-parse", "HEAD");
 const dirty = () => !!command("git", "status", "--porcelain", "--", ...tracked);

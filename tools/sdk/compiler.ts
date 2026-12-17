@@ -1,6 +1,7 @@
 import { tmpdir } from "node:os";
 import { mkdtemp, readdir, rm, writeFile } from "node:fs/promises";
 import { resolve } from "node:path";
+import { nativeSources } from "../../packages/core/src/native-paths";
 
 const root = resolve(import.meta.dir, "../..");
 export const target = (process.arch === "x64" ? "x86_64" : "arm64") + "-apple-macosx26.0";
@@ -26,7 +27,7 @@ export function rejectedCalls(diagnostics: string) {
 
 export async function compiler(dir: string, sdk: string) {
   const args = ["swiftc","-swift-version","6","-parse-as-library","-sdk",sdk,"-target",target];
-  const contract = resolve(root,"native/Sources/ForeignViewsModules");
+  const contract = resolve(root, nativeSources, "ForeignViewsModules");
   const swift = (await readdir(contract)).filter(n => n.endsWith(".swift")).sort().map(n => resolve(contract,n));
   await tool([...args,"-emit-module","-module-name","ForeignViewsModules","-package-name","ForeignViews",
     "-emit-module-path",resolve(dir,"ForeignViewsModules.swiftmodule"),...swift]);

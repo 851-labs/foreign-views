@@ -162,7 +162,7 @@ Both TypeScript windows wrote and displayed the last step in every trial. The 32
 
 A process sample during the earlier run showed repeated SwiftUI sizing and alignment work. In short exploratory builds, switching from manual window updates to AppKit’s own run loop reduced CPU use. Combining inset modifiers reduced it further. Disabling animations also saved work but changed the interaction, so both full runs kept the original animations.
 
-The [scheduler](../native/Sources/ForeignViewsNative/Scheduler.swift) now lets AppKit coordinate input, layout and display in worker applications. A timer yields back to the launcher for signals and worker exits. The [renderer](../native/Sources/ForeignViewsNative/Renderer.swift) expresses four edges as a single set of insets and skips redundant frame modifiers on controls that already size their contents. The direct, main-thread Bun path retains its short event waits. The full comparison tests the combined change. It cannot assign a fraction of the savings to each part.
+The [scheduler](../packages/native/Sources/ForeignViewsNative/Scheduler.swift) now lets AppKit coordinate input, layout and display in worker applications. A timer yields back to the launcher for signals and worker exits. The [renderer](../packages/native/Sources/ForeignViewsNative/Renderer.swift) expresses four edges as a single set of insets and skips redundant frame modifiers on controls that already size their contents. The direct, main-thread Bun path retains its short event waits. The full comparison tests the combined change. It cannot assign a fraction of the savings to each part.
 
 [The repeat](https://github.com/851-labs/foreign-views/tree/411d2be5eec3b6fb7c69d5e2ecad460e148a6f5a/benchmarks/pulse) passed 18 trials with 1,818 edits per mode. It returned 48,494 complete samples with zero rejected or incomplete frames. As above, times in milliseconds are the first median / subsequent median / subsequent p95.
 
@@ -185,7 +185,7 @@ A typical toggle started moving after 33–34 ms, down from 52 ms in the clock-o
 
 The captured cursor showed every expected step. The higher idle readings come from three one-second observations per implementation. Use a longer idle test for a power comparison.
 
-In a separate visual check, we captured initial and final frames from both revisions with identical sRGB settings. All six before-and-after pairs matched below the top 32 points, across 8,207,136 RGB pixels. A first comparison mixed Display P3 and sRGB and was discarded. [Rendering tests](../native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare directional and fractional insets with the original layout. [Window tests](../tools/verify-loop.ts) check launch notifications, focus through a resize and three edits, teardown, termination signals and worker exit status.
+In a separate visual check, we captured initial and final frames from both revisions with identical sRGB settings. All six before-and-after pairs matched below the top 32 points, across 8,207,136 RGB pixels. A first comparison mixed Display P3 and sRGB and was discarded. [Rendering tests](../packages/native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare directional and fractional insets with the original layout. [Window tests](../tools/verify-loop.ts) check launch notifications, focus through a resize and three edits, teardown, termination signals and worker exit status.
 
 ### Sustained interaction on both runtimes
 

@@ -1,6 +1,7 @@
 import { $ } from "bun";
 import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
+import { nativePackage, nativeRelease } from "../packages/core/src/native-paths";
 import { stageBundle, stageHost, stageSwiftProduct, stageWindow } from "./bundle";
 import { buildModules, buildWindowHost, nativeOmissions } from "./modules";
 
@@ -57,10 +58,10 @@ export async function buildApplication({
       }
       const host = await buildModules(dir, "release", features(graph), cache);
       if (!host && !stockHostBuilt) {
-        await $`swift build --package-path native -c release`;
+        await $`swift build --package-path ${nativePackage} -c release`;
         stockHostBuilt = true;
       }
-      await stageHost(host ?? "native/.build/release/libForeignViewsNative.dylib", contents, !!host);
+      await stageHost(host ?? nativeRelease + "/libForeignViewsNative.dylib", contents, !!host);
     }
     const plist = (await Bun.file("Info.plist").text())
       .replaceAll("Foreign Views", name).replace("local.foreign-views.demo", id);

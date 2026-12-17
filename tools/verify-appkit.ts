@@ -4,6 +4,7 @@ import { existsSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { $ } from "bun";
+import { nativePackage } from "../packages/core/src/native-paths";
 import { request } from "@foreign-views/core/inspect/client";
 import { createProject } from "./create-app";
 import { checkWindow } from "./window-check";
@@ -112,7 +113,7 @@ try {
   await writeFile(join(project,"tests/App.test.ts"),test);
   await $`bun run modules`.cwd(project);
   await $`bun run check`.cwd(project);
-  await $`swift build --package-path vendor/foreign-views/native`.cwd(project).quiet();
+  await $`swift build --package-path vendor/foreign-views/${nativePackage}`.cwd(project).quiet();
   await checkWindow([process.execPath,"vendor/foreign-views/tools/dev.ts","App.ts","--inspect"],{
     cwd:project, startupTimeout:90_000,
     env:{FOREIGN_VIEWS_INSPECT_ACTIONS:"1",FOREIGN_VIEWS_INSPECT_LABELS:"1"},

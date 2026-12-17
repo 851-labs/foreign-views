@@ -1,6 +1,7 @@
 import { strict as assert } from "node:assert";
 import { mkdir, mkdtemp, rm, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
+import { nativeDebug } from "../packages/core/src/native-paths";
 import { generateSwift, parseModule } from "@foreign-views/core/generator";
 import { request } from "@foreign-views/core/inspect/client";
 import { bindings, buildModules } from "./modules";
@@ -128,7 +129,7 @@ try {
     const probe = file("Probe.swift");
     await writeFile(probe, generateSwift(parseModule(raw)));
     const swift = Bun.spawn(["xcrun", "--sdk", "macosx", "swiftc", "-typecheck", "-swift-version", "6", "-warnings-as-errors",
-      "-I", "native/.build/debug", "-I", "native/.build/debug/Modules", probe, ...sources], {stdout:"ignore", stderr:"pipe"});
+      "-I", nativeDebug, "-I", join(nativeDebug, "Modules"), probe, ...sources], {stdout:"ignore", stderr:"pipe"});
     const diagnostics = await new Response(swift.stderr).text();
     const exit = await swift.exited;
     if (expectedError) {

@@ -1,5 +1,6 @@
 import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
+import { nativePackage, nativeSources } from "../packages/core/src/native-paths";
 import { starter, type Adapter } from "./starter";
 
 const sdk = resolve(import.meta.dir, "..");
@@ -27,7 +28,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui:
   return {
     name: name.toLowerCase(), private: true, type: "module",
     scripts: {
-      dev: (swiftui ? "" : "swift build --package-path " + vendor + "/native && ") +
+      dev: (swiftui ? "" : "swift build --package-path " + vendor + "/" + nativePackage + " && ") +
         "bun " + vendor + "/tools/dev.ts " + (ts ? "App.ts" : "App.tsx"),
       modules: "bun " + vendor + "/tools/modules.ts ./",
       swiftui: "bun " + vendor + "/tools/swiftui.ts",
@@ -36,7 +37,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui:
       check: "tsc --noEmit && bun test ./tests",
       build: "bun " + vendor + "/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
     },
-    workspaces: [vendor + "/packages/*"], dependencies, devDependencies,
+    workspaces: workspaces.map(key => vendor + "/packages/" + key), dependencies, devDependencies,
   };
 }
 
@@ -74,11 +75,12 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
     }
   }
   for (const p of packages) await sources("packages/" + p, /^(?:package\.json|.+\.tsx?)$/);
-  await sources("native/Sources", /\.swift$/);
-  // The standalone project ships the same library products. Tests and
-  // their fixture-only dependencies stay in the SDK repository.
-  const manifestSource = await readFile(join(sdk, "native/Package.swift"), "utf8");
-  files.set(vendor + "/native/Package.swift", manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
+  // Only SwiftPM consumes the native package in a starter. The private Bun
+  // workspace scripts and Swift test targets belong to the SDK checkout.
+  await sources(nativeSources, /\.swift$/);
+  const swiftManifest = nativePackage + "/Package.swift";
+  const manifestSource = await readFile(join(sdk, swiftManifest), "utf8");
+  files.set(vendor + "/" + swiftManifest, manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
   for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/release.ts", "tools/dev.ts", "tools/Icons.swift",
                       "tools/sdk/catalog.ts", "tools/sdk/catalog.js", "tools/sdk/catalog.html",
                       "tools/appkit/selection.ts", "tools/appkit/catalog.html", "tools/appkit/catalog.js", "tools/appkit/catalog.css",

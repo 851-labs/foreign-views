@@ -1,3 +1,4 @@
+import { nativePackage } from "../../../../packages/core/src/native-paths"
 import type { Notes } from "../notes"
 
 const link = (title: string, source: string) => ({ title, source })
@@ -84,7 +85,7 @@ registerPanel<string, string, View>(
   },
   { requires: [button] }
 )`, "Use as a panel entry for a Swift host that sends a title and receives a string. Register one root per script."),
-    links: [panel, link("Swift input and retained button test", "native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift#L85")],
+    links: [panel, link("Swift input and retained button test", nativePackage + "/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift#L85")],
   },
 
   "core.Extension": {
@@ -420,7 +421,7 @@ const list = new FixedRows(page(0, 64), {
     list.set({ first }).setChildren(page(first, count))
   }
 })`, "These rows only display text. Keep editable state outside the slice so it survives scrolling."),
-    links: [link("Native page calculations", "native/Tests/ForeignViewsNativeTests/PacketTests.swift#L82"), link("Relay’s windowed catalog", "apps/relay/Catalog.tsx#L80"), { title: "FixedRows props", id: "api-components-fixed-rows" }],
+    links: [link("Native page calculations", nativePackage + "/Tests/ForeignViewsNativeTests/PacketTests.swift#L82"), link("Relay’s windowed catalog", "apps/relay/Catalog.tsx#L80"), { title: "FixedRows props", id: "api-components-fixed-rows" }],
   },
   "swiftui.HStack": {
     summary: "Places children in a row, in array order. Set `spacing` in points and use `alignY` for top, center or bottom alignment.",

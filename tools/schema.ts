@@ -1,5 +1,6 @@
 import { fields, kinds, schema, version, EventID } from "../packages/core/src/schema";
 import { optionalKinds } from "./native-features";
+import { nativeSources } from "../packages/core/src/native-paths";
 
 const types = {
   string: "String", scalar: "CGFloat", double: "Double", bool: "Bool",
@@ -42,7 +43,7 @@ ${fields.map(k => `            case .${k}: ${k} = clear ? nil : try reader.${sch
     }
 }
 `;
-const path = "native/Sources/ForeignViewsNative/Schema.generated.swift";
+const path = nativeSources + "/ForeignViewsNative/Schema.generated.swift";
 if (process.argv.includes("--check")) {
   if (code !== await Bun.file(path).text()) throw Error("Regenerate with bun tools/schema.ts");
 } else {
