@@ -131,6 +131,8 @@ dl { margin: 22px 0; display: grid; grid-template-columns: minmax(120px, 28%) mi
 dt, dd { padding-block: 16px; margin: 0; border-top: 1px solid var(--line); }
 dt { color: var(--text); font-weight: 580; padding-right: 18px; }
 dt:last-of-type, dd:last-of-type { border-bottom: 1px solid var(--line); }
+.release-times { margin-block: 23px; }
+.release-times summary { cursor: pointer; color: var(--accent); font-weight: 550; }
 .table-scroll { overflow-x: auto; margin-block: 22px; }
 table { width: 100%; border-collapse: collapse; text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
 th, td { border-bottom: 1px solid var(--line); padding: 10px 12px; }
@@ -291,6 +293,8 @@ dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
   .shell code::before { content: none; }
   .shell .copy.feedback .feedback-text { position: absolute; clip-path: inset(50%); }
   th, td { white-space: normal; padding: 8px 5px; }
+  .release-table td { font-size: 14px; }
+  .release-table td:not(:first-child) { white-space: nowrap; }
   .filename { font-size: 12px; padding-left: 14px; }
   .results a { flex-wrap: wrap; gap: 3px 12px; }
   .search-help { display: none; }

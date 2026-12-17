@@ -69,9 +69,10 @@ embed<number, number>(props => (
       <h2 id="embedded-modules">Use custom controls</h2>
       <p>Run <code>bun run modules --swift benchmarks/embedded</code> for a complete example. The generator writes a TypeScript contract for the app and a Swift file in each module directory. Link <code>ForeignViewsModules</code> to each component target. Pass a registration closure to <code>ForeignProgram</code> and call the generated <code>ForeignViewsBindings.install(in:)</code> there.</p>
       <p>Only load trusted local code. The script environment offers timers, microtasks and basic logging. Move file access, networking and application menus into Swift. Use a <GuideLink id="windows">Bun window</GuideLink> if your TypeScript code needs Bun, Node, Inspector or Fast Refresh.</p>
+      <p>Run these from the SDK checkout. The first two checks run offscreen. The last command opens windows and needs a dedicated display session.</p>
       <Snippet>{`bun run check:embedded
 bun run check:swift-consumer
-bun run bench:embedded`}</Snippet>
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:embedded`}</Snippet>
       <p className="references"><GuideLink id="swatchbook">Swatchbook</GuideLink> · <a href="https://github.com/851-labs/foreign-views/blob/main/docs/embedded.md">Integration guide and measured costs</a> · <a href="https://github.com/851-labs/foreign-views/tree/main/benchmarks/embedded">Comparison project</a></p>
     </article>
   );

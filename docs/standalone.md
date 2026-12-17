@@ -46,6 +46,8 @@ In a [440-launch comparison](window-benchmarks.md#the-same-source-on-bun-and-jav
 
 The [Pulse comparison](window-benchmarks.md#sustained-interaction-on-both-runtimes) drove the same grid in React and Solid. The median time to first motion differed by less than one 120 Hz capture interval between the runtimes. Both displayed every sampled playback step. A handwritten SwiftUI version showed earlier motion and used less CPU.
 
+See [seven builds of the same Pulse app](desktop-benchmarks.md) for signed and zipped sizes, build times and a cached rebuild after a single edit.
+
 ## What ships in the app
 
 The [release builder](../build.ts) checks which imports survive Bun’s production bundling step. It can leave out **34 groups** of native code before Swift compiles the host.

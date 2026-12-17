@@ -6,10 +6,6 @@
 
 The [native implementation plan](docs/native-plan.md) is complete. Start with [AppKit](docs/appkit.md), [SwiftUI declarations](docs/modules.md) or [a Swift-owned app](docs/embedded.md). The shipped entries below link to the checks for each feature.
 
-## In progress
-
-- [ ] <a name="fv-75"></a>**FV-75 · Compare desktop release builds**. Add signed Swift references for the label and Mail, and build Pulse with SwiftUI, Foreign Views, Electron and Tauri on the same Mac. Check behavior offscreen and publish the measurement boundaries and reproducible samples.
-
 ## Documentation
 
 Follow the [site plan](docs/site-plan.md). Start with a real lookup in the Library and Mail examples, then expand the verified template.
@@ -24,6 +20,8 @@ Follow the [site plan](docs/site-plan.md). Start with a real lookup in the Libra
 ## Shipped
 
 - [x] <a name="fv-76"></a>**FV-76 · Plan complete SDK documentation**. The [audit and rollout](docs/site-plan.md) identify the public TypeScript and Swift surfaces, missing search results, example gaps and acceptance checks.
+
+- [x] <a name="fv-75"></a>**FV-75 · Compare desktop release builds**. The [Pulse study](docs/desktop-benchmarks.md) compares seven implementations across 49 paired trials. Each passed offscreen checks before and after the edit. The [label and Mail table](docs/standalone.md#measured-size) includes pure Swift references.
 
 - [x] <a name="fv-74"></a>**FV-74 · Catch bundle size regressions automatically**. The [gate](tools/bundle-size.ts) measures 24 signed apps with separate total, native and program budgets. [Tests](tools/tests/bundle-size.test.ts) reject one-byte excesses and partial baselines. [Reproduce the checks](docs/standalone.md#catch-regressions).
 - [x] <a name="fv-73"></a>**FV-73 · Select native features across the SDK**. The [feature map](tools/native-features.ts) covers 34 groups, including [lazy imports](tools/tests/native-lazy.test.ts) and [multi-panel builds](tools/tests/panel-host.test.ts). Signed apps passed [binary checks](tools/verify-bundles.ts) and offscreen launch tests.

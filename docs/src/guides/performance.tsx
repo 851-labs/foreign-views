@@ -1,3 +1,4 @@
+import { DesktopResults } from "../components/DesktopResults";
 import { GuideLink } from "../components/GuideLink";
 import { Snippet } from "../components/Snippet";
 
@@ -44,14 +45,24 @@ export default function Performance() {
         </table>
       </div>
       <p>These single samples measure React work and packet creation. They exclude SwiftUI layout, compositing, and display latency. Results vary with hardware and load.</p>
+      <h2 id="desktop-releases">Compare signed Mac apps</h2>
+      <DesktopResults />
+      <p>Run the offscreen checks from the SDK checkout.</p>
+      <ul>
+        <li><code>bun run check:size</code> checks two signed label apps against size budgets. Use <code>bun run check:size:all</code> for all 24 bundles.</li>
+        <li><code>bun run bench:size</code> adds handwritten Swift baselines for the label and Mail. The Swift Mail example has a smaller dataset and one list implementation.</li>
+        <li><code>bun run bench:desktop</code> runs the full Pulse comparison on Apple silicon. Prepare <a href="https://github.com/851-labs/foreign-views/tree/main/benchmarks/desktop">Rust and the pinned Electron distribution</a> first.</li>
+      </ul>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/desktop-benchmarks.md">Build times, ranges and methods</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/benchmarks/desktop/results/m4-max.json">Raw measurements</a></p>
       <h2 id="live-metrics">Measure a live Mac window</h2>
-      <Snippet>{`bun run bench:launch --jsc --smoke
-bun run bench:pulse --jsc --smoke
-bun run bench:pulse:frames --jsc --smoke`}</Snippet>
+      <p>Use a dedicated display session. These tests bring many windows to the front. Leave the machine free of other builds.</p>
+      <Snippet>{`FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:launch --jsc --smoke
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:pulse --jsc --smoke
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:pulse:frames --jsc --smoke`}</Snippet>
       <p>The first command builds ten variants of the same label. Compare plain AppKit and SwiftUI with the equivalent TypeScript views, then switch between Bun and JavaScriptCore. The runner measures app launch, the first plausible text, a stable glyph match and memory usage. Capture setup is included in the pixel timings.</p>
       <p>Pulse compares a handwritten SwiftUI screen with React and Solid on both runtimes. One pass measures main-thread CPU during pad edits. The other samples just the benchmark window to check when a changed pad or cursor first appears. A model write and a visible change are separate events.</p>
       <p>On an Apple M4 Max, the JavaScriptCore label apps took 3.81–3.94 MiB each. Their Bun counterparts took 88.14–88.26 MiB. Both sizes include the measurement library. We also drove 5,050 Pulse edits per pass. Later pad edits typically showed motion after 33–34 ms in TypeScript and 16 ms in handwritten SwiftUI. The capture pass showed all 1,200 playback steps. Differences in median motion between the two TypeScript runtimes were smaller than one 120 Hz sample interval.</p>
-      <p>Use an active display and leave the machine free of other builds. The short runs check behavior. Omit <code>--smoke</code> for repeated trials and distributions under <code>.build/bench/</code>. These tests bring many windows to the front.</p>
+      <p>The short runs check behavior. Omit <code>--smoke</code> for repeated trials and distributions under <code>.build/bench/</code>.</p>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/window-benchmarks.md">Window results and timing boundaries</a></p>
       <h2 id="native-metrics">Native table measurements</h2>
       <Snippet>{`bun run bench:edits
@@ -59,8 +70,9 @@ bun run bench:recycling`}</Snippet>
       <p>Measure a one-row change in a table of up to 100,000 records. In the recorded run the largest edit was 291 bytes, compared with about 7 MB for the full dataset. The second benchmark replays the same Mail inbox with and without AppKit cell reuse. It checks visible rows, selection, keyboard input and accessible labels. Display submission time is separate from physical screen presentation.</p>
       <p>See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/recycling.md">recycling experiment</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/static-jsx.md">static JSX experiment</a> for the adoption decisions.</p>
       <h2 id="mail-metrics">When does a selection appear?</h2>
-      <Snippet>{`bun run bench:mail
-bun run bench:mail:frames`}</Snippet>
+      <p>Use a dedicated display session. Both commands activate a Mail test window.</p>
+      <Snippet>{`FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:mail
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:mail:frames`}</Snippet>
       <p>Both commands run Mail’s AppKit table with two different parents. The first measures submission and checks already mounted cells. The second samples only the fixture window to identify the frame containing the requested highlight. It does not save a recording.</p>
       <p>In six pairs on a 120 Hz display, the AppKit and SwiftUI parents reached the expected highlight in 7.59 ms and 7.46 ms at the median after the first key. The difference is smaller than a refresh interval. All 720 selections appeared. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/mail-performance.md">the measurements and limits</a>.</p>
       <h2 id="patch-size">What travels across FFI</h2>

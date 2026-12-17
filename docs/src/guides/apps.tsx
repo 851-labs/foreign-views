@@ -55,7 +55,7 @@ bun run check:folio`}</Snippet>
       <p>Run its Solid counterpart in another terminal.</p>
       <Snippet>{`bun run pulse-solid`}</Snippet>
       <p>Turn off the first Coral pad. The count drops to 23. Mute the Mint track with its eye button and the count drops to 15. Press Space to play or pause. <strong>Shift</strong> rotates the pattern one step and <strong>Reset</strong> restores the opening state.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/App.tsx">React view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid view</a> · <GuideLink id="compare">Compare updates</GuideLink></p>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse/App.tsx">React view</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/pulse-solid/App.tsx">Solid view</a> · <GuideLink id="compare">Compare updates</GuideLink> · <GuideLink id="desktop-releases">Compare release builds</GuideLink></p>
 
       <h2 id="mail">Mail</h2>
       <p>Mail builds a native three-column window in React. <code>SplitView</code> hosts a <code>Sidebar</code> and two resizable panes. <code>Toolbar</code> puts grouped actions and search in the window’s title bar. AppKit manages the glass, overflow and row selection. The demo uses local messages and contains no Swift code.</p>
