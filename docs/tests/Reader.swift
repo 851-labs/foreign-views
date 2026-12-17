@@ -20,6 +20,26 @@ func exercise(_ url: URL, width: Int, script: String) async throws {
     while view.isLoading || view.url == nil {
         try await Task.sleep(for: .milliseconds(50))
     }
+    // Change only this windowless view. The page must follow without reloading.
+    if width > 900 {
+        for dark in [false, true, false] {
+            view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
+            _ = try await view.callAsyncJavaScript("""
+                const media = matchMedia("(prefers-color-scheme: dark)");
+                const deadline = performance.now() + 5000;
+                while (media.matches !== dark || !document.querySelector(".snippet pre")) {
+                  if (performance.now() > deadline) throw Error("System appearance did not change");
+                  await new Promise(resolve => setTimeout(resolve, 35));
+                }
+                const color = selector => getComputedStyle(document.querySelector(selector)).backgroundColor;
+                const white = "rgb(255, 255, 255)";
+                if (color("body") !== (dark ? "rgb(22, 22, 21)" : white) ||
+                    color(".snippet pre") !== (dark ? "rgb(29, 29, 28)" : white)) {
+                  throw Error("Page or code colors did not follow system appearance");
+                }
+                """, arguments: ["dark": dark], in: nil, contentWorld: .page)
+        }
+    }
     let result = try await view.callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: .page)
     guard let checks = result as? Int, checks > 0 else {
         throw NSError(domain: "Reader", code: 1, userInfo: [NSLocalizedDescriptionKey: "Missing test result"])

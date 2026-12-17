@@ -11,7 +11,6 @@ import { Enlarge, Media, Preview, type Picture } from "./Screenshot";
 import { Search } from "./Search";
 import { Sidebar } from "./Sidebar";
 import { PageActions, usePageActions } from "./PageActions";
-import { Theme } from "./Theme";
 
 interface ManualProps {
   guide: string;
@@ -121,7 +120,7 @@ export function Manual({ guide, hash, media, href, navigate, offline, children }
           </button>
           <GuideLink className="brand" id={home} aria-label="Foreign Views docs home" onClick={enterGuide}>
             <img src={media("fold-rounded-64.png")} width="32" height="32" alt="" />
-            <span aria-hidden="true">/</span>Docs
+            Foreign Views
           </GuideLink>
           <Search href={href} navigate={openResult}
             onOpen={() => { setOpen(false); preview.current?.close(); }} />
@@ -131,7 +130,6 @@ export function Manual({ guide, hash, media, href, navigate, offline, children }
           <a href="https://github.com/851-labs/foreign-views" className="github" aria-label="Foreign Views on GitHub">
             <Icon name="github" />GitHub<Icon name="external" />
           </a>
-          <Theme />
         </footer>
       </aside>
       <button type="button" hidden={!open} className="scrim" aria-label="Dismiss navigation" tabIndex={-1} onClick={closeMenu} />

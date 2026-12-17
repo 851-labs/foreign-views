@@ -41,7 +41,7 @@ For public Swift changes, [regenerate the symbol graphs on macOS](reference/swif
 
 ## Verify the reader
 
-After `bun run docs:export`, run the [WebKit walkthrough](tests/Reader.swift) on a Mac. It uses a detached browser at desktop and phone widths with a temporary clipboard substitute.
+After `bun run docs:export`, run the [WebKit walkthrough](tests/Reader.swift) on a Mac. It uses a detached browser at desktop and phone widths with a temporary clipboard substitute. The desktop test switches the browser view from light to dark and back while the page is open. Your Mac’s appearance stays unchanged.
 
 ```sh
 swift docs/tests/Reader.swift .build/Foreign-Views-Docs.html

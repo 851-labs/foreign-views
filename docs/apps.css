@@ -48,7 +48,7 @@
   min-width: 0;
   font-size: 13px;
   color: var(--muted);
-  font-weight: 520;
+  font-weight: var(--weight-label);
 }
 
 .app-filters select {
@@ -75,7 +75,7 @@
 .app-count button {
   min-height: 36px;
   color: var(--accent);
-  font-weight: 540;
+  font-weight: var(--weight-medium);
 }
 
 .app-count button:disabled { color: var(--faint); cursor: default; }
@@ -145,7 +145,7 @@
   align-items: center;
   gap: 8px 18px;
   font-size: 14px;
-  font-weight: 520;
+  font-weight: var(--weight-label);
   padding-top: 14px;
   border-top: 1px solid var(--line);
 }

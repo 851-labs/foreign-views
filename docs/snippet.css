@@ -11,9 +11,11 @@
   background: var(--code-bg);
   color: var(--code);
 }
-:root[data-theme="dark"] .snippet {
-  --snippet-strip: var(--raised);
-  --snippet-hover: var(--line);
+@media (prefers-color-scheme: dark) {
+  .snippet {
+    --snippet-strip: var(--raised);
+    --snippet-hover: var(--line);
+  }
 }
 
 .snippet .filename {
@@ -24,7 +26,6 @@
   padding-inline: 12px 3px;
   font: inherit;
   font-size: 13px;
-  font-weight: 470;
   line-height: 20px;
   letter-spacing: -.018em;
   border-bottom: 1px solid var(--line);
@@ -63,7 +64,7 @@
   padding-inline: 8px;
   gap: 5px;
   font-size: 12px;
-  font-weight: 500;
+  font-weight: var(--weight-label);
   white-space: nowrap;
 }
 .static-reader .snippet .copy { display: none; }
@@ -111,15 +112,17 @@ code.highlight {
   --syntax-literal: #095397;
   --syntax-comment: #67696e;
 }
-:root[data-theme="dark"] code.highlight {
-  --syntax-tag: #88d9a2;
-  --syntax-attribute: #d0acff;
-  --syntax-string: #b6d5ff;
-  --syntax-keyword: #f69bbb;
-  --syntax-operator: #ff978c;
-  --syntax-type: #88d5e0;
-  --syntax-literal: #91beff;
-  --syntax-comment: #a0a0a6;
+@media (prefers-color-scheme: dark) {
+  code.highlight {
+    --syntax-tag: #88d9a2;
+    --syntax-attribute: #d0acff;
+    --syntax-string: #b6d5ff;
+    --syntax-keyword: #f69bbb;
+    --syntax-operator: #ff978c;
+    --syntax-type: #88d5e0;
+    --syntax-literal: #91beff;
+    --syntax-comment: #a0a0a6;
+  }
 }
 .highlight .tok-tag { color: var(--syntax-tag); }
 .highlight .tok-attribute { color: var(--syntax-attribute); }

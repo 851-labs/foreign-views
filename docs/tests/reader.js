@@ -40,14 +40,27 @@ await expect("interactive home", () => $(".enhanced") && fits());
 await document.fonts.ready;
 await expect("bundled typeface", () => [...document.fonts].some(font =>
   font.family.includes("Inter") && font.status === "loaded"));
+await expect("Foreign Views home link", () => {
+  const brand = $(".brand");
+  return brand.textContent.trim() === "Foreign Views" && $(".brand img")?.naturalWidth > 0 &&
+    brand.getBoundingClientRect().height === $(".brand img").offsetHeight &&
+    brand.getAttribute("href") === (offline ? "#quickstart" : "/");
+});
 const mobile = innerWidth <= 900;
+const compact = innerWidth <= 1130;
 await expect("smooth text and matching icons", () =>
   getComputedStyle(document.body).webkitFontSmoothing === "antialiased" &&
   $(".snippet.shell .filename > .tabler-icon-terminal") &&
   [".page-actions .page-copy", ".snippet.shell .copy", ".snippet:not(.shell) .copy"].every(selector =>
     $(selector + " .tabler-icon-copy")?.getAttribute("aria-hidden") === "true"));
+await expect("lighter headings with regular body text", () =>
+  getComputedStyle($("article h1")).fontWeight === "600" &&
+  getComputedStyle($("article p")).fontWeight === "400");
 if (!mobile) await expect("compact navigation", () =>
-  $("#topics a").getBoundingClientRect().height <= 30);
+  (compact ? ["#topics a"] : ["#topics a", ".outline nav a"]).every(selector => {
+    const link = $(selector);
+    return getComputedStyle(link).fontSize === "13px" && link.offsetHeight === 28;
+  }));
 async function menu() {
   if (!mobile) return;
   $("button.menu").click();
@@ -55,6 +68,7 @@ async function menu() {
 }
 if (mobile) {
   await menu();
+  await expect("roomy navigation on phones", () => $("#topics a").offsetHeight >= 40);
   key(document.activeElement, "Escape");
   await expect("return focus", () => document.activeElement === $("button.menu"));
 }
@@ -64,7 +78,6 @@ Object.defineProperty(navigator, "clipboard", { value: { writeText: async text =
 $(".page-actions .page-copy").click();
 await expect("copy page as Markdown", () => copied?.includes("# Quick start")
   && copied.includes("bun run dev mail") && copied.includes('<Menu variant="context"') && !copied.includes("Copy page"));
-const compact = innerWidth <= 1130;
 if (compact) {
   $(".more-tools summary").click();
   await expect("page tools open", () => $(".more-tools").open);
@@ -85,24 +98,19 @@ if (offline) {
   await expect("same Markdown as Copy page", () => response.ok && body === copied);
   if (compact) $(".more-tools summary").click();
 }
-await menu();
-for (const mode of ["dark", "light"]) {
-  $('.theme button[aria-label="' + (mode === "dark" ? "Dark" : "Light") + '"]').click();
-  await expect(mode + " theme", () => document.documentElement.dataset.theme === mode);
-  await expect(mode + " code backgrounds", () => [...document.querySelectorAll(".snippet pre")].every(pre => {
-    const color = getComputedStyle(pre).backgroundColor;
-    return mode === "light" ? color === "rgb(255, 255, 255)" : color === getComputedStyle(pre.parentElement).backgroundColor;
-  }));
-}
-if (mobile) {
-  key($("#topics"), "Escape");
-  await expect("drawer closed", () => !$(".nav-open"));
-}
+const dark = matchMedia("(prefers-color-scheme: dark)");
+const background = element => getComputedStyle(element).backgroundColor;
+const codeBackground = () => dark.matches ? "rgb(29, 29, 28)" : "rgb(255, 255, 255)";
+const systemAppearance = () => !$(".theme, [aria-label='Appearance'], [data-theme]") &&
+  background(document.body) === (dark.matches ? "rgb(22, 22, 21)" : "rgb(255, 255, 255)");
+await expect("follow system appearance", systemAppearance);
+await expect("code follows system appearance", () =>
+  [...document.querySelectorAll(".snippet pre")].every(pre => background(pre) === codeBackground()));
 await search("SidebarItem.onExpandedChange", "/api/components/sidebar-item#onExpandedChange",
   "#api-components-sidebar-item--onExpandedChange", "onExpandedChange");
 if (!offline) await expect("member links open the containing Markdown page", () =>
   $(".outline .view-markdown")?.getAttribute("href") === "/api/components/sidebar-item.md");
-await expect("white API signature", () => getComputedStyle($("#onExpandedChange pre")).backgroundColor === "rgb(255, 255, 255)");
+await expect("API signature follows system appearance", () => background($("#onExpandedChange pre")) === codeBackground());
 await expect("visible callback", () => {
   const top = $("#onExpandedChange").getBoundingClientRect().top;
   return top >= (mobile ? $("header").getBoundingClientRect().bottom : 0) && top < innerHeight
@@ -141,7 +149,7 @@ await expect("Back to member", () => document.activeElement?.id === "onExpandedC
 await search("@foreign-views/solid.ListProps.children", "/api/packages/solid#ListProps--children",
   "#api-packages-solid--ListProps--children", "ListProps--children");
 await expect("open nested details", () => document.activeElement?.closest("details")?.open && fits());
-await expect("appearance survives navigation", () => document.documentElement.dataset.theme === "light");
+await expect("appearance survives navigation", systemAppearance);
 await search("keep folders open", "/mail#keep-folders-open", "#keep-folders-open", "keep-folders-open");
 
 async function openPage(path) {
@@ -163,4 +171,8 @@ await expect("filter to Mail", () => document.querySelectorAll(".app-gallery a")
 $(".app-count button").click();
 await expect("clear filter", () => document.activeElement === $(".app-search input")
   && document.querySelectorAll(".app-gallery a").length > 1);
+$(".brand").focus();
+await expect("focus home link", () => document.activeElement === $(".brand"));
+$(".brand").click();
+await expect("return to Quick start", () => $("article")?.id === "quickstart" && fits());
 return checks;
