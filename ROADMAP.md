@@ -10,12 +10,12 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 Follow the [site plan](docs/site-plan.md). Start with a real lookup in the Library and Mail examples, then expand the verified template.
 
-- [ ] <a name="fv-77"></a>**FV-77 · Inventory the public API**. Classify every import, declaration, command and configuration field. Verify that an extra export appears as missing and two unchanged runs match byte for byte.
-- [ ] <a name="fv-78"></a>**FV-78 · Connect the first guide, reference page and app**. Find `SidebarItem.onExpandedChange`, use it in three renderers and open the Mail implementation. Exercise the same links offline and preserve all existing destinations, including the 132 in the initial audit.
-- [ ] <a name="fv-79"></a>**FV-79 · Generate TypeScript and component reference pages**. Resolve aliases and member links for all six packages. Verify the 28 host tags, 14 AppKit descriptors, shared styles and their examples against the current SDK.
-- [ ] <a name="fv-80"></a>**FV-80 · Document Swift, commands and project configuration**. Verify both Swift products against symbol graphs, run every example in the correct project context and validate positive and negative cases for both manifests.
-- [ ] <a name="fv-81"></a>**FV-81 · Write task guides and index the working apps**. Test all starting paths from a clean checkout. Cover development through distribution, with feature, source and test links for all 13 demo directories.
-- [ ] <a name="fv-82"></a>**FV-82 · Enforce coverage and release the expanded site**. Check signatures, reviewed descriptions, snippets, accessibility, search and offline export. Verify the Cloudflare preview and all existing routes before promotion.
+- [ ] <a name="fv-77"></a>**In progress** · **FV-77 · Inventory the public API**. Classify every import, declaration, command and configuration field. Verify that an extra export appears as missing and two unchanged runs match byte for byte.
+- [ ] <a name="fv-78"></a>**In progress** · **FV-78 · Connect the first guide, reference page and app**. Find `SidebarItem.onExpandedChange`, use it in three renderers and open the Mail implementation. Exercise the same links offline and preserve all existing destinations, including the 132 in the initial audit.
+- [ ] <a name="fv-79"></a>**In progress** · **FV-79 · Generate TypeScript and component reference pages**. Resolve aliases and member links for all six packages. Verify the 28 host tags, 14 AppKit descriptors, shared styles and their examples against the current SDK.
+- [ ] <a name="fv-80"></a>**In progress** · **FV-80 · Document Swift, commands and project configuration**. Verify both Swift products against symbol graphs, run every example in the correct project context and validate positive and negative cases for both manifests.
+- [ ] <a name="fv-81"></a>**In progress** · **FV-81 · Write task guides and index the working apps**. Test all starting paths from a clean checkout. Cover development through distribution, with feature, source and test links for all 13 demo directories.
+- [ ] <a name="fv-82"></a>**In progress** · **FV-82 · Enforce coverage and release the expanded site**. Check signatures, reviewed descriptions, snippets, accessibility, search and offline export. Verify the Cloudflare preview and all existing routes before promotion.
 
 ## Shipped
 
