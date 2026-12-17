@@ -5,9 +5,9 @@
   "type": "module",
   "scripts": {
     "dev": "bun scripts/prepare.ts && vite --host 127.0.0.1",
-    "build": "bun scripts/prepare.ts && vite build && bun scripts/prepare.ts --check && tsc --noEmit && bun run test && bun scripts/check.ts",
+    "build": "bun scripts/prepare.ts && vite build && bun scripts/prepare.ts --check && tsc --noEmit && bun test ./tests && bun scripts/check.ts",
     "deploy": "bun run build && wrangler deploy",
-    "test": "bun test ./tests",
+    "test": "bun scripts/prepare.ts && bun test ./tests",
     "export": "bun scripts/prepare.ts && bun scripts/export.ts"
   },
   "dependencies": {

@@ -25,9 +25,9 @@ The catalog runs offline. The scanner checked each setter individually. Copy the
 
 Copy the first export into a new `src/native/module.json` in your starter project. To add another control, merge its entry into `views`. Give different versions of the same control distinct `type` and `name` values. Add `{"modules":["./src/native"]}` to `foreign-views.json`, run `bun run modules` and restart the host. The slider export provides `SystemNSSliderView` in plain TypeScript and `SystemNSSlider` for `nativeComponent` in JSX. The [example below](#generate-an-appkit-control) renames the control and value.
 
-The [scanner](../tools/appkit/properties.ts) follows public subclasses up to `NSControl`, uses the most specific declaration and includes each field’s owner. `--json` lists the properties it skipped and why. The [Swift check](../tools/appkit/compiler.ts) tests `init(frame:)` and the generated property reads and writes for a macOS 26 target. SDKs 27.2 and 27.3 each accepted **479 combinations across 25 of 26 classes** on this Mac. A property inherited by five classes counts five times.
+The [scanner](../tools/cli/appkit/properties.ts) follows public subclasses up to `NSControl`, uses the most specific declaration and includes each field’s owner. `--json` lists the properties it skipped and why. The [Swift check](../tools/cli/appkit/compiler.ts) tests `init(frame:)` and the generated property reads and writes for a macOS 26 target. SDKs 27.2 and 27.3 each accepted **479 combinations across 25 of 26 classes** on this Mac. A property inherited by five classes counts five times.
 
-Compilation cannot tell you which values a control accepts at runtime or when it sends its action. For instance, set a slider’s limits before its value. In the SDK checkout, `bun run check:appkit` [compares the offline output](../tools/verify-appkit-samples.ts) with CLI declarations at two window widths and type-checks every single-property example. It also mounts the seven presets in all three renderers. Finally, it [builds a separate app](../tools/verify-appkit.ts), removes the source and exercises the exported slider, switch, button and readout in the relocated binary.
+Compilation cannot tell you which values a control accepts at runtime or when it sends its action. For instance, set a slider’s limits before its value. In the SDK checkout, `bun run check appkit` [compares the offline output](../tools/check/native/appkit-samples.ts) with CLI declarations at two window widths and type-checks every single-property example. It also mounts the seven presets in all three renderers. Finally, it [builds a separate app](../tools/check/native/appkit.ts), removes the source and exercises the exported slider, switch, button and readout in the relocated binary.
 
 ## Generate an AppKit control
 
@@ -76,7 +76,7 @@ Choose one `bindings` pair to receive the current value from target-action. The 
 
 This shorthand covers up to 64 required scalar properties. Use `layout` for visibility, disabled state, accessibility and dimensions. Set `minimumMacOS` inside `control` for newer classes. AppKit may impose additional value constraints or require a particular configuration. For delegates, continuous text editing, custom validation, data sources and non-scalar values, [implement a Swift module](#build-a-new-module).
 
-Run `bun run check:controls` in the SDK checkout to drive 68 slider actions, a switch and a reset. The [test](../tools/verify-controls.ts) checks AppKit objects and displayed values under both AppKit and SwiftUI parents. The [packet test](../packages/native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) exercises late responses, rejected transactions and teardown separately.
+Run `bun run check controls` in the SDK checkout to drive 68 slider actions, a switch and a reset. The [test](../tools/check/native/controls.ts) checks AppKit objects and displayed values under both AppKit and SwiftUI parents. The [packet test](../packages/native/Tests/ForeignViewsNativeTests/ControlBindingTests.swift) exercises late responses, rejected transactions and teardown separately.
 
 ## Discover SwiftUI controls
 
@@ -94,13 +94,13 @@ The first command lists controls. The second gives each checked call an ID and s
 
 Copy the emitted JSON into a **new** `src/native/module.json` and add `{"modules":["./src/native"]}` to `foreign-views.json`. In an existing module, merge the desired entries under `views`. Start with one call per control. When using several forms of the same control, give each a distinct `type` and versioned `name`. Run `bun run modules` in your generated project, or `bun run modules Preferences` for the app below, and restart the host. The generated file exports a definition such as `SystemGauge` for JSX and a class such as `SystemGaugeView` for plain TypeScript.
 
-The HTML file is a standalone, searchable catalog. Switch among TypeScript, React, Solid and the module JSON. Search by field or control name and select the initializer you want. The examples use placeholder values. You supply any application resources and the surrounding SwiftUI context. The [verification command](../tools/verify-swiftui.ts) compiles every example, compares its headless mount and binding updates, then checks the exported declarations in [WebKit](../tools/VerifyCatalog.swift) at narrow and wide widths.
+The HTML file is a standalone, searchable catalog. Switch among TypeScript, React, Solid and the module JSON. Search by field or control name and select the initializer you want. The examples use placeholder values. You supply any application resources and the surrounding SwiftUI context. The [verification command](../tools/check/native/swiftui.ts) compiles every example, compares its headless mount and binding updates, then checks the exported declarations in [WebKit](../tools/check/native/VerifyCatalog.swift) at narrow and wide widths.
 
 ### What the count means
 
-The [scanner](../tools/swiftui/signatures.ts) reads public SwiftUI and SwiftUICore symbol graphs from the installed macOS SDK. It counts top-level public structs with an explicit View conformance in the graphs. It tries the required arguments and a second form with supported defaults. It specializes some generics to concrete scalar types. Several overloads may yield the same call. A single initializer may yield several calls.
+The [scanner](../tools/cli/swiftui/signatures.ts) reads public SwiftUI and SwiftUICore symbol graphs from the installed macOS SDK. It counts top-level public structs with an explicit View conformance in the graphs. It tries the required arguments and a second form with supported defaults. It specializes some generics to concrete scalar types. Several overloads may yield the same call. A single initializer may yield several calls.
 
-The [Swift check](../tools/swiftui/compiler.ts) compiles the real module contract, then type-checks the generated Swift with warnings treated as errors for a macOS 26 target. The scan removes its temporary files when it finishes. On this Mac, SDKs 27.2 and 27.3 each listed 120 view structs, 701 initializer symbols and **151 checked calls across 64 structs**. Run `bun run check:swiftui` in the SDK checkout to exercise selection, rejected labels and combined output. Your results depend on the installed SDK.
+The [Swift check](../tools/cli/swiftui/compiler.ts) compiles the real module contract, then type-checks the generated Swift with warnings treated as errors for a macOS 26 target. The scan removes its temporary files when it finishes. On this Mac, SDKs 27.2 and 27.3 each listed 120 view structs, 701 initializer symbols and **151 checked calls across 64 structs**. Run `bun run check swiftui` in the SDK checkout to exercise selection, rejected labels and combined output. Your results depend on the installed SDK.
 
 These numbers measure which signatures compile. They say nothing about modifier coverage, usable values or required parent views. A label that expects a string, a child slot and an event all behave differently. A view that requires a specific environment still needs that environment. For another value type, [add a conversion](#convert-a-field-to-a-native-type). For a delegate or custom lifecycle, [supply your own Swift implementation](#build-a-new-module).
 
@@ -161,7 +161,7 @@ bun run modules Preferences
 bun run dev Preferences
 ```
 
-For JSX, import `nativeComponent` and `Text` from the React or Solid adapter. Wrap the generated `Notifications` definition once, then pass `enabled`, `onChange` and `slots={{caption: <Text>Notifications</Text>}}`. Compare the [three implementations](../tools/verify-initializers.ts).
+For JSX, import `nativeComponent` and `Text` from the React or Solid adapter. Wrap the generated `Notifications` definition once, then pass `enabled`, `onChange` and `slots={{caption: <Text>Notifications</Text>}}`. Compare the [three implementations](../tools/check/native/initializers.ts).
 
 ### Map arguments in declaration order
 
@@ -208,7 +208,7 @@ To change a modifier as the app runs, declare a prop such as `"locked": "boolean
 
 The Swift compiler checks actual availability, argument order and generic constraints. For range expressions, custom Swift types, delegates, closures with parameters, collections or native resources, use a Swift implementation. There is no raw code field in the manifest.
 
-`bun run check:initializers` compiles [six definitions](../packages/core/tests/fixtures/initializers/module.json). It changes a button’s disabled state, activates Toggle and Button through their native accessibility actions and checks the label in a DisclosureGroup. A test-only SwiftUI environment makes the controls accessible inside each test window. It also verifies a simulated future OS requirement and rejection of incorrect labels, styles and types. Three additional [reading trackers](sdk.md#try-generated-swiftui-controls) drive the AppKit stepper action, read the gauge and use the native toggle and reset actions.
+`bun run check initializers` compiles [six definitions](../packages/core/tests/fixtures/initializers/module.json). It changes a button’s disabled state, activates Toggle and Button through their native accessibility actions and checks the label in a DisclosureGroup. A test-only SwiftUI environment makes the controls accessible inside each test window. It also verifies a simulated future OS requirement and rejection of incorrect labels, styles and types. Three additional [reading trackers](sdk.md#try-generated-swiftui-controls) drive the AppKit stepper action, read the gauge and use the native toggle and reset actions.
 
 ## Run the working module
 
@@ -217,7 +217,7 @@ bun run modules scope
 bun run dev scope
 ```
 
-Click **1×**, change the rate, then click the color well beside **Grid**. Run `bun run scope` for a standalone build. To exercise the standalone path for a project outside the demo catalog, use `bun run build --project apps/scope`. It writes `.build/apps/scope.app`. Add `--solid` for a Solid entry and `--open` to launch. The project directory supplies the bundle name and must start with a letter and contain just letters, digits and hyphens. The build looks for `src/main.ts` first, then `main.ts` in the project root.
+Click **1×**, change the rate, then click the color well beside **Grid**. Run `bun run start scope` for a standalone build. To exercise the standalone path for a project outside the demo catalog, use `bun run build --project apps/scope`. It writes `.build/apps/scope.app`. Add `--solid` for a Solid entry and `--open` to launch. The project directory supplies the bundle name and must start with a letter and contain just letters, digits and hyphens. The build looks for `src/main.ts` first, then `main.ts` in the project root.
 
 ## Build a new module
 
@@ -370,7 +370,7 @@ export function Speed(props: { value: number; change: (next: number) => void }) 
 
 Declare 1–64 unique names beginning with a lowercase letter. Supply every key once. Names are checked before rendering, and object key order does not matter. A native group keeps each slot separate even when a fragment holds several children or a conditional hides them all. For empty content in JSX pass an empty fragment. In plain TypeScript wrap several views in a stack. The group itself adds no layout container or hosting view. Changing declared names or order changes the compiled contract.
 
-Run `bun run check:modules` to build [the probe](../packages/core/tests/fixtures/native), exercise each renderer and check rejection by a host missing the extension.
+Run `bun run check modules` to build [the probe](../packages/core/tests/fixtures/native), exercise each renderer and check rejection by a host missing the extension.
 
 ## Two-way SwiftUI bindings
 
@@ -411,7 +411,7 @@ Each pair has its own edit number. If an older acknowledgement arrives during a 
 
 Declare up to 64 pairs per SwiftUI view. Each must match a required scalar prop with a distinct event of the same type. The generated binding emits that event automatically. Ordinary events remain available through `events`. The snapshot `revision` convention below is separate and cannot be combined with these bindings on the same component. [ProbeAdjust](../packages/core/tests/fixtures/native/ProbeAdjust.swift) shows independent integer and Boolean bindings in one view.
 
-For a burst of edits, handle each write with the generated event in TypeScript. SwiftUI can suppress repeated `onChange` callbacks in one frame. If the view needs to know when both fields have been acknowledged, observe that Boolean condition. The fixture writes a level, flips a toggle and writes a second level in one turn. The worker sees all three edits in order and clamps the last level from 4 to 3. The view checks both native bindings after the final reply. Run `bun run check:modules --binding-rounds 12` to repeat this check in 12 fresh windows per adapter.
+For a burst of edits, handle each write with the generated event in TypeScript. SwiftUI can suppress repeated `onChange` callbacks in one frame. If the view needs to know when both fields have been acknowledged, observe that Boolean condition. The fixture writes a level, flips a toggle and writes a second level in one turn. The worker sees all three edits in order and clamps the last level from 4 to 3. The view checks both native bindings after the final reply. Run `bun run check modules --binding-rounds 12` to repeat this check in 12 fresh windows per adapter.
 
 ## Bind dates and colors
 
@@ -432,7 +432,7 @@ For the first pair, keep a single instant in integer milliseconds since the Unix
 
 For the second pair, use an unsigned integer from 0 to `0xffffffff`, in `0xRRGGBBAA` order. The final byte controls opacity. If you assemble the number with bitwise operators, use `>>> 0` to keep the result unsigned. The [conversions](../packages/native/src/ForeignViewsModules/SystemValues.swift) resolve a solid color, clip to sRGB and round each channel to 8 bits. Patterns without a solid color are rejected. A dynamic appearance or wide-gamut color needs a custom adapter.
 
-Handle `onChange` by setting the new number on both controls or storing it in shared state. Run `bun run check:pickers` in the checkout. The [live test](../tools/verify-pickers.ts) edits each native control and checks that both copies and the TypeScript app agree, including a partially transparent color.
+Handle `onChange` by setting the new number on both controls or storing it in shared state. Run `bun run check pickers` in the checkout. The [live test](../tools/check/native/pickers.ts) edits each native control and checks that both copies and the TypeScript app agree, including a partially transparent color.
 
 ## Convert a field to a native type
 
@@ -459,7 +459,7 @@ The Swift compiler checks both sides of the conversion. `accepts` is a pure chec
 
 Use an adapter on a required scalar of a generated initializer or control. An adapter name is a Swift type defined in the same module or exported by ForeignViewsModules. Only the scalar crosses the bridge. AppKit’s on/off state, min and max, step increment and tick count keep their built-in validation. Use a Swift implementation to customize those or to coordinate several fields.
 
-Run `bun run check:initializers` to compile the example and a deliberately mismatched variant. [Native tests](../packages/native/Tests/ForeignViewsNativeTests/NativeValueTests.swift) cover rounding, invalid edits, late acknowledgements, escaped event size and view removal.
+Run `bun run check initializers` to compile the example and a deliberately mismatched variant. [Native tests](../packages/native/Tests/ForeignViewsNativeTests/NativeValueTests.swift) cover rounding, invalid edits, late acknowledgements, escaped event size and view removal.
 
 ## AppKit lifecycle
 
@@ -573,7 +573,7 @@ meter.command("increment", 7);
 - A removed view drops pending work. Calling a stale ref throws. A rejected packet can retry its properties without replaying commands. If SwiftUI has yet to create the underlying NSView, the host can hold up to 64 commands for that node until it appears. Removing the node discards them.
 - Commands require a retained AppKit object. A SwiftUI value can embed that object. The API exposes only the cases the module author declares.
 
-The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swift), [declaration](../packages/core/tests/fixtures/native/module.json) and [three working examples](../tools/verify-modules.ts) cover the whole round trip. All three return the sequence 3, 6, 0, 7, then report 8.75 dB from the selected scale.
+The [meter implementation](../packages/core/tests/fixtures/native/ProbeMeter.swift), [declaration](../packages/core/tests/fixtures/native/module.json) and [three working examples](../tools/check/native/modules.ts) cover the whole round trip. All three return the sequence 3, 6, 0, 7, then report 8.75 dB from the selected scale.
 
 ## Call a Swift service
 
@@ -646,7 +646,7 @@ Start a new controller for each search. Call `pending?.abort()` when the query c
 
 Each window or embedded panel owns a separate queue. Up to 64 requests can be in flight. Method names and arguments share a 256 KiB request budget. Replies have a separate 256 KiB limit and the usual [record bounds](#records-and-arrays). Large data should stay native or use paging. A call and its eventual result use independent messages. They do not count as view commits or alter the view tree. Cancellation requests Swift task cancellation and suppresses late replies. Check for cancellation inside long loops. A job that ignores cancellation holds a slot until it finishes.
 
-The host decodes requests off the main actor. Use `@MainActor` explicitly for methods accessing AppKit. The host isolates request IDs and lifetimes. If a service uses mutable static Swift state, the app must choose how to synchronize and separate that state. Use [the live checks](../tools/verify-modules.ts) and [two-panel test](../packages/native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) as examples.
+The host decodes requests off the main actor. Use `@MainActor` explicitly for methods accessing AppKit. The host isolates request IDs and lifetimes. If a service uses mutable static Swift state, the app must choose how to synchronize and separate that state. Use [the live checks](../tools/check/native/modules.ts) and [two-panel test](../packages/native/Tests/ForeignViewsEmbeddedTests/EmbeddedTests.swift) as examples.
 
 ## Reuse a local Swift package
 
@@ -665,12 +665,12 @@ Restart development after editing the Swift package or its resources. SwiftPM re
 
 Only link trusted packages. SwiftPM evaluates their manifests and resolves their own dependencies. The Foreign Views manifest accepts local paths. It has no field for a remote URL or branch. Keep your dependencies and their licenses with your project when sharing its sources.
 
-**Try the complete path.** Run `bun run check:swiftpm` from the SDK checkout. [The fixture](../tools/verify-swiftpm.ts) builds a standalone project with an automatic library, a dynamic library and a text resource read through `Bundle.module`. It changes both code and data, intentionally fails a build, launches the previous version and then verifies a clean release after both source directories have been removed. The [bundle builder](../tools/bundle.ts) stages SwiftPM's companion dynamic libraries in `Contents/Frameworks` and resource bundles in `Contents/Resources`.
+**Try the complete path.** Run `bun run check swiftpm` from the SDK checkout. [The fixture](../tools/check/release/swiftpm.ts) builds a standalone project with an automatic library, a dynamic library and a text resource read through `Bundle.module`. It changes both code and data, intentionally fails a build, launches the previous version and then verifies a clean release after both source directories have been removed. The [bundle builder](../tools/cli/release/bundle.ts) stages SwiftPM's companion dynamic libraries in `Contents/Frameworks` and resource bundles in `Contents/Resources`.
 
 ## Compatibility and build boundary
 
 The [generator](../packages/core/src/generator.ts) computes a deterministic 128-bit interface fingerprint from the component ID, implementation kind, props, records, events, binding pairs, commands, child support, slot names, binary flag and any generated initializer with its OS requirement. It is a compatibility check. Supply `requires: requiredViews` for preflight before a window opens. For an optional feature, call `supportsNativeView(Badge, nativeCapabilities())` inside `launch` and create a fallback if absent. The native side validates the interface again before applying each module update.
 
-[The linker](../tools/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the listed module sources and their explicit dependencies enter the build. They run with the app's permissions. The builder handles local SwiftPM products and companion resource bundles. It does not configure external binary frameworks, entitlements or runtime plug-in loading. Check Apple API availability in the Swift implementation.
+[The linker](../tools/cli/modules.ts) creates a local SwiftPM package under `.build/modules`, with separate targets for the contracts, each module and the host. Only the listed module sources and their explicit dependencies enter the build. They run with the app's permissions. The builder handles local SwiftPM products and companion resource bundles. It does not configure external binary frameworks, entitlements or runtime plug-in loading. Check Apple API availability in the Swift implementation.
 
-Run `bun run check:modules` to compile local targets, receive a SwiftUI event, make three edits through a stepper and toggle, correct the last edit and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.
+Run `bun run check modules` to compile local targets, receive a SwiftUI event, make three edits through a stepper and toggle, correct the last edit and drive an AppKit meter in real TypeScript, React and Solid windows. The check also verifies rejection by the stock host. [Tests](../packages/core/tests/generator.test.ts) cover deterministic output, invalid input and collisions.

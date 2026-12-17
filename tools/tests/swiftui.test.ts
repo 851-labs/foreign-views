@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { generateSwift, parseModule } from "@foreign-views/core/generator";
-import type { Graph } from "../sdk/symbols";
-import { rejectedCalls } from "../sdk/compiler";
-import { candidates, manifest } from "../swiftui/signatures";
-import { combine } from "../swiftui/compiler";
+import type { Graph } from "../cli/sdk/symbols";
+import { rejectedCalls } from "../cli/sdk/compiler";
+import { candidates, manifest } from "../cli/swiftui/signatures";
+import { combine } from "../cli/swiftui/compiler";
 
 // Small synthetic graphs make no assumptions about which SDK is installed.
 type Field = [string, string, string, boolean?];

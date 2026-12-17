@@ -3,7 +3,7 @@ import { mkdirSync, mkdtempSync, rmSync, symlinkSync, writeFileSync } from "node
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { nativeSources } from "../../packages/core/src/native-paths";
-import { nativeFileCoverage, nativeProfiles, requireSwiftTests } from "../coverage-native";
+import { nativeFileCoverage, nativeProfiles, requireSwiftTests } from "../check/coverage-native";
 
 let root: string;
 const target = "Example";
@@ -65,6 +65,7 @@ test("successful process exit alone cannot certify a Swift test run", () => {
   expect(() => requireSwiftTests(passed + "\nTest run with 0 tests passed", 1)).toThrow();
   expect(() => requireSwiftTests(passed + "\nTest run with 3 tests failed", 1)).toThrow();
   expect(() => requireSwiftTests("Build complete!", 1)).toThrow();
+  expect(() => requireSwiftTests("Run bun tools/check/scenes.ts before swift test to include demo frames.\n" + passed, 1)).toThrow();
   expect(() => requireSwiftTests("LLVM Profile Error: write failed\n" + passed, 1)).toThrow();
   expect(() => requireSwiftTests("Test example() skipped\n" + passed, 1)).toThrow();
   expect(() => requireSwiftTests("Suite examples skipped\n" + passed, 1)).toThrow();

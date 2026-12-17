@@ -17,7 +17,7 @@ export default function Shipping() {
 bun run build pulse --jsc
 codesign --verify --deep "Pulse React.app"
 codesign --verify --deep ".build/jsc/Pulse React.app"`}</Snippet>
-      <p>Successful verification is silent. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/release.ts">builder</a> signs each app ad hoc for local testing. Developer ID signing and notarization are separate distribution steps. A failed build leaves the previous bundle in place.</p>
+      <p>Successful verification is silent. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/cli/release/release.ts">builder</a> signs each app ad hoc for local testing. Developer ID signing and notarization are separate distribution steps. A failed build leaves the previous bundle in place.</p>
       <p>From the same directory, open each build in turn. Toggle a pad, change the tempo, press <strong>Clear</strong>, then <strong>Reset</strong>. Quit before trying the next build. Both should restore the starting pattern.</p>
       <Snippet>{`open -W "Pulse React.app"
 open -W ".build/jsc/Pulse React.app"`}</Snippet>
@@ -36,7 +36,7 @@ open -W ".build/jsc/Pulse React.app"`}</Snippet>
       <p>The builder reads Bun’s production bundle graph and omits unused groups of native controls before compiling Swift. A control reachable through a runtime toggle still ships. Mail keeps both message lists. Development and unrecognized bundle graphs keep the full host.</p>
       <p>If a dynamically constructed tag only fails in release, rebuild from the checkout with all built-ins. This replaces the JavaScriptCore Pulse bundle without opening it.</p>
       <Snippet>{`bun run build pulse --jsc --all-native`}</Snippet>
-      <p>If that fixes the problem, use an explicit import or keep the flag. A custom module still needs <GuideLink id="module-build">registration</GuideLink>. Check the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/native-features.ts">selection rules</a> and <a href="https://github.com/851-labs/foreign-views/blob/main/tools/tests/native-features.test.ts">release tests</a>.</p>
+      <p>If that fixes the problem, use an explicit import or keep the flag. A custom module still needs <GuideLink id="module-build">registration</GuideLink>. Check the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/cli/release/native-features.ts">selection rules</a> and <a href="https://github.com/851-labs/foreign-views/blob/main/tools/tests/native-features.test.ts">release tests</a>.</p>
 
       <h2 id="shipping-size">Compare signed sizes</h2>
       <p>These <a href="https://github.com/851-labs/foreign-views/blob/main/benchmarks/bundle-size/baseline.json">checked-in baselines</a> sum the lengths of regular files inside each signed app, including its icon and resources. Measurements used {toolchain.arch}, Bun {toolchain.bun}, Swift {toolchain.swift} and macOS SDK {toolchain.macOSSDK}.</p>
@@ -47,20 +47,20 @@ open -W ".build/jsc/Pulse React.app"`}</Snippet>
         </table>
       </div>
       <p>In <code>foreign-views/</code>, the first command builds both TinyWindow variants. The second rebuilds the full comparison set. Both stay offscreen and report total, native and program bytes separately.</p>
-      <Snippet>{`bun run check:size
-bun run check:size:all`}</Snippet>
-      <p>Each total may grow by 96 KiB, native code by 64 KiB and program bytes by 96 KiB for Bun or 16 KiB for JavaScriptCore. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/bundle-size.ts">check</a> evaluates each limit independently. For launch times and memory, see <GuideLink id="performance">performance</GuideLink>.</p>
+      <Snippet>{`bun run check size
+bun run check size --all`}</Snippet>
+      <p>Each total may grow by 96 KiB, native code by 64 KiB and program bytes by 96 KiB for Bun or 16 KiB for JavaScriptCore. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/check/release/bundle-size.ts">check</a> evaluates each limit independently. For launch times and memory, see <GuideLink id="performance">performance</GuideLink>.</p>
 
       <h2 id="shipping-diagnostics">Diagnose release failures</h2>
       <dl>
         <dt><code>JavaScriptCore does not provide …</code></dt>
-        <dd>Check dependencies for Bun or Node imports and globals such as <code>fetch</code>. Move that operation to a Swift service or build with Bun. Exercise deferred callbacks too. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/embed.ts">bundler</a> catches only some missing globals.</dd>
+        <dd>Check dependencies for Bun or Node imports and globals such as <code>fetch</code>. Move that operation to a Swift service or build with Bun. Exercise deferred callbacks too. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/cli/embed.ts">bundler</a> catches only some missing globals.</dd>
         <dt><code>Call runApp or open a window synchronously at the entry point.</code></dt>
         <dd>Move the initial render ahead of any <code>await</code>. Mount a loading state first.</dd>
         <dt><code>resource fork, Finder information, or similar detritus not allowed</code></dt>
-        <dd>A synced folder can attach Finder metadata after signing. For a strict check, run <code>bun run check:bundles</code> from the checkout. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-bundles.ts">verifier</a> tests clean copies of the default builds in a temporary folder, verifies each signature with <code>--strict --deep</code> and launches the copies offscreen.</dd>
+        <dd>A synced folder can attach Finder metadata after signing. For a strict check, run <code>bun run check bundles</code> from the checkout. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/check/release/bundles.ts">verifier</a> tests clean copies of the default builds in a temporary folder, verifies each signature with <code>--strict --deep</code> and launches the copies offscreen.</dd>
         <dt>A control works in development but fails in the bundle</dt>
-        <dd>From the checkout run <code>bun run check:controls</code> to exercise real control updates offscreen, then <code>bun run check:jsc</code> to rebuild and test the compatible demos in isolation. Release apps omit the development Inspector and file watcher. See <GuideLink id="troubleshooting">troubleshooting</GuideLink> for other failures.</dd>
+        <dd>From the checkout run <code>bun run check controls</code> to exercise real control updates offscreen, then <code>bun run check jsc</code> to rebuild and test the compatible demos in isolation. Release apps omit the development Inspector and file watcher. See <GuideLink id="troubleshooting">troubleshooting</GuideLink> for other failures.</dd>
       </dl>
     </article>
   );

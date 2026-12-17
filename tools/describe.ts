@@ -15,7 +15,7 @@ function print({ name, kind, props, handlers, example, notes }: Description) {
 }
 
 const { positionals, values } = parseArgs({ args: process.argv.slice(2), allowPositionals: true,
-  options: { json: { type: "boolean" }, all: { type: "boolean" }, help: { type: "boolean" } } });
+  options: { json: { type: "boolean" }, all: { type: "boolean" }, help: { type: "boolean", short: "h" } } });
 const name = componentNames.find(n => n.toLowerCase() === positionals[0]?.toLowerCase());
 const usage = "bun run describe [Component | --all] [--json]";
 if (values.help) console.log(usage);

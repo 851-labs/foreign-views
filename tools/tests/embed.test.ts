@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bundleWindow, writePanel } from "../embed";
+import { bundleWindow, writePanel } from "../cli/embed";
 
 test("a panel import cannot pull in the Bun host or overwrite an earlier build on failure", async () => {
   const dir = await mkdtemp(join(tmpdir(), "fv-embed-"));

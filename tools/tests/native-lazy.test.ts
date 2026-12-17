@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
-import { features, nativeOmissions } from "../native-features";
+import { features, nativeOmissions } from "../cli/release/native-features";
 
 async function retained(source: string) {
   const entry = resolve(import.meta.dir, "virtual-lazy.ts");

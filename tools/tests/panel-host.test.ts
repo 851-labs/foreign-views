@@ -2,8 +2,8 @@ import { expect, test } from "bun:test";
 import { mkdtemp, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { compilePanel } from "../embed";
-import { panelOmissions } from "../panel-host";
+import { compilePanel } from "../cli/embed";
+import { panelOmissions } from "../cli/release/panel-host";
 
 test("Swatchbook keeps every panel's features, even with identical bootstrap output names", async () => {
   const graphs = [];

@@ -9,8 +9,8 @@ Use an Apple silicon Mac with macOS 26 or later, the Swift 6.2 or newer macOS to
 ```sh
 bun install --frozen-lockfile --ignore-scripts
 export FV_ELECTRON_ZIP="/path/to/electron-v40.10.2-darwin-arm64.zip"
-bun run bench:desktop --smoke
-bun run bench:desktop
+bun run bench desktop --smoke
+bun run bench desktop
 ```
 
 The smoke run is optional. It signs, verifies and tests all seven variants before and after an edit, checks a ZIP round trip and reports no ranking. The full run repeats qualification, then measures seven rounds. Keep the Mac connected to power, leave it free of other builds and keep the revision fixed. Both commands force offscreen verification. Cargo fetches locked sources into a temporary directory during preparation. Reserve several GiB for temporary products. The runner removes its scratch directory when it finishes.
@@ -38,7 +38,7 @@ For your own finished run, use `bun benchmarks/desktop/report.ts`. The optional 
 | Variant | Clean work | Reused after the edit |
 | --- | --- | --- |
 | [SwiftUI](swift/build.ts) | `swiftc -O -whole-module-optimization` compiles the [same view](../pulse/Reference.swift) without the observer library | Compiler caches only. This direct build recompiles the Swift sources. |
-| [Foreign Views](../../tools/release.ts), [React](../../apps/pulse/src) or [Solid](../../apps/pulse-solid/src) | Bundle the production entry. SwiftPM builds the selected native host in a separate cache for each of the four variants. Bun packages its runtime. JSC uses system JavaScriptCore. | SwiftPM checks the existing host. The TypeScript entry is bundled again. |
+| [Foreign Views](../../tools/cli/release/release.ts), [React](../../apps/pulse/src) or [Solid](../../apps/pulse-solid/src) | Bundle the production entry. SwiftPM builds the selected native host in a separate cache for each of the four variants. Bun packages its runtime. JSC uses system JavaScriptCore. | SwiftPM checks the existing host. The TypeScript entry is bundled again. |
 | [Tauri](tauri/build.ts) | `cargo build --release --frozen` compiles the embedded assets and locked dependencies. The release profile strips symbols. Uses system WebKit. | Cargo’s target directory, including compiled dependencies. The HTML change is re-embedded. |
 | [Electron](electron/build.ts) | Copy prebuilt Electron, package the same web files, rename and sign all helpers and the application | The same unpacked distribution. All app files and signatures are recreated. |
 

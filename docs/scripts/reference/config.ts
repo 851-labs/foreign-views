@@ -4,7 +4,7 @@ import { configObjects, readConfigSource } from "./config-schema";
 
 const projectPath = "api/config/foreign-views";
 const modulePath = "api/config/module";
-const starter = "tools/reading-module.json";
+const starter = "tools/starters/reading-module.json";
 const fixtures = "packages/core/tests/fixtures/";
 const service = fixtures + "services/module.json";
 const controls = fixtures + "controls/module.json";
@@ -83,7 +83,7 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
   const project: ApiPage = {
     path: projectPath, group: "Configuration", title: "foreign-views.json",
     summary: "Choose the local native modules to compile into one app. Save this file at the root of the project you pass to the module generator.",
-    source: "tools/modules.ts", terms: ["app manifest", "project configuration", "module directories"],
+    source: "tools/cli/modules.ts", terms: ["app manifest", "project configuration", "module directories"],
     context: ["Bun", "JavaScriptCore", "Swift-owned panels", "Development"],
     details: [
       "Omit the file for an app with no local modules. When it exists, the only key is `modules`. Each listed directory needs its own `module.json`. Include only code you trust to run in the app.",
@@ -153,7 +153,7 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
       { id: pageId(projectPath), title: "Select this module in foreign-views.json" },
       { id: "native-modules", title: "Build and use a native view" },
       { source: "packages/core/tests/generator.test.ts", title: "Accepted and rejected declarations" },
-      { source: "tools/reading.ts", title: "Reading starter" },
+      { source: "tools/starters/reading.ts", title: "Reading starter" },
     ],
     sections: [
       section("", "Module fields", "Provide at least one view or service. A single module can contain both.", {
@@ -321,13 +321,13 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
             "Avoid a leading slash or tilde, backslashes, colons and control characters. If you see `Missing Package.swift`, count parent directories starting at the module directory. For an app and a package that are siblings, `src/native/module.json` needs three parent steps.",
             "The loader resolves symlinks in the directory path. Use different checkout directory names for distinct packages to avoid ambiguous SwiftPM identities.",
           ],
-          examples: [moduleExample(palette, "tools/verify-swiftpm.ts", "Two products from one sibling package",
+          examples: [moduleExample(palette, "tools/check/release/swiftpm.ts", "Two products from one sibling package",
             "Place this manifest and Panel.swift in LibraryApp/src/native. Color Kit sits beside LibraryApp. The linked example includes both Swift targets and the package manifest.")],
         }),
         product: field("InkLabels", "Use the library product declared in `Package.swift`. In Swift, import the target module it exposes. For example, the `InkLabels` product exposes `Swatches`.", {
           role: required, details: ["Start with an ASCII letter or underscore. Use up to 128 letters, digits, periods, underscores, plus signs or hyphens. `ForeignViewsNative` and `ForeignViewsModules` are reserved.",
             "The generator checks the directory and product name. SwiftPM checks that the package actually offers the product when building the host."],
-          links: [{ source: "tools/verify-swiftpm.ts", title: "Local package, resources and relocated app" }],
+          links: [{ source: "tools/check/release/swiftpm.ts", title: "Local package, resources and relocated app" }],
         }),
       }),
     ],

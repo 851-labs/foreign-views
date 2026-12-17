@@ -5,8 +5,8 @@
 ## Reproduce
 
 ```sh
-bun run bench:static
-bun run check:static
+bun run bench static
+bun run check static
 ```
 
 The [transform](../benchmarks/static/compile.ts) works on disposable copies of [both Pulse apps](comparison.md). It recognizes named imports of seven host types with primitive literals or exported primitive constants from Pulse's score module. It skips handlers, refs, keys, bindings, spreads and dynamic expressions. In React, it lifts eligible JSX elements to module scope. In Solid, it freezes static props and constructs fresh hosts inside the current reactive owner. Sharing a mounted instance across multiple parents would be incorrect. Each version had 12 eligible subtrees comprising 15 source tags.

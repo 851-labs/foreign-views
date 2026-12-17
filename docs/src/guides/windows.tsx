@@ -40,7 +40,7 @@ import { runApp } from "@foreign-views/react";
 import Studio, { windowOptions } from "./Studio";
 
 launch(() => runApp(windowOptions, <Studio />));`}</Snippet>
-      <Snippet>{`swift build --package-path packages/native
+      <Snippet>{`bun run --cwd packages/native build
 bun Launch.tsx`}</Snippet>
       <p><GuideLink id="api-packages-core--launch"><code>launch</code></GuideLink> gives AppKit the main thread and runs the entry again in a Bun worker. Keep side effects inside the callback. React’s <GuideLink id="api-packages-react--runApp"><code>runApp</code></GuideLink> takes a node. The <GuideLink id="api-packages-appkit--runApp">plain TypeScript helper</GuideLink> takes a view builder and calls <code>launch</code> itself.</p>
       <p>For Solid, save <GuideLink id="counter-solid">SolidCounter.tsx</GuideLink> and this entry in the checkout root. After the same Swift build, run <code>bun LaunchSolid.ts</code>. <GuideLink id="api-packages-solid-dev--runSolid"><code>runSolid</code></GuideLink> compiles the TSX file and opens the counter.</p>

@@ -1,7 +1,7 @@
 import { strict as assert } from "node:assert";
 import { dirname, join } from "node:path";
 import { request } from "@foreign-views/core/inspect/client";
-import { checkWindow } from "../../tools/window-check";
+import { checkWindow } from "../../tools/check/window-check";
 import { compileStatic, withPulse } from "./compile";
 
 // Exercise the normal development compilers with the original and the
@@ -18,7 +18,7 @@ await withPulse(async entries => {
       const initial = await Bun.file(p[version]).text();
       await Bun.write(entry, initial);
       const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
-      await checkWindow([process.execPath, "tools/dev.ts", entry, "--inspect"], { env }, async ({ pid, commits, until }) => {
+      await checkWindow([process.execPath, "tools/cli/dev.ts", entry, "--inspect"], { env }, async ({ pid, commits, until }) => {
         const control = async (label: string) => {
           const { nodes } = await request(pid, { cmd: "tree", search: label });
           const row = nodes.find(n => n.label === label);

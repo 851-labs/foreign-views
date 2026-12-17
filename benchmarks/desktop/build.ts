@@ -3,9 +3,9 @@ import { strict as assert } from "node:assert";
 import { createHash } from "node:crypto";
 import { copyFile, cp, mkdir, readFile, rename, rm, symlink, writeFile } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { measureBytes } from "../../tools/bundle-size";
-import { buildApplication } from "../../tools/release";
-import { checkWindow } from "../../tools/window-check";
+import { measureBytes } from "../../tools/check/release/bundle-size";
+import { buildApplication } from "../../tools/cli/release/release";
+import { checkWindow } from "../../tools/check/window-check";
 import * as electron from "./electron/build";
 import * as swift from "./swift/build";
 import * as tauri from "./tauri/build";
@@ -19,9 +19,9 @@ const pulse = (app: string) => join(app, "Contents/MacOS/Pulse");
 
 export async function prepare(scratch: string) {
   const icon = join(scratch, "AppIcon.icns");
-  await $`bun tools/schema.ts --check`;
+  await $`bun tools/cli/schema.ts --check`;
   await $`bun test ./apps/pulse/tests`;
-  await $`swift tools/Icons.swift pulse`;
+  await $`swift tools/cli/release/Icons.swift pulse`;
   await $`iconutil -c icns .build/pulse.iconset -o ${icon}`;
   await swift.verifyControls(join(scratch, "controls"));
   const electronVersion = await electron.prepare(join(scratch, "electron"));

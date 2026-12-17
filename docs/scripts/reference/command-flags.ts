@@ -8,7 +8,7 @@ function options(path: string, source: string) {
   const flags = new Set<string>();
   let allowed: Set<string> | undefined;
   function allowList(array: ts.ArrayLiteralExpression) {
-    allowed = new Set(array.elements.filter(ts.isStringLiteral).map(n => n.text));
+    allowed = new Set(array.elements.filter(ts.isStringLiteral).map(n => n.text).filter(name => name.startsWith("--")));
   }
   function literal(node: ts.Node) {
     if (ts.isStringLiteral(node) && /^--[a-z-]+=?$/.test(node.text)) flags.add(node.text.replace(/=$/, ""));
@@ -53,9 +53,14 @@ export async function checkCommandFlags(pages: ApiPage[], read: (path: string) =
   for (const page of pages) for (const { entries } of page.sections) for (const entry of entries) {
     const text = [entry.signature, entry.summary, ...(entry.details ?? []), ...(entry.examples ?? []).flatMap(e => [e.code, e.note])].join(" ");
     const found = text.match(/--[a-z][a-z-]*/g) ?? [];
-    // The one external option belongs to the installed Wrangler binary.
-    // Its separate test checks that package without executing a deploy.
-    if (!found.length || (entry.key === "docs-deploy" && found.every(flag => flag === "--dry-run"))) continue;
+    if (!found.length || entry.name.startsWith("bun run --cwd ")) continue;
+    // Check suites can translate public options into several internal commands.
+    // Their signatures come directly from the dispatcher's option declarations.
+    if (entry.name.startsWith("bun run check ")) {
+      const allowed = new Set(entry.signature?.match(/--[a-z][a-z-]*/g));
+      for (const name of found) if (!allowed.has(name)) throw Error("Stale command flag " + entry.name + " " + name);
+      continue;
+    }
     const path = entry.source!;
     if (!documented.has(path)) documented.set(path, new Set());
     for (const flag of found) documented.get(path)!.add(flag);

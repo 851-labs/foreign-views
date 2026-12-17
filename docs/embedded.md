@@ -7,7 +7,7 @@ Use [ForeignViewsEmbedded](../packages/native/src/ForeignViewsEmbedded) when an 
 ![Two TypeScript editors in a Swift gradient designer](media/swatchbook-window.jpg)
 
 ```sh
-bun run swatchbook
+bun run start swatchbook
 ```
 
 Press ⌘1–6 to choose a preset, ⌘R to reverse, ⌘P for a clean preview or ⇧⌘C to copy the SwiftUI gradient. Change the angle by dragging the dial or using the arrow keys. The demo runs locally.
@@ -169,9 +169,9 @@ The [Swift host](../benchmarks/embedded/host/App.swift) and [TypeScript entry](.
 ## Verify integration
 
 ```sh
-bun run check:embedded
-bun run check:swift-consumer
-bun run check:swift-consumer --github
+bun run check embedded
+bun run check swift-consumer
+bun run check swift-consumer --github
 ```
 
 Checks launch hidden by default. The two Swift executables choose [OffscreenHost](../packages/native/src/ForeignViewsEmbedded/OffscreenHost.swift) before starting a SwiftUI scene. This lets them run real controls and message handlers without asking AppKit to activate. For an app with its own Swift entry point, follow the [Swatchbook example](../apps/swatchbook/src/Swatchbook.swift). Custom code is responsible for keeping any additional windows hidden.
@@ -183,9 +183,9 @@ The first command relocates the signed Swatchbook bundle, checks the native butt
 Run these one at a time in an active desktop session. Keep each small fixture window visible.
 
 ```sh
-FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:embedded
-FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:embedded:frames
-FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:embedded:frames --settled
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench embedded
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench embedded --frames
+FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench embedded --frames --settled
 ```
 
 The [runner](../benchmarks/embedded/run.ts) builds two signed release apps. They share the [same counter](../benchmarks/embedded/panel.ts), a SwiftUI parent, an actual [AppKit button and color panel](../benchmarks/embedded/native/Probe.swift), 320 × 180 points of content, and one icon. The component exists in the benchmark only. It invokes the button’s native target and action. TypeScript increments the count, then patches the retained control. Each host sent 4,892 bytes over 62 commits for one mount and 61 changes.

@@ -171,7 +171,7 @@ launch(() => {
   const app = openWindow({ title: "Inbox", width: 360, height: 240 })
   app.render(<Text>Ready</Text>)
 })`, host, "tsx"),
-    links: [link("React refresh in one window", "tools/dev.ts#L49")],
+    links: [link("React refresh in one window", "tools/cli/dev.ts#L60-L71")],
   },
   "solid.openWindow": {
     summary: "Create a window and call `render` when the Solid factory is ready. A successful replacement disposes the previous component tree.",
@@ -187,7 +187,7 @@ launch(() => {
   },
   "solid.View": {
     summary: "Type a zero-argument function that returns native Solid JSX. Pass the function to `render`, `runApp` or `mount` so it runs inside the renderer’s context.",
-    links: [solidEntry, link("Rendering a compiled view", "tools/verify-swiftui.ts#L83")],
+    links: [solidEntry, link("Rendering a compiled view", "tools/check/native/swiftui.ts#L83")],
   },
 
   "react.createRoot": {
@@ -434,7 +434,7 @@ await Bun.build({
   plugins: [solidPlugin({ files })]
 })
 console.log(files)`, "Run from the SDK root. This builds in memory and lists the inputs."),
-    links: [link("JavaScriptCore build plugin", "tools/embed.ts#L31"), compiler("Shared test context", 71)],
+    links: [link("JavaScriptCore build plugin", "tools/cli/embed.ts#L31-L32"), compiler("Shared test context", 71)],
   },
   "solid.buildSolid": {
     summary: "Compile a standalone `main.ts` entry into a minified Bun executable at `outfile`. The returned build metafile lets the release tool select native features.",
@@ -443,7 +443,7 @@ console.log(files)`, "Run from the SDK root. This builds in memory and lists the
 
 const graph = await buildSolid("apps/pulse-solid/src/main.ts", ".build/PulseSolid")`,
       "Run with Bun from the SDK root to write the executable without launching it."),
-    links: [link("Stage the executable and native host", "tools/release.ts#L50"), solidEntry],
+    links: [link("Stage the executable and native host", "tools/cli/release/release.ts#L51-L65"), solidEntry],
   },
   "solid.runSolid": {
     summary: "Compile a source component once and open its native window without a watcher. Await the returned window handle to render again, report an error or close the app.",
@@ -462,6 +462,6 @@ await launch(() => {
   startHotSession()
   return devSolid("apps/pulse-solid/src/App.tsx")
 })`, "Use a Bun development entry at the SDK root with a built native host. This opens Pulse and watches edits."),
-    links: [link("The SDK’s development runner", "tools/dev.ts#L39"), compiler("Refresh after a broken save", 94)],
+    links: [link("The SDK’s development runner", "tools/cli/dev.ts#L54-L59"), compiler("Refresh after a broken save", 94)],
   },
 }

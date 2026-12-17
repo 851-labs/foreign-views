@@ -9,8 +9,10 @@ Relay simulates up to 10,000 satellites orbiting Earth. It generates the catalog
 After [setup](../../README.md#open-a-native-window), run this from the repository root on a Mac with Metal support.
 
 ```sh
-bun run relay
+bun run start relay
 ```
+
+For live edits, run `bun run dev relay`. Change the **Orbit simulator** subtitle in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

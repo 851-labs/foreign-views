@@ -8,7 +8,7 @@ const help = `Foreign Views inspector  •  local development windows
 
   FOREIGN_VIEWS_INSPECT=1 bun run dev
   bun run inspect <command> [--pid PID] [--json]
-  bun run inspector             Open the native viewer
+  bun run start inspector       Open the native viewer
 
   list                          Discover running inspectors
   watch                         Live dashboard (one sample in pipes or JSON)

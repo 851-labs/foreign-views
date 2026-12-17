@@ -17,8 +17,8 @@ export default function Troubleshooting() {
         <dt>Foreign Views ABI mismatch. Rebuild the native library.</dt>
         <dd>The loaded Swift library and the TypeScript encoder disagree about the protocol version. Stop the old process and check for a stale <code>FOREIGN_VIEWS_DEVELOPMENT_LIBRARY</code> override. Use the matching source tree. In the checkout, run the two checks below. The second rebuilds the library and exercises both renderers offscreen.</dd>
       </dl>
-      <Snippet>{`bun tools/schema.ts --check
-bun run check:inspector`}</Snippet>
+      <Snippet>{`bun tools/cli/schema.ts --check
+bun run check inspector`}</Snippet>
       <p>If schema verification fails, reconcile the generated files with the <GuideLink id="extend">schema source</GuideLink> before rebuilding. For a generated project, restart its own <code>bun run dev</code>. Rebuilding the checkout leaves the project’s copy unchanged.</p>
 
       <h2 id="fix-render">Render a view</h2>

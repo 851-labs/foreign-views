@@ -2,12 +2,13 @@ import { expect, test } from "bun:test";
 import { load } from "cheerio/slim";
 import { content } from "../scripts/content";
 import { ranked } from "../src/search";
+import { benchmarks } from "../../benchmarks/cli";
 import { summary } from "../../benchmarks/desktop/results/m4-max.json";
 
 test("search and both release tables use the checked-in Pulse trial results", async () => {
   const { html, search, anchors } = await content();
   expect(anchors["desktop-releases"]).toBe("performance");
-  for (const query of ["Tauri", "Electron", "bench:desktop"]) {
+  for (const query of ["Tauri", "Electron", "bench desktop"]) {
     expect(ranked(search, query)[0]?.id).toBe("desktop-releases");
   }
   const $ = load(html);
@@ -33,8 +34,9 @@ test("search and both release tables use the checked-in Pulse trial results", as
 
 test("snippets that activate benchmark windows include the explicit display opt-in", async () => {
   const { snippets } = await content();
+  const visible = Object.entries(benchmarks).filter(([, suite]) => suite.display).map(([name]) => name);
   const commands = snippets.flatMap(s => s.text.split("\n")).filter(line =>
-    /bun run bench:(?:launch|mail|pulse|embedded)(?:\s|:|$)/.test(line));
+    visible.includes(/\bbun run bench (\S+)/.exec(line)?.[1] ?? ""));
   expect(commands.length).toBeGreaterThan(0);
   for (const line of commands) expect(line).toMatch(/^FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run /);
 });

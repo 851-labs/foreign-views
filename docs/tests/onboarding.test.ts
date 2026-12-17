@@ -2,7 +2,7 @@ import { expect, test } from "bun:test";
 import { load } from "cheerio/slim";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { starter } from "../../tools/starter";
+import { starter } from "../../tools/starters/starter";
 import FirstApp from "../src/guides/first-app";
 
 const $ = load(renderToStaticMarkup(createElement(FirstApp)));

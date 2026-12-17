@@ -7,9 +7,9 @@ import { cpus, tmpdir, totalmem } from "node:os";
 import { basename, join, resolve } from "node:path";
 import { buildSolid } from "@foreign-views/solid/compiler";
 import { nativePackage } from "../../packages/core/src/native-paths";
-import { stageHost, stageWindow } from "../../tools/bundle";
-import { buildWindowHost } from "../../tools/modules";
-import { bundleWindow } from "../../tools/embed";
+import { stageHost, stageWindow } from "../../tools/cli/release/bundle";
+import { buildWindowHost } from "../../tools/cli/modules";
+import { bundleWindow } from "../../tools/cli/embed";
 
 const shared = import.meta.dir;
 const root = resolve(shared, "../..");
@@ -42,9 +42,9 @@ export async function environment(files: string[]) {
   const pm = (await $`pmset -g`.quiet()).text();
   const git = Bun.spawnSync(["git","-C",root,"rev-parse","--show-toplevel","HEAD"]);
   const [checkout, head] = git.stdout.toString().trim().split("\n");
-  const sources = files.concat(["benchmarks/windows/build.ts","benchmarks/windows/observe.ts","benchmarks/windows/stats.ts",
+  const sources = files.concat(["benchmarks/cli.ts","benchmarks/windows/build.ts","benchmarks/windows/observe.ts","benchmarks/windows/stats.ts",
     "benchmarks/windows/SwiftWindow.swift","benchmarks/windows/WindowProbe.swift","packages/core/src/native-paths.ts",
-    "tools/bundle.ts","bun.lock"]);
+    "tools/cli/release/bundle.ts","bun.lock"]);
   return {
     revision:git.success && checkout === root ? head : undefined,
     fixtures:Object.fromEntries(await Promise.all(sources.map(async file=>[file,await digest(join(root,file))]))),
@@ -73,7 +73,7 @@ export async function withApps<P extends Programs>(project:string,programs:P,
     const sources = [join(shared,"WindowProbe.swift"),join(project,"Measure.swift"),...(options.files ?? []).map(s=>join(project,s))];
     await $`xcrun --sdk macosx swiftc ${flags} -emit-library -module-name WindowProbe ${sources} -o ${probe}`;
     await $`codesign -fs - ${probe}`.quiet();
-    await $`swift tools/Icons.swift waveform`.cwd(root).quiet();
+    await $`swift tools/cli/release/Icons.swift waveform`.cwd(root).quiet();
     const icon = join(scratch,"AppIcon.icns");
     await $`iconutil -c icns .build/waveform.iconset -o ${icon}`.cwd(root).quiet();
     const built = {} as Record<keyof P,Build>;

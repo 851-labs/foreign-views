@@ -102,6 +102,7 @@ bun run build logbook`}</Snippet>
       <p>From the checkout, test both renderers without a window, then build the signed <code>Pulse React.app</code> in the checkout root. Use <code>bun run build pulse-solid</code> for <code>Pulse Solid.app</code>. Neither build launches the app.</p>
       <Snippet>{`bun test ./apps/pulse/tests
 bun run build pulse`}</Snippet>
+      <p>To build and open the app in one command, use <code>bun run start</code>. It opens Pulse React by default. For Solid, use <code>bun run start pulse-solid</code>.</p>
       <h2 id="own-entry">Create your own entry</h2>
       <p>Save this React component as <code>Hello.tsx</code> in the repository root. The development runner reads the named <code>windowOptions</code> export and renders the default component.</p>
       <Snippet file="Hello.tsx">{`import { Text, VStack } from "@foreign-views/react";
@@ -122,13 +123,13 @@ export default function Hello() {
       <p>Look for <strong>Hello, macOS</strong> in the new window. Keep the entry inside this checkout so it can resolve the package. See <GuideLink id="windows">Windows</GuideLink> for a direct launch without the watcher.</p>
       <h2 id="build">Build the apps</h2>
       <p>Run this from <code>foreign-views/</code> to build all thirteen <GuideLink id="apps">apps</GuideLink> in the checkout root without launching them. For your own app with a <code>src/main.ts</code> entry, pass its directory to <code>bun run build --project</code>. See the <GuideLink id="module-build">module build</GuideLink> for an example.</p>
-      <Snippet>{`bun run build:all`}</Snippet>
+      <Snippet>{`bun run build --all`}</Snippet>
       <p>Twelve apps include Bun, the JavaScript dependencies and the Swift dynamic library. <GuideLink id="swatchbook">Swatchbook</GuideLink> links the SDK into a Swift app and loads local scripts with JavaScriptCore. Every bundle includes the <a href="https://github.com/851-labs/foreign-views/blob/main/LICENSE">Foreign Views MIT license</a>. The build uses ad hoc signing for local use. Distribution requires separate signing and notarization.</p>
       <h2 id="jsc">Choose a release runtime</h2>
       <p>Use Bun for development and for apps that call Node or Bun APIs. To ship a local interface with the system JavaScript engine, pass <code>--jsc</code>. Bun compiles the same entry into a script. A Swift executable runs it on a serial queue and keeps native views on the main thread.</p>
       <p>In the checkout, build and open Pulse React. The separate check builds and verifies the supported JavaScriptCore apps offscreen.</p>
       <Snippet>{`bun run build pulse --jsc --open`}</Snippet>
-      <Snippet>{`bun run check:jsc`}</Snippet>
+      <Snippet>{`bun run check jsc`}</Snippet>
       <p>The smaller app lives in <code>.build/jsc</code>. It supports all three renderers, native components, menus, timers and Swift services. Open the window synchronously. For files or network access, use a <GuideLink id="module-services">Swift service</GuideLink> or keep the default Bun build. The JavaScriptCore context has no DOM.</p>
       <p>Bun and JavaScriptCore releases omit unused SwiftUI views, AppKit controls, window navigation, Metal and WebKit support. Development keeps the full host for hot reload. If you build components from raw names at runtime, add <code>--all-native</code>. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/standalone.md#what-ships-in-the-app">signed app size comparison</a>.</p>
       <p>For an existing SwiftUI application, use an <GuideLink id="embedded">embedded panel</GuideLink>. It shares the same JavaScript engine and keeps the enclosing window under Swift control.</p>
@@ -142,8 +143,8 @@ export default function Hello() {
       <h2 id="checks">Check your setup</h2>
       <p>In <code>foreign-views/</code>, run <code>bun run test</code> for the package, app and tool tests. To focus on one renderer, try <code>bun test ./packages/solid/tests</code>. Both run without foreground windows.</p>
       <p>Run <code>bun test ./apps/pulse/tests</code> to check the Pulse score and compare the two JSX renderers. For a <GuideLink id="testing">headless test</GuideLink>, import <code>mount</code> from <code>@foreign-views/appkit/testing</code>, <code>@foreign-views/react/testing</code> or <code>@foreign-views/solid/testing</code>. Each uses <code>@foreign-views/core/testing</code> to capture packets and commits. See the <a href="https://github.com/851-labs/foreign-views/blob/main/docs/sdk.md#test-a-view-without-a-window">counter tests</a>.</p>
-      <p>Run <GuideLink id="api-cli-checks--check-coverage"><code>bun run check:coverage</code></GuideLink> to measure package line coverage across the Bun and Swift suites. Add <code>--ts</code> to measure TypeScript alone. Every executable package line must run.</p>
-      <p><code>bun run check</code> includes coverage, generated types, TypeScript, offscreen GPU frames and signed app size checks. Use <code>check:appkit-refresh</code>, <code>check:refresh</code> or <code>check:solid-refresh</code> with <code>bun run</code> to test a live edit. <code>bun run check:bundles</code> checks signatures, licenses and launches outside the checkout.</p>
+      <p>Run <GuideLink id="api-cli-checks--check-coverage"><code>bun run check coverage</code></GuideLink> to measure package line coverage across the Bun and Swift suites. Add <code>--ts</code> to measure TypeScript alone. Every executable package line must run.</p>
+      <p><code>bun run check</code> includes coverage, generated types, TypeScript, offscreen GPU frames and signed app size checks. See all suites with <code>bun run check --list</code>. Use <code>bun run check appkit-refresh</code>, <code>bun run check refresh</code> or <code>bun run check solid-refresh</code> to test a live edit. <code>bun run check bundles</code> checks signatures, licenses and launches outside the checkout.</p>
     </article>
   );
 }

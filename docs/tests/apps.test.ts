@@ -4,7 +4,7 @@ import { resolve } from "node:path";
 import { load } from "cheerio/slim";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { targets, windowTargets } from "../../tools/targets";
+import { targets, windowTargets } from "../../tools/cli/targets";
 import { apps, facets, findApps } from "../src/apps-data";
 import Apps from "../src/guides/apps";
 
@@ -51,10 +51,11 @@ test("each demo has a static link, a searchable heading, a real source file and 
 
 test("launch options match the checkout scripts and supported JavaScriptCore releases", async () => {
   const { scripts } = await Bun.file(resolve(root, "package.json")).json();
+  expect(scripts.start).toBe("bun tools/cli/build.ts --open");
+  expect(scripts.build).toBe("bun tools/cli/build.ts");
   for (const app of apps) {
     const scriptsForApp = $("#" + app.id).next().find("pre code").toArray().map(code => $(code).text());
-    expect(scriptsForApp).toContain("bun run " + app.key);
-    expect(scripts[app.key]).toBe("bun run tools/build.ts " + app.key + " --open");
+    expect(scriptsForApp).toContain("bun run start " + app.key);
     expect(scriptsForApp.includes("bun run build " + app.key + " --jsc --open")).toBe(windowTargets.includes(app.key));
   }
   expect([...windowTargets, "swatchbook"].sort()).toEqual(results({ runtimes: "JavaScriptCore" }).sort());

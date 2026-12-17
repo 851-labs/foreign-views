@@ -1,5 +1,6 @@
-import { expect, test } from "bun:test";
-import { requireDisplay, testWindowEnv } from "../verification";
+import { expect, spyOn, test } from "bun:test";
+import { requireDisplay, testWindowEnv } from "../check/verification";
+import { checkWindow } from "../check/window-check";
 
 test("verification stays offscreen unless the caller explicitly requests a visible desktop", () => {
   for (const value of [undefined, "0", "true", "yes"]) {
@@ -26,4 +27,10 @@ test("asking for a PNG alone never authorizes a foreground launch", () => {
   const child = testWindowEnv({ FOREIGN_VIEWS_SNAPSHOT: "preview.png" }, {});
   expect(child.FOREIGN_VIEWS_OFFSCREEN).toBe("1");
   expect(child.FOREIGN_VIEWS_SNAPSHOT).toBe("preview.png");
+});
+
+test("a window killed before its first commit reports the signal without waiting for startup", async () => {
+  const command = [process.execPath, "-e", "process.kill(process.pid, 'SIGTERM')"];
+  using log = spyOn(console, "error").mockImplementation(() => {});
+  await expect(checkWindow(command, {}, async () => {})).rejects.toThrow(/first native commit.*signal (SIGTERM|15)/);
 });

@@ -137,7 +137,7 @@ test("ignore a removed button and publish the final step", () => {
 
       <h2 id="testing-native">Check the native result</h2>
       <p>A headless assertion proves what the renderer sent. The <GuideLink id="api-packages-core-testing--snapshot"><code>snapshot</code> helper</GuideLink> records the tree, props and event names without renderer-specific IDs. To check hit testing and geometry, run the Inspector checks. Then save a PNG of each renderer’s initial pattern. These commands use offscreen windows on a Mac with a graphics session.</p>
-      <Snippet>{`bun run check:inspector
+      <Snippet>{`bun run check inspector
 bun run snapshot pulse
 bun run snapshot pulse-solid`}</Snippet>
       <p>Compare <code>.build/snapshots/pulse.png</code> and <code>.build/snapshots/pulse-solid.png</code>. Look for the same active pads, column widths and baseline at 108 BPM. Each <GuideLink id="snapshots">snapshot</GuideLink> starts a fresh app and omits window chrome and shadows. Glass can differ from a foreground window.</p>

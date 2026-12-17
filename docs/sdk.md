@@ -1,6 +1,6 @@
 # Foreign Views SDK guide
 
-Read the [searchable guides](https://foreign-views.lil.tech/) or run `bun run docs:export` from the repo root and open `.build/Foreign-Views-Docs.html` offline. Run examples from this checkout after [setup](../README.md). Bun resolves the SDK packages through local workspaces. For a separate directory, [start an independent project](#start-an-independent-project).
+Read the [searchable guides](https://foreign-views.lil.tech/) or run `bun run docs export` from the repo root and open `.build/Foreign-Views-Docs.html` offline. Run examples from this checkout after [setup](../README.md). Bun resolves the SDK packages through local workspaces. For a separate directory, [start an independent project](#start-an-independent-project).
 
 | TypeScript package | Responsibility |
 | --- | --- |
@@ -11,7 +11,7 @@ Read the [searchable guides](https://foreign-views.lil.tech/) or run `bun run do
 | [`@foreign-views/swiftui`](../packages/swiftui) | [Imperative SwiftUI](hybrid.md) with ordered modifiers and AppKit hosting. |
 | [`@foreign-views/metal`](../packages/metal) | [Metal rendering](metal.md) under a native container. |
 
-The seventh SDK workspace, [`@foreign-views/native`](../packages/native), is private. Run `swift build --package-path packages/native` from the SDK root to build the Bun host. To test it, prepare the demo scenes with `bun tools/scenes.ts`, then run `bun run test:native`.
+The seventh SDK workspace, [`@foreign-views/native`](../packages/native), is private. Run `bun run --cwd packages/native build` from the SDK root to build the Bun host. To test it, prepare the demo scenes with `bun tools/check/scenes.ts`, then run `bun run --cwd packages/native test`.
 
 Run `bun run build --jsc` in a starter to try a [smaller standalone build](standalone.md). Keep the default Bun release for Node imports, filesystem access and other Bun APIs.
 
@@ -202,7 +202,7 @@ SwiftUI reports the visible range. The renderer mounts a slice with extra rows o
 
 ## Interactive web views
 
-Run `bun run dev waveform` to edit [Waveform](../apps/waveform/src/App.tsx) or `bun run waveform` to build and open its standalone app. SwiftUI renders the controls, React holds the cycle count and harmonic setting, and WebKit draws the SVG that Bun generates. The chart runs with page scripts disabled.
+Run `bun run dev waveform` to edit [Waveform](../apps/waveform/src/App.tsx) or `bun run start waveform` to build and open its standalone app. SwiftUI renders the controls, React holds the cycle count and harmonic setting, and WebKit draws the SVG that Bun generates. The chart runs with page scripts disabled.
 
 `WebView` embeds one local `WKWebView` in SwiftUI. Static markup is the default. Set `interactive` for trusted inline scripts. A string `payload` arrives as the detail of a `foreignViews` event. Send a string back using the page’s message handler.
 
@@ -339,7 +339,7 @@ test("wrap on the next sixteenth note", () => {
 
 The system clock schedules repeated work on a monotonic timeline. A 125 ms timer that first runs at 128 ms still targets 250 ms for its second callback. A delayed app runs once when it wakes and skips any further expired deadlines. Use a native animation or display link for frame timing.
 
-The test clock starts at zero and advances synchronously. Callbacks scheduled for the same time run in registration order. `advanceTo(ms)` uses absolute time. Only tasks registered with this clock advance. System timers, promises, native display links and animations still follow their own schedules. Run `bun run check:inspector` to exercise the real Pulse intervals in native windows.
+The test clock starts at zero and advances synchronously. Callbacks scheduled for the same time run in registration order. `advanceTo(ms)` uses absolute time. Only tasks registered with this clock advance. System timers, promises, native display links and animations still follow their own schedules. Run `bun run check inspector` to exercise the real Pulse intervals in native windows.
 
 ## Window snapshots
 
@@ -351,9 +351,9 @@ This is a layout preview. It excludes system window chrome and shadows. Glass ef
 
 ## Inspect and extend
 
-Launch `bun run dev pulse --inspect` and run `bun run inspector` in another terminal for the native viewer, or `bun run inspect watch` for the CLI. See [the Inspector guide](inspector.md) for the data shown and optional test actions.
+Launch `bun run dev pulse --inspect` and run `bun run start inspector` in another terminal for the native viewer, or `bun run inspect watch` for the CLI. See [the Inspector guide](inspector.md) for the data shown and optional test actions.
 
-Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/src/components.ts), update [the schema](../packages/core/src/schema.ts), and export the component from both renderers. Regenerate with `bun tools/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
+Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/src/components.ts), update [the schema](../packages/core/src/schema.ts), and export the component from both renderers. Regenerate with `bun tools/cli/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
 
 ## Start an independent project
 
@@ -367,13 +367,13 @@ bun run dev
 
 Choose a new directory whose name starts with a letter and contains up to 80 letters, digits and hyphens. The [generator](../tools/create-app.ts) refuses an existing path. It writes source without installing anything. Choose `--react` or `--solid` to use JSX. The default AppKit project uses no JSX renderer or Babel.
 
-The app exports a window configuration and a view from `src/App.ts` or `src/App.tsx`. Click **Add one** and edit the button title. The counter survives an edit through [development state](session.md). If you rename the button, update the [generated test](../tools/starter.ts) as well. Run `bun run check` to type-check the app and mount it headlessly.
+The app exports a window configuration and a view from `src/App.ts` or `src/App.tsx`. Click **Add one** and edit the button title. The counter survives an edit through [development state](session.md). If you rename the button, update the [generated test](../tools/starters/starter.ts) as well. Run `bun run check` to type-check the app and mount it headlessly.
 
 Close the development window, run `bun run build` and open `dist/MyCounter.app`. The local bundle is ad hoc signed for development. For a [custom module](modules.md) put `foreign-views.json` at the project root, list `./src/native` as a module and use `bun run modules`. Code in that module runs with the app’s permissions.
 
 The project carries a source snapshot in `vendor/foreign-views`, including the MIT license, native runtime, build tools, common packages and selected renderer. Commit the snapshot and your own lockfile. No path back to the SDK checkout is required. SDK changes in the original repository do not propagate automatically. To adopt a newer version, generate a sibling project, review the changes to the vendor directory and manifests, and rerun the checks.
 
-In the SDK checkout, `bun run check:projects` [moves all three templates](../tools/verify-projects.ts) out of their creation directories. It checks a button press, a real edit, and a second press in the same window. It verifies each standalone bundle’s signature and launches it after removing the temporary source project.
+In the SDK checkout, `bun run check projects` [moves all three templates](../tools/check/release/projects.ts) out of their creation directories. It checks a button press, a real edit, and a second press in the same window. It verifies each standalone bundle’s signature and launches it after removing the temporary source project.
 
 To add a native slider to the starter, try `bun run appkit NSSlider --props minValue,maxValue --bind doubleValue --emit`. The [AppKit discovery guide](modules.md#discover-appkit-controls) explains which props to expose, how to combine controls and how to regenerate the bindings.
 
@@ -387,12 +387,12 @@ bun run check
 bun run dev
 ```
 
-Add `--react` or `--solid` on the first line for JSX. The plain TypeScript version uses the imperative API and requests a SwiftUI window. All three use the same [declaration](../tools/reading-module.json) and bundle their own SDK. No handwritten Swift source is required in the app.
+Add `--react` or `--solid` on the first line for JSX. The plain TypeScript version uses the imperative API and requests a SwiftUI window. All three use the same [declaration](../tools/starters/reading-module.json) and bundle their own SDK. No handwritten Swift source is required in the app.
 
 ![The reading tracker with a gauge, page stepper and toggle](media/reading-window.jpg)
 
-Use the Stepper to turn a page, turn on **Show pages left** or press Return to advance by ten. Click **Start over** to return to zero. The app remembers the page during a live edit. Closing the window ends the session. The [template](../tools/reading.ts) includes a test for both page limits, the binding values and the gauge.
+Use the Stepper to turn a page, turn on **Show pages left** or press Return to advance by ten. Click **Start over** to return to zero. The app remembers the page during a live edit. Closing the window ends the session. The [template](../tools/starters/reading.ts) includes a test for both page limits, the binding values and the gauge.
 
 Run `bun run swiftui Stepper Gauge Toggle --emit` in the project to see the definitions on your Mac. The starter pins those initializer calls and adds [ordered modifiers](modules.md#apply-swiftui-modifiers-in-order) for the gauge style, stepper help and native switch. It uses the switch title again as the accessibility label. App creation itself needs no SDK scan. Edit the declarations in `src/native/module.json` and run `bun run modules` to regenerate the TypeScript bindings. Restart the app to rebuild the linked Swift implementation. See [discovery and the offline catalog](modules.md#discover-swiftui-controls).
 
-In the SDK checkout, `bun run check:swiftui-projects` checks each project after moving it to a new path. It regenerates bindings, runs the app tests, changes a button label in a running window, checks the retained page, verifies the local signature and launches the app after deleting the temporary project.
+In the SDK checkout, `bun run check projects --swiftui` checks each project after moving it to a new path. It regenerates bindings, runs the app tests, changes a button label in a running window, checks the retained page, verifies the local signature and launches the app after deleting the temporary project.

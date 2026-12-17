@@ -2,11 +2,11 @@
 
 This comparison answers two questions about a small Mac app. How long does it take to open the same window, and how much memory does it keep? The next workload uses Pulse to measure interaction costs.
 
-Both benchmarks deliberately activate windows to measure presentation. Use a dedicated test session and prefix each command below with `FOREIGN_VIEWS_VISIBLE_TESTS=1`. The runners refuse to launch without that opt-in. For example, run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench:launch --smoke`.
+Both benchmarks deliberately activate windows to measure presentation. Run them in a dedicated test session. The runners require the explicit `FOREIGN_VIEWS_VISIBLE_TESTS=1` opt-in shown in each command.
 
 ## A single label
 
-Run `bun run bench:launch` from the checkout in a logged-in Mac session. Allow about six minutes. The command brings many short-lived windows to the front, so leave the Mac on an active display. Keep other builds and captures off during the run. Use `bun run bench:launch --smoke` for one process per variant and mode. That checks correctness without producing comparable timings.
+Run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench launch` from the checkout in a logged-in Mac session. Allow about six minutes. The command brings many short-lived windows to the front, so leave the Mac on an active display. Keep other builds and captures off during the run. Use `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench launch --smoke` for one process per variant and mode. That checks correctness without producing comparable timings.
 
 The [runner](../benchmarks/launch/run.ts) builds six local release apps in a temporary directory. They share a hidden title bar, a menu, an icon, a white 1280 × 720 point content area and the same 32-point black “Hello, world!” label.
 
@@ -23,7 +23,7 @@ The two Swift references link directly to the system frameworks. The four Foreig
 
 ### Compare two runtimes
 
-Use `bun run bench:launch --jsc` for the same six apps plus the four TypeScript entries built with [system JavaScriptCore](standalone.md). This runs ten variants, with 20 measured rounds and two warmups per mode. Allow about 13 minutes for 440 fresh processes. The results go in `.build/bench/launch-jsc.json`. Adding `--smoke` runs 20 processes total and writes `launch-jsc-smoke.json`.
+Use `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench launch --jsc` for the same six apps plus the four TypeScript entries built with [system JavaScriptCore](standalone.md). This runs ten variants, with 20 measured rounds and two warmups per mode. Allow about 13 minutes for 440 fresh processes. The results go in `.build/bench/launch-jsc.json`. Adding `--smoke` runs 20 processes total and writes `launch-jsc-smoke.json`.
 
 The JavaScriptCore variants load their compiled scripts in a linked Swift executable. The Bun variants bundle their code and use a dynamic library. Both build paths prepend the same launch observer outside the entry, so all four pairs run identical application source. The Swift references use the same observer.
 
@@ -85,7 +85,7 @@ Try [the smaller build](standalone.md) when the app uses local UI and compiled s
 
 ## Pulse
 
-`bun run bench:pulse` measures updates, CPU use and packet sizes. `bun run bench:pulse:frames` repeats the workload with per-window ScreenCaptureKit samples. Each takes around eight minutes on this Mac. Add `--smoke` to either command for a short correctness pass. The [runner](../benchmarks/pulse/run.ts) keeps the two modes in separate `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` files, with a `-smoke` suffix for short runs.
+`FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench pulse` measures updates, CPU use and packet sizes. `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench pulse --frames` repeats the workload with per-window ScreenCaptureKit samples. Each takes around eight minutes on this Mac. Add `--smoke` to either command for a short correctness pass. The [runner](../benchmarks/pulse/run.ts) keeps the two modes in separate `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` files, with a `-smoke` suffix for short runs.
 
 The two JSX entries run the apps’ [React](../apps/pulse/src/App.tsx) and [Solid](../apps/pulse-solid/src/App.tsx) sources. The [handwritten reference](../benchmarks/pulse/Reference.swift) uses SwiftUI state, the same score, matched colors and dimensions, a native slider, the same shortcuts and the same animation targets. All three display the 826 × 446 point window on the same screen. The Swift version uses a main-run-loop Timer for playback. Each Bun version uses its worker timer.
 
@@ -185,7 +185,7 @@ A typical toggle started moving after 33–34 ms, down from 52 ms in the clock-o
 
 The captured cursor showed every expected step. The higher idle readings come from three one-second observations per implementation. Use a longer idle test for a power comparison.
 
-In a separate visual check, we captured initial and final frames from both revisions with identical sRGB settings. All six before-and-after pairs matched below the top 32 points, across 8,207,136 RGB pixels. A first comparison mixed Display P3 and sRGB and was discarded. [Rendering tests](../packages/native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare directional and fractional insets with the original layout. [Window tests](../tools/verify-loop.ts) check launch notifications, focus through a resize and three edits, teardown, termination signals and worker exit status.
+In a separate visual check, we captured initial and final frames from both revisions with identical sRGB settings. All six before-and-after pairs matched below the top 32 points, across 8,207,136 RGB pixels. A first comparison mixed Display P3 and sRGB and was discarded. [Rendering tests](../packages/native/Tests/ForeignViewsNativeTests/StyleTests.swift) compare directional and fractional insets with the original layout. [Window tests](../tools/check/native/loop.ts) check launch notifications, focus through a resize and three edits, teardown, termination signals and worker exit status.
 
 ### Sustained interaction on both runtimes
 

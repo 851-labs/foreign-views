@@ -3,7 +3,7 @@ import { dlopen, FFIType } from "bun:ffi";
 import { strict as assert } from "node:assert";
 import { join, resolve } from "node:path";
 import { mkdir } from "node:fs/promises";
-import { stageBundle } from "../../tools/bundle";
+import { stageBundle } from "../../tools/cli/release/bundle";
 
 const sdk = resolve(import.meta.dir, "../..");
 const clock = dlopen("/usr/lib/libSystem.B.dylib", { mach_absolute_time: { args: [], returns: FFIType.u64 } });

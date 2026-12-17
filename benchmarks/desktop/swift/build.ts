@@ -1,7 +1,7 @@
 import { $ } from "bun";
 import { mkdir } from "node:fs/promises";
 import { join } from "node:path";
-import { stageSwiftProduct } from "../../../tools/bundle";
+import { stageSwiftProduct } from "../../../tools/cli/release/bundle";
 
 const flags = ["-O", "-whole-module-optimization", "-target", "arm64-apple-macosx26.0",
   "-swift-version", "6", "-parse-as-library", "-D", "PULSE_STANDALONE"];

@@ -11,7 +11,7 @@ Use `pulse-solid` to inspect the Solid implementation. The development launcher 
 In another terminal, open the native viewer.
 
 ```sh
-bun run inspector
+bun run start inspector
 ```
 
 Select a process in the top bar. Search for `slider` in the hierarchy and select a row. Drag that slider in the target app, then select its input event or a changed element to inspect its current properties. Pause freezes automatic refresh. Refresh takes a new sample. The viewer is read-only.
@@ -112,4 +112,4 @@ for (const { pid, renderer } of await listInspectors()) {
 }
 ```
 
-Run `bun test ./packages/core/tests/inspect.test.ts ./packages/core/tests/inspect-renderers.test.ts` to check the socket, CLI, redaction, timing and controlled input on both renderers without opening a window. Run `bun run check:inspector` to verify source coordinates, input traces and the difference between a reorder and a replacement in real windows.
+Run `bun test ./packages/core/tests/inspect.test.ts ./packages/core/tests/inspect-renderers.test.ts` to check the socket, CLI, redaction, timing and controlled input on both renderers without opening a window. Run `bun run check inspector` to verify source coordinates, input traces and the difference between a reorder and a replacement in real windows.

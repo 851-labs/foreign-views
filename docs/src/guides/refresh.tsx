@@ -105,10 +105,10 @@ export default function Draft() {
       <h2 id="refresh-restart">When to restart</h2>
       <p>Restart after editing <code>windowOptions</code>, installed packages, SDK internals or Swift sources. Stop the development command with <kbd>Control</kbd> <kbd>C</kbd>. For a starter with changes to <code>src/native/module.json</code>, run <GuideLink id="api-cli-project--modules"><code>bun run modules</code></GuideLink> in the starter directory to regenerate the bindings. Rerun the original development command to rebuild the native library and open a fresh window.</p>
       <p>A <GuideLink id="bundle-counter">standalone build</GuideLink> has no watcher. To verify hot reload itself, run these commands from <code>foreign-views/</code>. They edit temporary files and check the results in offscreen native windows.</p>
-      <Snippet>{`bun run check:appkit-refresh
-bun run check:refresh
-bun run check:solid-refresh`}</Snippet>
-      <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/compiler.ts">Solid compiler</a>.</p>
+      <Snippet>{`bun run check appkit-refresh
+bun run check refresh
+bun run check solid-refresh`}</Snippet>
+      <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/cli/dev.ts">development runner</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/compiler.ts">Solid compiler</a>.</p>
     </article>
   );
 }

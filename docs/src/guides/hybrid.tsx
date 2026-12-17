@@ -49,7 +49,7 @@ export default function Mixed() {
       <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/src/model.ts">Folio model</a> aborts stale searches and ignores late results. <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/src/App.ts">The app</a> calls <code>library.dispose()</code> on hot disposal to cancel searches and thumbnails. When the native view unmounts, its controller removes observers and cancels pending loads and sheets.</p>
       <p>Run both checks from the checkout. The first exercises stable view identity, late replies and cancellation without a window. The second checks six thumbnails, search, focus and navigation in a hidden Folio window using only the sample document.</p>
       <Snippet>{`bun test ./apps/scope ./apps/folio
-bun run check:folio`}</Snippet>
+bun run check folio`}</Snippet>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/HybridTests.swift">Native teardown test</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/tests/App.test.ts">Folio tests</a> · <GuideLink id="native-modules">Add a native module</GuideLink> · <GuideLink id="shipping">Build a signed app</GuideLink></p>
     </article>
   );

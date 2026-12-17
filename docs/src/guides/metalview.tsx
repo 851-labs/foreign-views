@@ -72,8 +72,8 @@ export default function Wash() {
       <h2 id="metal-verification">Check the update path</h2>
       <p>From the checkout, the first command checks <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/tests/App.test.ts">Scope’s 120 simulated drag moves</a> and <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/tests/App.test.tsx">Lumen’s paused edits</a> without a window. The last two commands prepare scene data in <code>.build/frames/</code> and render seven <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/SurfaceTests.swift">demo frames</a> offscreen with Metal.</p>
       <Snippet>{`bun test ./apps/scope/tests ./apps/lumen/tests
-bun tools/scenes.ts
-swift test --package-path packages/native --filter demoFrames`}</Snippet>
+bun tools/check/scenes.ts
+bun run --cwd packages/native test --filter demoFrames`}</Snippet>
       <p>If a shader edit appears to do nothing, inspect <code>onError</code>. The last working image can remain visible after a compile error. Check the <code>fvFragment</code> entry point and buffer indices before changing the clock.</p>
     </article>
   );

@@ -9,8 +9,10 @@ Waveform pairs native SwiftUI controls with a WebKit chart. Bun calculates 15 co
 After [setup](../../README.md#open-a-native-window), run this from the repository root.
 
 ```sh
-bun run waveform
+bun run start waveform
 ```
+
+For live edits, run `bun run dev waveform`. Edit the **SwiftUI + WebKit** caption in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

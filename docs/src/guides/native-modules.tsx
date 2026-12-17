@@ -47,7 +47,7 @@ export default function App() {
       <Snippet>{`bun run modules Mixer
 bun run dev Mixer`}</Snippet>
       <p>If the generator reports <code>Set the control range before setting its value</code>, move <code>minValue</code> and <code>maxValue</code> ahead of <code>doubleValue</code> in <code>control.properties</code>. The assignment order comes from the declaration. A push button can use <code>--press</code> for a single <code>onPress</code> event instead of a binding.</p>
-      <p>For an offline picker, <code>bun run appkit --html &gt; AppKit.html</code> writes a local catalog. Check the final selection with its suggested command. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-appkit.ts">slider and switch test</a> shows how to exercise a generated view without a visible launch.</p>
+      <p>For an offline picker, <code>bun run appkit --html &gt; AppKit.html</code> writes a local catalog. Check the final selection with its suggested command. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/check/native/appkit.ts">slider and switch test</a> shows how to exercise a generated view without a visible launch.</p>
 
       <h2 id="module-initializers">Generate a SwiftUI toggle</h2>
       <p>Inspect the call forms on this Mac. <code>--emit</code> prints a complete module for the shortest checked form of each requested control. Add <code>--form</code> with an ID from the first command to choose a particular overload for one control.</p>
@@ -98,7 +98,7 @@ export default function App() {
       <p>From the checkout root, generate the bindings and open Preferences. Switch <strong>Notifications</strong> on and off. The text below it should follow each edit.</p>
       <Snippet>{`bun run modules Preferences
 bun run dev Preferences`}</Snippet>
-      <p>Swift checks argument labels and order. Use <code>_</code> for an unlabeled argument, <code>value</code> for a scalar, <code>binding</code> for a two-way value, <code>action</code> for a void callback and <code>slot</code> for a view builder. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-initializers.ts">initializer tests</a> exercise each renderer and reject incorrect labels and types.</p>
+      <p>Swift checks argument labels and order. Use <code>_</code> for an unlabeled argument, <code>value</code> for a scalar, <code>binding</code> for a two-way value, <code>action</code> for a void callback and <code>slot</code> for a view builder. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/check/native/initializers.ts">initializer tests</a> exercise each renderer and reject incorrect labels and types.</p>
       <p>For React or Solid, import <code>nativeComponent</code> and <code>Text</code> from the renderer. Wrap the generated <code>Notifications</code> definition once, outside the component. Supply the same <code>enabled</code> state and <code>onChange</code> handler, plus <code>{`slots={{ caption: <Text>Notifications</Text> }}`}</code>.</p>
 
       <h2 id="module-pickers">Connect dates and colors</h2>
@@ -158,7 +158,7 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
         <li>Set a corrected value to normalize the input. Leaving the prop unchanged tells the control to return to the previous value. The generated binding sends the event automatically.</li>
         <li>For asynchronous work, accept the value first. After awaiting the result, check <code>edit.isCurrent()</code> using the second argument of <code>onRate(value, edit)</code>. A newer native edit to that field or removing the view invalidates it. Track requests started by programmatic changes separately.</li>
       </ol>
-      <p>Each field has its own revision. An old reply for the slider cannot overwrite a newer drag or block a correction to a different field. The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/fixtures/native/ProbeAdjust.swift">binding test</a> writes a level, flips a toggle and writes another level in one turn. Run <code>bun run check:modules</code> offscreen to see the worker correct 4 to 3.</p>
+      <p>Each field has its own revision. An old reply for the slider cannot overwrite a newer drag or block a correction to a different field. The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/fixtures/native/ProbeAdjust.swift">binding test</a> writes a level, flips a toggle and writes another level in one turn. Run <code>bun run check modules</code> offscreen to see the worker correct 4 to 3.</p>
 
       <h2 id="module-records">Pass records and arrays</h2>
       <p>A view’s <code>records</code> section describes nested props, command arguments and event results. This excerpt from <GuideLink id="tidepool">Tidepool</GuideLink> generates <code>TidePlotSample</code> and <code>TidePlotCursor</code> types in both languages.</p>
@@ -196,7 +196,7 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
         <li>Throw <code>NativeServiceFailure(code, message)</code> for a specific public error. Other Swift errors reach the caller as <code>failed</code>. Handle errors at the call site and leave the view usable.</li>
         <li>Each window or panel allows 64 outstanding requests. The next can fail with <code>busy</code>. A cancelled task that keeps running can still occupy a slot. Requests and replies have separate 256 KiB limits. Page larger results.</li>
       </ul>
-      <p>In <GuideLink id="folio">Folio</GuideLink>, a <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/src/native/Index.swift">Swift actor</a> searches a PDF while PDFKit displays the current page. Run <code>bun run check:folio</code> at the checkout root for an offscreen check.</p>
+      <p>In <GuideLink id="folio">Folio</GuideLink>, a <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/src/native/Index.swift">Swift actor</a> searches a PDF while PDFKit displays the current page. Run <code>bun run check folio</code> at the checkout root for an offscreen check.</p>
 
       <h2 id="module-packages">Link a SwiftPM product</h2>
       <p>Suppose <code>LibraryApp</code> and <code>Color Kit</code> are siblings. Add these entries under <code>packages</code> in <code>LibraryApp/native/module.json</code>. Paths start at the module directory. Use library product names from the package manifest.</p>
@@ -204,8 +204,8 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
   { "path": "../../Color Kit", "product": "InkLabels" },
   { "path": "../../Color Kit", "product": "TitleFormat" }
 ]`}</Snippet>
-      <p>In the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-swiftpm.ts">local package test</a>, those products expose the Swift targets <code>Swatches</code> and <code>Formatting</code>. The view imports the target names. SwiftPM evaluates the trusted package manifest and resolves its dependencies. Use a local checkout for each package.</p>
-      <p>Restart development after editing Swift or package resources. A package-only change leaves the TypeScript contract intact. The app builder copies dynamic libraries into <code>Contents/Frameworks</code> and resource bundles into <code>Contents/Resources</code>. Run <code>bun run check:swiftpm</code> offscreen to verify that both Bun and JavaScriptCore releases work after the test removes its source directories.</p>
+      <p>In the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/check/release/swiftpm.ts">local package test</a>, those products expose the Swift targets <code>Swatches</code> and <code>Formatting</code>. The view imports the target names. SwiftPM evaluates the trusted package manifest and resolves its dependencies. Use a local checkout for each package.</p>
+      <p>Restart development after editing Swift or package resources. A package-only change leaves the TypeScript contract intact. The app builder copies dynamic libraries into <code>Contents/Frameworks</code> and resource bundles into <code>Contents/Resources</code>. Run <code>bun run check swiftpm</code> offscreen to verify that both Bun and JavaScriptCore releases work after the test removes its source directories.</p>
 
       <h2 id="module-build">Register and build a linked host</h2>
       <p>The <GuideLink id="api-cli-checkout">SDK checkout commands</GuideLink> handle registration for TypeScript-owned windows. They create a SwiftPM target per module and call each target’s <code>ForeignViewsBindings.install(in:)</code>. The Bun app loads the linked library. A standalone JavaScriptCore app links those factories into its Swift executable. For a Swift-owned scene, <GuideLink id="embedded-modules">install the factories in the program</GuideLink>.</p>

@@ -9,7 +9,7 @@ Design a two-color gradient and copy it into a SwiftUI project. Swift draws the 
 After [setup](../../README.md#open-a-native-window), run this command from the repository root.
 
 ```sh
-bun run swatchbook
+bun run start swatchbook
 ```
 
 Rerun the command after editing a panel script. Bun bundles the scripts and the Swift app runs them with JavaScriptCore.

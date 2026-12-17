@@ -232,7 +232,7 @@ const center: [Wave, Wave] = [
     source("Folio window constraints and linked requirements", "apps/folio/src/App.ts", 6)),
   "core.kindsByName": note(
     "Look up the host kind for a component name, such as `TextField` → `field`. Dynamic access can keep every native feature in a release. Use individual imports from `@foreign-views/core/tags` when the names are known.",
-    source("Verify native feature selection for each tag", "tools/tests/native-features.test.ts", 28)),
+    source("Verify native feature selection for each tag", "tools/tests/native-features.test.ts", 29)),
   "core.ComponentName": note(
     "The exact, case-sensitive keys of the built-in component catalog. Use public names such as `FixedRows` for lookups and the returned `kind` for host-tree filters.",
     test("Enumerate all public component names", "describe.test.ts", 12)),
@@ -384,7 +384,7 @@ if (app) {
     test("Inspector actions and rejected targets", "inspect.test.ts", 144)),
   "core.Bounds": note(
     "A measured rectangle in points from the top left of the window’s content area. Bounds can be absent before layout or for a lazy row outside the viewport.",
-    source("Pick a Pulse pad by its center point", "tools/verify-inspector.ts", 30)),
+    source("Pick a Pulse pad by its center point", "tools/check/apps/inspector.ts", 41)),
   "core.Bridge": note(
     "Cumulative counts and timings for accepted commits since inspection began. `recent` is a bounded list. Reducing its length leaves the totals unchanged.",
     test("Retain the latest 250 commits and full totals", "inspect.test.ts", 133)),
@@ -414,7 +414,7 @@ if (app) {
     source("Inspector input history", "apps/inspector/src/Activity.tsx", 50)),
   "core.Lifetime": note(
     "Mount and unmount counts for a commit, with up to 32 examples of a new handle replacing an old one in the same child position. A keyed reorder keeps both handles alive.",
-    source("Compare a reorder with an actual replacement", "tools/verify-inspector.ts", 116)),
+    source("Compare a reorder with an actual replacement", "tools/check/apps/inspector.ts", 117)),
   "core.Page": note(
     "A page of tree rows in committed layout order. `total` counts all matches across pages. Add `nodes.length` to the requested offset to continue with the same filter.",
     source("Page boundaries in the hierarchy viewer", "apps/inspector/src/Hierarchy.tsx", 97)),
@@ -484,7 +484,7 @@ launch(() => runApp(
 ))`),
   "core.nativeCapabilities": note(
     "Read the views and services linked into the running host. In a standalone app call this inside `launch` before selecting an optional control. Compare its definition and contract with `supportsNativeView` or `supportsNativeService`.",
-    source("Check current and unavailable system controls", "tools/verify-initializers.ts", 19),
+    source("Check current and unavailable system controls", "tools/check/native/initializers.ts", 20),
     `import { nativeCapabilities, supportsNativeView } from "@foreign-views/core"
 import { button } from "@foreign-views/appkit"
 
@@ -570,7 +570,7 @@ const wire: Notes = {
     test("Recover field names including a cleared property", "inspect.test.ts", 211)),
   "core.kinds": note(
     "Host kinds in packet order. Index zero is reserved for the existing root. Treat the order as part of the shared schema when reading packets.",
-    source("Check release coverage of supported kinds", "tools/tests/native-features.test.ts", 28)),
+    source("Check release coverage of supported kinds", "tools/tests/native-features.test.ts", 29)),
   "core.schema": note(
     "Map a normalized host field to its binary encoding. The schema describes fields after conversion, so a public `Toggle.value` uses the `checked` boolean field.",
     test("Validate catalog fields against their encodings", "describe.test.ts", 12)),
@@ -663,7 +663,7 @@ const text = await readSource(files, import.meta.path)
 console.log(files.size, text.length)`),
   "core.watchSources": note(
     "Run an initial load in Bun, then reload when a tracked source changes. After a failure the watcher keeps the previous dependencies and watches the failed attempt too. Check `active()` after awaiting work and call the returned function to stop watching.",
-    source("Recover from an invalid imported component", "tools/verify-refresh.ts", 51),
+    source("Recover from an invalid imported component", "tools/check/refresh/react.ts", 41),
     `import { readSource, watchSources } from "@foreign-views/core/watch"
 
 const entry = import.meta.path
@@ -674,7 +674,7 @@ const stop = watchSources(entry, "preview", async (files, active) => {
 process.once("SIGINT", stop)`),
   "core.sourcePlugins": note(
     "Run these Babel plugins before JSX transforms to record one-based source locations on recognized React and Solid host tags. The list is empty in production, outside JSX or TSX files, or unless both `FOREIGN_VIEWS_INSPECT` and `FOREIGN_VIEWS_INSPECT_SOURCES` are enabled.",
-    source("Verify that a Pulse pad points to its JSX opening tag", "tools/verify-inspector.ts", 35),
+    source("Verify that a Pulse pad points to its JSX opening tag", "tools/check/apps/inspector.ts", 35),
     `import { sourcePlugins } from "@foreign-views/core/source-plugin"
 
 function inspectorOptions(filename: string) {

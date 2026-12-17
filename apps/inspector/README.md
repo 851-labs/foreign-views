@@ -15,8 +15,10 @@ FOREIGN_VIEWS_INSPECT_LABELS=1 bun run dev pulse --inspect-sources
 In Pulse, toggle **Coral** step 1, click **05**, mute **Mint** and set **Tempo** to 124. Then open Inspector in the second terminal.
 
 ```sh
-bun run inspector
+bun run start inspector
 ```
+
+To edit the viewer, use `bun run dev inspector` in the second terminal. Edit the **Read-only viewer** caption in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

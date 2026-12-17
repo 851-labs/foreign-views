@@ -9,8 +9,10 @@ Tidepool charts a day of simulated tides at three fictional harbors. TypeScript 
 After [setup](../../README.md#open-a-native-window), run this from the repository root.
 
 ```sh
-bun run tidepool
+bun run start tidepool
 ```
+
+For live edits, run `bun run dev tidepool`. Change the **Simulated tides** caption in [App.ts](src/App.ts) and save.
 
 ## Try it
 

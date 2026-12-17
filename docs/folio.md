@@ -5,7 +5,7 @@ Folio is a TypeScript PDF reader. It joins three parts of the SDK in one window.
 ![A copper sea nettle in a dark teal PDF with six illustrations in the sidebar](media/folio-window.jpg)
 
 ```sh
-bun run folio
+bun run start folio
 ```
 
 Open the included *Drift · Ocean Studies*. Press **⌘F**, enter **current** and press Return to move between Sea nettle, Sea anemone and Sea fan. The sidebar shows one result per page. PDFKit highlights matches on the visible page. Press **⌘D** to bookmark it and click the small bookmark beside the sidebar heading to filter the list.
@@ -40,7 +40,7 @@ Folio accepts unlocked PDFs of up to 48 MiB with 1–512 pages. Search uses the 
 ```sh
 bun run dev folio
 bun test ./apps/folio
-bun run check:folio
+bun run check folio
 ```
 
-[Model tests](../apps/folio/tests/App.test.ts) exercise a 512-page document, disposal, repeated searches and replies arriving out of order. The [window check](../tools/verify-folio.ts) links a [test-only AppKit component](../apps/folio/tests/FolioChecks.swift) to test focus, first and next matches, highlighting, menu equivalents and page navigation in its own window. It uses only the guide. The [release check](../tools/verify-bundles.ts) waits for the previews after relocating the signed bundle.
+[Model tests](../apps/folio/tests/App.test.ts) exercise a 512-page document, disposal, repeated searches and replies arriving out of order. The [window check](../tools/check/apps/folio.ts) links a [test-only AppKit component](../apps/folio/tests/FolioChecks.swift) to test focus, first and next matches, highlighting, menu equivalents and page navigation in its own window. It uses only the guide. The [release check](../tools/check/release/bundles.ts) waits for the previews after relocating the signed bundle.

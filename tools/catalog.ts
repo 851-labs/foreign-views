@@ -1,8 +1,19 @@
 // Extract the public JSX shape once. Neither renderer loads the TypeScript compiler.
 import { resolve } from "node:path";
-import ts from "typescript";
+import { parseArgs } from "node:util";
+import type { InterfaceDeclaration, Symbol as TSSymbol, Type } from "typescript";
 import { kindsByName } from "../packages/core/src/components";
 
+const { values } = parseArgs({
+  args: process.argv.slice(2),
+  options: { check: { type: "boolean" }, help: { type: "boolean", short: "h" } },
+});
+if (values.help) {
+  console.log("bun run catalog [--check]\n\nGenerate component descriptions, or use --check to verify them without writing.");
+  process.exit(0);
+}
+
+const { default: ts } = await import("typescript");
 const path = resolve(import.meta.dir, "../packages/core/src/components.ts");
 const program = ts.createProgram([path], {
   module: ts.ModuleKind.Preserve, target: ts.ScriptTarget.ESNext, types: [],
@@ -11,14 +22,14 @@ const program = ts.createProgram([path], {
 const source = program.getSourceFile(path)!;
 const checker = program.getTypeChecker();
 function getInterface(name: string) {
-  const declaration = source.statements.find((n): n is ts.InterfaceDeclaration =>
+  const declaration = source.statements.find((n): n is InterfaceDeclaration =>
     ts.isInterfaceDeclaration(n) && n.name.text === name);
   if (!declaration) throw Error("Cannot find " + name);
   return declaration;
 }
 const common = getInterface("Style"), components = getInterface("ComponentProps");
 
-function describe(symbol: ts.Symbol) {
+function describe(symbol: TSSymbol) {
   const type = checker.getNonNullableType(checker.getTypeOfSymbolAtLocation(symbol, components));
   if (type.flags & ts.TypeFlags.Any) throw Error("Could not resolve type for " + symbol.name);
   const flags = ts.TypeFormatFlags.NoTruncation | ts.TypeFormatFlags.InTypeAlias;
@@ -30,7 +41,7 @@ function describe(symbol: ts.Symbol) {
   return JSON.stringify({ type: text, required: !(symbol.flags & ts.SymbolFlags.Optional), doc: doc || undefined, choices });
 }
 
-function props(type: ts.Type, indent: string, shared = new Map<string, string>()) {
+function props(type: Type, indent: string, shared = new Map<string, string>()) {
   const own = new Map(type.getProperties().map(s => [s.name, describe(s)]));
   for (const [key, entry] of shared) {
     if (key === "bindProps" && entry !== own.get(key)) continue;
@@ -57,7 +68,7 @@ for (const symbol of checker.getTypeAtLocation(components).getProperties()) {
 }
 const result = [...lines, "};", ""].join("\n");
 const output = resolve(import.meta.dir, "../packages/core/src/component-data.generated.ts");
-if (process.argv.includes("--check")) {
+if (values.check) {
   if (!await Bun.file(output).exists() || result !== await Bun.file(output).text())
     throw Error("Stale component descriptions. Run bun run catalog");
 } else await Bun.write(output, result);

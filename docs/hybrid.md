@@ -1,6 +1,6 @@
 # Combine AppKit, SwiftUI and Metal
 
-Run `bun run dev scope` or `bun run scope`. [Scope](../apps/scope/src/App.ts) draws a mathematically generated torus knot with 19 colored strands. Pick a preset, drag the surface, change the palette and adjust ribbon width. Space pauses the clock. ⌘0 centers the view. ⇧⌘S opens the PNG save dialog.
+Run `bun run dev scope` or `bun run start scope`. [Scope](../apps/scope/src/App.ts) draws a mathematically generated torus knot with 19 colored strands. Pick a preset, drag the surface, change the palette and adjust ribbon width. Space pauses the clock. ⌘0 centers the view. ⇧⌘S opens the PNG save dialog.
 
 ![Scope with a trefoil in the Iris palette](media/scope-window.jpg)
 
@@ -47,4 +47,4 @@ To name a group without losing the actions of individual controls, use `accessib
 
 [Scope’s TypeScript model](../apps/scope/src/model.ts) makes one immutable particle buffer. A preset change updates a small uniform array. The [Metal wrapper](../packages/metal/src/index.ts) provides `play()`, `pause()`, `center()`, `reset()` and `savePNG()`. Only subscribed events cross back. Scope listens to `onDragEnd` and lets the native delegate handle intermediate positions. See [Metal interaction](metal.md) for the shader layout.
 
-Run `bun run check:native` to launch both host configurations. The worker waits for an actual Metal frame-rate report before it changes a label and pauses the clock in one commit. [Native tests](../packages/native/Tests/ForeignViewsNativeTests/HybridTests.swift) check identity and teardown. [App tests](../apps/scope/tests/App.test.ts) check that ordinary edits do not retransmit particle, shader or table data.
+Run `bun run check native` to launch both host configurations. The worker waits for an actual Metal frame-rate report before it changes a label and pauses the clock in one commit. [Native tests](../packages/native/Tests/ForeignViewsNativeTests/HybridTests.swift) check identity and teardown. [App tests](../apps/scope/tests/App.test.ts) check that ordinary edits do not retransmit particle, shader or table data.

@@ -9,8 +9,10 @@ Folio opens *Drift · Ocean Studies*, a six-page illustrated guide. PDFKit rende
 Follow the [setup](../../README.md#open-a-native-window), then run this from the repository root.
 
 ```sh
-bun run folio
+bun run start folio
 ```
+
+For live edits, run `bun run dev folio`. Change the **Search document** placeholder in [App.ts](src/App.ts) and save.
 
 ## Try it
 

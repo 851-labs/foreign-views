@@ -9,8 +9,10 @@ Scope draws 16 torus knot presets with 19 colored strands. An AppKit table and S
 After [setup](../../README.md#open-a-native-window), run this from the repository root on a Mac with Metal support.
 
 ```sh
-bun run scope
+bun run start scope
 ```
+
+For live edits, run `bun run dev scope`. Rename the preset table’s **Ratio** column in [App.ts](src/App.ts) and save.
 
 ## Try it
 

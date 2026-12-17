@@ -10,13 +10,13 @@ process.chdir(resolve(import.meta.dir, "../.."));
 process.env.FOREIGN_VIEWS_OFFSCREEN = "1";
 delete process.env.FOREIGN_VIEWS_DEVELOPMENT_LIBRARY;
 const args = process.argv.slice(2);
-if (args.length && (args.length !== 1 || args[0] !== "--smoke")) throw Error("Usage: bun run bench:desktop [--smoke]");
+if (args.length && (args.length !== 1 || args[0] !== "--smoke")) throw Error("Usage: bun run bench desktop [--smoke]");
 const smoke = args.length > 0;
 assert(process.platform === "darwin" && arch() === "arm64", "This comparison targets Apple silicon");
 const command = (cmd: string, ...flags: string[]) => execFileSync(cmd, flags, { encoding: "utf8", stdio: "pipe" }).trim();
 const power = () => command("pmset", "-g", "batt").split("\n")[0].match(/'(.+)'/)?.[1] ?? "unknown";
 const tracked = ["packages", "bun.lock", "tools", "Info.plist", "LICENSE", "package.json", "tsconfig.json", "apps/pulse", "apps/pulse-solid",
-  "benchmarks/pulse/Reference.swift", "benchmarks/compare-apps.ts", "benchmarks/desktop"];
+  "benchmarks/pulse/Reference.swift", "benchmarks/compare-apps.ts", "benchmarks/cli.ts", "benchmarks/desktop"];
 const revision = () => command("git", "rev-parse", "HEAD");
 const dirty = () => !!command("git", "status", "--porcelain", "--", ...tracked);
 const output = ".build/bench/desktop" + (smoke ? "-smoke" : "") + ".json";

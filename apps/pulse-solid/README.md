@@ -11,8 +11,10 @@ Program a silent light show on a grid of 64 pads. Solid signals drive the tempo 
 After [setup](../../README.md#open-a-native-window), run this command from the repository root.
 
 ```sh
-bun run pulse-solid
+bun run start pulse-solid
 ```
+
+For live edits, run `bun run dev pulse-solid`. Edit the **Light sequencer** subtitle in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

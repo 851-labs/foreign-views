@@ -9,7 +9,7 @@ import type { mount } from "@foreign-views/solid/testing";
 import { buildSolid, compileSolid, type SolidApp } from "@foreign-views/solid/compiler";
 import { devSolid, runSolid } from "@foreign-views/solid/dev";
 import { createSolidReload } from "../src/refresh";
-import { runIsolatedTest } from "../../../tools/coverage";
+import { runIsolatedTest } from "../../../tools/check/coverage";
 
 async function fixture(run: (dir: string) => Promise<void>) {
   await mkdir(".build", { recursive: true });

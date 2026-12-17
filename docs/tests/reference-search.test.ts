@@ -29,7 +29,11 @@ test("a qualified property opens the definition and a task opens the guide", () 
     "react runApp": "api-packages-react--runApp",
     "@foreign-views/solid.ListProps.children": "api-packages-solid--ListProps--children",
     "@foreign-views/react#ListProps.children": "api-packages-react--ListProps--children",
+    "bun run start": "api-cli-checkout--start",
     "bun run build": "api-cli-checkout--build",
+    "bun run check coverage": "api-cli-checks--check-coverage",
+    "bun run bench pulse": "api-cli-benchmarks--bench-pulse",
+    "bun run docs test": "api-cli-docs--docs-test",
     "module.json.views.initializer.arguments.binding": "api-config-module--views-initializer-arguments-binding",
   };
   for (const [query, id] of Object.entries(lookups)) expect(first(query), query).toBe(id);

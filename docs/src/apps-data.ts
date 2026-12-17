@@ -1,4 +1,4 @@
-import { windowTargets, type targets } from "../../tools/targets";
+import { windowTargets, type targets } from "../../tools/cli/targets";
 
 export type AppKey = keyof typeof targets;
 type Renderer = "AppKit" | "React" | "Solid";

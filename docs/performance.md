@@ -6,13 +6,13 @@ Choose a benchmark for the stage you want to measure. Run them in the checkout w
 
 ## AppKit tables and compiler experiments
 
-- `bun run bench:edits` changes one visible four-column row in [Logbook](appkit.md#edit-by-key) at 100 to 100,000 records. The largest table needed 7,062,863 bytes to mount. The largest edit took 291 bytes. In one run the median Swift apply at 100,000 rows took about 0.09 ms and the following layout and display submission about 0.14 ms. The [driver](../benchmarks/edits.ts) checks that another cell stays mounted and the selection survives.
-- `bun run bench:recycling` compares cell reuse against fresh cell construction in a real AppKit table. The [experiment](recycling.md) covers large jumps, small steps, input, selection and accessible row values. Submission to the window server cannot tell when the panel displayed a pixel.
-- `bun run bench:static` compares the [static JSX experiment](static-jsx.md) with the stock renderers. The React savings were small and the Solid measurements were mixed. The SDK keeps the original compilation paths.
+- `bun run bench edits` changes one visible four-column row in [Logbook](appkit.md#edit-by-key) at 100 to 100,000 records. The largest table needed 7,062,863 bytes to mount. The largest edit took 291 bytes. In one run the median Swift apply at 100,000 rows took about 0.09 ms and the following layout and display submission about 0.14 ms. The [driver](../benchmarks/edits.ts) checks that another cell stays mounted and the selection survives.
+- `bun run bench recycling` compares cell reuse against fresh cell construction in a real AppKit table. The [experiment](recycling.md) covers large jumps, small steps, input, selection and accessible row values. Submission to the window server cannot tell when the panel displayed a pixel.
+- `bun run bench static` compares the [static JSX experiment](static-jsx.md) with the stock renderers. The React savings were small and the Solid measurements were mixed. The SDK keeps the original compilation paths.
 
 ## React and Solid on the same UI
 
-`bun run bench:compare` runs both implementations of [Pulse](pulse.md) in production mode. The two versions mount 234 native model nodes each. The [comparison harness](../benchmarks/compare.ts) replays the same actions and checks the resulting trees. It writes `.build/bench/comparison.json`.
+`bun run bench compare` runs both implementations of [Pulse](pulse.md) in production mode. The two versions mount 234 native model nodes each. The [comparison harness](../benchmarks/compare.ts) replays the same actions and checks the resulting trees. It writes `.build/bench/comparison.json`.
 
 These medians include JavaScript dispatch, framework updates, and binary encoding. They exclude compilation, root creation, event lookup, FFI, Swift model mutation, SwiftUI layout, and display. The table uses the median of the five runs in [the comparison report](comparison.md), converted to milliseconds. Each run alternated React 19.3.1 and Solid 1.9.21, with 64 warmups and 256 samples per renderer and workload.
 
@@ -75,13 +75,13 @@ The bridge reuses native IDs, but sorting a fully mounted catalog still asks Rea
 
 ### Measure a live app
 
-1. Run `bun run relay` for the standalone app. Set the fleet to 10K, leave search empty, and clear any filters.
+1. Run `bun run start relay` for the standalone app. Set the fleet to 10K, leave search empty, and clear any filters.
 2. Compare the windowed catalog with Burst. During playback, the default mode samples mounted rows every 500 ms. Burst samples up to 512 readings every 125 ms. [Direct text bindings](bindings.md) send only changed label values and colors. React still handles structural edits such as sorting. The header reports the current model node count, outbound commands per second, and decimal kB/s. It includes its own status label. It excludes WebKit internals and GPU draw calls.
 3. Sort, scroll, select items, and drag the globe. The FPS indicator counts Metal draw submissions. The host processes camera drags natively. [Metal interaction](metal.md) describes how to avoid a JavaScript round trip for every pointer movement.
-4. To inspect a development session instead, use `FOREIGN_VIEWS_INSPECT=1 bun run dev relay` and run `bun run inspector` or `bun run inspect watch` in a second terminal. The [Inspector](inspector.md) measures JavaScript event collection and dispatch, including synchronous commits, separately from reported Metal FPS. `FOREIGN_VIEWS_TRACE=1 bun run dev relay` prints per-commit statistics. Development mode and logging add overhead.
+4. To inspect a development session instead, use `FOREIGN_VIEWS_INSPECT=1 bun run dev relay` and run `bun run start inspector` or `bun run inspect watch` in a second terminal. The [Inspector](inspector.md) measures JavaScript event collection and dispatch, including synchronous commits, separately from reported Metal FPS. `FOREIGN_VIEWS_TRACE=1 bun run dev relay` prints per-commit statistics. Development mode and logging add overhead.
 
 `bridgeStats()` from `@foreign-views/core` returns cumulative counters and the current mounted node count. `bun run check` also draws offscreen Metal frames and checks PNG encoding. Those GPU measurements exclude readback and the cost of displaying a desktop app.
 
 ## Data
 
-Relay uses [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) under its [public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The optional [map generator](../tools/coast.ts) verifies the pinned GeoJSON digest and rasterizes the polygons. The compressed mask ships in [land.txt](../apps/relay/src/land.txt). The demo runs offline. Satellite names, orbits and readings are synthetic.
+Relay uses [Natural Earth 1:110m land](https://www.naturalearthdata.com/downloads/110m-physical-vectors/110m-land/) under its [public-domain terms](https://www.naturalearthdata.com/about/terms-of-use/). The optional [map generator](../tools/starters/coast.ts) verifies the pinned GeoJSON digest and rasterizes the polygons. The compressed mask ships in [land.txt](../apps/relay/src/land.txt). The demo runs offline. Satellite names, orbits and readings are synthetic.

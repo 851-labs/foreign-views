@@ -5,9 +5,9 @@ import { mkdtemp, realpath, rm } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { $ } from "bun";
-import { buildApplication } from "../../tools/release";
-import { measureBundle, measureBytes } from "../../tools/bundle-size";
-import { checkWindow } from "../../tools/window-check";
+import { buildApplication } from "../../tools/cli/release/release";
+import { measureBundle, measureBytes } from "../../tools/check/release/bundle-size";
+import { checkWindow } from "../../tools/check/window-check";
 import { buildReference } from "./reference";
 
 process.chdir(resolve(import.meta.dir, "../.."));
@@ -15,8 +15,8 @@ process.env.FOREIGN_VIEWS_OFFSCREEN = "1";
 const scratch = await realpath(await mkdtemp(join(tmpdir(), "fv-size-")));
 try {
   const results: Record<string, { bun: number; jsc: number; swift: number }> = {};
-  await $`bun tools/schema.ts --check`;
-  await $`swift tools/Icons.swift waveform mail`;
+  await $`bun tools/cli/schema.ts --check`;
+  await $`swift tools/cli/release/Icons.swift waveform mail`;
   for (const name of ["TinyWindow", "Mail Demo"]) {
     const tiny = name === "TinyWindow";
     const dir = tiny ? join(import.meta.dir, "TinyWindow") : "apps/mail";

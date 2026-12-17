@@ -72,7 +72,7 @@ private func bundle(_ name: String) async throws -> URL {
         let task = Process()
         task.executableURL = URL(fileURLWithPath: "/usr/bin/env")
         task.currentDirectoryURL = repo
-        task.arguments = ["bun", "tools/embed.ts", "packages/core/tests/fixtures/embedded/" + name, file.path]
+        task.arguments = ["bun", "tools/cli/embed.ts", "packages/core/tests/fixtures/embedded/" + name, file.path]
         task.standardOutput = FileHandle.nullDevice
         try task.run()
         task.waitUntilExit()

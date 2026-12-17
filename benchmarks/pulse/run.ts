@@ -3,7 +3,7 @@ import { nativeSources } from "../../packages/core/src/native-paths";
 import { environment, launch, withApps } from "../windows/build";
 import { order } from "../windows/stats";
 import { packetSequence, summarize, validate, type Host, type Result, type Trial } from "./results";
-import { requireDisplay } from "../../tools/verification";
+import { requireDisplay } from "../../tools/check/verification";
 
 requireDisplay("The Pulse window benchmark");
 
@@ -22,7 +22,7 @@ const env = await environment([
     .map(f=>nativeSources+"/ForeignViewsNative/"+f+".swift"),
   "packages/core/src/clock.ts", "packages/core/src/interval.ts",
   ...(jsc ? [
-    "benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
+    "benchmarks/windows/ObserverMain.swift","tools/cli/modules.ts","tools/cli/embed.ts",
     "benchmarks/pulse/jsc-react.ts","benchmarks/pulse/jsc-solid.ts",
     nativeSources+"/ForeignViewsEmbedded/Standalone.swift",nativeSources+"/ForeignViewsEmbedded/ScriptWorker.swift",
     "packages/core/src/embedded/connect.ts","packages/core/src/embedded/window.ts",

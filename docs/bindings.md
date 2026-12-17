@@ -56,7 +56,7 @@ export default function Lock() {
 }
 ```
 
-Lock changes three properties on a single view. The two booleans use the same subscription. Selected sets an accessibility trait and provides check state in menus. Use color or opacity to give a plain button an additional visual indication. The [live test](../tools/verify-inspector.ts) checks the 27-byte update in both renderers. Avoid a static prop for any key the binding owns. In particular, a `Text` whose `bind` result supplies opacity cannot also use `bindProps.opacity`.
+Lock changes three properties on a single view. The two booleans use the same subscription. Selected sets an accessibility trait and provides check state in menus. Use color or opacity to give a plain button an additional visual indication. The [live test](../tools/check/apps/inspector.ts) checks the 27-byte update in both renderers. Avoid a static prop for any key the binding owns. In particular, a `Text` whose `bind` result supplies opacity cannot also use `bindProps.opacity`.
 
 [AppKit controls](appkit.md) and app-owned modules take `layout: { bindProps: { disabled, opacity } }` for the outer view. A native implementation still determines what its disabled state does. Direct layout changes use the existing handle and leave the module configuration and data alone. For example, inside a plain TypeScript app use `new NSButton({ title: "Save", layout: { bindProps: { disabled: locked } } })`.
 

@@ -392,7 +392,7 @@ function beginRead() {
   return controller.signal;
 }`, note: "Call this helper from the view builder and pass the signal to an operation that supports cancellation." }],
     links: [{ title: "Cancel unfinished work on reload", source: "apps/logbook/src/App.ts#L17-L27" },
-      { title: "Verify cleanup after a rejected build", source: "tools/verify-appkit-refresh.ts#L88-L90" }],
+      { title: "Verify cleanup after a rejected build", source: "tools/check/refresh/appkit.ts#L88-L90" }],
   },
   "appkit.createAppKitReload": {
     summary: "Give a custom Bun development runner a `reload()` method and a `stop()` cleanup. The entry must export `windowOptions` and a default function that returns a view.",
@@ -408,7 +408,7 @@ const runner = createAppKitReload("apps/logbook/src/App.ts", (view, options) => 
 try { await runner.reload(); }
 finally { runner.stop(); }`,
       note: "Run with Bun from the SDK checkout to inspect one build in memory." }],
-    links: [{ title: "Exercise successful and failed reloads", source: "tools/verify-appkit-refresh.ts#L59-L86" }],
+    links: [{ title: "Exercise successful and failed reloads", source: "tools/check/refresh/appkit.ts#L60-L86" }],
   },
   "appkit.devAppKit": {
     summary: "Watch a TypeScript entry and its local imports with Bun. The first successful build opens a window. Later successful builds replace its content while retaining the same window and scheduler.",
@@ -421,7 +421,7 @@ launch(() => {
   return devAppKit("apps/logbook/src/App.ts");
 });`,
       note: "This development entry opens Logbook on macOS. Run it from the SDK checkout with the debug host built." }],
-    links: [{ title: "Start the development worker", source: "tools/dev.ts#L26-L36" }],
+    links: [{ title: "Start the development worker", source: "tools/cli/dev.ts#L42-L53" }],
   },
 
   "appkit.EmbeddedView": {

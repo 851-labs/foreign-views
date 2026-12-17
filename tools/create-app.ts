@@ -1,10 +1,10 @@
 import { lstat, mkdir, readFile, readdir, writeFile } from "node:fs/promises";
 import { basename, dirname, join, resolve } from "node:path";
 import { nativePackage, nativeSources } from "../packages/core/src/native-paths";
-import { starter, type Adapter } from "./starter";
+import { starter, type Adapter } from "./starters/starter";
+import { starterScripts, vendor } from "./starters/scripts";
 
 const sdk = resolve(import.meta.dir, "..");
-const vendor = "vendor/foreign-views";
 const { catalog } = await Bun.file(resolve(sdk, "package.json")).json();
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
 
@@ -29,13 +29,12 @@ function vendoredManifest(source: string) {
   return json(pkg);
 }
 
-function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui: boolean) {
-  const ts = adapter === "appkit";
+function manifest(name: string, adapter: Adapter, workspaces: string[]) {
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {};
   for (const key of workspaces) dependencies["@foreign-views/" + key] = "workspace:*";
   for (const key of ["typescript", "@types/bun"]) devDependencies[key] = starterVersion(key);
-  if (!ts) devDependencies["@babel/core"] = starterVersion("@babel/core");
+  if (adapter !== "appkit") devDependencies["@babel/core"] = starterVersion("@babel/core");
   if (adapter === "react") {
     dependencies.react = starterVersion("react");
     for (const key of ["@types/react", "react-refresh"]) devDependencies[key] = starterVersion(key);
@@ -47,16 +46,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui:
   }
   return {
     name: name.toLowerCase(), private: true, type: "module",
-    scripts: {
-      dev: (swiftui ? "" : "swift build --package-path " + vendor + "/" + nativePackage + " && ") +
-        "bun " + vendor + "/tools/dev.ts src/" + (ts ? "App.ts" : "App.tsx"),
-      modules: "bun " + vendor + "/tools/modules.ts ./",
-      swiftui: "bun " + vendor + "/tools/swiftui.ts",
-      appkit: "bun " + vendor + "/tools/appkit.ts",
-      embed: "bun " + vendor + "/tools/embed.ts",
-      check: "tsc --noEmit && bun test ./tests",
-      build: "bun " + vendor + "/tools/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
-    },
+    scripts: starterScripts(adapter),
     workspaces: workspaces.map(key => vendor + "/packages/" + key), dependencies, devDependencies,
   };
 }
@@ -67,7 +57,7 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   const packages = ["core", "appkit", "swiftui", "metal"];
   if (adapter !== "appkit") packages.push(adapter);
   const files = new Map<string, string>(Object.entries(starter(adapter, name, swiftui)));
-  files.set("package.json", json(manifest(name, adapter, packages, swiftui)));
+  files.set("package.json", json(manifest(name, adapter, packages)));
   files.set("tsconfig.json", json({
     compilerOptions: {
       target: "ESNext", lib: ["ESNext"], module: "Preserve", moduleResolution: "Bundler",
@@ -89,10 +79,10 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   }
   async function sources(path: string, accepts: RegExp) {
     for (const file of await readdir(join(sdk, path), { withFileTypes: true })) {
-      if (file.name.startsWith(".") || ["tests", "node_modules"].includes(file.name)) continue;
+      if (file.name.startsWith(".") || ["tests", "__tests__", "node_modules", "dist", "cache", "coverage"].includes(file.name)) continue;
       const child = path + "/" + file.name;
       if (file.isDirectory()) await sources(child, accepts);
-      else if (accepts.test(file.name)) await include(child);
+      else if (file.isFile() && accepts.test(file.name)) await include(child);
     }
   }
   for (const p of packages) {
@@ -105,14 +95,12 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   const swiftManifest = nativePackage + "/Package.swift";
   const manifestSource = await readFile(join(sdk, swiftManifest), "utf8");
   files.set(vendor + "/" + swiftManifest, manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
-  for (const path of ["LICENSE", "Info.plist", "tools/build.ts", "tools/bundle.ts", "tools/release.ts", "tools/dev.ts", "tools/Icons.swift",
-                      "tools/sdk/catalog.ts", "tools/sdk/catalog.js", "tools/sdk/catalog.html",
-                      "tools/appkit/selection.ts", "tools/appkit/catalog.html", "tools/appkit/catalog.js", "tools/appkit/catalog.css",
-                      "tools/appkit.ts", "tools/appkit/compiler.ts", "tools/appkit/properties.ts",
-                      "tools/sdk/compiler.ts", "tools/sdk/symbols.ts", "tools/swiftui.ts", "tools/swiftui/compiler.ts", "tools/swiftui/signatures.ts",
-                      "tools/swiftui/examples.ts", "tools/swiftui/catalog.html", "tools/swiftui/catalog.js",
-                      "tools/schema.ts", "tools/native-features.ts", "tools/panel-host.ts", "tools/modules.ts", "tools/project.ts", "tools/targets.ts", "tools/embed.ts"]) await include(path);
-  if (adapter === "react") await include("tools/refresh.ts");
+  await include("LICENSE");
+  await include("Info.plist");
+  // Vendor CLI source and its catalog assets only. Checks, demos and templates
+  // live outside this tree. Fast Refresh belongs to React projects.
+  await sources("tools/cli", /^(?:[\w-]+\.ts|catalog\.(?:css|html|js)|Icons\.swift)$/);
+  if (adapter !== "react") files.delete(vendor + "/tools/cli/refresh.ts");
   return files;
 }
 

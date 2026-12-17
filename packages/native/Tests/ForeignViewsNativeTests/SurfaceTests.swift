@@ -72,7 +72,7 @@ func demoFrames() throws {
         ?? root.appendingPathComponent(".build/frames")
     let json = output.appendingPathComponent("manifest.json")
     guard FileManager.default.fileExists(atPath: json.path) else {
-        print("Run bun tools/scenes.ts before swift test to include demo frames.")
+        print("Run bun tools/check/scenes.ts before swift test to include demo frames.")
         return
     }
     let scenes = try JSONDecoder().decode([Scene].self, from: Data(contentsOf: json))

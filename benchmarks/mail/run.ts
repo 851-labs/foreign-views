@@ -2,10 +2,10 @@ import { strict as assert } from "node:assert";
 import { cpus } from "node:os";
 import { resolve } from "node:path";
 import { createHash } from "node:crypto";
-import { buildModules } from "../../tools/modules";
+import { buildModules } from "../../tools/cli/modules";
 import { initialState, reduceMail, visible, correspondent } from "../../apps/mail/src/model";
 import type { bridgeStats } from "@foreign-views/core";
-import { requireDisplay } from "../../tools/verification";
+import { requireDisplay } from "../../tools/check/verification";
 
 requireDisplay("The Mail window benchmark");
 

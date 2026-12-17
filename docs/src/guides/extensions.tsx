@@ -178,8 +178,8 @@ runApp(windowOptions, App);`}</Snippet>
         <li>Turn on <strong>Unread only</strong>. Only <strong>Harbor plan</strong> remains. Clear the field and <strong>Studio visit</strong> returns.</li>
         <li>Paste a query longer than 40 characters. Swift returns <code>tooLong</code> and the label shows the correction. Shorten the query to search again.</li>
       </ol>
-      <p>For an offscreen check, the SDK’s <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-modules.ts">module fixtures</a> exercise binding corrections, service cancellation, timeouts and a missing host capability in separate test apps. The next command builds your own signed app at <code>.build/apps/BadgeLab.app</code> without opening it.</p>
-      <Snippet>{`bun run check:modules
+      <p>For an offscreen check, the SDK’s <a href="https://github.com/851-labs/foreign-views/blob/main/tools/check/native/modules.ts">module fixtures</a> exercise binding corrections, service cancellation, timeouts and a missing host capability in separate test apps. The next command builds your own signed app at <code>.build/apps/BadgeLab.app</code> without opening it.</p>
+      <Snippet>{`bun run check modules
 bun run build --project apps/BadgeLab`}</Snippet>
 
       <h2 id="extensions-errors">Fix a mismatched host</h2>

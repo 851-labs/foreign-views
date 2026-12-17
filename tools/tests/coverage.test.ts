@@ -3,7 +3,7 @@ import { copyFileSync, mkdirSync, mkdtempSync, readdirSync, rmSync, symlinkSync,
 import { tmpdir } from "node:os";
 import { dirname, join, resolve } from "node:path";
 import { nativeSources } from "../../packages/core/src/native-paths";
-import { coverageReport, packageCoverage } from "../coverage";
+import { coverageReport, packageCoverage } from "../check/coverage";
 
 let root: string;
 beforeEach(() => { root = mkdtempSync(join(tmpdir(), "coverage fixture ")); });
@@ -86,8 +86,8 @@ test("all seven packages are required and a single missed line fails regardless 
 
 test("the local gate catches new untracked code and skipped suites in an isolated workspace", () => {
   write("package.json", JSON.stringify({ scripts: { test: "bun test ./packages" } }));
-  mkdirSync(join(root, "tools"));
-  copyFileSync(resolve(import.meta.dir, "../coverage.ts"), join(root, "tools/coverage.ts"));
+  mkdirSync(join(root, "tools/check"), { recursive: true });
+  copyFileSync(resolve(import.meta.dir, "../check/coverage.ts"), join(root, "tools/check/coverage.ts"));
   symlinkSync(resolve(import.meta.dir, "../../node_modules"), join(root, "node_modules"), "dir");
   for (const name of names) write("packages/" + name + "/src/index.ts", 'export const name = "' + name + '";\n');
   write(source, "export function isolated() {\n  return 42;\n}\n");
@@ -100,7 +100,7 @@ test("the local gate catches new untracked code and skipped suites in an isolate
   const main = [
     'import { expect, test } from "bun:test";',
     'test("test mode", () => expect(process.env.NODE_ENV).toBe("test"));',
-    'import { runIsolatedTest } from "../../../tools/coverage";',
+    'import { runIsolatedTest } from "../../../tools/check/coverage";',
     ...names.map(name => 'import { name as ' + name + ' } from "../../' + name + '/src/index";'),
     'test("names", () => expect([' + names.join(",") + ']).toEqual(' + JSON.stringify(names) + '));',
     'test("child", () => runIsolatedTest(import.meta.dir + "/child.isolated.ts", { NODE_ENV: "production" }));',
@@ -108,7 +108,7 @@ test("the local gate catches new untracked code and skipped suites in an isolate
   write(suite, main);
 
   function run(success: boolean) {
-    const result = Bun.spawnSync([process.execPath, "tools/coverage.ts", "--ts"], {
+    const result = Bun.spawnSync([process.execPath, "tools/check/coverage.ts", "--ts"], {
       cwd: root, env: { ...process.env, TMPDIR: root, NODE_ENV: "production" }, stdout: "pipe", stderr: "pipe",
     });
     const output = result.stdout.toString() + result.stderr.toString();

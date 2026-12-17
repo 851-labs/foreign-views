@@ -3,7 +3,7 @@ import { mkdir, mkdtemp, readFile, rm, writeFile } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { generateSwift, generateTypeScript, parseModule } from "../../packages/core/src/generator";
-import { bindings, loadModules, packageSource } from "../../tools/modules";
+import { bindings, loadModules, packageSource } from "../../tools/cli/modules";
 import { configPages } from "../scripts/reference/config";
 import { configObjects, readConfigSource } from "../scripts/reference/config-schema";
 import type { ApiPage } from "../src/reference/model";
@@ -52,7 +52,7 @@ test("an unreviewed parser addition or removed key fails generation without edit
     .rejects.toThrow("Undocumented configuration field views[].initializer.modifiers[].arguments[].future");
   await expect(change("packages/core/src/generator.ts", '"binary","slots"', '"binary"'))
     .rejects.toThrow("Stale configuration field views[].slots");
-  await expect(change("tools/modules.ts", 'k !== "modules"', 'k !== "directories"'))
+  await expect(change("tools/cli/modules.ts", 'k !== "modules"', 'k !== "directories"'))
     .rejects.toThrow("Undocumented configuration field project.directories");
 });
 

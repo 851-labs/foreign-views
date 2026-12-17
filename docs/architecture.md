@@ -19,7 +19,7 @@ Match the binding to the responsibility macOS takes on. The three TypeScript ren
 
 For example, macOS positions the toolbar, tracks each split divider and controls overflow. [Mail](../apps/mail/src/controls.tsx) decides what Reply means and when it is enabled. The same toolbar can run a file browser without any knowledge of messages. Keep this distinction when adding commands or events to the SDK.
 
-Give each optional feature a distinct runtime import. Map its path to a compile flag in [native features](../tools/native-features.ts) and guard its implementation and registration together. [Graph tests](../tools/tests/native-features.test.ts) check what survives bundling through each public renderer. Verify [signed host symbols](../tools/verify-bundles.ts), [size](standalone.md#what-ships-in-the-app) and live edits. Type declarations add no runtime code, while shared schemas and built-in registrations can still affect every app.
+Give each optional feature a distinct runtime import. Map its path to a compile flag in [native features](../tools/cli/release/native-features.ts) and guard its implementation and registration together. [Graph tests](../tools/tests/native-features.test.ts) check what survives bundling through each public renderer. Verify [signed host symbols](../tools/check/release/bundles.ts), [size](standalone.md#what-ships-in-the-app) and live edits. Type declarations add no runtime code, while shared schemas and built-in registrations can still affect every app.
 
 ## Follow an AppKit update
 
@@ -76,7 +76,7 @@ A [system Quit request](https://developer.apple.com/documentation/appkit/nsappli
 
 The [scheduler](../packages/native/src/ForeignViewsNative/Scheduler.swift) sends synchronous window operations to the main thread in both common and modal modes. The Bun worker and the standalone JavaScriptCore queue can finish the last commit during Quit. The [main-thread Bun path](../packages/core/src/runtime.ts) runs its own unmount callback synchronously and returns to Swift for final cleanup. That callback is registered only by the thread that runs it. Swift-owned panels leave application termination to the enclosing Swift app.
 
-The [lifetime check](../tools/verify-loop.ts) exercises closing a window, quitting from a run loop event and quitting inside a queued callback. Each responsive window must complete three edits, preserve focus through a resize and commit an empty root before exiting. A Bun worker stuck in user code gets two seconds before the host releases the native hierarchy and allows termination. JavaScript cleanup cannot be guaranteed if the worker is stuck.
+The [lifetime check](../tools/check/native/loop.ts) exercises closing a window, quitting from a run loop event and quitting inside a queued callback. Each responsive window must complete three edits, preserve focus through a resize and commit an empty root before exiting. A Bun worker stuck in user code gets two seconds before the host releases the native hierarchy and allows termination. JavaScript cleanup cannot be guaranteed if the worker is stuck.
 
 ## The wire format
 
@@ -95,11 +95,11 @@ The writer lends Swift a contiguous buffer for one `ui_apply` call. The reusable
 
 A four-byte text patch takes 23 bytes. The header takes eight, opcode and ID take five, property count and tag take two, length takes four, and the text takes four. A single contiguous splice skips the shared prefix and suffix. A full reorder still sends a range of IDs. The host tree stages accepted prop and child snapshots so a rejected update can be retried. [Commands](modules.md#native-commands) run once after validation and are discarded on rejection.
 
-[The schema](../packages/core/src/schema.ts) defines the kinds, fields, event IDs, and fingerprint. Regenerate Swift types with `bun tools/schema.ts` and then rebuild the host. The decoder validates bounds, UTF-8, finite numbers, and child ownership before changing live elements.
+[The schema](../packages/core/src/schema.ts) defines the kinds, fields, event IDs, and fingerprint. Regenerate Swift types with `bun tools/cli/schema.ts` and then rebuild the host. The decoder validates bounds, UTF-8, finite numbers, and child ownership before changing live elements.
 
 ### A button press in bytes
 
-In the [three counter examples](sdk.md#run-the-same-counter), a press updates one property on an existing node. A string patch uses 19 bytes before the value. The [window check](../tools/verify-docs.ts) presses the button ten times in each implementation and checks the outgoing size at each step.
+In the [three counter examples](sdk.md#run-the-same-counter), a press updates one property on an existing node. A string patch uses 19 bytes before the value. The [window check](../tools/check/docs.ts) presses the button ten times in each implementation and checks the outgoing size at each step.
 
 | Counter | Changed field | Value at 10 | 0 → 1 | 9 → 10 |
 | --- | --- | --- | ---: | ---: |
@@ -110,10 +110,10 @@ An AppKit label is a registered component. Its small configuration record occupi
 
 ## Development reload
 
-[The development runner](../tools/dev.ts) selects an adapter from the target or entry file. All three keep the native window, runtime, and FFI callback alive across compatible edits.
+[The development runner](../tools/cli/dev.ts) selects an adapter from the target or entry file. All three keep the native window, runtime, and FFI callback alive across compatible edits.
 
 - **Plain TypeScript** rebuilds the window contents on each save. `createHotState` transfers selected cloneable values and `onHotDispose` releases subscriptions. A failed candidate leaves the previously installed root active. See the [development guide](session.md#plain-typescript-and-appkit).
-- **React** uses [the Refresh transform](../tools/refresh.ts). Compatible component edits can preserve hook state. Changing a key, hook order, or component structure can remount views. Effects can rerun, so clean up subscriptions and timers.
+- **React** uses [the Refresh transform](../tools/cli/refresh.ts). Compatible component edits can preserve hook state. Changing a key, hook order, or component structure can remount views. Effects can rerun, so clean up subscriptions and timers.
 - **Solid** uses [the Solid compiler](../packages/solid/src/compiler.ts) and [Solid Refresh](../packages/solid/src/refresh.ts). Compatible JSX edits in named components can preserve signal state. Changing component logic, dependencies, or root identity can require a remount.
 - **Selected values** can survive a development remount through `useHotState` or `createHotSignal`. The [session](../packages/core/src/session.ts) briefly captures live values by renderer, unique key, and version while applying a refresh. Ordinary unmounts release their registrations. [Try restoring a draft](session.md).
 - **Errors** during syntax checks or module evaluation leave the last successful view running. Save the corrected file to retry. A rendering exception can reset the affected tree.

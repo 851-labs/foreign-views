@@ -70,7 +70,7 @@ export default function MailGuide() {
       <p>Close the demo. Run these checks from the SDK checkout root. The first two commands run in memory. The last builds the Swift host and exercises native windows offscreen.</p>
       <Snippet>{`bun docs/library/check.ts
 bun test ./apps/mail/tests ./packages/core/tests/navigation.test.tsx
-bun run check:mail`}</Snippet>
+bun run check mail`}</Snippet>
       <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/docs/library/check.ts">Library check</a> compares 11 states across three renderers. It sends a late event to a removed row and verifies that the restored folder stays open. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/tests/App.test.tsx">mailbox tests</a> check the reader and command target. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/tests/table.test.tsx">list tests</a> cover changes to selection and stale actions.</p>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/navigation.test.tsx">Renderer parity</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift">Native focus and menu tests</a> · <GuideLink id="inspector">Inspect your own window</GuideLink></p>
     </article>

@@ -4,11 +4,11 @@
 
 ![Logbook with 100,000 sample records and a selected error](media/logbook-window.jpg)
 
-Run `bun run dev logbook` for a development window or `bun run logbook` to build and launch a standalone app. The development runner accepts a plain TypeScript module exporting `windowOptions` and a default function that builds a view. Edit the builder or an imported module and save. The window stays open while its contents remount. Use [versioned state](session.md#plain-typescript-and-appkit) to keep particular values through an edit.
+Run `bun run dev logbook` for a development window or `bun run start logbook` to build and launch a standalone app. The development runner accepts a plain TypeScript module exporting `windowOptions` and a default function that builds a view. Edit the builder or an imported module and save. The window stays open while its contents remount. Use [versioned state](session.md#plain-typescript-and-appkit) to keep particular values through an edit.
 
 ## A complete counter
 
-Save this as `counter.ts` in the checkout. Run `swift build --package-path packages/native` once and then `bun counter.ts`.
+Save this as `counter.ts` in the checkout. Run `bun run --cwd packages/native build` once and then `bun counter.ts`.
 
 ```ts
 import { column, NSButton, NSTextField, runApp } from "@foreign-views/appkit";
@@ -164,7 +164,7 @@ Pick one [PagedRows](../packages/appkit/src/paged.ts) instance per table. The re
 
 ### What changed in the benchmark
 
-Run `bun run bench:paging`. The [Bun driver](../benchmarks/paging.ts) and [optimized AppKit fixture](../benchmarks/paging.swift) use the same four Logbook columns, cell strings and 780 × 441 point window. Six new native processes per case ran in rotating order on an Apple M4 Max, macOS 27.2.1, Bun 1.4.5.
+Run `bun run bench paging`. The [Bun driver](../benchmarks/paging.ts) and [optimized AppKit fixture](../benchmarks/paging.swift) use the same four Logbook columns, cell strings and 780 × 441 point window. Six new native processes per case ran in rotating order on an Apple M4 Max, macOS 27.2.1, Bun 1.4.5.
 
 | Data source | Rows | Initial bytes including prefetch | Initial native apply and layout | Native memory increase | Bytes across 12 positions |
 | --- | ---: | ---: | ---: | ---: | ---: |
@@ -199,7 +199,7 @@ The [TypeScript table](../packages/appkit/src/table.ts) combines pending edits b
 
 The `appkit.table@2` binary format sets the high bit on the row count for edits. After the column count comes the base revision in little-endian binary64, then ordinary keyed rows. A stale base fails before mutation. The [Swift data source](../packages/native/src/ForeignViewsNative/AppKitRecords.swift) shares lookup tables and copies changed pages of 256 strings. It recomputes search text only for changed rows. A change in filter membership rebuilds the visible index. Otherwise the table reloads just the changed rows.
 
-Run `bun run bench:edits`. The [worker](../benchmarks/edits.ts) encodes a change to the sixth Logbook row and the [native fixture](../benchmarks/edits.swift) replays those bytes into AppKit. It checks rollback after a malformed packet, text, selection, focus and the adjacent cell’s identity. These are separate measurements. Worker time includes copying the packet into the test sink. Native application includes validation and table invalidation. Layout ends at display submission. Queueing, FFI and compositor latency are excluded.
+Run `bun run bench edits`. The [worker](../benchmarks/edits.ts) encodes a change to the sixth Logbook row and the [native fixture](../benchmarks/edits.swift) replays those bytes into AppKit. It checks rollback after a malformed packet, text, selection, focus and the adjacent cell’s identity. These are separate measurements. Worker time includes copying the packet into the test sink. Native application includes validation and table invalidation. Layout ends at display submission. Queueing, FFI and compositor latency are excluded.
 
 | Logbook rows | Mount bytes | Largest edit | Worker median / p95 (µs) | Native apply (µs) | Layout (µs) |
 | ---: | ---: | ---: | ---: | ---: | ---: |

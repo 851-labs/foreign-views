@@ -26,7 +26,7 @@ The [development runner](../packages/appkit/src/dev.ts) watches app sources and 
 
 Call `createHotState` during synchronous construction. It returns a mutable `{ value }` box. Write to native properties explicitly when state changes. The runner uses `structuredClone` to copy each saved value before evaluating a replacement. Keep data cloneable. [Logbook](../apps/logbook/src/App.ts) retains the current file snapshot, filters and selection, while [Scope](../apps/scope/src/App.ts) retains its playback and preset settings. GPU state, scroll offsets, focus and other view-local state can reset.
 
-Register development-only cleanup with `onHotDispose(callback)` inside the builder. Each candidate owns its callbacks. Failed builds release theirs immediately. A working build releases its callbacks on replacement or shutdown. The runner cannot undo arbitrary module side effects. Keep effects out of module scope. In standalone apps `onHotDispose` does nothing. Run `bun run check:appkit-refresh` for the [live window check](../tools/verify-appkit-refresh.ts).
+Register development-only cleanup with `onHotDispose(callback)` inside the builder. Each candidate owns its callbacks. Failed builds release theirs immediately. A working build releases its callbacks on replacement or shutdown. The runner cannot undo arbitrary module side effects. Keep effects out of module scope. In standalone apps `onHotDispose` does nothing. Run `bun run check appkit-refresh` for the [live window check](../tools/check/refresh/appkit.ts).
 
 ## React
 

@@ -4,7 +4,7 @@
 
 ## Reproduce
 
-Run `bun run bench:recycling` in a logged-in macOS session. The [driver](../benchmarks/recycling.tsx) takes the 145 deterministic messages in Mail’s synced inbox, with columns for ID, sender, subject and date. Plain TypeScript, React and Solid must send identical mount bytes and agree on selection. The [optimized Swift fixture](../benchmarks/recycling.swift) applies the actual mount packet via the registry and AppKit root in a nonactivating 800 × 431 pt window. Each mode runs in five fresh processes, alternating order. Full results including samples go to `.build/bench/recycling.json`.
+Run `bun run bench recycling` in a logged-in macOS session. The [driver](../benchmarks/recycling.tsx) takes the 145 deterministic messages in Mail’s synced inbox, with columns for ID, sender, subject and date. Plain TypeScript, React and Solid must send identical mount bytes and agree on selection. The [optimized Swift fixture](../benchmarks/recycling.swift) applies the actual mount packet via the registry and AppKit root in a nonactivating 800 × 431 pt window. Each mode runs in five fresh processes, alternating order. Full results including samples go to `.build/bench/recycling.json`.
 
 Each process warms up with 12 end-to-end jumps, then makes 120 small steps and 120 large jumps. It checks visible cell strings, row identity and accessibility text after each step, including partially visible rows. It then sends 100 down-arrow events to the focused table, selects a row through AppKit accessibility, narrows the inbox to one message, clears search, reverses the order and selects a second record through accessibility. A delayed selection for the old revision must be ignored by the worker.
 

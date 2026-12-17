@@ -9,8 +9,10 @@ Mail is an offline three-column inbox with mock accounts. Switch between SwiftUI
 Follow the [setup](../../README.md#open-a-native-window), then run this from the repository root.
 
 ```sh
-bun run mail
+bun run start mail
 ```
+
+For live edits, run `bun run dev mail`. Open a new message, then change the **Demo mailbox** footer in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

@@ -11,7 +11,7 @@ export default function Inspector() {
       <p>Run these commands from the <GuideLink id="setup">SDK checkout</GuideLink>. Opt in when starting a development target. Start with Pulse to trace a pad edit or a change to the tempo.</p>
       <Snippet>{`bun run dev pulse --inspect`}</Snippet>
       <p>The equivalent environment setting is <code>FOREIGN_VIEWS_INSPECT=1 bun run dev pulse</code>. Keep that window open. Start the native viewer from another terminal in the same checkout.</p>
-      <Snippet>{`bun run inspector`}</Snippet>
+      <Snippet>{`bun run start inspector`}</Snippet>
       <Screenshot name="Inspector" file="inspector-window.jpg" width={1680} height={1096}
         alt="The Inspector showing Lumen’s MetalView, native hierarchy, recent updates, and input events" />
       <p>Select Pulse and search for <code>slider</code>. Select the row, then change the tempo in Pulse. Follow the slider’s ID through the input events and resulting commits. Pause polling to examine one snapshot. For Metal statistics, try <code>bun run dev lumen --inspect</code>.</p>

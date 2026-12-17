@@ -14,7 +14,7 @@ The redesigned reader has 24 guides, seven reference indexes and 103 detail page
 | [AppKit](https://foreign-views.lil.tech/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
 | [Packages](https://foreign-views.lil.tech/api/packages) | 26 | [395 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
 | [Swift](https://foreign-views.lil.tech/api/swift) | 27 | [127 declarations in two products](reference/swift/README.md) |
-| [Commands](https://foreign-views.lil.tech/api/cli) | 5 | [86 SDK and starter commands](scripts/reference/commands.ts) |
+| [Commands](https://foreign-views.lil.tech/api/cli) | 5 | [66 SDK and starter commands](scripts/reference/commands.ts) |
 | [Configuration](https://foreign-views.lil.tech/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |
 
 Run `bun docs/scripts/prepare.ts --coverage` to refresh these counts for a new revision.
@@ -68,7 +68,7 @@ Build a small manifest shared by the website, search, offline HTML and coverage 
 | TypeScript packages | Walk `package.json` exports with the repo’s TypeScript compiler and tsconfig. Follow aliases, overloads, unions, generics, inherited members and type-only exports. Handle `export =` for `@foreign-views/solid/client` and the two JSX runtime paths explicitly. | Purpose, working import, behavior, ownership, errors and a minimal example. Link upstream re-exports to their pinned contract. |
 | Native UI | Reuse [catalog generation](../tools/catalog.ts), [component definitions](../packages/core/src/components.ts), AppKit descriptors and constructor types. Show applicable shared styles with component overrides. | Valid children, defaults and units, binding conflicts, keyboard and accessibility behavior. Explain constraints such as `Text` children versus `bind`. |
 | Swift | On a Mac, extract `ForeignViewsModules` and `ForeignViewsEmbedded` symbol graphs including extension graphs. Deduplicate by identifier, filter synthesized noise and keep declared overloads, protocol defaults and availability. Commit a normalized snapshot with relative sources and a source hash. | A complete conforming type, registration, threading rules, cancellation, teardown and failure cases. Keep discoveries from the user’s installed Apple SDK in the local catalogs. |
-| Commands and configuration | Read starter scripts and checkout commands. Test flags against parsers. Check [foreign-views.json](../tools/modules.ts) and [module.json](../packages/core/src/generator.ts) as separate input formats using accepted and rejected fixtures. | Command context, side effects, output path, diagnostic and recovery. Explain generated files separately from handwritten inputs. Avoid invoking arbitrary commands just to get help. |
+| Commands and configuration | Read starter scripts and checkout commands. Test flags against parsers. Check [foreign-views.json](../tools/cli/modules.ts) and [module.json](../packages/core/src/generator.ts) as separate input formats using accepted and rejected fixtures. | Command context, side effects, output path, diagnostic and recovery. Explain generated files separately from handwritten inputs. Avoid invoking arbitrary commands just to get help. |
 
 Each entry needs a short summary and context. A callable or component also needs a runnable example, relevant return or callback semantics, and a link to a working app or test. A type-only entry can link to its consumer. Mark the applicability of Bun, system JavaScriptCore, Swift-owned panels and development mode explicitly. Validate handwritten additions against the manifest so a misspelled member fails the build.
 
@@ -94,7 +94,7 @@ Use these tasks to review guide coverage as the SDK evolves.
 
 - The [registry](src/registry.tsx) combines guides and API data. [Navigation](src/navigation.ts) resolves each internal ID into a page and fragment. The offline reader qualifies members with their page IDs to distinguish names shared by multiple pages.
 - Check [search](src/search.ts) with a qualified member such as `SidebarItem.onExpandedChange` and a task such as `keep folders open`. Confirm that keyboard navigation reaches the [callback](https://foreign-views.lil.tech/api/components/sidebar-item#onExpandedChange) and the [guide](https://foreign-views.lil.tech/mail#keep-folders-open) respectively.
-- Run the [site checker](scripts/check.ts), [reader walkthrough](tests/Reader.swift) and [Mac verifier](../tools/verify-docs.ts) locally. See the [commands](README.md#verify-the-reader). Keep native checks offscreen.
+- Run the [site checker](scripts/check.ts), [reader walkthrough](tests/Reader.swift) and [Mac verifier](../tools/check/docs.ts) locally. See the [commands](README.md#verify-the-reader). Keep native checks offscreen.
 - Check [Markdown export](tests/markdown.test.ts) across all registered articles. [Code blocks](tests/snippet.test.tsx) must preserve source text, including indentation and JSX markup.
 
 ## Delivery order

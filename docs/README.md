@@ -14,16 +14,16 @@ From the repository root, install the locked workspace dependencies with Bun. Vi
 
 ```sh
 bun install --frozen-lockfile --ignore-scripts
-bun run docs:dev
+bun run docs dev
 ```
 
 Visit the local address printed by Vite. The first run generates route types, section links and the search index. These generated files stay out of Git.
 
 | Command | Result |
 | --- | --- |
-| `bun run docs:build` | Generates the API and search index, emits HTML and Markdown for every page, builds the sitemap, checks types, runs the docs tests and verifies links and assets. |
-| `bun run docs:export` | Writes `.build/Foreign-Views-Docs.html` with its own search index, scripts, styles, Inter font and images. Open it locally in a browser. |
-| `bun run check:docs` | On macOS, checks repository links, type-checks the examples and exercises native windows offscreen. |
+| `bun run docs build` | Generates the API and search index, emits HTML and Markdown for every page, builds the sitemap, checks types, runs the docs tests and verifies links and assets. |
+| `bun run docs export` | Writes `.build/Foreign-Views-Docs.html` with its own search index, scripts, styles, Inter font and images. Open it locally in a browser. |
+| `bun run check docs` | On macOS, checks repository links, type-checks the examples and exercises native windows offscreen. |
 
 ## Edit a guide
 
@@ -31,25 +31,25 @@ The [guide list](src/guides.ts) determines the sidebar, previous and next links 
 
 Use a unique, stable `id` on every `h2`. The first paragraph supplies the page description. The [indexer](scripts/content.tsx) renders the components to derive the section list, search entries and image imports. A `GuideLink` can target any article, section or example by ID. The [TanStack Start reader](src/reader.tsx) resolves guide and API routes from one catalog. The [offline reader](src/offline.tsx) keeps the same content and controls with fragment links.
 
-Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/verify-docs.ts) use the exact text the reader copies. For a partial example, use `<Snippet file="Mailboxes.tsx" excerpt>` and explain its location in the surrounding paragraph. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
+Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/check/docs.ts) use the exact text the reader copies. For a partial example, use `<Snippet file="Mailboxes.tsx" excerpt>` and explain its location in the surrounding paragraph. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
 
 Use [Base UI](https://base-ui.com/) primitives for interactive controls. Import each primitive from its own `@base-ui/react` entry point. Keep links as anchors and use [Tabler icons](src/components/Icon.tsx) for actions. Use [Examples](src/components/Examples.tsx) for AppKit, React and Solid variants. [SnippetTabs](src/components/Snippet.tsx) places the renderer choices in the code header. The copy button uses the selected source. The prerendered article, print view and page Markdown include all variants.
 
 ## Update the API reference
 
-Run `bun docs/scripts/prepare.ts --coverage` at the checkout root to see the documented surfaces. The full inventory is generated at `docs/src/generated/coverage.json`. The [reference generator](scripts/reference/index.ts) combines declarations, [authored notes](scripts/reference/notes) and examples. Edit those inputs and run `bun run docs:build`. The build runs `--check` to reject a second pass that would change the output.
+Run `bun docs/scripts/prepare.ts --coverage` at the checkout root to see the documented surfaces. The full inventory is generated at `docs/src/generated/coverage.json`. The [reference generator](scripts/reference/index.ts) combines declarations, [authored notes](scripts/reference/notes) and examples. Edit those inputs and run `bun run docs build`. The build runs `--check` to reject a second pass that would change the output.
 
 For public Swift changes, [regenerate the symbol graphs on macOS](reference/swift/README.md) and review the diff. The portable build checks the snapshot against the current Swift sources.
 
 ## Verify the reader
 
-After `bun run docs:export`, run the [WebKit walkthrough](tests/Reader.swift) on a Mac. It uses a detached browser at desktop and phone widths with a temporary clipboard substitute. The desktop test switches the browser view from light to dark and back while the page is open. Your Mac’s appearance stays unchanged.
+After `bun run docs export`, run the [WebKit walkthrough](tests/Reader.swift) on a Mac. It uses a detached browser at desktop and phone widths with a temporary clipboard substitute. The desktop test switches the browser view from light to dark and back while the page is open. Your Mac’s appearance stays unchanged.
 
 ```sh
 swift docs/tests/Reader.swift .build/Foreign-Views-Docs.html
 ```
 
-The same test accepts a site origin. For a local preview, run `bun run docs:build`, then start `./node_modules/.bin/wrangler dev --local --port 8796` inside `docs/`. In a second terminal at the checkout root, run these checks.
+The same test accepts a site origin. For a local preview, run `bun run docs build`, then start `./node_modules/.bin/wrangler dev --local --port 8796` inside `docs/`. In a second terminal at the checkout root, run these checks.
 
 ```sh
 bun docs/scripts/check.ts http://127.0.0.1:8796
@@ -58,7 +58,7 @@ swift docs/tests/Reader.swift http://127.0.0.1:8796
 
 ## Publish to Cloudflare
 
-Run `bun run docs:deploy` from the repository root with Wrangler authenticated to the 851 account. The command rebuilds and checks the site before deploying [the Worker](wrangler.jsonc). Only `docs/dist/client` is published. Cloudflare serves each guide as static HTML, redirects trailing slashes, and returns an HTTP 404 for missing pages. No running JavaScript server or API is required.
+Run `bun run docs deploy` from the repository root with Wrangler authenticated to the 851 account. The command rebuilds and checks the site before deploying [the Worker](wrangler.jsonc). Only `docs/dist/client` is published. Cloudflare serves each guide as static HTML, redirects trailing slashes, and returns an HTTP 404 for missing pages. No running JavaScript server or API is required.
 
 Each upload gets a public [version URL](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/), even before it receives production traffic. To open a past build, run `./node_modules/.bin/wrangler versions list` in `docs/` and prefix `foreign-views.851.workers.dev` with the first eight characters of the version ID and a hyphen. For example, the [original Overview](https://7b4beb70-foreign-views.851.workers.dev/) uses `7b4beb70`. The link works while Cloudflare retains the version.
 

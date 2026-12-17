@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
-import { controls, declaration } from "../appkit/properties";
-import { draft, emitCommand, snippet } from "../appkit/selection";
-import { catalog } from "../sdk/catalog";
-import type { Graph, Symbol } from "../sdk/symbols";
+import { controls, declaration } from "../cli/appkit/properties";
+import { draft, emitCommand, snippet } from "../cli/appkit/selection";
+import { catalog } from "../cli/sdk/catalog";
+import type { Graph, Symbol } from "../cli/sdk/symbols";
 
 function graph() {
   function cls(name:string): Symbol {

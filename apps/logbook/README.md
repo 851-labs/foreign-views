@@ -9,8 +9,10 @@ Logbook explores 100,000 sample records in an AppKit table built with plain Type
 Follow the [setup](../../README.md#open-a-native-window), then run this from the repository root.
 
 ```sh
-bun run logbook
+bun run start logbook
 ```
+
+For live edits, run `bun run dev logbook`. Rename the **Message** column in [App.ts](src/App.ts) and save.
 
 ## Try it
 

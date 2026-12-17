@@ -3,7 +3,7 @@ import { nativeSources } from "../../packages/core/src/native-paths";
 import { environment, launch, withApps, type Usage, type WindowInfo } from "../windows/build";
 import { distribution, order } from "../windows/stats";
 import { measureLabel, type Observation } from "./label";
-import { requireDisplay } from "../../tools/verification";
+import { requireDisplay } from "../../tools/check/verification";
 
 requireDisplay("The window launch benchmark");
 
@@ -25,7 +25,7 @@ const variants = Object.keys(programs) as Variant[];
 const env = await environment(["options.ts","swiftui.ts","appkit.ts","solid.tsx","react.tsx",
   "Reference.swift","Measure.swift","run.ts","label.ts"].map(f=>"benchmarks/launch/"+f)
   .concat(["Scheduler","Bridge","WindowPresentation"].map(f=>nativeSources+"/ForeignViewsNative/"+f+".swift"))
-  .concat(jsc ? ["benchmarks/windows/ObserverMain.swift","tools/modules.ts","tools/embed.ts",
+  .concat(jsc ? ["benchmarks/windows/ObserverMain.swift","tools/cli/modules.ts","tools/cli/embed.ts",
     nativeSources+"/ForeignViewsEmbedded/Standalone.swift","packages/core/src/embedded/window.ts"] : []));
 const smoke = process.argv.includes("--smoke");
 const rounds = smoke ? 1 : 2*variants.length;

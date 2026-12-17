@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
-import { bindings, loadModules, packageSource } from "../modules";
-import { stageBundle } from "../bundle";
-import { projectDirectory, sourceDirectory } from "../project";
+import { bindings, loadModules, packageSource } from "../cli/modules";
+import { stageBundle } from "../cli/release/bundle";
+import { projectDirectory, sourceDirectory } from "../cli/project";
 
 test("development, builds and bindings agree on src/ and existing flat projects", async () => {
   const project = await mkdtemp(join(tmpdir(), "fv layout "));
@@ -12,7 +12,7 @@ test("development, builds and bindings agree on src/ and existing flat projects"
     const src = join(project, "src");
     await mkdir(src);
     await Bun.write(join(project, "foreign-views.json"), '{"modules":["./src/native"]}');
-    await Bun.write(join(src, "native/module.json"), Bun.file(new URL("../reading-module.json", import.meta.url)));
+    await Bun.write(join(src, "native/module.json"), Bun.file(new URL("../starters/reading-module.json", import.meta.url)));
     const ts = "foreign-views.generated.ts";
     // A Swift host with panels may have no main.ts.
     expect(sourceDirectory(project)).toBe(src);

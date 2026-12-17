@@ -7,7 +7,7 @@ import { withSessionEntry } from "../../core/tests/session-fixture";
 const dev = test.skipIf(process.env.NODE_ENV === "production");
 
 dev("React restores the explicit field across a real hook signature change", () => withSessionEntry(async entry => {
-  const { compile } = await import("../../../tools/refresh");
+  const { compile } = await import("../../../tools/cli/refresh");
   const errors: unknown[] = [];
   const root = reactRoot(() => {}, e => errors.push(e));
   async function edit(extra: boolean, version = 1) {

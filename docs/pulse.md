@@ -2,12 +2,12 @@
 
 Pulse is a silent light sequencer. Four colored bars beside the title show the lights at the current step. Both renderers start on step 01 at 108 BPM with 24 of 64 pads lit.
 
-After [setup](../README.md), run each version in a separate terminal from the repository root. The two windows use the same [score](../apps/pulse/src/model.ts) and keep their edits and clocks independent.
+After [setup](../README.md), run each version in a separate terminal from the repository root. `bun run start` opens the React version by default. The two windows use the same [score](../apps/pulse/src/model.ts) and keep their edits and clocks independent.
 
 | Renderer | Edit with live updates | Build and open | Source |
 | --- | --- | --- | --- |
-| React | `bun run dev pulse` | `bun run pulse` | [App.tsx](../apps/pulse/src/App.tsx) |
-| Solid | `bun run dev pulse-solid` | `bun run pulse-solid` | [App.tsx](../apps/pulse-solid/src/App.tsx) |
+| React | `bun run dev pulse` | `bun run start pulse` | [App.tsx](../apps/pulse/src/App.tsx) |
+| Solid | `bun run dev pulse-solid` | `bun run start pulse-solid` | [App.tsx](../apps/pulse-solid/src/App.tsx) |
 
 ## Try the same edits in each window
 

@@ -10,7 +10,7 @@
 
 ### 1. How long until the user sees content?
 
-See [the six-window results](window-benchmarks.md#a-measured-run) or [all ten variants](window-benchmarks.md#the-same-source-on-bun-and-javascriptcore) with `--jsc`. Run `bun run bench:launch` to compare handwritten SwiftUI and AppKit, TypeScript targeting each, and React and Solid targeting SwiftUI on this Mac. `--smoke` checks a single launch per mode and app without warmup. Run the full command for timings. The [runner](../benchmarks/launch/run.ts) records the first sample in a final sequence of matching window images as an upper bound on when text settled. It records AppKit’s key-window notification and physical footprint separately with no sampler running. The [probe](../benchmarks/launch/Measure.swift) uses only the benchmark app’s own window and discards every image.
+See [the six-window results](window-benchmarks.md#a-measured-run) or [all ten variants](window-benchmarks.md#the-same-source-on-bun-and-javascriptcore) with `--jsc`. Run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench launch` to compare handwritten SwiftUI and AppKit, TypeScript targeting each, and React and Solid targeting SwiftUI on this Mac. `--smoke` checks a single launch per mode and app without warmup. Run the full command for timings. The [runner](../benchmarks/launch/run.ts) records the first sample in a final sequence of matching window images as an upper bound on when text settled. It records AppKit’s key-window notification and physical footprint separately with no sampler running. The [probe](../benchmarks/launch/Measure.swift) uses only the benchmark app’s own window and discards every image.
 
 For a separate comparison using continuous recording, use [Legend’s Hello World workload](https://github.com/LegendApp/framework-benchmarks/blob/main/HelloWorld/benchmark/README.md). Build matching release apps with a 1280 × 720 point content area, white background and centered 32-point “Hello, world!” text. Use the stock SwiftUI target and add the two Foreign Views targets. The [runner](https://github.com/LegendApp/framework-benchmarks/blob/main/docs/BENCHMARKS.md) needs an active display, screen recording access for its capture helper, Bun, Xcode tools, FFmpeg and ffprobe.
 
@@ -18,7 +18,7 @@ Record launch to window appearance and launch to readable text separately. Use t
 
 ### 2. How quickly does the interface respond?
 
-[Pulse](pulse.md) has a [handwritten SwiftUI reference](../benchmarks/pulse/Reference.swift) with the same four tracks, 16 steps, tempo slider and controls. Run `bun run bench:pulse` for CPU and `bun run bench:pulse:frames` for visual response. Append `--jsc` to both for the [two-runtime comparison](window-benchmarks.md#compare-pulse-on-two-runtimes). The [results](window-benchmarks.md#let-appkit-schedule-the-display) separate the first edit from repeated actions. Keep the [initial pattern and timing](../apps/pulse/src/model.ts), window size, typography, animations and shortcuts aligned across ports.
+[Pulse](pulse.md) has a [handwritten SwiftUI reference](../benchmarks/pulse/Reference.swift) with the same four tracks, 16 steps, tempo slider and controls. Run `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench pulse` for CPU and `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench pulse --frames` for visual response. Append `--jsc` to both for the [two-runtime comparison](window-benchmarks.md#compare-pulse-on-two-runtimes). The [results](window-benchmarks.md#let-appkit-schedule-the-display) separate the first edit from repeated actions. Keep the [initial pattern and timing](../apps/pulse/src/model.ts), window size, typography, animations and shortcuts aligned across ports.
 
 | Interaction | What it isolates | What to record |
 | --- | --- | --- |
@@ -34,15 +34,15 @@ From the checkout, run each command with inspection and tracing disabled. Save t
 
 | Command | Scope | Output |
 | --- | --- | --- |
-| `bun run bench:pulse` and `bun run bench:pulse:frames` | Live Pulse CPU and sampled edits against handwritten SwiftUI | `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` |
-| `bun run bench:launch` | Six matched release windows, activation, glyph verification and process memory | `.build/bench/launch.json` |
-| `bun run bench:compare` | Pulse event dispatch through React or Solid and binary encoding, with a separate tree parity check | `.build/bench/comparison.json` |
+| `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench pulse` and `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench pulse --frames` | Live Pulse CPU and sampled edits against handwritten SwiftUI | `.build/bench/pulse-cpu.json` and `.build/bench/pulse-frames.json` |
+| `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench launch` | Six matched release windows, activation, glyph verification and process memory | `.build/bench/launch.json` |
+| `bun run bench compare` | Pulse event dispatch through React or Solid and binary encoding, with a separate tree parity check | `.build/bench/comparison.json` |
 | `bun run bench` | React encoding, separate Swift model updates and Relay list operations | `.build/bench/results.json` |
-| `bun run bench:edits` | Keyed edits in an AppKit table, Swift application and layout through submission | `.build/bench/edits.json` |
-| `bun run bench:mail` | A [real message list](mail-table.md) with AppKit and SwiftUI parents, native key events, worker responses and scroll timing | `.build/bench/mail.json` |
-| `bun run bench:mail:frames` | [Window-server samples](mail-performance.md) of the first message, visible selection changes and scrolling | `.build/bench/mail-frames.json` |
-| `bun run bench:recycling` | [Native cell reuse](recycling.md) during scrolling and keyboard navigation | `.build/bench/recycling.json` |
-| `bun run bench:static` | [Paired static JSX experiment](static-jsx.md) with the same Pulse inputs | `.build/bench/static.json` |
+| `bun run bench edits` | Keyed edits in an AppKit table, Swift application and layout through submission | `.build/bench/edits.json` |
+| `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench mail` | A [real message list](mail-table.md) with AppKit and SwiftUI parents, native key events, worker responses and scroll timing | `.build/bench/mail.json` |
+| `FOREIGN_VIEWS_VISIBLE_TESTS=1 bun run bench mail --frames` | [Window-server samples](mail-performance.md) of the first message, visible selection changes and scrolling | `.build/bench/mail-frames.json` |
+| `bun run bench recycling` | [Native cell reuse](recycling.md) during scrolling and keyboard navigation | `.build/bench/recycling.json` |
+| `bun run bench static` | [Paired static JSX experiment](static-jsx.md) with the same Pulse inputs | `.build/bench/static.json` |
 
 The following sample comes from [`4c6912f`](https://github.com/851-labs/foreign-views/tree/4c6912ff6add4e4e26b6b4b943882449c187fef6/benchmarks) on an Apple M4 Max with macOS 27.2.1, Bun 1.4.5, React 19.3.1 and Solid 1.9.21. Each cell is the median of five run medians. Each Pulse run used 64 warmups and 256 timed samples per renderer and action.
 

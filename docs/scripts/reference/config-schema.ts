@@ -70,7 +70,7 @@ export async function configObjects(read = readConfigSource) {
     }
     visit(file);
   }
-  await inspect("tools/modules.ts");
+  await inspect("tools/cli/modules.ts");
   for (const [path, fields] of Object.entries(parsers)) await inspect(path, fields);
   return objects;
 }

@@ -12,13 +12,13 @@ Follow the [Pulse walkthrough](pulse.md) to try both windows side by side. The t
 
 Run `bun test ./apps/pulse/tests/parity.test.ts`. The [tests](../apps/pulse/tests/parity.test.ts) dispatch renderer events to all 64 pads and all 16 columns. They check the layout, accepted native properties, text, handler names, node identity within each tree and packet sizes. The renderers can assign different numerical IDs, so comparison follows parent and child order. Window titles identify the frameworks. The other window settings must match.
 
-The tests also exercise mute, tempo rounding, shift, clear and reset. One check feeds two slider values and a button press into a single event batch. Repeating the resulting values must emit zero packets. The [clock replay](sdk.md#replay-time) starts both apps at step 16 at 120 BPM. At 124 ms no packets have been sent since pressing Play. At 125 ms both playheads wrap to step 1 and their packets have the same size. It also checks pause, tempo changes, reset and timer cancellation after unmount. Run `bun run check:inspector` to exercise both real windows on system time.
+The tests also exercise mute, tempo rounding, shift, clear and reset. One check feeds two slider values and a button press into a single event batch. Repeating the resulting values must emit zero packets. The [clock replay](sdk.md#replay-time) starts both apps at step 16 at 120 BPM. At 124 ms no packets have been sent since pressing Play. At 125 ms both playheads wrap to step 1 and their packets have the same size. It also checks pause, tempo changes, reset and timer cancellation after unmount. Run `bun run check inspector` to exercise both real windows on system time.
 
 The [static JSX experiment](static-jsx.md) also compares original and transformed versions of each screen, including live edits.
 
 ## Measure JS work
 
-Run `bun run bench:compare`. The [benchmark](../benchmarks/compare.ts) runs production React and the production Solid client in one Bun process. It prints a table and saves the runtime versions, sample counts and results in `.build/bench/comparison.json`.
+Run `bun run bench compare`. The [benchmark](../benchmarks/compare.ts) runs production React and the production Solid client in one Bun process. It prints a table and saves the runtime versions, sample counts and results in `.build/bench/comparison.json`.
 
 On an Apple M4 Max with macOS 27.2.1, Bun 1.4.5, React 19.3.1 and Solid 1.9.21, React mounted and shifted the whole pattern faster. Solid spent less time on individual edits. Both produced 234 native nodes and sent one packet per action with matching byte counts.
 

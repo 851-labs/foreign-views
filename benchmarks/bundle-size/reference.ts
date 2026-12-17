@@ -2,7 +2,7 @@ import { $ } from "bun";
 import { strict as assert } from "node:assert";
 import { mkdir } from "node:fs/promises";
 import { basename, join } from "node:path";
-import { stageBundle, stageSwiftProduct } from "../../tools/bundle";
+import { stageBundle, stageSwiftProduct } from "../../tools/cli/release/bundle";
 
 // Match the SDK app's icon byte-for-byte. Compile only the handwritten Swift
 // reference, with the SDK release deployment target, stripping and signing.

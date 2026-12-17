@@ -3,10 +3,10 @@ import { strict as assert } from "node:assert";
 import { cpus } from "node:os";
 import { readdir, stat } from "node:fs/promises";
 import { join, resolve } from "node:path";
-import { bindings } from "../../tools/modules";
-import { writePanel } from "../../tools/embed";
+import { bindings } from "../../tools/cli/modules";
+import { writePanel } from "../../tools/cli/embed";
 import { sample, stageSwiftHost, type Host, type Trial } from "./fixture";
-import { requireDisplay } from "../../tools/verification";
+import { requireDisplay } from "../../tools/check/verification";
 
 requireDisplay("The embedded window benchmark");
 

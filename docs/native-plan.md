@@ -87,7 +87,7 @@ Keep the FFI host as the default for a Bun application. Add a separate SwiftPM p
 
 ### Results for the native data and host work
 
-[Logbook’s paged mode](appkit.md#what-changed-in-the-benchmark) visits a million rows with a cache of at most eight pages. [Tidepool](modules.md#records-and-arrays) leaves its chart samples on the native side while the selection moves. [Swatchbook](embedded.md) keeps two TypeScript editors inside an existing SwiftUI scene. AppKit, React and Solid each provide the same UI. A [separate consumer](../tools/verify-swift-consumer.ts) generated Swift bindings and verified the compiled control against both the local starter and the Swift package fetched from GitHub.
+[Logbook’s paged mode](appkit.md#what-changed-in-the-benchmark) visits a million rows with a cache of at most eight pages. [Tidepool](modules.md#records-and-arrays) leaves its chart samples on the native side while the selection moves. [Swatchbook](embedded.md) keeps two TypeScript editors inside an existing SwiftUI scene. AppKit, React and Solid each provide the same UI. A [separate consumer](../tools/check/release/swift-consumer.ts) generated Swift bindings and verified the compiled control against both the local starter and the Swift package fetched from GitHub.
 
 The [host comparison](embedded.md#compare-the-hosts) measured overlapping startup ranges. The bundled Swift app required much less space. Its earliest visible response varied more during launch. A separate run with a longer startup delay narrowed the difference. Keep both entry points and choose based on app ownership and required runtime APIs.
 
@@ -106,7 +106,7 @@ These are local, compiled extensions. The scope still excludes downloaded code, 
 
 ### Results and the author experience
 
-The [controller tests](../packages/native/Tests/ForeignViewsNativeTests/ControllerTests.swift) cover both hosting directions. [Folio](folio.md) combines a PDFKit controller with background services. The original PDF stays in Swift, while TypeScript receives six thumbnails, page metadata and search results. The [SwiftUI initializer check](../tools/verify-initializers.ts) verified native actions, bindings and labels across three renderers without an app-specific Swift view.
+The [controller tests](../packages/native/Tests/ForeignViewsNativeTests/ControllerTests.swift) cover both hosting directions. [Folio](folio.md) combines a PDFKit controller with background services. The original PDF stays in Swift, while TypeScript receives six thumbnails, page metadata and search results. The [SwiftUI initializer check](../tools/check/native/initializers.ts) verified native actions, bindings and labels across three renderers without an app-specific Swift view.
 
 Two steps still depended on knowing Apple’s signatures and the SDK build process in advance.
 
@@ -127,7 +127,7 @@ All three paths compile with the app. No runtime selector strings, network servi
 
 [AppKit discovery](modules.md#discover-appkit-controls) found the same 469 class and property combinations on two installed SDKs. A separate app combined four exports, accepted 68 edits and corrected the displayed value after its source directory was removed.
 
-The [modified reading tracker](sdk.md#try-generated-swiftui-controls) uses a styled Stepper, Gauge and Toggle. A switch initially exposed separate text and an unnamed button. Grouping its accessibility children and reading the title again yielded one named control in all three renderers. [Six live checks](../tools/verify-initializers.ts) verify the switch, gauge, button state, native actions and bindings. The Swift compiler rejects unknown modifiers, unavailable styles and incompatible arguments. These checks cover selected controls. They do not certify every SwiftUI view or every assistive technology.
+The [modified reading tracker](sdk.md#try-generated-swiftui-controls) uses a styled Stepper, Gauge and Toggle. A switch initially exposed separate text and an unnamed button. Grouping its accessibility children and reading the title again yielded one named control in all three renderers. [Six live checks](../tools/check/native/initializers.ts) verify the switch, gauge, button state, native actions and bindings. The Swift compiler rejects unknown modifiers, unavailable styles and incompatible arguments. These checks cover selected controls. They do not certify every SwiftUI view or every assistive technology.
 
 ### Use a native type on a scalar field
 
@@ -136,7 +136,7 @@ The SDK scan found SwiftUI DatePicker and ColorPicker, but both need bindings to
 - **FV-47**. Let the app supply a small Swift conversion for a declared scalar. Validate input during preflight, run native conversion on the main actor and preserve the existing two-way edit sequence. A custom type should work without changing the registry or packet format.
 - **FV-48**. Exercise the mechanism on both sides with Unix milliseconds for instants and 8-bit sRGB with alpha for colors. Keep the wire representation explicit. Check actual native controls, rejected inputs, type mismatches, compiler exports and adapter parity.
 
-The [adapter contract](modules.md#convert-a-field-to-a-native-type) and [picker bindings](modules.md#bind-dates-and-colors) now cover both cases. The scan grew to 151 SwiftUI calls across 64 structs and 479 AppKit class and property pairs on both SDKs. All 453 SwiftUI examples passed a headless comparison. In [three live windows](../tools/verify-pickers.ts), an AppKit edit updated the SwiftUI controls and a SwiftUI edit reached AppKit with the same date and color.
+The [adapter contract](modules.md#convert-a-field-to-a-native-type) and [picker bindings](modules.md#bind-dates-and-colors) now cover both cases. The scan grew to 151 SwiftUI calls across 64 structs and 479 AppKit class and property pairs on both SDKs. All 453 SwiftUI examples passed a headless comparison. In [three live windows](../tools/check/native/pickers.ts), an AppKit edit updated the SwiftUI controls and a SwiftUI edit reached AppKit with the same date and color.
 
 ### Measure the cost of choosing a renderer
 
@@ -157,12 +157,12 @@ The [benchmark plan](benchmark-plan.md) asks what a TypeScript app adds to a nat
 
 ## What changed after measurement
 
-- The [deadline-based clock](window-benchmarks.md#keeping-time) restored the missing last beat in each TypeScript trial. [Letting AppKit schedule display work](window-benchmarks.md#let-appkit-schedule-the-display) and grouping SwiftUI insets cut typical main-thread CPU time per pad edit by 72% in both adapters. The [window tests](../tools/verify-loop.ts) cover the new loop and Quit under both runtimes.
+- The [deadline-based clock](window-benchmarks.md#keeping-time) restored the missing last beat in each TypeScript trial. [Letting AppKit schedule display work](window-benchmarks.md#let-appkit-schedule-the-display) and grouping SwiftUI insets cut typical main-thread CPU time per pad edit by 72% in both adapters. The [window tests](../tools/check/native/loop.ts) cover the new loop and Quit under both runtimes.
 - The [standalone builder](standalone.md) can omit Bun at runtime. That saved about 84 MiB per app in the [small label comparison](window-benchmarks.md#the-same-source-on-bun-and-javascriptcore). The [larger Pulse study](window-benchmarks.md#sustained-interaction-on-both-runtimes) could not distinguish the runtimes on visible response. The handwritten SwiftUI app still showed earlier motion. Bun remains the default for apps that rely on Bun or Node APIs. Choose JavaScriptCore for a local app whose native capabilities and resources are linked at build time.
 - The [AppKit editor](modules.md#discover-appkit-controls) and [SwiftUI catalog](modules.md#discover-swiftui-controls) generate TypeScript and JSX. Both use the SDK on the developer’s Mac. The catalog counts describe tested API forms. Use [compiled modules](modules.md#build-a-new-module) to add missing behavior.
 
 ## Check the handoff
 
-FV-57 covers a [separate Swift consumer](../tools/verify-swift-consumer.ts) using vendored source outside a Git checkout. The optional network check verifies a specific public revision. FV-58 covers [system Quit](architecture.md#what-happens-on-quit) as well as a window close. FV-59 uses the same [segmented control](appkit.md#change-a-segmented-control) from every adapter and checks that a queued click is discarded when its labels change.
+FV-57 covers a [separate Swift consumer](../tools/check/release/swift-consumer.ts) using vendored source outside a Git checkout. The optional network check verifies a specific public revision. FV-58 covers [system Quit](architecture.md#what-happens-on-quit) as well as a window close. FV-59 uses the same [segmented control](appkit.md#change-a-segmented-control) from every adapter and checks that a queued click is discarded when its labels change.
 
 The [counter test](architecture.md#a-button-press-in-bytes) follows all ten presses in native windows for the three TypeScript adapters. Use [the verification commands](../README.md#verify-and-package) for the project checks and [runtime compatibility](standalone.md#choose-a-runtime) for release requirements.

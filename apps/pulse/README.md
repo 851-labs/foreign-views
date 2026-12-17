@@ -9,8 +9,10 @@ Build a silent light sequence on four tracks. As the playhead moves through 16 s
 After [setup](../../README.md#open-a-native-window), run this command from the repository root.
 
 ```sh
-bun run pulse
+bun run start pulse
 ```
+
+For live edits, run `bun run dev pulse`. Edit the **Light sequencer** subtitle in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

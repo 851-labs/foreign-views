@@ -2,8 +2,8 @@ import { afterEach, beforeEach, expect, test } from "bun:test";
 import { copyFileSync, mkdirSync, mkdtempSync, readFileSync, rmSync, symlinkSync, truncateSync, writeFileSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { dirname, join } from "node:path";
-import { baselinePath, bundles, enforceSize, measureBundle, measureBytes, readBaseline, regressions } from "../bundle-size";
-import { targets, windowTargets } from "../targets";
+import { baselinePath, bundles, enforceSize, measureBundle, measureBytes, readBaseline, regressions } from "../check/release/bundle-size";
+import { targets, windowTargets } from "../cli/targets";
 
 let dir: string;
 beforeEach(() => { dir = mkdtempSync(join(tmpdir(), "bundle sizes ")); });
@@ -101,14 +101,17 @@ test("bad metadata, missing or stale cases and malformed sizes cannot disable a 
 });
 
 test("the CLI accepts a label-only comparison but never a partial update", () => {
-  const tools = join(dir, "tools");
-  mkdirSync(tools);
-  for (const name of ["bundle-size.ts", "check-size.ts", "targets.ts"])
-    copyFileSync(join(import.meta.dir, "..", name), join(tools, name));
+  const cli = "tools/check/release/size.ts";
+  for (const name of [cli, "tools/check/release/bundle-size.ts", "tools/cli/targets.ts", "tools/cli/project.ts"]) {
+    const target = join(dir, name);
+    mkdirSync(dirname(target), { recursive: true });
+    copyFileSync(join(import.meta.dir, "../..", name), target);
+  }
   const path = join(dir, "benchmarks/bundle-size/baseline.json");
   mkdirSync(dirname(path), { recursive: true });
   copyFileSync(baselinePath, path);
-  const run = (...args: string[]) => Bun.spawnSync([process.execPath, "tools/check-size.ts", ...args], { cwd: dir });
+  // The SDK owns the baseline and bundles even when the caller is in a subdirectory.
+  const run = (...args: string[]) => Bun.spawnSync([process.execPath, join(dir, cli), ...args], { cwd: dirname(path) });
   expect(run("--update").exitCode).toBe(1);
   const bun = fixture(join(dir, ".build/apps/TinyWindow.app"), "TinyWindow");
   file(join(bun, "Frameworks/libForeignViewsNative.dylib"), 24);
@@ -118,6 +121,8 @@ test("the CLI accepts a label-only comparison but never a partial update", () =>
   expect(run("--tiny").exitCode).toBe(0);
   expect(run().exitCode).toBe(1);
   expect(run("--tiny", "--update").exitCode).toBe(1);
-  expect(run("--other").exitCode).toBe(1);
+  const invalid = run("--other");
+  expect(invalid.exitCode).toBe(1);
+  expect(invalid.stderr.toString()).toContain("Usage: bun " + cli);
   expect(readFileSync(path, "utf8")).toEqual(readFileSync(baselinePath, "utf8"));
 });

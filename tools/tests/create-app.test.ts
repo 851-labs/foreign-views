@@ -4,8 +4,8 @@ import { tmpdir } from "node:os";
 import { basename, join } from "node:path";
 import { nativePackage, nativeSources } from "../../packages/core/src/native-paths";
 import { createProject, starterVersion } from "../create-app";
-import { bindings } from "../modules";
-import type { Adapter } from "../starter";
+import { bindings } from "../cli/modules";
+import type { Adapter } from "../starters/starter";
 
 const checkout = join(import.meta.dir, "../..");
 const { catalog } = await Bun.file(join(checkout, "package.json")).json();
@@ -52,8 +52,28 @@ async function verifyVendoredSdk(dir: string, adapter: Adapter) {
   const vendor = "vendor/foreign-views";
   const sdk = join(dir, vendor);
   const project = await verifyStarterPackages(dir, adapter);
-  expect(project.scripts.build).toStartWith("bun " + vendor + "/tools/build.ts --project . --dist");
-  expect(await Bun.file(join(sdk, "tools/build.ts")).exists()).toBe(true);
+  const entry = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
+  const cli = "bun vendor/foreign-views/tools/cli/";
+  expect(project.scripts).toEqual({
+    dev: cli + "dev.ts " + entry,
+    modules: cli + "modules.ts ./",
+    swiftui: cli + "swiftui.ts",
+    appkit: cli + "appkit.ts",
+    embed: cli + "embed.ts",
+    check: "tsc --noEmit && bun test ./tests",
+    build: cli + "build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
+  });
+
+  expect(await readdir(join(sdk, "tools"))).toEqual(["cli"]);
+  const sourceCli = join(checkout, "tools/cli"), copiedCli = join(sdk, "tools/cli");
+  const sources = new Bun.Glob("**/*.{ts,js,css,html,swift}");
+  const expected = [...sources.scanSync({ cwd: sourceCli })].filter(file => adapter === "react" || file !== "refresh.ts");
+  const copied = [...new Bun.Glob("**/*").scanSync({ cwd: copiedCli, dot: true })];
+  expect(copied.sort()).toEqual(expected.sort());
+  for (const file of copied) {
+    expect(file).not.toMatch(/(^|\/)(\.|check|verify|tests|node_modules|cache|coverage|dist)|\.test\./);
+    expect(await Bun.file(join(copiedCli, file)).text()).toBe(await Bun.file(join(sourceCli, file)).text());
+  }
   expect(await Bun.file(join(sdk, "build.ts")).exists()).toBe(false);
   const swift = join(sdk, nativePackage);
   expect((await readdir(swift)).sort()).toEqual(["Package.swift", "src"]);
@@ -76,8 +96,6 @@ async function verifyVendoredSdk(dir: string, adapter: Adapter) {
   const readme = await Bun.file(join(dir, "README.md")).text();
   expect(readme).toContain(vendor + "/" + nativePackage);
   expect(readme).toContain("src/native/module.json");
-  const entry = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
-  expect(project.scripts.dev).toEndWith("/tools/dev.ts " + entry);
   expect(readme).toContain(entry);
   for (const file of [entry, "src/main.ts", "tests/App.test.ts"]) {
     expect(await Bun.file(join(dir, file)).exists()).toBe(true);
@@ -85,7 +103,6 @@ async function verifyVendoredSdk(dir: string, adapter: Adapter) {
   const rootFiles = await readdir(dir);
   expect(rootFiles.filter(file => /\.tsx?$/.test(file))).toEqual([]);
   expect(rootFiles).not.toContain("native");
-  expect(await Bun.file(join(sdk, "tools/project.ts")).exists()).toBe(true);
 }
 
 test("projects include a local SDK, one renderer, and no other projects or caches", async () => {
@@ -98,7 +115,6 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       const workspaces = ["appkit", "core", "swiftui", "metal", ...(adapter === "appkit" ? [] : [adapter])].sort();
       expect((await readdir(join(sdk, "packages"))).sort()).toEqual([...workspaces, "native"].sort());
       expect(manifest.workspaces.sort()).toEqual(workspaces.map(key => "vendor/foreign-views/packages/" + key));
-      expect(manifest.scripts.dev).toStartWith("swift build --package-path vendor/foreign-views/" + nativePackage + " && ");
       await verifyVendoredSdk(dir, adapter);
       const config = await Bun.file(join(dir, "tsconfig.json")).json();
       for (const declaration of config.files) {
@@ -113,17 +129,8 @@ test("projects include a local SDK, one renderer, and no other projects or cache
         }
       }
       expect(await Bun.file(join(sdk, "LICENSE")).text()).toContain("MIT License");
-      expect(await Bun.file(join(sdk, "tools/swiftui/compiler.ts")).exists()).toBe(true);
-      for (const piece of ["release.ts", "native-features.ts", "panel-host.ts", "sdk/catalog.html","sdk/catalog.ts","sdk/catalog.js","swiftui/catalog.html",
-        "swiftui/catalog.js","appkit/catalog.js","appkit/catalog.html","appkit/catalog.css","appkit/selection.ts"])
-        expect(await Bun.file(join(sdk, "tools", piece)).exists()).toBe(true);
-      expect(manifest.scripts.swiftui).toContain("tools/swiftui.ts");
-      expect(manifest.scripts.appkit).toContain("tools/appkit.ts");
-      expect(await Bun.file(join(sdk, "tools/appkit/properties.ts")).exists()).toBe(true);
-      expect(await Bun.file(join(sdk, "tools/sdk/compiler.ts")).exists()).toBe(true);
       expect(await Bun.file(join(dir,"foreign-views.json")).exists()).toBe(false);
       expect(manifest.dependencies["@foreign-views/" + adapter]).toBe("workspace:*");
-      expect(manifest.scripts.build.includes("--solid")).toBe(adapter === "solid");
       expect(manifest.dependencies.react !== undefined).toBe(adapter === "react");
       expect(manifest.dependencies["solid-js"] !== undefined).toBe(adapter === "solid");
       for await (const file of new Bun.Glob("**/*").scan({ cwd: sdk, dot: true })) {
@@ -147,8 +154,6 @@ test("the optional SwiftUI starter carries complete bindings and no handwritten 
       expect(entry).toContain('title: "Read-' + adapter + '"');
       expect(entry).toContain("requires: requiredViews");
       expect(entry).toContain("Show pages left");
-      const project = await Bun.file(join(dir,"package.json")).json();
-      expect(project.scripts.dev).not.toContain("swift build");
       expect(await Bun.file(join(dir,"README.md")).text()).not.toContain("Add one");
     }
   } finally { await rm(base, {recursive:true,force:true}); }

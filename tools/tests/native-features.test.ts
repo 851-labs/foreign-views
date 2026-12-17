@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { nativeSources } from "../../packages/core/src/native-paths";
 import { kinds, kindsByName } from "@foreign-views/core";
-import { compileWindow } from "../embed";
-import { nativeOmissions, packageSource } from "../modules";
-import { features, optionalKinds } from "../native-features";
+import { compileWindow } from "../cli/embed";
+import { nativeOmissions, packageSource } from "../cli/modules";
+import { features, optionalKinds } from "../cli/release/native-features";
 
 async function bundle(source: string, minify = true) {
   const entry = resolve(import.meta.dir, "virtual-main.ts");
@@ -119,7 +119,7 @@ test("unrecognized or malformed graphs keep the full host and flags stay on the 
 });
 
 test("a misspelled full-host switch never silently builds a reduced app", () => {
-  const failed = Bun.spawnSync([process.execPath, resolve(import.meta.dir, "../build.ts"), "-all-native"]);
+  const failed = Bun.spawnSync([process.execPath, resolve(import.meta.dir, "../cli/build.ts"), "-all-native"]);
   expect(failed.exitCode).not.toBe(0);
   expect(failed.stderr.toString()).toContain("--all-native");
 });

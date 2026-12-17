@@ -1,11 +1,58 @@
-import { expect, test } from "bun:test";
-import { existsSync, readdirSync, readFileSync, statSync } from "node:fs";
+import { afterAll, expect, test } from "bun:test";
+import { existsSync, mkdtempSync, readdirSync, readFileSync, rmSync, statSync, symlinkSync } from "node:fs";
+import { tmpdir } from "node:os";
 import { join, relative, resolve, sep } from "node:path";
 import { nativePackage, nativeSources } from "../../packages/core/src/native-paths";
-import { sourceDirectory } from "../project";
-import { targets } from "../targets";
+import { sourceDirectory } from "../cli/project";
+import { targets } from "../cli/targets";
 
 const root = resolve(import.meta.dir, "../..");
+// The package scripts need Bun on PATH. Keep Swift and open unavailable.
+const bin = mkdtempSync(join(tmpdir(), "fv-demo-cli-"));
+afterAll(() => rmSync(bin, { recursive: true, force: true }));
+symlinkSync(process.execPath, join(bin, "bun"));
+
+function demoCLI(...args: string[]) {
+  return Bun.spawnSync([process.execPath, "run", ...args], {
+    cwd: root,
+    env: { ...process.env, PATH: bin, FOREIGN_VIEWS_OFFSCREEN: "1", FOREIGN_VIEWS_VISIBLE_TESTS: "0" },
+  });
+}
+
+test("start lists every demo once and rejects unknown names", () => {
+  const list = demoCLI("start", "--list");
+  expect(list.exitCode, list.stderr.toString()).toBe(0);
+  const rows = list.stdout.toString().trim().split(/\r?\n/).map(row => row.replace(/\s+/, " "));
+  expect(rows.sort()).toEqual(Object.entries(targets).map(([name, title]) => name + " " + title).sort());
+
+  const unknown = demoCLI("start", "missing-demo");
+  expect(unknown.exitCode).toBe(1);
+  expect(unknown.stderr.toString()).toContain('Unknown demo "missing-demo"');
+  expect(unknown.stderr.toString()).toContain("bun run start --list");
+});
+
+test("demo commands explain usage with either help flag", () => {
+  for (const command of ["start", "build", "dev"]) {
+    const help = demoCLI(command, "--help"), short = demoCLI(command, "-h");
+    expect(help.exitCode, help.stderr.toString()).toBe(0);
+    expect(short.exitCode, short.stderr.toString()).toBe(0);
+    expect(short.stdout.toString()).toBe(help.stdout.toString());
+    expect(help.stdout.toString()).toContain("bun run " + command + " [demo");
+    expect(help.stdout.toString()).toContain("--list");
+  }
+});
+
+test("start and build reject conflicting demo selections and project-only flags", () => {
+  for (const command of ["start", "build"]) {
+    const all = demoCLI(command, "pulse", "--all"), solid = demoCLI(command, "pulse", "--solid");
+    expect(all.exitCode).toBe(1);
+    expect(all.stderr.toString()).toContain("Choose named demos or --all");
+    expect(solid.exitCode).toBe(1);
+    expect(solid.stderr.toString()).toContain("--solid requires --project");
+    expect(solid.stderr.toString()).toContain("pulse-solid");
+  }
+});
+
 function projects(area: string) {
   return readdirSync(join(root, area), { withFileTypes: true })
     .filter(entry => entry.isDirectory() && !entry.name.startsWith(".") && entry.name !== "node_modules")

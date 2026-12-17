@@ -9,8 +9,10 @@ Lumen lets you shape animated ribbons of light across four compositions, then sa
 After [setup](../../README.md#open-a-native-window), run this from the repository root on a Mac with Metal support.
 
 ```sh
-bun run lumen
+bun run start lumen
 ```
+
+For live edits, run `bun run dev lumen`. Edit the **Palette** heading in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

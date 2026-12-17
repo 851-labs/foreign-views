@@ -9,8 +9,10 @@ Siri Demo is an offline conversation browser built with React and SwiftUI. It us
 After [setup](../../README.md#open-a-native-window), run this from the repository root.
 
 ```sh
-bun run siri
+bun run start siri
 ```
+
+For live edits, run `bun run dev siri`. Edit the **New Conversation** label in [App.tsx](src/App.tsx) and save.
 
 ## Try it
 

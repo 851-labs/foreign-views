@@ -58,7 +58,7 @@ export const native: Notes = {
 controlMember("doubleValue") // true
 controlMember("target")      // false
 controlMember("isEnabled")   // false`, "Use this check when filtering properties in a Bun build tool."),
-    links: [link("AppKit property catalog", "tools/appkit/properties.ts#L24"), test("Rejected assignments", "control-generator.test.ts#L43")],
+    links: [link("AppKit property catalog", "tools/cli/appkit/properties.ts#L24"), test("Rejected assignments", "control-generator.test.ts#L43")],
   },
 
   "core.PanelOptions": {
@@ -123,7 +123,7 @@ registerPanel<string, string, View>(
   },
   "core.header": {
     summary: "Marks the first line of generated bindings. The module tool checks this prefix before replacing an existing file, so keep handwritten code in a separate source file.",
-    links: [link("Handwritten file protection", "tools/tests/modules.test.ts#L97"), link("Overwrite check", "tools/modules.ts#L65")],
+    links: [link("Handwritten file protection", "tools/tests/modules.test.ts#L97"), link("Overwrite check", "tools/cli/modules.ts#L65")],
   },
   "core.parseModule": {
     summary: "Validates a decoded module.json object and returns a normalized module with interface fingerprints. It rejects unknown keys, invalid source names and incompatible view options before code generation.",
@@ -151,7 +151,7 @@ registerPanel<string, string, View>(
 
   "core.NativeCapability": {
     summary: "Describes one registration in the running host. Inspect the versioned name, kind, child support and optional contract when choosing an implementation at startup.",
-    links: [presence, link("Checking availability in a window", "tools/verify-initializers.ts#L20")],
+    links: [presence, link("Checking availability in a window", "tools/check/native/initializers.ts#L20")],
   },
   "core.NativeCommand": {
     summary: "Derives the argument tuple for a native command. A void command takes just its name. A command with a payload takes one more argument of the declared type.",
@@ -299,7 +299,7 @@ const canSearch = () => supportsNativeService(FolioIndex, nativeCapabilities())`
 import { summaryList } from "@foreign-views/appkit"
 
 const canShowList = () => supportsNativeView(summaryList, nativeCapabilities())`, "Read capabilities inside the launch callback or an embedded panel."),
-    links: [presence, link("Optional controls in a live app", "tools/verify-controls.ts#L20")],
+    links: [presence, link("Optional controls in a live app", "tools/check/native/controls.ts#L20")],
   },
 
   "core.NativeService": {
@@ -325,7 +325,7 @@ async function search(book: string, text: string) {
     throw error
   }
 }`, folio),
-    links: [timeouts, link("Service errors in a native host", "tools/verify-modules.ts#L198")],
+    links: [timeouts, link("Service errors in a native host", "tools/check/native/modules.ts#L198")],
   },
   "core.ServiceOptions": {
     summary: "Limits a service call with an abort signal, an integer timeout from 1 to 2,147,483,647 milliseconds, or both. Cancellation rejects the promise, requests native cancellation and ignores late replies.",
@@ -561,6 +561,6 @@ const surface = new MetalView({
   shader: "fragment float4 fvFragment(FVVertex v [[stage_in]]) { return float4(v.uv, 0.1, 1.0); }",
   onError(message) { if (message) console.error(message) }
 })`, "Mount surface in a window or panel. The host supplies FVVertex and the full-screen vertex shader."),
-    links: [link("Scope’s orbit and capture controls", "apps/scope/src/App.ts#L36"), link("Stable Metal handles and buffers", "packages/metal/tests/view.test.ts#L7"), link("Drawing in both native hosts", "tools/verify-native.ts#L15"), { title: "MetalView props", id: "api-components-metal-view" }],
+    links: [link("Scope’s orbit and capture controls", "apps/scope/src/App.ts#L36"), link("Stable Metal handles and buffers", "packages/metal/tests/view.test.ts#L7"), link("Drawing in both native hosts", "tools/check/native/host.ts#L15"), { title: "MetalView props", id: "api-components-metal-view" }],
   },
 }
