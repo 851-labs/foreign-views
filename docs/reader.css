@@ -85,19 +85,8 @@ kbd {
   color: var(--text); font-size: 13px; font-weight: 575; letter-spacing: -.012em;
   line-height: 1.35; margin: 0;
 }
-.topic-toggle, #topics a {
-  display: flex; align-items: center; gap: 8px;
-  border-radius: 5px; overflow-wrap: anywhere;
-}
-.topic-toggle {
-  width: 100%; min-height: 29px; padding: 5px 8px 5px 9px;
-  color: var(--text); font-weight: 575; cursor: pointer; text-align: left;
-  list-style: none;
-}
-.topic-toggle::-webkit-details-marker, .page-tools-trigger::-webkit-details-marker { display: none; }
-.topic-toggle svg { margin-left: auto; width: 14px; height: 14px; color: var(--muted); }
-.topic-toggle[aria-expanded=true] svg, details[open] > .topic-toggle svg { transform: rotate(90deg); }
-.topic-toggle[data-active][aria-expanded=false], details:not([open]) > .topic-toggle[data-active] { color: var(--accent); }
+.topic-group h2 { padding: 5px 9px; }
+#topics a { display: flex; align-items: center; gap: 8px; border-radius: 5px; overflow-wrap: anywhere; }
 .topic-children { margin: 3px 0 0 10px; border-left: 1px solid var(--rule); }
 #topics .topic-children a {
   position: relative; min-height: 28px; padding: 4px 5px 4px 15px; border-radius: 0 5px 5px 0;
@@ -111,11 +100,14 @@ kbd {
 .package-item { position: relative; --toggle-size: 28px; }
 .package-name { min-height: 28px; padding: 4px 9px; }
 .package-item > .package-name { margin-right: var(--toggle-size); }
-.package-item .topic-toggle {
+.topic-toggle {
   position: absolute; top: 0; right: 0; width: var(--toggle-size); min-height: var(--toggle-size);
-  justify-content: center; padding: 0;
+  display: grid; place-items: center; border-radius: 5px; color: var(--muted);
+  list-style: none; cursor: pointer;
 }
-.package-item .topic-toggle svg { margin: 0; }
+.topic-toggle::-webkit-details-marker, .page-tools-trigger::-webkit-details-marker { display: none; }
+.topic-toggle svg { width: 14px; height: 14px; }
+.topic-toggle[aria-expanded=true] svg, details[open] > .topic-toggle svg { transform: rotate(90deg); }
 .package-item .topic-children { margin-block: 1px 4px; }
 .package-item:has(.topic-toggle[data-active][aria-expanded=false], details:not([open]) > .topic-toggle[data-active]) > .package-name {
   color: var(--accent);
@@ -273,7 +265,6 @@ details[open] > .page-tools-trigger [data-icon=chevron] { transform: rotate(-90d
   }
   .drawer-header { display: flex; align-items: center; gap: 12px; padding: 8px 12px; border-bottom: 1px solid var(--line); }
   .nav-drawer #topics { font-size: 14px; }
-  .nav-drawer .topic-toggle { font-size: 14px; }
 }
 @media (max-width: 460px) {
   .search-open kbd { display: none; }
@@ -285,7 +276,7 @@ details[open] > .page-tools-trigger [data-icon=chevron] { transform: rotate(-90d
 }
 @media (pointer: coarse), (max-width: 700px) {
   .package-item { --toggle-size: 44px; }
-  #topics a, #topics .topic-children a, .topic-toggle, .icon-button, .github,
+  #topics a, #topics .topic-children a, .icon-button, .github,
   .page-links :is(a, button) { min-height: 44px; }
   :is(.outline, .more-tools) nav a { padding-block: 12px; }
   .more-tools nav a, .more-tools .page-links :is(a, button) { font-size: 14px; }

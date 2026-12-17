@@ -18,8 +18,9 @@ let app = NSApplication.shared
 app.setActivationPolicy(.prohibited)
 
 @MainActor
-func exercise(_ url: URL, width: Int, script: String) async throws {
+func exercise(_ url: URL, width: Int, script: String, noScript: Bool) async throws {
     let config = WKWebViewConfiguration()
+    config.defaultWebpagePreferences.allowsContentJavaScript = !noScript
     config.websiteDataStore = .nonPersistent()
     config.userContentController.addScriptMessageHandler(FrameClock(), contentWorld: .page, name: "frame")
     // WebKit suspends frames without a window. Install a test clock before
@@ -51,7 +52,7 @@ func exercise(_ url: URL, width: Int, script: String) async throws {
         try await Task.sleep(for: .milliseconds(50))
     }
     // Change only this windowless view. The page must follow without reloading.
-    if width > 900 {
+    if width > 900 && !noScript {
         for dark in [false, true, false] {
             view.appearance = NSAppearance(named: dark ? .darkAqua : .aqua)
             _ = try await view.callAsyncJavaScript("""
@@ -70,11 +71,11 @@ func exercise(_ url: URL, width: Int, script: String) async throws {
                 """, arguments: ["dark": dark], in: nil, contentWorld: .page)
         }
     }
-    let result = try await view.callAsyncJavaScript(script, arguments: [:], in: nil, contentWorld: .page)
+    let result = try await view.callAsyncJavaScript(script, arguments: ["noScript": noScript], in: nil, contentWorld: .page)
     guard let checks = result as? Int, checks > 0 else {
         throw NSError(domain: "Reader", code: 1, userInfo: [NSLocalizedDescriptionKey: "Missing test result"])
     }
-    let label = url.fragment.map { "#\($0) · " } ?? ""
+    let label = noScript ? "\(url.path) without JS · " : url.fragment.map { "#\($0) · " } ?? ""
     print("\(width) px · \(label)\(checks) checks passed")
 }
 
@@ -89,9 +90,9 @@ let test = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appending
 let script = try String(contentsOf: test, encoding: .utf8)
 
 @MainActor @Sendable
-func run(_ url: URL, width: Int, script: String) async {
+func run(_ url: URL, width: Int, script: String, noScript: Bool = false) async {
     do {
-        try await exercise(url, width: width, script: script)
+        try await exercise(url, width: width, script: script, noScript: noScript)
     } catch {
         let error = error as NSError
         let line = error.userInfo["WKJavaScriptExceptionLineNumber"].map { "line \($0) · " } ?? ""
@@ -107,6 +108,12 @@ Task { @MainActor in
     async let tablet: Void = run(url, width: 780, script: script)
     async let mobile: Void = run(url, width: 390, script: script)
     async let compact: Void = run(url, width: 320, script: script)
+    // Only the hosted site has server-rendered HTML before hydration.
+    if !url.isFileURL {
+        for path in ["shipping", "apps"] {
+            await run(url.appendingPathComponent(path), width: 390, script: script, noScript: true)
+        }
+    }
     // Start with no prior reader state for each kind of shared URL.
     for (path, anchor, offline, focus, selector) in [
         ("/api/packages/swiftui/solid", "ListProps--children", "api-packages-swiftui-solid--ListProps--children",

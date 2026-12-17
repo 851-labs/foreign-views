@@ -71,6 +71,28 @@ async function openLink(scope, web, file, page = file) {
   await expect("open " + target, () => location.href.endsWith(target) && onPage(page) && fits());
 }
 const fits = () => document.documentElement.scrollWidth === innerWidth;
+function staticTopics(section, count) {
+  const groups = all("#topics .topic-group");
+  return $("#topics")?.getAttribute("aria-label") === section && groups.length === count &&
+    !$("#topics :is(button, details, summary, [aria-expanded], .topic-toggle, h2 svg)") &&
+    groups.every(group => visible(group.querySelector(":scope > h2")) &&
+      visible(group.querySelector(".topic-children > a"))) && all("#topics a").every(visible);
+}
+function selectedTopic(web, file) {
+  const current = link("#topics", web, file);
+  if (!visible(current) || current.getAttribute("aria-current") !== "page" ||
+      all("#topics a[aria-current]").length !== 1) return false;
+  const bounds = $("#topics").getBoundingClientRect(), rect = current.getBoundingClientRect();
+  return rect.top >= bounds.top - 1 && rect.bottom <= bounds.bottom + 1;
+}
+if (noScript) {
+  const examples = location.pathname === "/apps";
+  await expect("static sidebar without hydration", () => $(".static-reader") &&
+    staticTopics(examples ? "Examples" : "Guides", examples ? 4 : 6));
+  await expect("directly accessible links", () => examples
+    ? visible(link("#topics", "/apps#swatchbook")) : visible(link("#topics", "/shipping")));
+  return checks;
+}
 await expect("interactive home", () => $(".enhanced") && fits());
 await document.fonts.ready;
 await expect("bundled typeface", () => [...document.fonts].some(font =>
@@ -98,21 +120,9 @@ if (!mobile) await expect("compact navigation", () =>
 await expect("three persistent sections", () => inSection("Guides") &&
   all("nav.sections a").every(visible) && all("nav.sections a").map(a => a.textContent.trim()).join() === "Guides,Reference,Examples");
 await menu();
-const group = name => all("#topics .topic-toggle").find(toggle => toggle.textContent.trim() === name);
-const expanded = name => group(name)?.getAttribute("aria-expanded") === "true";
-await expect("guide groups with a single current lesson", () => $("#topics[aria-label=Guides]") &&
-  all("#topics .topic-toggle").length === 6 && expanded("Get started") &&
-  $("#topics a[aria-current=page]")?.textContent.trim() === "Your first app");
+await expect("static guide groups with a single current lesson", () => staticTopics("Guides", 6) &&
+  selectedTopic("/", "quickstart") && visible(link("#topics", "/shipping", "shipping")));
 if (mobile) await expect("roomy navigation on phones", () => $("#topics a").offsetHeight >= 40);
-if (!expanded("Frameworks")) group("Frameworks").click();
-await expect("two guide groups open together", () => expanded("Get started") && expanded("Frameworks") &&
-  visible(link("#topics", "/react", "react")) && visible(link("#topics", "/solid", "solid")));
-group("Get started").click();
-await expect("breadcrumb survives collapsing the active group", () =>
-  !expanded("Get started") && expanded("Frameworks") && $(".breadcrumbs")?.textContent.includes("Get started") &&
-  $("article h1").textContent === "Your first app");
-group("Get started").click();
-await expect("reopen guide group", () => visible($("#topics a[aria-current=page]")));
 await closeMenu();
 
 let copied;
@@ -333,7 +343,7 @@ const example = id => inSection("Examples") && visible($("article h1#" + id)) &&
   document.activeElement?.id === id && all("[data-example]").filter(visible).length === 1 && fits();
 await openLink("nav.sections", "/shipping", "shipping");
 await menu();
-if (!expanded("Native integration")) group("Native integration").click();
+await expect("reveal the last guide in the sidebar", () => selectedTopic("/shipping", "shipping"));
 await openLink("#topics", "/embedded", "embedded");
 if (compact) await pageTools();
 await openLink(outline, "/embedded#embedded-jsx", "embedded-jsx", "embedded");
@@ -349,7 +359,7 @@ await expect("Reference remembers build flags", () => document.activeElement?.id
 await openLink("nav.sections", "/apps#swatchbook", "swatchbook", "apps");
 await expect("Examples remembers Swatchbook and restores focus", () => example("swatchbook"));
 await menu();
-await expect("Swatchbook remains selected", () => $("#topics a[aria-current=page]")?.textContent.trim() === "Swatchbook");
+await expect("Swatchbook remains selected", () => selectedTopic("/apps#swatchbook", "swatchbook"));
 await closeMenu();
 
 await search("sidebar right click", "/mail#mail-target", "mail-target", "mail-target");
@@ -381,13 +391,15 @@ await expect("Back restores the example step and reading position", () =>
 history.back();
 await expect("Back returns to the top of Mail", () => example("mail") && scrollY === 0);
 await menu();
-await expect("four example groups and the current app", () => $("#topics[aria-label=Examples]") &&
-  all("#topics .topic-toggle").length === 4 && all("#topics a").length === 13 &&
-  $("#topics a[aria-current=page]")?.textContent.trim() === "Mail");
+await expect("four static example groups and the current app", () => staticTopics("Examples", 4) &&
+  all("#topics a").length === 13 && selectedTopic("/apps#mail", "mail"));
 await openLink("#topics", "/apps#inspect-demo", "inspect-demo", "apps");
 await expect("inspect another app", () => example("inspect-demo"));
 history.back();
 await expect("Back selects Mail", () => example("mail"));
+await menu();
+await expect("Back reveals Mail in the sidebar", () => selectedTopic("/apps#mail", "mail"));
+await closeMenu();
 history.forward();
 await expect("Forward selects Inspector", () => example("inspect-demo"));
 history.back();

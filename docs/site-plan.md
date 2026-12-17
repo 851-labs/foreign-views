@@ -44,7 +44,9 @@ The TypeScript count follows the export maps in each package manifest. Resolve a
 | **Reference** | What can I pass here and what happens next? | Browse a family by task, look up a view in **UI packages** or find a runtime helper in **Renderers & core**. |
 | **Examples** | Where is this used in a working app? | Find an app by task. Check its renderer, runtime and window owner, then follow its command, interaction, source and test. |
 
-Keep the [three sections](README.md#edit-the-navigation) in the header. The sidebar follows the current section. Use the breadcrumb to show the current location and the page outline to navigate within an article. Link each guide to the relevant API and example at the step where the reader needs them.
+Keep the [three sections](README.md#edit-the-navigation) in the header. The Guides and Examples sidebars show every link under a plain heading. In Reference, each package name opens its page and the adjacent chevron reveals its entry points.
+
+Use the breadcrumb to show the current location and the page outline to navigate within an article. Link each guide to the relevant API and example at the step where the reader needs them.
 
 ## Verify a complete lookup
 

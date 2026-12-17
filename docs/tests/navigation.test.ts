@@ -2,10 +2,12 @@ import { expect, test } from "bun:test";
 import { load } from "cheerio/slim";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { apps } from "../src/apps-data";
+import { appGroups, apps } from "../src/apps-data";
 import { headingAt, Outline } from "../src/components/Outline";
 import { PageLinks } from "../src/components/PageActions";
 import { positionFor } from "../src/components/PageNavigation";
+import { ReadingSession } from "../src/components/ReadingSession";
+import { Sidebar } from "../src/components/Sidebar";
 import { guideGroups, sectionFor } from "../src/guides";
 import { href, owner, pages } from "../src/navigation";
 import { directory, groupFor, groups } from "../src/reference/groups";
@@ -14,6 +16,32 @@ import { home } from "../src/site";
 
 const inSection = (section: ReturnType<typeof sectionFor>) =>
   [...pages.values()].filter(page => sectionFor(page.id) === section);
+
+function sidebar(page: string, hash = "") {
+  const children = createElement(Sidebar, { ...positionFor(page, hash), close() {} });
+  return load(renderToStaticMarkup(createElement(ReadingSession, { children })));
+}
+
+test("guides and examples expose every link under its heading before hydration", () => {
+  for (const [page, hash, groups] of [["shipping", "", guideGroups], ["apps", "mail", appGroups]] as const) {
+    const $ = sidebar(page, hash);
+    const sections = $("#topics .topic-group").toArray();
+    expect(sections.map(node => $(node).children("h2").text())).toEqual([...groups.keys()]);
+    expect(sections.map(node => $(node).find("a").toArray().map(a => a.attribs.href)))
+      .toEqual([...groups.values()].map(items => items.map(item => "#" + item.id)));
+    expect($("#topics a[aria-current=page]").attr("href")).toBe("#" + (hash || page));
+    expect($("#topics").find("details, button, h2 svg, [hidden], [aria-expanded]").length).toBe(0);
+  }
+});
+
+test("package names navigate independently of their entry-point toggles before hydration", () => {
+  const $ = sidebar("api-packages-swiftui-solid");
+  const name = $('#topics a[href="#api-packages-swiftui"]');
+  const disclosure = name.next("details[open]");
+  expect(name.text()).toBe("SwiftUI");
+  expect(disclosure.children("summary").attr("aria-label")).toBe("SwiftUI entry points");
+  expect(disclosure.find("a[aria-current=page]").attr("href")).toBe("#api-packages-swiftui-solid");
+});
 
 test("the sidebar and pager cover every guide once, from the starter through shipping", () => {
   const order = [...guideGroups].flatMap(([group, items]) => items.map(item => [group, item.id]));

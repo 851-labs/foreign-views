@@ -46,7 +46,7 @@ export function Manual({ guide, hash, media, href, navigate, restoreY, offline, 
   const navigating = useRef(false);
   const [picture, setPicture] = useState<Picture>();
   const selected = useRef<string | null>(null);
-  const { renderer, setRenderer, toggle, remember, previous } = useContext(Reading);
+  const { renderer, setRenderer, remember, previous } = useContext(Reading);
   // Fragments aren't sent to the server. Hydrate the same directory markup
   // before selecting a focused example from /apps#name.
   const anchor = ready && hash && hash !== guide && owner(hash) === guide ? hash : "";
@@ -67,10 +67,6 @@ export function Manual({ guide, hash, media, href, navigate, restoreY, offline, 
   useLayoutEffect(() => {
     if (!mobile) setOpen(false);
   }, [mobile]);
-
-  useLayoutEffect(() => {
-    if (group && section !== "Reference") toggle(group, true);
-  }, [current, group, section, toggle]);
 
   useLayoutEffect(() => {
     if (!ready) return;
@@ -148,8 +144,8 @@ export function Manual({ guide, hash, media, href, navigate, restoreY, offline, 
             <Drawer.Backdrop className="scrim" />
             <Drawer.Viewport className="drawer-viewport">
               <Drawer.Popup className="nav-drawer"
-                initialFocus={() => document.querySelector("#topics [data-active][aria-expanded=false], #topics a[aria-current]")
-                  ?? document.querySelector("#topics button, #topics a")}
+                initialFocus={() => document.querySelector("#topics .package-item [data-active][aria-expanded=false], #topics a[aria-current]")
+                  ?? document.querySelector("#topics a")}
                 finalFocus={() => !navigating.current}>
                 <div className="drawer-header">
                   <Drawer.Close className="icon-button" aria-label="Close navigation"><Icon name="close" /></Drawer.Close>

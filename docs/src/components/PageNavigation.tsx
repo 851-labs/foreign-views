@@ -27,13 +27,13 @@ export function positionFor(guide: string, hash: string): Position {
   const section = sectionFor(guide);
   const headings = page.headings;
   if (section === "Guides") {
-    return { section, current: guide, group: page.group, headings, siblings: lessons,
+    return { section, current: guide, headings, siblings: lessons,
       trail: [{ id: home, title: section }, { title: page.group }] };
   }
   if (section === "Examples") {
     const app = appFor(hash);
     const root = { id: guide, title: section };
-    return { section, current: app?.id ?? guide, group: app?.group,
+    return { section, current: app?.id ?? guide,
       trail: app ? [root, { title: app.group }] : [root],
       headings: app?.headings ?? headings,
       siblings: app ? apps.map(({ id, name }) => ({ id, title: name })) : [] };

@@ -12,32 +12,35 @@ import { useHydrated } from "./useHydrated";
 
 const packageTopics = topicsFor("Packages", [...pages.values()].filter(page => page.group === "Packages"));
 
-function TopicGroup({ name, active, children, home }: {
-  name: string; active: boolean; children: ReactNode; home?: { id: string; link: ReactNode };
+function TopicGroup({ name, children }: { name: string; children: ReactNode }) {
+  return <section className="topic-group">
+    <h2>{name}</h2>
+    <div className="topic-children">{children}</div>
+  </section>;
+}
+
+function PackageItem({ id, name, active, link, children }: {
+  id: string; name: string; active: boolean; link: ReactNode; children: ReactNode;
 }) {
-  const { expanded, toggle } = useContext(Reading);
-  const key = home?.id ?? name;
-  const open = expanded.has(key);
-  const className = home ? "package-item" : "topic-group";
+  const { expandedPackages, setPackageOpen } = useContext(Reading);
+  const open = expandedPackages.has(id);
   // Package names navigate. Their adjacent chevrons only toggle the entry points.
   const props = {
     className: "topic-toggle",
     "data-active": active || undefined,
-    "aria-label": home ? name + " entry points" : undefined,
+    "aria-label": name + " entry points",
   };
-  const label = <>{!home && name}<Icon name="chevron" /></>;
-  if (!useHydrated()) return <div className={className}>
-    {home?.link}
+  if (!useHydrated()) return <div className="package-item">
+    {link}
     <details open={open || active}>
-      <summary {...props}>{label}</summary>
+      <summary {...props}><Icon name="chevron" /></summary>
       <div className="topic-children">{children}</div>
     </details>
   </div>;
 
-  const trigger = <Collapsible.Trigger {...props}>{label}</Collapsible.Trigger>;
-  return <Collapsible.Root className={className} open={open} onOpenChange={next => toggle(key, next)}>
-    {home?.link}
-    {home ? trigger : <h2>{trigger}</h2>}
+  return <Collapsible.Root className="package-item" open={open} onOpenChange={next => setPackageOpen(id, next)}>
+    {link}
+    <Collapsible.Trigger {...props}><Icon name="chevron" /></Collapsible.Trigger>
     <Collapsible.Panel className="topic-children" keepMounted>{children}</Collapsible.Panel>
   </Collapsible.Root>;
 }
@@ -46,15 +49,14 @@ export function Sidebar({ section, current, group, close }: {
   section: Section; current: string; group?: string; close: () => void;
 }) {
   const nav = useRef<HTMLElement>(null);
-  const { expanded, toggle } = useContext(Reading);
+  const { expandedPackages, setPackageOpen } = useContext(Reading);
   const ready = useHydrated();
   const activePackage = group === "Packages"
     ? packageTopics.find(topic => topic.pages.some(page => page.id === current))?.pages[0].id : undefined;
-  const visible = activePackage ? current === activePackage || expanded.has(activePackage)
-    : section === "Reference" || !group || expanded.has(group);
+  const visible = !activePackage || current === activePackage || expandedPackages.has(activePackage);
   useLayoutEffect(() => {
-    if (activePackage) toggle(activePackage, true);
-  }, [activePackage, current, toggle]);
+    if (activePackage) setPackageOpen(activePackage, true);
+  }, [activePackage, current, setPackageOpen]);
   useLayoutEffect(() => {
     const list = nav.current;
     const link = list?.querySelector<HTMLElement>(visible ? "a[aria-current]" : ".topic-toggle[data-active]");
@@ -81,7 +83,7 @@ export function Sidebar({ section, current, group, close }: {
 
   return <nav ref={nav} id="topics" aria-label={section}>
     {section === "Guides" && [...guideGroups].map(([name, entries]) =>
-      <TopicGroup key={name} name={name} active={group === name}>
+      <TopicGroup key={name} name={name}>
         {entries.map(guide => item(guide.id, guide.title))}
       </TopicGroup>
     )}
@@ -98,19 +100,19 @@ export function Sidebar({ section, current, group, close }: {
           const [root, ...entries] = packageTopics.find(topic => topic.pages[0].id === id)!.pages;
           const link = item(id, name, "package-name");
           if (!entries.length) return link;
-          return <TopicGroup key={id} name={name} active={activePackage === id} home={{ id, link }}>
+          return <PackageItem key={id} id={id} name={name} active={activePackage === id} link={link}>
             {entries.map(entry =>
               <GuideLink key={entry.id} id={entry.id} onClick={close} title={entry.title}
                 aria-label={entry.title} aria-current={current === entry.id ? "page" : undefined}>
                 <code>{entry.path.slice(root.path.length)}</code>
               </GuideLink>
             )}
-          </TopicGroup>;
+          </PackageItem>;
         })}
       </section>)}
     </>}
     {section === "Examples" && [...appGroups].map(([name, entries]) =>
-      <TopicGroup key={name} name={name} active={group === name}>
+      <TopicGroup key={name} name={name}>
         {entries.map(app => item(app.id, app.name))}
       </TopicGroup>
     )}

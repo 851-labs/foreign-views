@@ -6,9 +6,9 @@ import { resolve } from "node:path";
 import { load } from "cheerio/slim";
 import { content, readSnippets } from "./content";
 import { articleElements } from "./markdown";
-import { apps } from "../src/apps-data";
+import { appGroups, apps } from "../src/apps-data";
 import { loaders } from "../src/generated/loaders";
-import { lessons, sectionFor } from "../src/guides";
+import { guideGroups, lessons, sectionFor } from "../src/guides";
 import { pageMarkdown } from "../src/markdown";
 import { href, pages, type Page } from "../src/navigation";
 import { groups } from "../src/reference/groups";
@@ -56,10 +56,15 @@ function verifyNavigation($: ReturnType<typeof load>, page: Page) {
   assert.equal($(".sections a[aria-current=location]").text(), section, page.path);
   assert.equal($("#topics").attr("aria-label"), section, page.path);
   assert.deepEqual(links("#topics a"), topics.map(item => href(item.id)), "Unexpected sidebar on " + page.path);
+  const titles = section === "Reference" ? packageGroups.map(group => group.title)
+    : [...(section === "Guides" ? guideGroups : appGroups).keys()];
+  assert.deepEqual($("#topics h2").toArray().map(node => $(node).text()), titles, page.path);
+  assert.equal($("#topics h2").children().length, 0, "Sidebar headings must be plain text on " + page.path);
   if (section === "Reference") {
-    assert.deepEqual($("#topics .package-group > h2").toArray().map(node => $(node).text()),
-      packageGroups.map(group => group.title), page.path);
     assert.deepEqual(links("#topics .package-group a"), packages.map(item => href(item.id)), page.path);
+  } else {
+    assert.equal($("#topics").find("details, button, [aria-expanded], [hidden], [aria-hidden=true]").length,
+      0, "All sidebar links should be visible on " + page.path);
   }
   const pager = $('nav[aria-label="Adjacent guides"]');
   if (section === "Guides") {
