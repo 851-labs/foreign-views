@@ -6,7 +6,7 @@ export const groups = [
     description: "Compose native windows with JSX. Look up children, props, events and shared styles." },
   { id: "api-appkit", path: "api/appkit", group: "AppKit", title: "AppKit controls", icon: "window",
     description: "Construct and update AppKit controls directly in TypeScript, from buttons to paged tables." },
-  { id: "api-packages", path: "api/packages", group: "Packages", title: "TypeScript packages", icon: "code",
+  { id: "api-packages", path: "api/packages", group: "Packages", title: "Packages", icon: "code",
     description: "Find the right import, inspect a method signature or follow a type to its consumers." },
   { id: "api-swift", path: "api/swift", group: "Swift", title: "Swift APIs", icon: "bridge",
     description: "Register a native module or host a TypeScript panel inside an existing SwiftUI app." },

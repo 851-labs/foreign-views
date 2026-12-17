@@ -14,7 +14,7 @@ The site has 139 pages across 22 guides, seven reference indexes, 109 API detail
 | --- | ---: | --- |
 | [Components](https://foreign-views.lil.tech/api/components) | 29 | [28 built-in tags and shared styles](scripts/reference/components.ts) |
 | [AppKit controls](https://foreign-views.lil.tech/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
-| [TypeScript packages](https://foreign-views.lil.tech/api/packages) | 32 | [392 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
+| [Packages](https://foreign-views.lil.tech/api/packages) | 32 | [392 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
 | [Swift APIs](https://foreign-views.lil.tech/api/swift) | 27 | [127 declarations in two products](reference/swift/README.md) |
 | [CLI commands](https://foreign-views.lil.tech/api/cli) | 5 | [66 SDK and starter commands](scripts/reference/commands.ts) |
 | [Configuration](https://foreign-views.lil.tech/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |

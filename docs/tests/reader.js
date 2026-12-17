@@ -215,7 +215,7 @@ window.scrollTo(0, 165);
 const controlsY = scrollY;
 await search("NSWindow", "/api/packages/appkit#NSWindow", "api-packages-appkit--NSWindow", "NSWindow");
 await expect("NSWindow opens in the package", () => visible($("#NSWindow")) &&
-  $(".breadcrumbs").textContent.includes("TypeScript packages"));
+  link(".breadcrumbs", "/api/packages", "api-packages")?.textContent === "Packages");
 history.back();
 await expect("Back restores AppKit controls and scroll", () => onPage("api-appkit") &&
   all(".api-results a").length === 14 && Math.abs(scrollY - controlsY) < 1);
