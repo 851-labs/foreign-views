@@ -41,6 +41,13 @@ await document.fonts.ready;
 await expect("bundled typeface", () => [...document.fonts].some(font =>
   font.family.includes("Inter") && font.status === "loaded"));
 const mobile = innerWidth <= 900;
+await expect("smooth text and matching icons", () =>
+  getComputedStyle(document.body).webkitFontSmoothing === "antialiased" &&
+  $(".snippet.shell .filename > .tabler-icon-terminal") &&
+  [".page-actions .page-copy", ".snippet.shell .copy", ".snippet:not(.shell) .copy"].every(selector =>
+    $(selector + " .tabler-icon-copy")?.getAttribute("aria-hidden") === "true"));
+if (!mobile) await expect("compact navigation", () =>
+  $("#topics a").getBoundingClientRect().height <= 30);
 async function menu() {
   if (!mobile) return;
   $("button.menu").click();
@@ -65,14 +72,27 @@ if (compact) {
   await expect("dismiss page tools outside", () => !$(".more-tools").open);
   $(".more-tools summary").click();
 }
-$(compact ? ".more-tools .view-markdown" : ".outline .view-markdown").click();
-await expect("view the same Markdown", () => $(".markdown-window[open] textarea")?.value === copied);
-$(".markdown-window .icon-button").click();
-await expect("close Markdown", () => !$("dialog[open]"));
+const markdown = $(compact ? ".more-tools .view-markdown" : ".outline .view-markdown");
+if (offline) {
+  markdown.click();
+  await expect("view the same Markdown", () => $(".markdown-window[open] textarea")?.value === copied);
+  $(".markdown-window .icon-button").click();
+  await expect("close Markdown", () => !$("dialog[open]"));
+} else {
+  await expect("direct Markdown link", () => markdown.pathname === location.pathname + ".md");
+  const response = await fetch(markdown.href);
+  const body = await response.text();
+  await expect("same Markdown as Copy page", () => response.ok && body === copied);
+  if (compact) $(".more-tools summary").click();
+}
 await menu();
 for (const mode of ["dark", "light"]) {
   $('.theme button[aria-label="' + (mode === "dark" ? "Dark" : "Light") + '"]').click();
   await expect(mode + " theme", () => document.documentElement.dataset.theme === mode);
+  await expect(mode + " code backgrounds", () => [...document.querySelectorAll(".snippet pre")].every(pre => {
+    const color = getComputedStyle(pre).backgroundColor;
+    return mode === "light" ? color === "rgb(255, 255, 255)" : color === getComputedStyle(pre.parentElement).backgroundColor;
+  }));
 }
 if (mobile) {
   key($("#topics"), "Escape");
@@ -80,6 +100,9 @@ if (mobile) {
 }
 await search("SidebarItem.onExpandedChange", "/api/components/sidebar-item#onExpandedChange",
   "#api-components-sidebar-item--onExpandedChange", "onExpandedChange");
+if (!offline) await expect("member links open the containing Markdown page", () =>
+  $(".outline .view-markdown")?.getAttribute("href") === "/api/components/sidebar-item.md");
+await expect("white API signature", () => getComputedStyle($("#onExpandedChange pre")).backgroundColor === "rgb(255, 255, 255)");
 await expect("visible callback", () => {
   const top = $("#onExpandedChange").getBoundingClientRect().top;
   return top >= (mobile ? $("header").getBoundingClientRect().bottom : 0) && top < innerHeight

@@ -1,12 +1,12 @@
-/* At full width the article measures 728px. The navigation background
+/* At full width the article measures 768px. The navigation background
    continues to the edge while its controls stay close to the article. */
 .workspace {
   --outer: clamp(20px, 2.2vw, 32px);
-  --rail: clamp(222px, 18.25vw, 260px);
-  --aside: clamp(190px, 16vw, 248px);
-  --gap: clamp(34px, calc(16vw - 150px), 86px);
-  --rail-pad: 22px;
-  width: min(1408px, 100% - var(--outer) * 2);
+  --rail: clamp(218px, 17vw, 236px);
+  --aside: clamp(182px, 20vw - 44px, 236px);
+  --gap: clamp(30px, calc(8vw - 60px), 52px);
+  --rail-pad: 16px;
+  width: min(1344px, 100% - var(--outer) * 2);
   margin-inline: auto;
   display: grid;
   grid-template-columns: var(--rail) minmax(0, 1fr) var(--aside);
@@ -31,7 +31,7 @@
   content: ""; position: absolute; z-index: -1; inset: 0 0 0 -100vw;
   border-right: 1px solid var(--line); background: var(--sidebar);
 }
-.masthead { padding: 32px calc(var(--rail-pad) + 2px) 0 2px; }
+.masthead { padding: 24px calc(var(--rail-pad) + 2px) 0 2px; }
 .brand, .search-open, .rail-footer, .github, .icon-button, .theme, .theme button {
   display: flex; align-items: center;
 }
@@ -39,7 +39,7 @@
 .brand span { color: color-mix(in srgb, var(--muted), transparent 74%); margin: 0 13px; font-size: 20px; font-weight: 320; }
 .brand img { display: block; }
 .search-open {
-  width: 100%; height: 38px; margin-top: 28px; border-radius: 9px;
+  width: 100%; height: 34px; margin-top: 18px; border-radius: 8px;
   padding: 0 9px 0 12px; gap: 8px; font-size: 13.5px; color: var(--faint); background: var(--bg);
   border: 1px solid color-mix(in srgb, var(--line) 90%, var(--muted));
   box-shadow: 0 1px 2px #00000007;
@@ -57,19 +57,19 @@ kbd {
 .menu { display: none; }
 #topics, .outline { overflow-y: auto; scrollbar-width: thin; }
 #topics {
-  flex: 1; position: relative; margin-top: 26px;
+  flex: 1; position: relative; margin-top: 18px;
   padding: 0 var(--rail-pad) 36px 0;
   overscroll-behavior: contain;
 }
 #topics h2, .outline h2 {
-  color: var(--text); font-size: 14px; font-weight: 625; letter-spacing: -.024em;
-  margin: 24px 0 7px; padding: 0 10px; line-height: 22px;
+  color: var(--text); font-size: 13px; font-weight: 600; letter-spacing: -.012em;
+  margin: 18px 0 4px; padding: 0 9px; line-height: 20px;
 }
 #topics h2:first-child { margin-top: 0; }
 #topics a {
-  display: block; border-radius: 7px; padding: 6px 11px;
-  color: var(--muted); font-size: 14px; line-height: 20px; margin-block: 1px;
-  overflow-wrap: anywhere; letter-spacing: -.013em;
+  display: block; border-radius: 6px; padding: 4px 9px;
+  color: var(--body); font-size: 14px; line-height: 20px;
+  overflow-wrap: anywhere; letter-spacing: -.01em;
 }
 #topics a:hover { background: var(--hover); color: var(--text); }
 #topics a[aria-current] { color: var(--accent); background: var(--active); font-weight: 560; }
@@ -78,12 +78,12 @@ kbd {
 #topics .topic-children a { font-size: 13px; }
 .rail-footer {
   position: relative; justify-content: space-between; gap: 12px;
-  padding: 17px calc(var(--rail-pad) + 4px) max(18px, env(safe-area-inset-bottom)) 4px;
+  padding: 12px calc(var(--rail-pad) + 4px) max(12px, env(safe-area-inset-bottom)) 4px;
 }
 .rail-footer::before { content: ""; position: absolute; inset: 0 0 auto -20px; border-top: 1px solid var(--line); }
 .github { gap: 7px; height: 30px; color: var(--muted); font-size: 13px; font-weight: 510; }
 .github svg:first-child { width: 17px; height: 17px; }
-.github svg:last-child, .page-links a svg:last-child { width: 12px; height: 12px; margin-left: -4px; color: var(--faint); }
+.github [data-icon="external"], .page-links [data-icon="external"] { width: 13px; height: 13px; margin-left: -4px; color: var(--faint); }
 .github:hover, .theme button:hover { color: var(--text); }
 .theme { padding: 1px; border: 1px solid var(--line); border-radius: 18px; }
 .theme button { justify-content: center; border-radius: 50%; width: 28px; height: 26px; color: var(--muted); }
@@ -93,31 +93,31 @@ kbd {
 }
 
 .outline {
-  position: sticky; top: 0; max-height: 100dvh; padding: 59px 2px 34px 0; overflow-wrap: anywhere;
+  position: sticky; top: 0; max-height: 100dvh; padding: 49px 2px 28px 0; overflow-wrap: anywhere;
 }
-.outline h2 { display: flex; align-items: center; gap: 8px; margin: 0 0 14px; padding: 0; font-size: 13.5px; }
+.outline h2 { display: flex; align-items: center; gap: 6px; margin: 0 0 10px; padding: 0; }
 .outline h2 svg { width: 16px; height: 16px; }
 .outline nav a {
-  position: relative; display: block; font-size: 13.5px; line-height: 1.45;
-  padding: 6px 0 6px 16px; border-left: 1px solid var(--line); color: var(--faint);
+  position: relative; display: block; font-size: 14px; line-height: 20px;
+  padding: 4px 0 4px 12px; border-left: 1px solid var(--line); color: var(--muted);
 }
 .outline nav a:hover, .page-links :is(a, button):hover, .more-tools nav a:hover { color: var(--text); }
 .outline nav a[aria-current] { color: var(--accent); font-weight: 515; }
 .outline nav a[aria-current]::before { content: ""; position: absolute; inset: 0 auto 0 -1px; width: 2px; background: var(--marker); }
-.outline nav + .page-links { border-top: 1px solid var(--line); margin-top: 24px; padding-top: 12px; }
+.outline nav + .page-links { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 10px; }
 .page-links :is(a, button), .more-tools nav a {
-  display: flex; align-items: center; gap: 8px; color: var(--faint); font-size: 13px;
-  text-decoration: none; line-height: 20px; padding-block: 6px; font-weight: 465;
+  display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px;
+  text-decoration: none; line-height: 20px; padding-block: 4px; font-weight: 460;
 }
 .page-links svg { width: 15px; height: 15px; }
-.page-actions { float: right; margin: 8px 0 10px 18px; display: flex; align-items: center; gap: 6px; }
+.page-actions { float: right; margin: 4px 0 8px 16px; display: flex; align-items: center; gap: 6px; }
 .page-copy, .more-tools summary {
   display: inline-flex; align-items: center; justify-content: center;
   height: 32px; padding: 0 10px; border-radius: 8px; gap: 7px;
   color: var(--muted); background: var(--bg); border: 1px solid var(--line);
   box-shadow: 0 1px 2px #00000005; font-size: 13px; font-weight: 490; line-height: 1; cursor: pointer;
 }
-.page-copy svg { width: 14px; height: 14px; }
+.page-copy svg { width: 16px; height: 16px; }
 .page-copy:hover, .more-tools summary:hover { color: var(--text); background: var(--sidebar); }
 .more-tools { position: relative; display: none; }
 .more-tools summary { width: 32px; padding: 0; list-style: none; }
@@ -152,7 +152,7 @@ dialog.markdown-window { width: min(760px, 94vw); margin: auto; }
   .workspace {
     --mobile-header: 60px; --mobile-footer: calc(60px + env(safe-area-inset-bottom));
     --drawer: min(85vw, 320px);
-    display: block; width: min(728px, 100% - var(--outer) * 2);
+    display: block; width: min(768px, 100% - var(--outer) * 2);
   }
   .rail { display: contents; }
   .rail::before { display: none; }
@@ -200,7 +200,7 @@ dialog.markdown-window { width: min(760px, 94vw); margin: auto; }
 }
 
 /* The prerendered site also works when the browser cannot run scripts. */
-.static-reader :is(button.menu, .search-open, .theme, .choice, .page-actions, .view-markdown, .library-controls) { display: none; }
+.static-reader :is(button.menu, .search-open, .theme, .choice, .page-actions .page-copy, .library-controls) { display: none; }
 .static-reader :is(.api-variant, .library-frame, .variants > div)[hidden] { display: block !important; }
 .static-reader .member-list.scrollable { max-height: none; }
 .static-reader figure button { cursor: auto; pointer-events: none; }

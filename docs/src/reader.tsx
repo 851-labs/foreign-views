@@ -3,7 +3,7 @@ import { type GuideLinkProps, LinkComponent } from "./components/GuideLink";
 import { Manual } from "./components/Manual";
 import { articles } from "./registry";
 import { destination, href, pages, routes } from "./navigation";
-import { home, origin, pathOf } from "./site";
+import { home, markdownPath, origin, pathOf } from "./site";
 import { memberId } from "./reference/model";
 import { media } from "./generated/assets";
 
@@ -29,7 +29,10 @@ export function pageHead({ loaderData }: { loaderData?: string }) {
       { property: "og:description", content: description },
       { property: "og:url", content: url },
     ],
-    links: [{ rel: "canonical", href: url }],
+    links: [
+      { rel: "canonical", href: url },
+      { rel: "alternate", type: "text/markdown", href: markdownPath(page.path) },
+    ],
   };
 }
 

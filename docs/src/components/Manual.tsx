@@ -19,6 +19,7 @@ interface ManualProps {
   media: (file: string) => string;
   href: (id: string) => string;
   navigate: (id: string, replace?: boolean) => void;
+  offline?: boolean;
   children: ReactNode;
 }
 
@@ -34,7 +35,7 @@ function Pager({ guide }: { guide: string }) {
   </nav>;
 }
 
-export function Manual({ guide, hash, media, href, navigate, children }: ManualProps) {
+export function Manual({ guide, hash, media, href, navigate, offline, children }: ManualProps) {
   const [ready, setReady] = useState(false);
   useLayoutEffect(() => setReady(true), []);
   const [open, setOpen] = useState(false);
@@ -46,6 +47,8 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
   const previous = useRef(guide);
   const headings = pages.get(guide)!.headings;
   const actions = usePageActions(guide);
+  // A standalone HTML file has no sibling Markdown routes.
+  const view = offline ? actions.view : undefined;
 
   function enterGuide() {
     setOpen(false);
@@ -133,7 +136,7 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
       </aside>
       <button type="button" hidden={!open} className="scrim" aria-label="Dismiss navigation" tabIndex={-1} onClick={closeMenu} />
       <main id="main" tabIndex={-1} inert={open}>
-        <PageActions key={guide} guide={guide} view={actions.view} copy={actions.copy} copied={actions.copied} />
+        <PageActions key={guide} guide={guide} view={view} copy={actions.copy} copied={actions.copied} />
         <Renderer value={{ current: renderer, select }}>
           <Media value={media}>
             <Enlarge value={setPicture}>{children}</Enlarge>
@@ -141,7 +144,7 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
         </Renderer>
         <Pager guide={guide} />
       </main>
-      <Outline hash={hash} headings={headings} key={guide} guide={guide} view={actions.view} />
+      <Outline hash={hash} headings={headings} key={guide} guide={guide} view={view} />
     </div>
     {actions.dialog}
     <Preview dialog={preview} picture={picture} onClose={() => setPicture(undefined)} />

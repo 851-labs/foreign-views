@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
-import { articleMarkdown } from "../markdown";
+import { pageMarkdown } from "../markdown";
 import { pages, type Page } from "../navigation";
-import { repository } from "../site";
+import { markdownPath, repository } from "../site";
 import { GuideLink } from "./GuideLink";
 import { Icon } from "./Icon";
 
@@ -21,19 +21,21 @@ function sourceFor({ path, group }: Page) {
   return base + "notes/" + notes + ".ts";
 }
 
-export function PageLinks({ guide, view }: { guide: string; view: () => void }) {
+export function PageLinks({ guide, view }: { guide: string; view?: () => void }) {
+  const page = pages.get(guide)!;
+  const label = <><Icon name="document" />View as Markdown</>;
   return <div className="page-links">
-    <a href={repository + "/edit/main/docs/" + sourceFor(pages.get(guide)!)} target="_blank" rel="noreferrer">
+    <a href={repository + "/edit/main/docs/" + sourceFor(page)} target="_blank" rel="noreferrer">
       <Icon name="edit" />Edit on GitHub<Icon name="external" />
     </a>
-    <button className="view-markdown" type="button" aria-haspopup="dialog" onClick={view}>
-      <Icon name="document" />View Markdown
-    </button>
+    {view
+      ? <button className="view-markdown" type="button" aria-haspopup="dialog" onClick={view}>{label}</button>
+      : <a className="view-markdown" href={markdownPath(page.path)}>{label}</a>}
   </div>;
 }
 
 export function PageActions({ guide, view, copy, copied }: {
-  guide: string; view: () => void; copy: () => void; copied: boolean;
+  guide: string; view?: () => void; copy: () => void; copied: boolean;
 }) {
   const more = useRef<HTMLDetailsElement>(null);
   const headings = pages.get(guide)!.headings;
@@ -87,7 +89,7 @@ export function usePageActions(guide: string) {
   }, [copied]);
 
   function markdown() {
-    return articleMarkdown(document.getElementById(guide)!, guide);
+    return pageMarkdown(document.getElementById(guide)!, guide);
   }
   function view() {
     if (!field.current || !dialog.current) return;

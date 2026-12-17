@@ -21,7 +21,9 @@ const styles = await readFile(resolve(root, "styles.css"), "utf8");
 const sheets = new Map(await Promise.all([...styles.matchAll(/@import "\.\/([\w.-]+\.css)";/g)].map(async ([line, file]) =>
   [line, await readFile(resolve(root, file), "utf8")] as const)));
 const font = await readFile(resolve(root, "public/fonts/InterVariable.woff2"));
-const license = await readFile(resolve(root, "public/fonts/Inter-LICENSE.txt"), "utf8");
+const license = (await Promise.all(["fonts/Inter-LICENSE.txt", "Tabler-LICENSE.txt"].map(
+  file => readFile(resolve(root, "public", file), "utf8"),
+))).join("\n");
 const css = styles.replaceAll(/@import .*?;/g, line => {
   assert(sheets.has(line), "Unexpected offline CSS import " + line);
   return sheets.get(line)!;

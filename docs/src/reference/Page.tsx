@@ -15,7 +15,7 @@ function ExampleCode({ example }: { example: Example }) {
     {language === "sh" && title && <strong>{title}</strong>}
     {note && <p><Inline>{note}</Inline></p>}
     <Snippet file={file} language={language}>{code}</Snippet>
-    {source && <a className="code-source" href={codeLink(source)}>Example source ↗</a>}
+    {source && <a className="code-source" href={codeLink(source)}>Example source <Icon name="external" /></a>}
   </div>;
 }
 
@@ -31,7 +31,7 @@ function Entry({ item, parent, nested = false }: { item: ApiEntry; parent: strin
       <Tag><GuideLink id={id} title="Link to this member">{item.name}</GuideLink></Tag>
       {item.role && <span>{item.role}</span>}
       {item.source && <a className="code-source" href={codeLink(item.source)}
-        aria-label={"Source for " + item.name}>Source ↗</a>}
+        aria-label={"Source for " + item.name}>Source <Icon name="external" /></a>}
     </div>
     {item.signature && <pre className="signature"><HighlightedCode language={parent.startsWith("api-swift-") ? "swift" : "ts"}>{item.signature}</HighlightedCode></pre>}
     <p><Inline>{item.summary}</Inline></p>
@@ -83,7 +83,7 @@ export function ReferencePage({ page, walkthrough }: { page: ApiPage; walkthroug
     <h1>{page.title}</h1>
     <p><Inline>{page.summary}</Inline></p>
     <div className="context">{page.context?.map(t => <span key={t}>{t}</span>)}
-      {page.source && <a className="code-source" href={codeLink(page.source)}>Source ↗</a>}
+      {page.source && <a className="code-source" href={codeLink(page.source)}>Source <Icon name="external" /></a>}
     </div>
     {pair && <div className="choice" role="group" aria-label="Component renderer">
       {page.examples!.map((ex, i) => <button type="button" key={i} aria-pressed={i === variant}

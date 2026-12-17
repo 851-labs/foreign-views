@@ -46,7 +46,7 @@ export function ReferenceIndex({ id }: { id: string }) {
         {groups.map(g => <li key={g.id}>
           <GuideLink id={g.id}>
             <span className="family-icon"><Icon name={g.icon} /></span>
-            <strong>{g.title}<span aria-hidden="true">→</span></strong>
+            <strong>{g.title}<span aria-hidden="true"><Icon name="arrowRight" /></span></strong>
             <span>{g.description}</span>
           </GuideLink>
         </li>)}

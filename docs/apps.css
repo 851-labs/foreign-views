@@ -1,5 +1,5 @@
 .app-finder {
-  margin: 26px 0;
+  margin: 18px 0;
   font-size: 14px;
   line-height: 1.4;
 }
@@ -29,7 +29,7 @@
 .app-search input {
   flex: 1;
   min-width: 0;
-  height: 44px;
+  height: 38px;
   font-size: 16px;
   color: var(--text);
   outline: none;
@@ -41,7 +41,7 @@
   display: grid;
   gap: 10px;
   grid-template-columns: repeat(4, minmax(0, 1fr));
-  margin-top: 14px;
+  margin-top: 10px;
 }
 
 .app-filters label {
@@ -95,9 +95,9 @@
 .app-gallery a {
   display: flex;
   align-items: center;
-  gap: 13px;
+  gap: 10px;
   height: 100%;
-  padding: 12px;
+  padding: 10px;
   border: 1px solid var(--line);
   border-radius: 12px;
   color: var(--body);
@@ -119,8 +119,8 @@
 .app-gallery a:is(:hover, :focus-visible) strong { color: var(--accent); }
 .app-setup {
   border-top: 1px solid var(--line);
-  padding-top: 22px;
-  margin-top: 34px;
+  padding-top: 16px;
+  margin-top: 24px;
   color: var(--muted);
   font-size: 15px;
 }
@@ -132,14 +132,12 @@
   display: grid;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 260px), 1fr));
   gap: 12px;
-  margin: 20px 0;
+  margin: 16px 0;
 }
 
 .app-launch strong { font-size: 14px; }
 .app-launch > div { display: flex; flex-direction: column; }
 .app-launch .snippet { flex: 1; margin: 6px 0 0; }
-.app-launch pre { padding-inline-start: 14px; overflow-wrap: anywhere; }
-.app-launch code::before { content: none; }
 
 .app-links {
   display: flex;

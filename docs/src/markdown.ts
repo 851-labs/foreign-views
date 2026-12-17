@@ -1,7 +1,14 @@
-import { href, owner } from "./navigation";
+import { href, owner, pages } from "./navigation";
 import { origin, repository } from "./site";
 
-// Convert the article in place at copy time. textContent and childNodes include
+// JSON strings are valid quoted YAML scalars, including colons and line breaks.
+export function pageMarkdown(article: HTMLElement, guide: string): string {
+  const { title, description } = pages.get(guide)!;
+  const header = ["---", "title: " + JSON.stringify(title), "description: " + JSON.stringify(description), "---"];
+  return header.join("\n") + "\n\n" + articleMarkdown(article, guide);
+}
+
+// Convert both prerendered and interactive articles. textContent and childNodes include
 // collapsed members and all renderer panels without revealing them in the UI.
 const children = (el: Element) => Array.from(el.children);
 const has = (el: Element, name: string) => el.classList.contains(name);

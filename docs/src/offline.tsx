@@ -34,7 +34,7 @@ async function start() {
       if (hash === guide || !hash) window.scrollTo(0, 0);
     }, [guide, hash]);
 
-    return <Manual guide={guide} hash={hash} navigate={navigate}
+    return <Manual offline guide={guide} hash={hash} navigate={navigate}
       href={id => "#" + id} media={file => media[file]}>
       <Article />
     </Manual>;

@@ -3,10 +3,13 @@ import { readFileSync } from "node:fs";
 import { defineConfig } from "vite";
 import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
+import { markdownPlugin } from "./scripts/markdown-vite.ts";
 import { origin, pathOf } from "./src/site.ts";
 
+let markdown: Record<string, string> | undefined;
 function indexDocumentation() {
   execFileSync("bun", ["scripts/prepare.ts"], { stdio: "inherit" });
+  markdown = undefined;
 }
 
 const { metadata } = JSON.parse(readFileSync("src/generated/navigation.json", "utf-8"));
@@ -17,9 +20,10 @@ export default defineConfig({
     {
       name: "foreign-views-docs",
       handleHotUpdate({ file }) {
-        if (/\/docs\/(?:src\/(?:guides|components|reference)|library|reference|scripts\/reference)[/.]/.test(file)) indexDocumentation();
+        if (/\/docs\/(?:src\/(?:guides|components|reference|markdown|site)|library|reference|scripts\/(?:reference|markdown))[/.]/.test(file)) indexDocumentation();
       },
     },
+    markdownPlugin(() => markdown ??= JSON.parse(readFileSync("../.build/docs-markdown.json", "utf8"))),
     tanstackStart({
       prerender: {
         enabled: true,

@@ -2,34 +2,14 @@ import { expect, test } from "bun:test";
 import { load } from "cheerio/slim";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
-import { articleMarkdown } from "../src/markdown";
+import { articleElements, markdownAssets } from "../scripts/markdown";
+import { articleMarkdown, pageMarkdown } from "../src/markdown";
 import { articles } from "../src/registry";
-import { href } from "../src/navigation";
-import { home, origin } from "../src/site";
+import { href, pages } from "../src/navigation";
+import { home, markdownPath, origin } from "../src/site";
 
-// Bun has no browser DOM. Adapt the existing HTML parser's nodes to the
-// read-only DOM properties used by articleMarkdown, including hidden panels.
 function convert(html: string, page = home) {
-  const $ = load(html);
-  const root = $("article").first();
-  const nodes = root.contents().toArray();
-  function adapt(node: typeof nodes[number]): Node {
-    if (!("attribs" in node)) {
-      const value = node.type === "text" ? node.data : "";
-      return { nodeType: node.nodeType, nodeValue: value, textContent: value } as Node;
-    }
-    const childNodes = node.children.map(adapt);
-    const children = childNodes.filter(n => n.nodeType === 1);
-    const className = node.attribs.class ?? "";
-    return {
-      nodeType: 1, localName: node.name, childNodes, children, firstElementChild: children[0] ?? null,
-      className, classList: { contains: (name: string) => className.split(/\s+/).includes(name) },
-      textContent: childNodes.map(n => n.textContent).join(""),
-      getAttribute: (key: string) => node.attribs[key] ?? null,
-      hasAttribute: (key: string) => Object.hasOwn(node.attribs, key),
-    } as unknown as HTMLElement;
-  }
-  return articleMarkdown(adapt(root[0]) as HTMLElement, page);
+  return articleMarkdown(articleElements(html)[0], page);
 }
 
 async function render(id: string) {
@@ -138,5 +118,26 @@ test("every registered article has its public URL and retains each labeled code 
     const snippets = $("article pre").toArray().map(pre => $(pre).text().replace(/\n$/, ""));
     expect(emitted.length, id).toBe(snippets.length);
     expect(emitted.every((source, index) => source === snippets[index]), id).toBeTrue();
+  }
+}, 20_000);
+
+test("static Markdown follows public URLs, with front matter and the same source as Copy page", async () => {
+  const guides = [...pages.values()].filter(page => page.path !== "api" && !page.path.startsWith("api/"));
+  const guideHTML = (await Promise.all(guides.map(page => render(page.id)))).join("");
+  const files = await markdownAssets(guideHTML);
+  expect(Object.keys(files).length).toBe(articles.size);
+  expect(markdownPath(home)).toBe("/.md");
+  expect(files["/quickstart.md"]).toBeUndefined();
+  expect(files["/counter-guide.md"]).toBeUndefined();
+  for (const page of pages.values()) {
+    const file = files[href(page.id) + ".md"];
+    expect(file, page.id).toStartWith("---\ntitle: " + JSON.stringify(page.title) +
+      "\ndescription: " + JSON.stringify(page.description) + "\n---\n\n# ");
+    expect(file, page.id).toContain("<" + origin + href(page.id) + ">");
+  }
+  for (const [id, path] of [[home, "/.md"], ["counter-guide", "/counter.md"], ["api", "/api.md"],
+    ["api-components-text-field", "/api/components/text-field.md"], ["api-packages-core", "/api/packages/core.md"]]) {
+    const [article] = articleElements(await render(id));
+    expect(files[path], path).toBe(pageMarkdown(article, id));
   }
 }, 20_000);

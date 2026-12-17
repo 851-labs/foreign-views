@@ -1,4 +1,5 @@
 import { GuideLink } from "../components/GuideLink";
+import { Icon } from "../components/Icon";
 import { codeLink } from "../site";
 import type { Link } from "./model";
 
@@ -13,7 +14,7 @@ export function Related({ links }: { links?: Link[] }) {
   return <ul className="related">
     {links.map((link, i) => <li key={i}>
       {"id" in link ? <GuideLink id={link.id}>{link.title}</GuideLink> :
-        <a href={"source" in link ? codeLink(link.source) : link.url}>{link.title} <span aria-hidden="true">↗</span></a>}
+        <a href={"source" in link ? codeLink(link.source) : link.url}>{link.title} <Icon name="external" /></a>}
     </li>)}
   </ul>;
 }

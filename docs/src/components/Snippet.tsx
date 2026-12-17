@@ -138,15 +138,11 @@ export function Snippet({ file, children, language = inferLanguage(file) }: Code
   return (
     <div className={shell ? "snippet shell" : "snippet"}>
       <div className="filename">
-        {shell && <svg viewBox="0 0 16 16" aria-hidden="true"><path d="m2.5 4 4 4-4 4m6 0h5"/></svg>}
+        {shell && <Icon name="terminal" />}
         <span className="file-label" title={title}>{title}</span>
         <button type="button" aria-label={label} title={label} onClick={copy}
           className={feedback ? "copy icon-button feedback" : "copy icon-button"}>
-          {feedback?.message === "Copied" ? <Icon name="check"/> :
-            <svg viewBox="0 0 16 16" aria-hidden="true">
-              <rect x="1.5" y="1.5" width="10" height="10"/>
-              <path d="M11.5 4.5h3v10h-10v-3"/>
-            </svg>}
+          <Icon name={feedback?.message === "Copied" ? "check" : "copy"} />
           <span role="status" className="feedback-text">{feedback?.message}</span>
         </button>
       </div>

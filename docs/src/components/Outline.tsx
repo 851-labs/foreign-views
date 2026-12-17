@@ -6,7 +6,7 @@ import { PageLinks } from "./PageActions";
 
 export function Outline({ headings, guide, view, hash }: {
   hash: string;
-  headings: { id: string; title: string }[]; guide: string; view: () => void;
+  headings: { id: string; title: string }[]; guide: string; view?: () => void;
 }) {
   const [active, setActive] = useState(headings[0]?.id);
   const aside = useRef<HTMLElement>(null);

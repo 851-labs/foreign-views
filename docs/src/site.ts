@@ -6,6 +6,10 @@ export function pathOf(path: string) {
   return path === home ? "/" : "/" + path;
 }
 
+export function markdownPath(path: string) {
+  return pathOf(path) + ".md";
+}
+
 // The standalone reader keys a member by page. Web URLs can use a short fragment.
 export function fragmentOf(id: string) {
   const split = id.indexOf("--");

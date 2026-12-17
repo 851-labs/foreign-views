@@ -19,8 +19,8 @@ if (process.argv.includes("--inspect")) {
   const dir = join(import.meta.dir, "../src/generated");
   const data = join(dir, "pages");
   if (!verify) await mkdir(data, { recursive: true });
-  async function save(file: string, source: string) {
-    const path = join(dir, file);
+  async function save(file: string, source: string, directory = dir) {
+    const path = join(directory, file);
     if (await Bun.file(path).text().catch(() => "") === source) return;
     assert(!verify, "Generated file missing or out of date " + file);
     await writeFile(path, source);
@@ -58,6 +58,12 @@ if (process.argv.includes("--inspect")) {
     "};",
     "export function media(file: string) { return images[file]; }\n",
   ].join("\n"));
+  // The registry reads the freshly generated navigation and lazy loaders.
+  // Keep this build-only cache outside the browser source tree.
+  const { markdownAssets } = await import("./markdown");
+  const cache = join(import.meta.dir, "../../.build");
+  if (!verify) await mkdir(cache, { recursive: true });
+  await save("docs-markdown.json", JSON.stringify(await markdownAssets(html)), cache);
   console.log(metadata.length, "pages ·", api.ids.length, "API destinations ·", search.length, "search results");
   if (process.argv.includes("--coverage")) console.log(JSON.stringify(api.coverage.summary, null, 2));
 }

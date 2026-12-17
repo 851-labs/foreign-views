@@ -5,9 +5,11 @@ import { readdir, stat } from "node:fs/promises";
 import { resolve } from "node:path";
 import { load } from "cheerio/slim";
 import { content } from "./content";
+import { articleElements } from "./markdown";
+import { pageMarkdown } from "../src/markdown";
 import { href, pages, type Page } from "../src/navigation";
 import { loadSearch } from "../src/search";
-import { origin as canonical, pathOf, repository } from "../src/site";
+import { markdownPath, origin as canonical, pathOf, repository } from "../src/site";
 import targets from "../src/generated/targets.json";
 
 const root = resolve(import.meta.dir, "../..");
@@ -17,11 +19,10 @@ const { anchors, snippets } = await content();
 const search = await loadSearch();
 const routes = [...pages.values()].map(page => pathOf(page.path));
 const assets = new Set((await readdir(resolve(dist, "assets"))).map(file => "/assets/" + file));
-for (const name of ["InterVariable.woff2", "Inter-LICENSE.txt"]) {
-  const file = "/fonts/" + name;
+for (const file of ["/fonts/InterVariable.woff2", "/fonts/Inter-LICENSE.txt", "/Tabler-LICENSE.txt"]) {
   const original = Bun.file(resolve(root, "docs/public" + file));
   const built = Bun.file(dist + file);
-  assert(Buffer.from(await built.arrayBuffer()).equals(Buffer.from(await original.arrayBuffer())), "Missing font asset " + name);
+  assert(Buffer.from(await built.arrayBuffer()).equals(Buffer.from(await original.arrayBuffer())), "Missing asset " + file);
   assets.add(file);
 }
 const ids = new Map<string, Set<string>>();
@@ -51,6 +52,21 @@ async function verify(page: Page) {
   assert.equal($("article").length, 1, "Wrong article count on " + route);
   assert.equal($("article").attr("id"), page.id);
   assert.equal($("article h1").length, 1);
+  const markdown = markdownPath(page.path);
+  assert.equal(markdown, route + ".md");
+  assert.equal($('link[rel="alternate"][type="text/markdown"]').attr("href"), markdown);
+  for (const selector of [".outline", ".more-tools"]) {
+    assert.equal($(selector + " a.view-markdown").attr("href"), markdown, route);
+  }
+  const [article] = articleElements($.html("article"));
+  const expected = pageMarkdown(article, page.id);
+  assert.equal(await Bun.file(dist + markdown).text(), expected, "Wrong Markdown at " + markdown);
+  if (origin) {
+    const response = await get(markdown);
+    assert.match(response.headers.get("content-type") ?? "", /^text\/plain;\s*charset=utf-8$/i, markdown);
+    assert.doesNotMatch(response.headers.get("content-disposition") ?? "", /attachment/i, markdown);
+    assert.equal(await response.text(), expected, "Wrong Markdown response at " + markdown);
+  }
   assert.equal($("#topics a[aria-current=page]").length, 1, route);
   assert.equal($("#topics a[aria-current=page]").attr("href"), route);
   const pageIds = $("[id]").toArray().map(node => node.attribs.id);
@@ -78,9 +94,9 @@ async function verify(page: Page) {
     if (target.startsWith(repository + "/")) {
       const match = /^(blob|tree|edit)\/main\/([^#]+)/.exec(target.slice(repository.length + 1));
       if (match) sources.add(decodeURIComponent(match[2]));
-    } else if (!target.startsWith("https://")) links.push([route, target]);
+    } else if (target !== markdown && !target.startsWith("https://")) links.push([route, target]);
   }
-  for (const node of $("img, script[src], link[rel!=canonical]").toArray()) {
+  for (const node of $("img, script[src], link[rel!=canonical][rel!=alternate]").toArray()) {
     const path = node.attribs.src || node.attribs.href;
     assert(assets.has(path), "Unexpected or missing asset " + path);
     assert(!/^\/assets\/search-/.test(path), "Search loaded before use on " + route);
@@ -121,6 +137,7 @@ assert.deepEqual(locations.sort(), routes.map(route => canonical + route).sort()
 
 if (origin) {
   await get("/guide-that-does-not-exist", 404);
+  await get("/guide-that-does-not-exist.md", 404);
   await get("/api/components/does-not-exist", 404);
   await batched([...assets], async path => {
     const response = await get(path);
@@ -129,5 +146,5 @@ if (origin) {
   });
 }
 
-console.log(origin ?? "Prerender", "·", routes.length, "pages ·", known.size, "destinations ·", links.length,
+console.log(origin ?? "Prerender", "·", routes.length, "HTML + Markdown pages ·", known.size, "destinations ·", links.length,
   "links ·", snippets.length, "guide snippets ·", search.length, "search results ·", assets.size, "assets");

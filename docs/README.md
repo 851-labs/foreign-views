@@ -2,7 +2,9 @@
 
 [Quick start](https://foreign-views-docs.851.workers.dev/) · [Your first app](https://foreign-views-docs.851.workers.dev/first-app) · [API reference](https://foreign-views-docs.851.workers.dev/api) · [Example apps](https://foreign-views-docs.851.workers.dev/apps)
 
-Quick start walks through a menu edit in the [Mail example](../apps/mail). The guide [extracts the JSX](library/prepare.ts) from the app and links to the same lines on GitHub. Use **⌘ K** or **Ctrl K** to find a guide, import or API member. **Copy page** includes the complete Markdown with all renderer examples. **View Markdown** opens the same text for review.
+Quick start walks through a menu edit in the [Mail example](../apps/mail). The guide [extracts the JSX](library/prepare.ts) from the app and links to the same lines on GitHub. Use **⌘ K** or **Ctrl K** to find a guide, import or API member.
+
+**View as Markdown** opens the page as plain text. Append `.md` to any page path, including [the homepage](https://foreign-views-docs.851.workers.dev/.md) and [TextField](https://foreign-views-docs.851.workers.dev/api/components/text-field.md). **Copy page** includes the title, description and every renderer example. The single-file offline reader displays Markdown in a dialog so it works without a network connection.
 
 The [site plan](site-plan.md) records coverage and verification for each part of the SDK. Track changes in the [roadmap](../ROADMAP.md#documentation).
 
@@ -19,7 +21,7 @@ Visit the local address printed by Vite. The first run generates route types, se
 
 | Command | Result |
 | --- | --- |
-| `bun run docs:build` | Generates the API and search index, prerenders the pages and sitemap, checks types, runs the docs tests and verifies links and assets. |
+| `bun run docs:build` | Generates the API and search index, emits HTML and Markdown for every page, builds the sitemap, checks types, runs the docs tests and verifies links and assets. |
 | `bun run docs:export` | Writes `.build/Foreign-Views-Docs.html` with its own search index, scripts, styles, Inter font and images. Open it locally in a browser. |
 | `bun run check:docs` | On macOS, checks repository links, type-checks the examples and exercises native windows offscreen. |
 
