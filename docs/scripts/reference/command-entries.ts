@@ -39,6 +39,8 @@ export const configuration: Link[] = [
 export const mac = "Use macOS 26 or later, Bun, Swift 6.2 or newer and the macOS 26 SDK or newer. Native window tests need a logged-in graphics session.";
 export const signed = "The builder stages and verifies an ad hoc signature before replacing a matching app. A failed build leaves the previous bundle intact. Distribution needs separate signing and notarization.";
 export const release: Link[] = [
+  { title: "Build and verify the bundle", id: "shipping-build" },
+  { title: "Choose Bun or JavaScriptCore", id: "shipping-runtime" },
   { title: "Release builder", source: "tools/cli/release/release.ts" },
   { title: "Compare runtimes", source: "docs/standalone.md" },
   { title: "Bundle checks", id: "api-cli-checks--check-bundles" },

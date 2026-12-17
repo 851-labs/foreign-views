@@ -20,7 +20,7 @@ export default defineConfig({
     {
       name: "foreign-views-docs",
       handleHotUpdate({ file }) {
-        if (/\/docs\/(?:src\/(?:guides|components|reference|markdown|site)|library|reference|scripts\/(?:reference|markdown))[/.]/.test(file)) indexDocumentation();
+        if (/\/docs\/(?:src\/(?:apps-data|guides|components|reference|markdown|site)|library|reference|scripts\/(?:content|reference|markdown|search-aliases))[/.]/.test(file)) indexDocumentation();
       },
     },
     markdownPlugin(() => markdown ??= JSON.parse(readFileSync("../.build/docs-markdown.json", "utf8"))),

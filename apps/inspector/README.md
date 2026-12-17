@@ -6,7 +6,7 @@ Inspector traces native input in local development windows. The viewer is read-o
 
 ## Run
 
-After [setup](../../README.md#open-a-native-window), run each command from the repository root in a separate terminal.
+After [setup](../../README.md#set-up-the-sdk), run each command from the repository root in a separate terminal.
 
 ```sh
 FOREIGN_VIEWS_INSPECT_LABELS=1 bun run dev pulse --inspect-sources

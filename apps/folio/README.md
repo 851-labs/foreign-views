@@ -6,7 +6,7 @@ Folio opens *Drift · Ocean Studies*, a six-page illustrated guide. PDFKit rende
 
 ## Run
 
-Follow the [setup](../../README.md#open-a-native-window), then run this from the repository root.
+Follow the [setup](../../README.md#set-up-the-sdk), then run this from the repository root.
 
 ```sh
 bun run start folio

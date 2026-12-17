@@ -6,7 +6,7 @@ Tidepool charts a day of simulated tides at three fictional harbors. TypeScript 
 
 ## Run
 
-After [setup](../../README.md#open-a-native-window), run this from the repository root.
+After [setup](../../README.md#set-up-the-sdk), run this from the repository root.
 
 ```sh
 bun run start tidepool

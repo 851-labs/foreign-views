@@ -1,6 +1,7 @@
 import { swiftExamples } from "../../reference/swift/examples";
 import { swiftNotes } from "../../reference/swift/notes";
 import { memberId, pageId, type ApiEntry, type ApiPage, type Link } from "../../src/reference/model";
+import { exampleLink, guideLink } from "./related";
 import { checkedSwiftSnapshot, type SwiftSnapshot, type SwiftSymbol } from "./swift-graph";
 
 const kinds: Record<string, string> = {
@@ -45,6 +46,38 @@ function terms(s: SwiftSymbol, variant: string) {
   const namespace = s.extension ?? s.module;
   return [...new Set([short, s.name, namespace + "." + short, namespace + "." + s.name]
     .map(name => name + suffix))];
+}
+
+function swiftGuides(type: SwiftSymbol): Link[] {
+  if (type.module === "ForeignViewsEmbedded") {
+    const links = [guideLink("embedded"), exampleLink("swatchbook")];
+    if (type.name === "OffscreenHost") links.push(guideLink("testing"));
+    if (type.name === "ForeignViewError") links.push(guideLink("troubleshooting"));
+    return links;
+  }
+  const modules = (section?: string) => guideLink("native-modules", section);
+  switch (type.name) {
+    case "NativeModuleError":
+      return [guideLink("troubleshooting"), modules()];
+    case "NativeControllerComponent":
+      return [guideLink("hybrid"), modules("module-controller"), exampleLink("folio")];
+    case "NativeChildren": case "NativeSwiftComponent":
+      return [guideLink("hybrid"), modules("module-swift")];
+    case "NativeCommandComponent": case "NoNativeCommand":
+      return [guideLink("extensions"), modules("module-commands")];
+    case "NativeComponent": case "NativeObject":
+      return [guideLink("extensions"), modules("module-appkit")];
+    case "NativeBindingUpdate": case "NativeContext": case "NativeValueAdapter": case "NativeValues":
+      return [guideLink("extensions"), modules()];
+    case "NativeService": case "NativeServiceOperation": case "NativeServiceFailure":
+      return [modules("module-services")];
+    case "AppKitColorRGBA8": case "SwiftUIColorRGBA8": case "UnixMilliseconds":
+      return [modules("module-pickers")];
+    case "NativeRegistrar":
+      return [modules("module-build")];
+    default:
+      return [modules()];
+  }
 }
 
 const sections = [
@@ -132,7 +165,7 @@ export function swiftReference({ symbols, macOS }: SwiftSnapshot): ApiPage[] {
       group: "Swift", path: pathFor(type), title: type.name, source: type.source, context,
       summary: notes.summary, imports: ["import " + type.module],
       terms: [type.module + "." + type.name, ...notes.terms],
-      examples: [example], links: [notes.consumer, ...related],
+      examples: [example], links: [...swiftGuides(type), ...related, notes.consumer],
       sections: sections.flatMap(([key, title]) => entries.has(key) ? [{ key, title, entries: entries.get(key)! }] : []),
     });
   }

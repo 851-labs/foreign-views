@@ -1,38 +1,66 @@
 import ts from "typescript";
 import { pageId, type ApiEntry, type ApiPage, type Link } from "../../src/reference/model";
 import { lookup, noteKey, notes } from "./notes";
+import { exampleLink, guideLink } from "./related";
 import { renderType } from "./ts-signatures";
 import { canonical, compare, readExports, type Binding } from "./ts-source";
 
 // The introductions explain when to use an import. Export names,
 // members, signatures and package paths come from the checkout.
-const introductions: Record<string, string> = {
-  appkit: "Build a native window from retained TypeScript objects. Add controls, tables, sidebars and menus, then update them in place.",
-  "appkit/dev": "Rebuild a TypeScript view after a source edit while the development window stays open.",
-  "appkit/embedded": "Create a retained TypeScript view for a Swift-owned panel. Handle input changes and release resources on disposal.",
-  "appkit/testing": "Mount a TypeScript view in memory, dispatch input and inspect the resulting update packets.",
-  core: "Share window options, native contracts and bindings across renderers. The tree, packet and runtime APIs support custom integrations.",
-  "core/tags": "Look up the string a built-in component sends to the host. Import individual tags so release builds can identify the native features you use.",
-  "core/describe": "Read the same component descriptions used by the lookup command, including prop types, handlers, native encodings and JSX examples.",
-  "core/embedded": "Connect a renderer to a Swift-owned panel. Registration supplies typed input and a channel for replies to Swift.",
-  "core/generator": "Validate native module manifests and produce matching TypeScript and Swift bindings before building the host.",
-  "core/inspect/client": "Find development windows and query their views, input events and commits over the local Inspector connection.",
-  "core/source-plugin": "Add opt-in source coordinates to native JSX before the development compiler transforms it.",
-  "core/testing": "Drive renderers with reproducible input and time, then inspect the native tree and packet stream without opening a window.",
-  "core/watch": "Track the files a development compiler actually reads and rebuild the view when those files change.",
-  metal: "Create and control a Metal surface from plain TypeScript. Pass a shader, buffers and event handlers through the shared Metal props.",
-  react: "Render React elements in a macOS window. Use native JSX controls, windowed lists and adapters for app-owned Swift views.",
-  "react/embedded": "Connect a React component to a Swift-owned panel. Swift supplies input and receives messages from React.",
-  "react/testing": "Mount React elements in memory and flush React work between simulated clock callbacks.",
-  solid: "Render native JSX from a Solid view factory. Use signals, windowed lists and adapters for custom native views.",
-  "solid/client": "Share one Solid client runtime across the compiler, renderer and refresh session when running under Bun.",
-  "solid/compiler": "Transform Solid JSX for the native renderer, compile a development entry or bundle a release script.",
-  "solid/dev": "Run a Solid entry once or keep a development window mounted while editing source files.",
-  "solid/embedded": "Register a reactive view factory inside a Swift-owned panel and send messages back to the host.",
-  "solid/jsx-runtime": "Resolve the JSX types TypeScript uses for native Solid children. The universal compiler generates the runtime calls.",
-  "solid/jsx-dev-runtime": "Resolve the development JSX entry point. It shares its namespace with the normal Solid JSX runtime.",
-  "solid/testing": "Exercise a Solid view factory with test input, simulated time and a native packet sink.",
-  swiftui: "Construct SwiftUI views in plain TypeScript. Compose stacks, text and controls, then apply modifiers in order.",
+const about = (summary: string, ...links: Link[]) => ({ summary, links });
+const introductions: Record<string, ReturnType<typeof about>> = {
+  appkit: about("Set up an `NSWindow` in TypeScript. Add controls, tables, sidebars and menus, then update them in place.",
+    guideLink("appkit"), exampleLink("logbook"), { id: "api-packages-appkit--NSWindow", title: "NSWindow" }),
+  "appkit/dev": about("Rebuild a TypeScript view after a source edit while the development window stays open.",
+    guideLink("refresh"), exampleLink("logbook")),
+  "appkit/embedded": about("Create a retained TypeScript view for a Swift-owned panel. Handle input changes and release resources on disposal.",
+    guideLink("embedded"), exampleLink("swatchbook")),
+  "appkit/testing": about("Mount a TypeScript view in memory, dispatch input and inspect the resulting update packets.",
+    guideLink("testing")),
+  core: about("Share window options, native contracts and bindings across renderers. The tree, packet and runtime APIs support custom integrations.",
+    guideLink("architecture"), guideLink("testing")),
+  "core/tags": about("Look up the string a built-in component sends to the host. Import individual tags so release builds can identify the native features you use.",
+    guideLink("architecture"), { title: "Components", id: "api-components" }),
+  "core/describe": about("Read the same component descriptions used by the lookup command, including prop types, handlers, native encodings and JSX examples.",
+    guideLink("controls"), { title: "bun run describe", id: "api-cli-checkout--describe" }),
+  "core/embedded": about("Connect a renderer to a Swift-owned panel. Registration supplies typed input and a channel for replies to Swift.",
+    guideLink("embedded"), exampleLink("swatchbook")),
+  "core/generator": about("Validate native module manifests and produce matching TypeScript and Swift bindings before building the host.",
+    guideLink("native-modules")),
+  "core/inspect/client": about("Find development windows and query their views, input events and commits over the local Inspector connection.",
+    guideLink("inspector"), exampleLink("inspector")),
+  "core/source-plugin": about("Add opt-in source coordinates to native JSX before the development compiler transforms it.",
+    guideLink("inspector")),
+  "core/testing": about("Drive renderers with reproducible input and time, then inspect the native tree and packet stream without opening a window.",
+    guideLink("testing")),
+  "core/watch": about("Track the files a development compiler actually reads and rebuild the view when those files change.",
+    guideLink("refresh")),
+  metal: about("Create and control a Metal surface from plain TypeScript. Pass a shader, buffers and event handlers through the shared Metal props.",
+    guideLink("metalview"), exampleLink("scope")),
+  react: about("Render React elements in a macOS window. Use native JSX controls, windowed lists and adapters for app-owned Swift views.",
+    guideLink("react"), exampleLink("pulse")),
+  "react/embedded": about("Connect a React component to a Swift-owned panel. Swift supplies input and receives messages from React.",
+    guideLink("embedded"), exampleLink("swatchbook")),
+  "react/testing": about("Mount React elements in memory and flush React work between simulated clock callbacks.",
+    guideLink("testing")),
+  solid: about("Render native JSX from a Solid view factory. Use signals, windowed lists and adapters for custom native views.",
+    guideLink("solid"), exampleLink("pulse-solid")),
+  "solid/client": about("Share one Solid client runtime across the compiler, renderer and refresh session when running under Bun.",
+    guideLink("solid")),
+  "solid/compiler": about("Transform Solid JSX for the native renderer, compile a development entry or bundle a release script.",
+    guideLink("solid"), exampleLink("pulse-solid")),
+  "solid/dev": about("Run a Solid entry once or keep a development window mounted while editing source files.",
+    guideLink("refresh"), exampleLink("pulse-solid")),
+  "solid/embedded": about("Register a reactive view factory inside a Swift-owned panel and send messages back to the host.",
+    guideLink("embedded"), exampleLink("swatchbook")),
+  "solid/jsx-runtime": about("Resolve the JSX types TypeScript uses for native Solid children. The universal compiler generates the runtime calls.",
+    guideLink("solid")),
+  "solid/jsx-dev-runtime": about("Resolve the development JSX entry point. It shares its namespace with the normal Solid JSX runtime.",
+    guideLink("solid")),
+  "solid/testing": about("Exercise a Solid view factory with test input, simulated time and a native packet sink.",
+    guideLink("testing")),
+  swiftui: about("Construct SwiftUI views in plain TypeScript. Compose stacks, text and controls, then apply modifiers in order.",
+    guideLink("appkit"), guideLink("hybrid")),
 };
 
 export interface TypeScriptRecord {
@@ -117,14 +145,15 @@ export function typescriptReference(readFile?: ts.CompilerHost["readFile"]) {
   const pages = endpoints.map((endpoint): ApiPage => {
     const { path, specifier, file } = endpoint;
     const key = specifier.slice("@foreign-views/".length);
-    const summary = introductions[key];
+    const intro = introductions[key];
+    if (!intro) throw Error("Missing package introduction " + specifier);
     if (!entries.get(endpoint)!.length) throw Error("No exports found for " + specifier);
     const related = endpoints.filter(e => e.name === endpoint.name && e !== endpoint &&
       (key === endpoint.name || e.specifier === "@foreign-views/" + endpoint.name));
     return {
-      path, title: specifier, source: file, group: "Packages", summary,
+      path, title: specifier, source: file, group: "Packages", summary: intro.summary,
       terms: [specifier, key], context: ["TypeScript"],
-      links: related.map(e => ({ id: pageId(e.path), title: e.specifier })),
+      links: [...intro.links, ...related.map(e => ({ id: pageId(e.path), title: e.specifier }))],
       sections: sections(entries.get(endpoint)!),
     };
   });

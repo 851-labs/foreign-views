@@ -6,7 +6,7 @@ Mail is an offline three-column inbox with mock accounts. Switch between SwiftUI
 
 ## Run
 
-Follow the [setup](../../README.md#open-a-native-window), then run this from the repository root.
+Follow the [setup](../../README.md#set-up-the-sdk), then run this from the repository root.
 
 ```sh
 bun run start mail
@@ -21,6 +21,8 @@ For live edits, run `bun run dev mail`. Open a new message, then change the **De
 3. Archive the message. Click **Undo** to restore it to the inbox and reader.
 
 ![Mail with an AppKit message list and the selected message open in the SwiftUI reader](../../docs/media/mail-appkit-window.jpg)
+
+For a second exercise, follow [Sidebars & menus](https://foreign-views.lil.tech/mail#mail-target). Right-click the Work inbox and mark it as read while a Personal message stays open.
 
 ## Source
 

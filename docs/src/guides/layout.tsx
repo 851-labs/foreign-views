@@ -5,10 +5,10 @@ export default function Layout() {
   return (
     <article id="layout">
       <h1>Layout &amp; styling</h1>
-      <p>Build a status card that adapts to the window width. Then change its appearance from a button and update a live reading without rerendering its parent. The examples use React. Solid accepts the same layout props. For plain AppKit, start with <GuideLink id="api-appkit-ns-stack-view">NSStackView</GuideLink>.</p>
+      <p>Keep a station’s status pinned to the trailing edge as the window resizes. Animate a color change and update one live reading without rerendering its parent.</p>
 
       <h2 id="stacks">Keep a status label at the trailing edge</h2>
-      <p>After <GuideLink id="setup">setup</GuideLink>, save <code>Status.tsx</code> in the checkout root. The outer column holds a card and a button. Inside the card, a flexible spacer separates the station details from the status.</p>
+      <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Status.tsx</code> at its root. In this React example, <GuideLink id="api-components-h-stack">HStack</GuideLink> places the station and its status side by side. A <GuideLink id="api-components-spacer">Spacer</GuideLink> takes up the room between them.</p>
       <Snippet file="Status.tsx">{`import { useState } from "react";
 import { Button, HStack, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 
@@ -38,10 +38,10 @@ export default function Status() {
   );
 }`}</Snippet>
       <Snippet>{`bun run dev Status.tsx`}</Snippet>
-      <p>Widen the window. The spacer absorbs the extra width. Remove it and save to see the labels move together. <GuideLink id="api-components-v-stack--align"><code>VStack.align</code></GuideLink> lines up the two leading edges. <GuideLink id="api-components-h-stack--alignY"><code>HStack.alignY</code></GuideLink> controls vertical alignment across a row.</p>
+      <p>Narrow the window to 340 points, then widen it. Idle stays at the trailing edge. Remove <code>{`<Spacer />`}</code> and save to see the labels move together. Restore it before the next step. <GuideLink id="api-components-v-stack--align"><code>VStack.align</code></GuideLink> lines up the two leading edges. <GuideLink id="api-components-h-stack--alignY"><code>HStack.alignY</code></GuideLink> controls vertical alignment across a row.</p>
 
       <h2 id="modifiers">Decide what should stretch</h2>
-      <p>SwiftUI applies padding before it sizes the frame and draws its background. In the card, <code>insetX</code> leaves 18 points inside each edge. The outer stack adds another 24 points outside the color.</p>
+      <p>SwiftUI applies padding before it sizes the frame and draws its background. In the card, <code>insetX</code> leaves 18 points inside each edge. The outer stack adds another 24 points outside the color. Change <GuideLink id="api-components-h-stack--spacing"><code>spacing</code></GuideLink> to adjust the gap between the icon and the text while keeping the card edges in place.</p>
       <p>Use <GuideLink id="api-components-style--fill"><code>fill</code></GuideLink> for available width and <GuideLink id="api-components-style--grow"><code>grow</code></GuideLink> for available height. If the card refuses to resize, look for a fixed <code>width</code> on it or a parent. See <GuideLink id="api-components-style">shared style properties</GuideLink> for constraints, insets and materials.</p>
 
       <h2 id="animation-style">Animate a state change</h2>
@@ -84,6 +84,7 @@ export default function Reading() {
 
       <h2 id="gradients">Layer a background behind content</h2>
       <p>For a gradient behind the entire card, place a <GuideLink id="api-components-linear-gradient">LinearGradient</GuideLink> first inside a <GuideLink id="api-components-z-stack">ZStack</GuideLink> and the row second. Remove the row’s opaque background so the gradient shows through. For a surface that varies along both axes, try the <GuideLink id="api-components-mesh-gradient--points">MeshGradient point grid</GuideLink>.</p>
+      <p><GuideLink id="solid">Solid</GuideLink> accepts the same layout props. For plain AppKit, start with <GuideLink id="api-appkit-ns-stack-view">NSStackView</GuideLink>. To change how far the window can shrink, set its <GuideLink id="window-options">minimum size</GuideLink>.</p>
     </article>
   );
 }

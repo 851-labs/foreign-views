@@ -4,14 +4,15 @@ import { Snippet } from "../components/Snippet";
 export default function Extensions() {
   return (
     <article id="extensions">
-      <h1>Extend the SDK</h1>
-      <p>Build a small inbox search. AppKit handles typing, SwiftUI draws an unread filter and a Swift service finds matching subjects. TypeScript connects the three and prevents an old search from replacing newer results.</p>
+      <h1>Custom controls</h1>
+      <p>Build an inbox search with an AppKit field, a SwiftUI unread filter and a Swift service. Keep the newest results on screen even if an older search finishes late.</p>
 
-      <h2 id="extensions-choice">Choose what to generate</h2>
-      <p>Start at the <GuideLink id="setup">SDK checkout</GuideLink> root on a Mac. These commands inspect the installed SDK and print two checked declarations. Neither opens a window or writes a project.</p>
-      <Snippet>{`bun run appkit NSSwitch --bind state --emit
+      <h2 id="extensions-choice">Choose between a declaration and a custom control</h2>
+      <p>Run these commands at the <GuideLink id="setup">SDK checkout root</GuideLink>. The first lists the properties of a system switch. The other two print checked <GuideLink id="native-modules">module declarations</GuideLink> for AppKit and SwiftUI without writing any project files.</p>
+      <Snippet>{`bun run appkit NSSwitch
+bun run appkit NSSwitch --bind state --emit
 bun run swiftui Toggle --emit`}</Snippet>
-      <p>Both switches can report a Boolean. For a standalone setting, use the <GuideLink id="module-initializers">generated Preferences example</GuideLink>. For everyday search, the SDK already offers <code>NSSearchField</code>. Here we’ll own its delegate to show how to bring an existing AppKit object into a module. We’ll also put the switch and the results inside one SwiftUI group.</p>
+      <p>For a standalone switch, follow the <GuideLink id="module-initializers">generated Preferences example</GuideLink>. For a standard search field, use <GuideLink id="api-appkit-ns-search-field">NSSearchField</GuideLink> directly. In BadgeLab, a custom control manages the field’s delegate and a SwiftUI group combines the switch with the results.</p>
 
       <h2 id="extensions-contract">Describe the inbox</h2>
       <p>Use a fresh <code>apps/BadgeLab</code> directory. Run all commands from the checkout root and save the five files below relative to <code>apps/BadgeLab</code>.</p>
@@ -109,8 +110,8 @@ enum InboxIndex {
         return subjects
     }
 }`}</Snippet>
-      <p>The main actor owns the field. <code>update</code> changes only its placeholder, so a refresh of the results won’t move the cursor. <code>dismantle</code> disconnects its delegate. SwiftUI emits the filter event through <code>bindings.unread</code> automatically.</p>
-      <p>The service has no view. The host decodes requests and encodes replies off the main actor. Keep AppKit calls on <code>@MainActor</code> and isolate shared mutable indexes in a Swift actor. A cancellation is cooperative, so check for it inside longer loops. See the <GuideLink id="api-swift">Swift contracts</GuideLink>.</p>
+      <p>The main actor owns the <GuideLink id="module-appkit">retained search field</GuideLink>. <code>update</code> changes only its placeholder, so a refresh of the results won’t move the cursor. <code>dismantle</code> disconnects its delegate. SwiftUI emits the filter event through <code>bindings.unread</code> automatically.</p>
+      <p>The <GuideLink id="module-services">search service</GuideLink> has no view. The host decodes requests and encodes replies off the main actor. Keep AppKit calls on <code>@MainActor</code> and isolate shared mutable indexes in a Swift actor. Swift tasks cancel cooperatively, so call <code>Task.checkCancellation()</code> inside longer loops. See the <GuideLink id="api-swift">Swift contracts</GuideLink>.</p>
 
       <h2 id="extensions-bindings">Accept edits and cancel old searches</h2>
       <p>Generate the TypeScript file next to the app manifest. The second command checks it without writing anything. Both should report <code>BadgeControls</code>.</p>
@@ -164,7 +165,7 @@ export default function App() {
   void search();
   return column([field, badge], { padding: 38, spacing: 12, align: "center" });
 }`}</Snippet>
-      <p>Set the filter before starting the request. Either typing or toggling can supersede a search, so both handlers cancel the same pending request. The signal check also covers a reply already queued when the next search began. <code>onHotDispose</code> cancels the previous builder’s work during development.</p>
+      <p>Call <code>badge.set</code> before starting the request so the <GuideLink id="module-bindings">binding</GuideLink> accepts the new switch value immediately. Either typing or toggling starts a search, so both paths cancel the same pending request. Checking <code>request.signal.aborted</code> protects against a reply already queued when the next search began. <code>onHotDispose</code> cancels the previous builder’s work during development.</p>
       <p>For a standalone app, give the builder to <code>runApp</code> in the package entry.</p>
       <Snippet file="main.ts">{`import { runApp } from "@foreign-views/appkit";
 import App, { windowOptions } from "./App";
@@ -178,6 +179,7 @@ runApp(windowOptions, App);`}</Snippet>
         <li>Turn on <strong>Unread only</strong>. Only <strong>Harbor plan</strong> remains. Clear the field and <strong>Studio visit</strong> returns.</li>
         <li>Paste a query longer than 40 characters. Swift returns <code>tooLong</code> and the label shows the correction. Shorten the query to search again.</li>
       </ol>
+      <p>For a working app that searches documents, follow <GuideLink id="hybrid-folio">Folio’s PDF search</GuideLink>. Its <GuideLink id="folio">demo</GuideLink> keeps the file and index in Swift while you type.</p>
       <p>For an offscreen check, the SDK’s <a href="https://github.com/851-labs/foreign-views/blob/main/tools/check/native/modules.ts">module fixtures</a> exercise binding corrections, service cancellation, timeouts and a missing host capability in separate test apps. The next command builds your own signed app at <code>.build/apps/BadgeLab.app</code> without opening it.</p>
       <Snippet>{`bun run check modules
 bun run build --project apps/BadgeLab`}</Snippet>

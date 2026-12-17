@@ -6,7 +6,7 @@ Siri Demo is an offline conversation browser built with React and SwiftUI. It us
 
 ## Run
 
-After [setup](../../README.md#open-a-native-window), run this from the repository root.
+After [setup](../../README.md#set-up-the-sdk), run this from the repository root.
 
 ```sh
 bun run start siri

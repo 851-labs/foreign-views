@@ -6,7 +6,7 @@ Design a two-color gradient and copy it into a SwiftUI project. Swift draws the 
 
 ## Run
 
-After [setup](../../README.md#open-a-native-window), run this command from the repository root.
+After [setup](../../README.md#set-up-the-sdk), run this command from the repository root.
 
 ```sh
 bun run start swatchbook

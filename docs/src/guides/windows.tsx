@@ -4,11 +4,30 @@ import { Snippet } from "../components/Snippet";
 export default function Windows() {
   return (
     <article id="windows">
-      <h1>Windows</h1>
-      <p>Open a window that can shrink from 640 points to 360, then choose whether the development runner or your own entry point starts it. AppKit owns the window. React and Solid default to SwiftUI content, while plain TypeScript defaults to AppKit content.</p>
+      <h1>Windows &amp; toolbars</h1>
+      <p>Open a standalone Mac window, set its resize limits and put a working search field in the native toolbar. AppKit manages the window while your component supplies the content.</p>
+
+      <h2 id="own-entry">Open a window from a file</h2>
+      <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Hello.tsx</code> at its root so Bun can resolve the workspace packages. The development runner reads the named <GuideLink id="api-packages-core--WindowOptions"><code>windowOptions</code></GuideLink> export at launch and renders the default component.</p>
+      <Snippet file="Hello.tsx">{`import { Text, VStack } from "@foreign-views/react";
+
+export const windowOptions = {
+  title: "Hello", width: 360, height: 220,
+};
+
+export default function Hello() {
+  return (
+    <VStack spacing={8}>
+      <Text size={24} weight="bold">Hello, macOS</Text>
+      <Text secondary>My first native view</Text>
+    </VStack>
+  );
+}`}</Snippet>
+      <Snippet>{`bun run dev Hello.tsx`}</Snippet>
+      <p>Look for <strong>Hello, macOS</strong> in the new window. React and Solid default to SwiftUI content. Plain TypeScript defaults to AppKit content. The <GuideLink id="window-toolbar">toolbar example</GuideLink> also works as a standalone file.</p>
 
       <h2 id="window-options">Set a starting size and a minimum</h2>
-      <p>After <GuideLink id="setup">setup</GuideLink>, save <code>Studio.tsx</code> at the root of the SDK checkout. The runner reads the named <GuideLink id="api-packages-core--WindowOptions"><code>windowOptions</code></GuideLink> export once at launch. The default export supplies the content.</p>
+      <p>Close Hello and save <code>Studio.tsx</code> beside it. Give the window a starting size of 640 × 360 points and set smaller minimums to make both dimensions resizable.</p>
       <Snippet file="Studio.tsx">{`import { Text, VStack, type WindowOptions } from "@foreign-views/react";
 
 export const windowOptions: WindowOptions = {
@@ -31,10 +50,35 @@ export default function Studio() {
 
       <h2 id="window-chrome">Leave room for window controls</h2>
       <p>The title names the window and application menu. The transparent title bar hides its text, so the example draws its own heading. Content extends under the window buttons. Reserve space at the top left, especially when using <GuideLink id="api-packages-core--WindowOptions--trafficLights"><code>trafficLights: "inset"</code></GuideLink>.</p>
-      <p>For a native toolbar and resizable columns, make <GuideLink id="api-components-split-view"><code>SplitView</code></GuideLink> the single root. Try the <GuideLink id="library-code">Library window</GuideLink> to add search and a sidebar. Use <GuideLink id="api-components-sidebar-item--onExpandedChange"><code>onExpandedChange</code></GuideLink> to remember which folders were open before a search.</p>
+
+      <h2 id="window-toolbar">Put search in the native toolbar</h2>
+      <p>Close Studio and save <code>Find.tsx</code> at the checkout root. Use one <GuideLink id="api-components-split-view">SplitView</GuideLink> as the window root. Put the <GuideLink id="api-components-toolbar">Toolbar</GuideLink> and <GuideLink id="api-components-split-pane">SplitPane</GuideLink> directly inside it. AppKit turns the toolbar’s single <GuideLink id="api-components-text-field">TextField</GuideLink> into a native search field.</p>
+      <Snippet file="Find.tsx">{`import { useState } from "react";
+import { SplitPane, SplitView, Text, TextField, Toolbar } from "@foreign-views/react";
+
+export const windowOptions = {
+  title: "Library", width: 620, height: 360, minWidth: 360, minHeight: 220,
+};
+
+export default function Find() {
+  const [query, setQuery] = useState("");
+  return (
+    <SplitView>
+      <Toolbar title="Library">
+        <TextField label="Filter folders" value={query} onChange={setQuery} />
+      </Toolbar>
+      <SplitPane>
+        <Text>{query || "All folders"}</Text>
+      </SplitPane>
+    </SplitView>
+  );
+}`}</Snippet>
+      <Snippet>bun run dev Find.tsx</Snippet>
+      <p>Press <kbd>⌘ F</kbd> and type <strong>Books</strong>. The content pane echoes each edit. Clear the field to see <strong>All folders</strong> again. Keep the same field mounted across edits so it keeps focus. AppKit manages the toolbar’s Liquid Glass appearance and moves commands into overflow as the window narrows.</p>
+      <p>To filter folders, add the <GuideLink id="library-code">Library sidebar</GuideLink> before the content pane. For a second content column, give the first pane a starting width and let the last one fill the remaining space. See how <GuideLink id="mail-navigation">Mail aligns toolbar commands with its columns</GuideLink> or <GuideLink id="mail">run the Mail example</GuideLink>.</p>
 
       <h2 id="run-app">Launch without a file watcher</h2>
-      <p>Close the development window. Save this entry beside <code>Studio.tsx</code> and run the two commands from the same directory. The Swift build prepares the debug library. Bun then opens Studio once.</p>
+      <p>Close the development window. To open Studio directly, save this entry beside <code>Studio.tsx</code> and run the two commands from the same directory. The Swift build prepares the debug library. Bun then opens Studio once.</p>
       <Snippet file="Launch.tsx">{`import { launch } from "@foreign-views/core";
 import { runApp } from "@foreign-views/react";
 import Studio, { windowOptions } from "./Studio";

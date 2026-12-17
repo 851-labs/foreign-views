@@ -6,7 +6,7 @@ Logbook explores 100,000 sample records in an AppKit table built with plain Type
 
 ## Run
 
-Follow the [setup](../../README.md#open-a-native-window), then run this from the repository root.
+Follow the [setup](../../README.md#set-up-the-sdk), then run this from the repository root.
 
 ```sh
 bun run start logbook

@@ -1,13 +1,33 @@
 import { Autocomplete } from "@base-ui/react/autocomplete";
 import { Dialog } from "@base-ui/react/dialog";
 import { useEffect, useEffectEvent, useMemo, useRef, useState } from "react";
+import { sectionFor } from "../guides";
+import { owner, pages } from "../navigation";
+import { groupFor } from "../reference/groups";
 import { loadSearch, ranked, type Section } from "../search";
 import { Icon } from "./Icon";
+import { searchDialog } from "./SearchTrigger";
 
 interface SearchProps {
   onOpen: () => void;
   href: (id: string) => string;
   navigate: (id: string) => void;
+}
+
+function resultContext({ id, category }: Section) {
+  const page = pages.get(owner(id)!)!;
+  switch (sectionFor(page.id)) {
+    case "Guides": return "Guide · " + (category || page.group);
+    case "Examples": return category ? "Example · " + category : "Example directory";
+    case "Reference":
+      if (!category) return "Reference";
+      if (id === page.id) return "Reference · " + groupFor(page.group).title;
+      // Nested package members can share a parent name (e.g. React and Solid ListProps).
+      if (id.startsWith("api-packages-") && category !== page.title) {
+        return `Reference · ${page.title} › ${category}`;
+      }
+      return "Reference · " + category;
+  }
 }
 
 export function Search({ onOpen, href, navigate }: SearchProps) {
@@ -28,11 +48,11 @@ export function Search({ onOpen, href, navigate }: SearchProps) {
     return () => { cancelled = true; };
   }, [index]);
 
-  function changeOpen(next: boolean) {
+  function changeOpen(next: boolean, details?: Dialog.Root.ChangeEventDetails) {
     if (next) {
       onOpen();
       destination.current = null;
-      setQuery("");
+      setQuery(details?.trigger?.getAttribute("data-search-query") ?? "");
       if (!Array.isArray(index)) setIndex("loading");
     } else if (index === "loading") {
       setIndex(undefined);
@@ -40,23 +60,31 @@ export function Search({ onOpen, href, navigate }: SearchProps) {
     setOpen(next);
   }
 
-  const toggle = useEffectEvent(() => changeOpen(!open));
+  const toggle = useEffectEvent((slash: boolean) => {
+    if (slash && open) input.current?.focus();
+    else changeOpen(!open);
+  });
   useEffect(() => {
     function shortcut(event: KeyboardEvent) {
-      if (!(event.metaKey || event.ctrlKey) || event.key.toLowerCase() !== "k" || event.isComposing) return;
+      if (event.isComposing || event.defaultPrevented || event.altKey) return;
+      const command = event.metaKey || event.ctrlKey;
+      const slash = !command && event.key === "/";
+      if (!slash && !(command && event.key.toLowerCase() === "k")) return;
+      if (slash && event.target instanceof HTMLElement &&
+        (event.target.isContentEditable || event.target.closest("input, textarea, select, [role=textbox]"))) return;
       event.preventDefault();
-      if (!event.repeat) toggle();
+      if (!event.repeat) toggle(slash);
     }
     document.addEventListener("keydown", shortcut);
     return () => document.removeEventListener("keydown", shortcut);
   }, []);
 
   // Let the destination receive focus once the modal releases the page.
-  return <Dialog.Root open={open} onOpenChange={changeOpen} onOpenChangeComplete={visible => {
+  return <Dialog.Root handle={searchDialog} open={open} onOpenChange={changeOpen} onOpenChangeComplete={visible => {
     if (!visible && destination.current) navigate(destination.current);
   }}>
-    <Dialog.Trigger className="search-open" aria-label="Search docs" aria-keyshortcuts="Meta+K Control+K">
-      <Icon name="search" /><span>Search docs</span><kbd>⌘ K</kbd>
+    <Dialog.Trigger className="search-open" aria-label="Search docs" aria-keyshortcuts="/ Meta+K Control+K">
+      <Icon name="search" /><span>Search docs</span><kbd>/</kbd>
     </Dialog.Trigger>
     <Dialog.Portal>
       <Dialog.Backdrop className="dialog-backdrop" />
@@ -68,7 +96,7 @@ export function Search({ onOpen, href, navigate }: SearchProps) {
           <Autocomplete.InputGroup className="query">
             <Icon name="search" />
             <Autocomplete.Input ref={input} type="search" aria-label="Search docs"
-              placeholder="Search guides, controls and APIs" autoComplete="off" spellCheck={false}
+              placeholder="Search guides, APIs and examples" autoComplete="off" spellCheck={false}
               onKeyDown={event => {
                 // Return can commit an IME candidate while a result is highlighted.
                 if (event.nativeEvent.isComposing) event.preventBaseUIHandler();
@@ -88,7 +116,7 @@ export function Search({ onOpen, href, navigate }: SearchProps) {
                   destination.current = section.id;
                   setOpen(false);
                 }}>
-                {section.title}{section.category && <span>{section.category}</span>}
+                {section.title}<span>{resultContext(section)}</span>
               </Autocomplete.Item>
             }
           </Autocomplete.List>

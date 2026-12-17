@@ -45,6 +45,20 @@ test("every registered AppKit control has a page covering its actual descriptor 
   }
 });
 
+test("AppKit examples link to their source app and the corresponding guide", () => {
+  for (const [name, guide, app] of [
+    ["NSButton", "appkit", "swatchbook"],
+    ["NSTableView", "lists", "logbook"],
+    ["SummaryListView", "lists", "mail"],
+  ]) {
+    const page = pages.find(p => p.title === name)!;
+    expect(page.examples?.[0].language).toBe("ts");
+    const ids = page.links?.flatMap(link => "id" in link ? [link.id] : []);
+    expect(ids, name).toContain(guide);
+    expect(ids, name).toContain(app);
+  }
+});
+
 test("constructor types distinguish controlled fields, direct arguments and raw descriptor fields", () => {
   function section(name: string, key: string) {
     return pages.find(p => p.title === name)!.sections.find(s => s.key === key)!.entries;

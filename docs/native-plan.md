@@ -17,7 +17,7 @@ Choose who owns the window, then choose how to describe the views. TypeScript ca
 
 The common contract is a retained [host tree](../packages/core/src/tree.ts). TypeScript sends compact [updates](architecture.md#a-button-press-in-bytes). Swift checks each batch before applying it. AppKit and SwiftUI own layout and input. Work such as table scrolling, input method composition and frame drawing can continue while JavaScript is busy.
 
-See [the implementation steps](#core-implementation), [the measurement decisions](#what-changed-after-measurement) and [the final checks](#check-the-handoff). To run a screen, follow [setup](../README.md#open-a-native-window).
+See [the implementation steps](#core-implementation), [the measurement decisions](#what-changed-after-measurement) and [the final checks](#check-the-handoff). To run a screen, follow [setup](../README.md#set-up-the-sdk).
 
 ## Core implementation
 

@@ -3,9 +3,12 @@ import { load } from "cheerio/slim";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { articleElements, markdownAssets } from "../scripts/markdown";
+import { ActiveHash } from "../src/components/GuideLink";
+import { apps } from "../src/apps-data";
 import { articleMarkdown, pageMarkdown } from "../src/markdown";
 import { articles } from "../src/registry";
 import { href, pages } from "../src/navigation";
+import { groups } from "../src/reference/groups";
 import { home, markdownPath, origin } from "../src/site";
 
 function convert(html: string, page = home) {
@@ -20,18 +23,18 @@ async function render(id: string) {
 test("canonical links work for offline hashes, nested API anchors and screenshot data URIs", () => {
   const markdown = convert(`<article>
     <nav>Breadcrumb</nav><h1>Read this</h1><p><a href="#setup">Setup</a>, <a href="#mail-guide">Mail</a>
-    and <a href="#api-packages-core--View--set">set</a>. <a href="/api#examples">API</a></p>
+    and <a href="#api-packages-core--View--set">set</a>. <a href="/api/components#section-layout">API</a></p>
     <a href="https://example.org/a(b)">Docs <span aria-hidden="true">↗</span></a>
     <figure><button aria-label="Enlarge"><img alt="Inbox [selected]" src="data:image/png;base64,never-copy"
-      data-markdown-src="/media/mail-window.jpg"></button></figure>
+      data-markdown-src="/media/mail-inbox.png"></button></figure>
     <div data-markdown-ignore>View Markdown</div><form><input>Filter</form><button>Copy</button>
     <p><a href="javascript:void(0)">Unlinked</a></p></article>`);
   expect(markdown).toStartWith("# Read this\n\n<" + origin + "/>");
   expect(markdown).toContain("[Setup](" + origin + href("setup") + "), [Mail](" + origin + "/mail)");
   expect(markdown).toContain("[set](" + origin + "/api/packages/core#View--set)");
-  expect(markdown).toContain("[API](" + origin + "/api#examples)");
+  expect(markdown).toContain("[API](" + origin + "/api/components#section-layout)");
   expect(markdown).toContain("[Docs](https://example.org/a%28b%29)");
-  expect(markdown).toContain("![Inbox \\[selected\\]](https://raw.githubusercontent.com/851-labs/foreign-views/main/docs/media/mail-window.jpg)");
+  expect(markdown).toContain("![Inbox \\[selected\\]](https://raw.githubusercontent.com/851-labs/foreign-views/main/docs/media/mail-inbox.png)");
   expect(markdown).toContain("Unlinked");
   expect(markdown).not.toMatch(/javascript:|data:image|Enlarge|View Markdown|Breadcrumb|Filter|Copy|↗/);
 });
@@ -66,10 +69,23 @@ test("fences survive embedded backticks and preserve blank lines, indentation an
   expect(markdown).not.toContain("Copied");
 });
 
-test("guides include every renderer and walkthrough step even when its panel is hidden", async () => {
-  const counter = convert(await render("counter-guide"), "counter-guide");
-  for (const renderer of ["AppKit", "React", "Solid"]) expect(counter).toContain("### " + renderer);
-  expect(counter).toContain("```sh\nbun run dev --solid SolidCounter.tsx");
+test("the starter includes all three command sequences and links to each renderer guide", async () => {
+  const counter = convert(await render(home));
+  expect(counter).toStartWith("# Your first app\n");
+  for (const [id, label, command] of [
+    ["appkit", "TypeScript", "AppKitCounter.ts"], ["react", "React", "Counter.tsx"], ["solid", "Solid", "--solid SolidCounter.tsx"],
+  ]) {
+    expect(counter).toContain("### " + label);
+    expect(counter).toContain("bun run create-app ../MyCounter --" + id);
+    expect(counter).toContain("(" + origin + "/" + id + ")");
+    const guide = convert(await render(id), id);
+    expect(guide).toContain("```sh\nbun run dev " + command);
+    expect(guide).toContain("(" + origin + "/#starter-" + id + ")");
+  }
+  expect(counter).not.toContain("bun run dev mail");
+});
+
+test("reference articles include every walkthrough step even when its panel is hidden", async () => {
   const sidebar = "api-components-sidebar-item";
   const docs = convert(await render(sidebar), sidebar);
   expect(docs).toContain("**React import**");
@@ -90,13 +106,48 @@ test("a package includes collapsed members with qualified headings and source li
   expect(docs).not.toMatch(/View\.View|Find on this page|Jump to a member/);
 });
 
-test("Quick start includes the runnable Mail command, its native menu and a link to the matching source", async () => {
-  const docs = convert(await render(home));
+test("the sidebar guide includes the Mail menu exercise and links to the complete example", async () => {
+  const docs = convert(await render("mail-guide"), "mail-guide");
   expect(docs).toContain("bun run dev mail");
   expect(docs).toContain("https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/Mailboxes.tsx#L");
   expect(docs).toContain('<Menu variant="context"');
   expect(docs).toContain('<Button label="Open Mailbox"');
-  expect(docs).toContain("https://raw.githubusercontent.com/851-labs/foreign-views/main/docs/media/mail-appkit-window.jpg");
+  expect(docs).toContain("(" + origin + "/apps#mail)");
+  const apps = convert(await render("apps"), "apps");
+  expect(apps).toContain("https://raw.githubusercontent.com/851-labs/foreign-views/main/docs/media/mail-appkit-window.jpg");
+});
+
+test("family indexes keep their topic headings and every detail link in Markdown", async () => {
+  for (const family of groups) {
+    const markdown = convert(await render(family.id), family.id);
+    const headings = pages.get(family.id)!.headings;
+    expect(headings.length).toBeGreaterThan(0);
+    for (const { title } of headings) expect(markdown).toContain("## " + title + "\n");
+    for (const page of pages.values()) {
+      if (page.group === family.group) expect(markdown).toContain("(" + origin + href(page.id) + ")");
+    }
+  }
+});
+
+test("copying a focused example includes its own title, direct link and walkthrough", async () => {
+  const { default: Examples } = await articles.get("apps")!();
+  function copy(hash: string) {
+    const html = renderToStaticMarkup(createElement(ActiveHash.Provider, { value: hash }, createElement(Examples)));
+    return pageMarkdown(articleElements(html)[0], "apps");
+  }
+  for (const app of apps) {
+    const markdown = copy(app.id);
+    expect(markdown).toStartWith("---\ntitle: " + JSON.stringify(app.name) +
+      "\ndescription: " + JSON.stringify(app.description) + "\n---\n\n# " + app.name + "\n\n<" + origin + "/apps#" + app.id + ">");
+    expect(markdown).toContain("apps/" + app.key + "/" + app.source);
+    expect(markdown).toContain("bun run start " + app.key);
+    if (app.runtimes.length > 1) expect(markdown).toContain("bun run build " + app.key + " --jsc --open");
+    expect(markdown).not.toContain("bun run start --list");
+    for (const { id, title } of app.headings) {
+      expect(markdown).toContain("## " + title + "\n");
+      expect(copy(id), id).toBe(markdown);
+    }
+  }
 });
 
 test("every registered article has its public URL and retains each labeled code sample in order", async () => {
@@ -127,15 +178,16 @@ test("static Markdown follows public URLs, with front matter and the same source
   const files = await markdownAssets(guideHTML);
   expect(Object.keys(files).length).toBe(articles.size);
   expect(markdownPath(home)).toBe("/.md");
-  expect(files["/quickstart.md"]).toBeUndefined();
-  expect(files["/counter-guide.md"]).toBeUndefined();
+  for (const path of ["/quickstart.md", "/first-app.md", "/counter.md", "/frameworks.md", "/mail-guide.md"]) {
+    expect(files[path], path).toBeUndefined();
+  }
   for (const page of pages.values()) {
     const file = files[href(page.id) + ".md"];
     expect(file, page.id).toStartWith("---\ntitle: " + JSON.stringify(page.title) +
       "\ndescription: " + JSON.stringify(page.description) + "\n---\n\n# ");
     expect(file, page.id).toContain("<" + origin + href(page.id) + ">");
   }
-  for (const [id, path] of [[home, "/.md"], ["counter-guide", "/counter.md"], ["api", "/api.md"],
+  for (const [id, path] of [[home, "/.md"], ["mail-guide", "/mail.md"], ["apps", "/apps.md"], ["api", "/api.md"],
     ["api-components-text-field", "/api/components/text-field.md"], ["api-packages-core", "/api/packages/core.md"]]) {
     const [article] = articleElements(await render(id));
     expect(files[path], path).toBe(pageMarkdown(article, id));

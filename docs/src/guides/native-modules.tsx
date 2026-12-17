@@ -1,20 +1,38 @@
 import { GuideLink } from "../components/GuideLink";
+import { Screenshot } from "../components/Screenshot";
 import { Snippet } from "../components/Snippet";
 
 export default function NativeModules() {
   return (
     <article id="native-modules">
       <h1>Native modules</h1>
-      <p>Expose a control from the installed macOS SDK, or link your own Swift implementation. This guide uses an AppKit slider, a SwiftUI toggle and Scope’s playback controls. For one complete project, <GuideLink id="extensions">build an inbox search</GuideLink>.</p>
+      <p>Give a TypeScript app access to Swift controls and services. Start with a working reading tracker, then generate a slider or toggle from the macOS SDK.</p>
+
+      <h2 id="reading-project">Run a tracker with generated controls</h2>
+      <p>From the <GuideLink id="setup">SDK checkout root</GuideLink>, create Reading in a new sibling directory. The default uses plain TypeScript with SwiftUI controls. Add <code>--react</code> or <code>--solid</code> to the first command for JSX.</p>
+      <Snippet>{`bun run create-app ../Reading --swiftui
+cd ../Reading
+bun install --ignore-scripts
+bun run check
+bun run dev`}</Snippet>
+      <p>The tracker starts at page 48 of 120. Use the Stepper to turn one page or press Return to advance by ten. Turn on <strong>Show pages left</strong> and edit the book title in <code>src/App.ts</code> or <code>src/App.tsx</code>. The setting and page survive the edit.</p>
+      <Screenshot name="Reading" file="reading-window.jpg" width={460} height={316}
+        alt="The Long Crossing at 40 percent with native SwiftUI controls" />
+      <p>Open <code>Reading/foreign-views.json</code>. It points at <code>./src/native</code>, where <code>module.json</code> describes each control. Find <code>SystemToggle</code> and compare its <GuideLink id="module-styles">SwiftUI modifiers</GuideLink> with the switch in the window. The generator reads those declarations to write <code>src/foreign-views.generated.ts</code>.</p>
+      <p>After changing a declaration, stop the app and run these commands in <code>Reading/</code>. They regenerate the bindings, verify that the output matches the declarations and launch the updated app.</p>
+      <Snippet>{`bun run modules
+bun run modules --check
+bun run dev`}</Snippet>
+      <p>Use a <GuideLink id="module-services">service</GuideLink> to run Swift code without mounting a view. For a complete project with two views and a service, <GuideLink id="extensions">build an inbox search</GuideLink>. If Swift owns the window, <GuideLink id="embedded-modules">register the module in the host</GuideLink>.</p>
 
       <h2 id="module-manifest">Connect the two manifests</h2>
-      <p>Follow <GuideLink id="setup">setup</GuideLink> first. Unless a step names a starter project, run it at the SDK checkout root. The two examples below use separate, new directories under <code>apps</code>.</p>
+      <p>Close Reading and return to the SDK checkout root. Run the next two exercises there. Each creates a separate app under <code>apps/</code>.</p>
       <ol>
         <li>Put <code>{`{"modules":["./native"]}`}</code> in <GuideLink id="api-config-foreign-views">foreign-views.json</GuideLink> beside <code>App.ts</code>. Each path resolves from this file. Only include directories you trust to compile into the app.</li>
         <li>Put the control declaration in <GuideLink id="api-config-module">native/module.json</GuideLink>. The <code>module</code> names a Swift target. Each <code>type</code> supplies the generated TypeScript names. The versioned <code>name</code> identifies the interface at runtime.</li>
         <li>Run <code>bun run modules</code> with the app directory name. Keep <code>foreign-views.generated.ts</code> with the sources. Change the manifest and regenerate to edit the contract.</li>
       </ol>
-      <p>For a <GuideLink id="first-app">generated starter</GuideLink>, keep <code>foreign-views.json</code> at the project root and set <code>{`{"modules":["./src/native"]}`}</code>. Save the declaration in <code>src/native/module.json</code>. Run <code>bun run modules</code> from the project root to generate <code>src/foreign-views.generated.ts</code>.</p>
+      <p>For a <GuideLink id="new-project">generated starter</GuideLink>, keep <code>foreign-views.json</code> at the project root and set <code>{`{"modules":["./src/native"]}`}</code>. Save the declaration in <code>src/native/module.json</code>. Run <code>bun run modules</code> from the project root to generate <code>src/foreign-views.generated.ts</code>.</p>
       <p>Use <code>string</code>, <code>boolean</code>, finite <code>number</code> or safe <code>integer</code> for scalar properties. Append <code>?</code> for an optional property. An event can carry a value or <code>void</code>. Use <GuideLink id="module-records">records</GuideLink> for structured data.</p>
 
       <h2 id="module-controls">Generate an AppKit slider</h2>
@@ -209,7 +227,7 @@ Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
 
       <h2 id="module-build">Register and build a linked host</h2>
       <p>The <GuideLink id="api-cli-checkout">SDK checkout commands</GuideLink> handle registration for TypeScript-owned windows. They create a SwiftPM target per module and call each target’s <code>ForeignViewsBindings.install(in:)</code>. The Bun app loads the linked library. A standalone JavaScriptCore app links those factories into its Swift executable. For a Swift-owned scene, <GuideLink id="embedded-modules">install the factories in the program</GuideLink>.</p>
-      <p>Try Scope’s existing module from the checkout root. The first command checks its bindings. The others build signed local apps in <code>.build/apps/scope.app</code> and <code>.build/jsc/scope.app</code>. Both use <code>apps/scope/src/main.ts</code>. Neither command opens the app.</p>
+      <p>Try the module from <GuideLink id="scope">Scope</GuideLink> at the checkout root. The first command checks its bindings. The others build signed local apps in <code>.build/apps/scope.app</code> and <code>.build/jsc/scope.app</code>. Both use <code>apps/scope/src/main.ts</code>. Neither command opens the app.</p>
       <Snippet>{`bun run modules --check scope
 bun run build --project apps/scope
 bun run build --project apps/scope --jsc`}</Snippet>

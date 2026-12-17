@@ -8,6 +8,8 @@ import { swiftPages, swiftReference } from "../scripts/reference/swift";
 import {
   checkedSwiftSnapshot, normalizeSwiftGraphs, products, repo, swiftSourceHash,
 } from "../scripts/reference/swift-graph";
+import { apps } from "../src/apps-data";
+import { lessons } from "../src/guides";
 import { memberId, pageId, type ApiPage } from "../src/reference/model";
 
 const entries = (page: ApiPage) => page.sections.flatMap(section => section.entries);
@@ -29,10 +31,19 @@ test("the portable reference covers every Swift declaration once with a stable, 
 
   const ids = new Set(pages.map(p => pageId(p.path)));
   const destinations = new Set<string>();
+  const tasks = new Map([
+    ["NativeControllerComponent", "module-controller"], ["NativeSwiftComponent", "module-swift"],
+    ["NativeCommandComponent", "module-commands"], ["NativeComponent", "module-appkit"],
+    ["NativeService", "module-services"], ["UnixMilliseconds", "module-pickers"], ["NativeRegistrar", "module-build"],
+  ]);
+  const guides = new Set([...lessons.map(page => page.id), ...tasks.values()]);
   const sources = new Set<string>();
   for (const page of pages) {
     expect(page.path).toMatch(/^api\/swift\/foreign-views-(modules|embedded)\/[a-z0-9-]+$/);
     expect(page.group).toBe("Swift");
+    const links = page.links!.flatMap(link => "id" in link ? [link.id] : []);
+    expect(links.some(id => guides.has(id)), page.title).toBeTrue();
+    if (tasks.has(page.title)) expect(links, page.title).toContain(tasks.get(page.title)!);
     expect(page.summary.length).toBeGreaterThan(15);
     expect(page.examples?.[0]?.language).toBe("swift");
     expect(page.examples?.[0]?.code).toContain(page.imports![0]);
@@ -53,7 +64,8 @@ test("the portable reference covers every Swift declaration once with a stable, 
     }
   }
   expect(ids.size).toBe(27 + 127);
-  for (const id of destinations) expect(ids.has(id), id).toBeTrue();
+  const targets = new Set([...ids, ...guides, ...apps.map(app => app.id)]);
+  for (const id of destinations) expect(targets.has(id), id).toBeTrue();
   for (const source of sources) {
     const [path, line = "1"] = source.split("#L");
     expect(readFileSync(join(repo, path), "utf8").split("\n")[Number(line) - 1]?.trim(), source).toBeTruthy();

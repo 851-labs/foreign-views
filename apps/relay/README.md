@@ -6,7 +6,7 @@ Relay simulates up to 10,000 satellites orbiting Earth. It generates the catalog
 
 ## Run
 
-After [setup](../../README.md#open-a-native-window), run this from the repository root on a Mac with Metal support.
+After [setup](../../README.md#set-up-the-sdk), run this from the repository root on a Mac with Metal support.
 
 ```sh
 bun run start relay

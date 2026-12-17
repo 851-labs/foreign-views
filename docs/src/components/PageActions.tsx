@@ -7,8 +7,8 @@ import { useHydrated } from "./useHydrated";
 import { pageMarkdown } from "../markdown";
 import { pages, type Page } from "../navigation";
 import { markdownPath, repository } from "../site";
-import { GuideLink } from "./GuideLink";
 import { Icon } from "./Icon";
+import { Outline } from "./Outline";
 
 // Route contributors to the text behind a generated page, never to generated JSON.
 function sourceFor({ path, group }: Page) {
@@ -39,12 +39,11 @@ export function PageLinks({ guide, view }: { guide: string; view?: () => void })
   </div>;
 }
 
-export function PageActions({ guide, view, copy, copied }: {
-  guide: string; view?: () => void; copy: () => void; copied: boolean;
+export function PageActions({ guide, headings, hash, view, copy, copied }: {
+  guide: string; headings: Page["headings"]; hash: string; view?: () => void; copy: () => void; copied: boolean;
 }) {
   const ready = useHydrated();
   const [open, setOpen] = useState(false);
-  const headings = pages.get(guide)!.headings;
   useLayoutEffect(() => {
     // A portal can outlive its trigger when the desktop outline takes over.
     const compact = matchMedia("(max-width: 1130px)");
@@ -52,10 +51,10 @@ export function PageActions({ guide, view, copy, copied }: {
     compact.addEventListener("change", close);
     return () => compact.removeEventListener("change", close);
   }, []);
-  const label = "On this page and page actions";
+  const label = headings.length ? "On this page" : "Page actions";
+  const trigger = <><span>{label}</span><Icon name="chevron" /></>;
   const links = <>
-    {!!headings.length && <nav aria-label="On this page">{headings.map(h =>
-      <GuideLink id={h.id} key={h.id}>{h.title}</GuideLink>)}</nav>}
+    <Outline compact headings={headings} hash={hash} />
     <PageLinks guide={guide} view={view} />
   </>;
 
@@ -66,10 +65,10 @@ export function PageActions({ guide, view, copy, copied }: {
     </Button>
     {/* Keep the outline and .md link accessible without JavaScript. */}
     {!ready ? <details className="static-tools">
-      <summary className="page-tools-trigger" aria-label={label}><Icon name="more" /></summary>
+      <summary className="page-tools-trigger">{trigger}</summary>
       <div className="more-tools">{links}</div>
     </details> : <Popover.Root open={open} onOpenChange={setOpen}>
-      <Popover.Trigger className="page-tools-trigger" aria-label={label}><Icon name="more" /></Popover.Trigger>
+      <Popover.Trigger className="page-tools-trigger">{trigger}</Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner className="tools-position" align="end" sideOffset={8}>
           <Popover.Popup className="more-tools" aria-label={label} onClick={() => setOpen(false)}>
@@ -81,7 +80,7 @@ export function PageActions({ guide, view, copy, copied }: {
   </div>;
 }
 
-export function usePageActions(guide: string) {
+export function usePageActions(guide: string, current: string) {
   const field = useRef<HTMLTextAreaElement>(null);
   const [copied, setCopied] = useState(false);
   const [preview, setPreview] = useState<{ text: string; manual: boolean } | null>(null);
@@ -89,7 +88,7 @@ export function usePageActions(guide: string) {
   useEffect(() => {
     setPreview(null);
     setCopied(false);
-  }, [guide]);
+  }, [current]);
   useEffect(() => {
     if (!copied) return;
     const timer = window.setTimeout(() => setCopied(false), 1700);

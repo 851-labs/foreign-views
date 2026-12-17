@@ -1,6 +1,6 @@
 # Benchmarks
 
-After [setup](../README.md#open-a-native-window), run `bun run bench [name] [options]` from the checkout root. Use `bun run bench --list` to see every suite or `bun run bench pulse --help` to check one command. Both work without a display or a build.
+After [setup](../README.md#set-up-the-sdk), run `bun run bench [name] [options]` from the checkout root. Use `bun run bench --list` to see every suite or `bun run bench pulse --help` to check one command. Both work without a display or a build.
 
 ## Offscreen measurements
 

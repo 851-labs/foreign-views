@@ -91,7 +91,7 @@ return column([steps, flip], { padding: 48, spacing: 20 });`,
       position: "Distance to the first divider in points. The host applies a changed value once two panes have a nonzero layout.",
     },
     related: ["NSStackView", "NSDivider"],
-    guide: ["AppKit windows", "appkit"], demo: logbook("Logbook reading pane", "new NSSplitView("), test: "apps/logbook/tests/App.test.ts",
+    guide: ["TypeScript with AppKit", "appkit"], demo: logbook("Logbook reading pane", "new NSSplitView("), test: "apps/logbook/tests/App.test.ts",
     example: example("Resize two panes", "column, NSSplitView, NSTextField", `function pane(text: string) {
   return column([new NSTextField({ text })], {
     padding: 40, layout: { minWidth: 160 },

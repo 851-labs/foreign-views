@@ -6,7 +6,7 @@ Scope draws 16 torus knot presets with 19 colored strands. An AppKit table and S
 
 ## Run
 
-After [setup](../../README.md#open-a-native-window), run this from the repository root on a Mac with Metal support.
+After [setup](../../README.md#set-up-the-sdk), run this from the repository root on a Mac with Metal support.
 
 ```sh
 bun run start scope

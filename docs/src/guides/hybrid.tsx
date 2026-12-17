@@ -5,9 +5,11 @@ export default function Hybrid() {
   return (
     <article id="hybrid">
       <h1>Mix native views</h1>
-      <p>Put an AppKit button inside a SwiftUI panel, then follow the same pattern in a graphics editor and a PDF reader. The parent sizes each child. The child keeps its own drawing, input and native resources.</p>
-      <h2 id="hosting">Cross a framework boundary</h2>
-      <p>After <GuideLink id="setup">setup</GuideLink>, save <code>Mixed.ts</code> in the checkout root. An AppKit column hosts a SwiftUI stack with a text label and a native AppKit button.</p>
+      <p>Use a native AppKit button to change a SwiftUI label in a TypeScript app. Then connect a Metal canvas and a PDF reader to the same kinds of controls.</p>
+
+      <h2 id="hosting">Who owns the window?</h2>
+      <p>When your <GuideLink id="windows">TypeScript entry opens the window</GuideLink>, you can mix AppKit and SwiftUI directly. When a SwiftUI app already owns the window, <GuideLink id="embedded">embed a TypeScript panel</GuideLink> and let Swift manage its lifetime.</p>
+      <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Mixed.ts</code> at its root. An AppKit column hosts a <GuideLink id="api-packages-swiftui--HStack">SwiftUI stack</GuideLink> containing a label and an <GuideLink id="api-packages-appkit--NSButton">AppKit button</GuideLink>.</p>
       <Snippet file="Mixed.ts">{`import { column, NSButton } from "@foreign-views/appkit";
 import { HStack, Text } from "@foreign-views/swiftui";
 
@@ -24,11 +26,21 @@ export default function Mixed() {
   const bar = new HStack([message, button], { spacing: 12 });
   return column([bar.padding(12).glass()], { padding: 40 });
 }`}</Snippet>
-      <p>Run this from <code>foreign-views/</code>. In the window, click <strong>Confirm</strong>. The label changes from <strong>Ready</strong> to <strong>Confirmed</strong> because the callback updates the existing SwiftUI text object.</p>
+      <p>Run this from <code>foreign-views/</code>. In the window, click <strong>Confirm</strong>. The label changes from <strong>Ready</strong> to <strong>Confirmed</strong> because the callback calls <GuideLink id="api-packages-swiftui--Text--setText"><code>setText</code></GuideLink> on the existing SwiftUI label.</p>
       <Snippet>{`bun run dev Mixed.ts`}</Snippet>
       <p>An <code>NSHostingView</code> hosts each continuous SwiftUI subtree under AppKit. An <code>NSViewRepresentable</code> wraps an AppKit child under SwiftUI. If a table or canvas collapses, give it a height or room to grow. AppKit uses constraints and SwiftUI proposes sizes. A child without an intrinsic size needs a usable proposal.</p>
-      <h2 id="ordered-modifiers">Order modifiers</h2>
+
+      <h2 id="ordered-modifiers">Choose where the padding goes</h2>
       <p>Each modifier wraps the preceding SwiftUI view. In <code>message.padding(8).background(0x124777)</code>, the background covers the padding. Reverse those calls to leave the padding outside. The <code>modifier(style)</code> method accepts the <GuideLink id="modifiers">shared style fields</GuideLink>.</p>
+
+      <h2 id="mixing-views">Choose a view for each job</h2>
+      <p>Keep controls and shared state in TypeScript. Hand the work that happens inside a canvas or document to the view that draws it.</p>
+      <ul>
+        <li><GuideLink id="lumen">Lumen</GuideLink> combines a local <GuideLink id="webview">WebView curve editor</GuideLink> with SwiftUI controls. Each change updates a <GuideLink id="metalview">Metal shader</GuideLink> behind them.</li>
+        <li><GuideLink id="scope">Scope</GuideLink> uses an AppKit split view to arrange SwiftUI settings and a Metal surface. A <GuideLink id="native-modules">native module</GuideLink> adds a custom popover from the app’s Swift sources.</li>
+        <li><GuideLink id="folio">Folio</GuideLink> keeps PDF pages in a <GuideLink id="module-controller">native controller</GuideLink> and sends just the current page and search results to its controls.</li>
+      </ul>
+
       <h2 id="drawing-local">Follow a change in Scope</h2>
       <p>From the checkout root, open <GuideLink id="scope">Scope</GuideLink> on a Mac with Metal support. Select <strong>Halo</strong>, then change <strong>Ribbon width</strong>. The title should show Halo with a <strong>5 : 9</strong> ratio while the same knot changes thickness.</p>
       <Snippet>{`bun run dev scope`}</Snippet>

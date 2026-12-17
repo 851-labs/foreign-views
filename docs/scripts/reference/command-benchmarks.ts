@@ -19,7 +19,10 @@ export function benchmarksPage(): ApiPage {
       mac + " Run from the checkout root after installing workspace dependencies. Unless noted, the commands below replace their own JSON files in `.build/bench/`.",
       "Use `bun run bench --list` to see all workloads or `bun run bench pulse --help` for one. Use the first two sections on a shared Mac. The final section deliberately activates windows. Smoke runs test the setup. Use complete runs under the same conditions for comparisons.",
     ],
-    links: [{ title: "Read the results", id: "performance" }, { title: "Check size limits", id: "api-cli-checks--check-size" }],
+    links: [
+      { title: "Performance", id: "benchmark" }, { title: "Logbook", id: "logbook" },
+      { title: "Check size limits", id: "api-cli-checks--check-size" },
+    ],
     sections: [
       { key: "packages", title: "Signed apps and build time", entries: [
         benchmark("size", "Read sizes.json for logical bytes in signed apps. If a bundle check fails, inspect its signature or initial tree. The comparison uses temporary apps and leaves size baselines unchanged."),

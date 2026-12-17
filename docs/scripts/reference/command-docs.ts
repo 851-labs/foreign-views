@@ -10,7 +10,11 @@ export function docsPage(): ApiPage {
       "Install the locked workspace dependencies at the repository root. The portable site uses Bun and Node.js. Native snippet verification and Swift symbol regeneration use the Mac toolchain separately.",
       "Run `bun run docs` at the checkout root to list the available scripts. Inside `docs/`, run them directly, for example `bun run build`.",
     ],
-    links: [{ title: "Mac verification", id: "api-cli-checks--check-docs" }, { title: "Site workflow", source: "docs/README.md" }],
+    links: [
+      { title: "Set up the SDK", id: "setup" }, { title: "CLI commands", id: "api-cli" },
+      { title: "Mac verification", id: "api-cli-checks--check-docs" },
+      { title: "Site workflow", source: "docs/README.md" },
+    ],
     sections: [
       { key: "read", title: "Preview and check locally", entries: [
         command({

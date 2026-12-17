@@ -2,11 +2,15 @@
 
 # Foreign Views
 
-Write native macOS apps in TypeScript using [AppKit](docs/appkit.md), React or Solid. Develop with Bun and ship with Bun or [system JavaScriptCore](docs/standalone.md). Both runtimes send binary updates to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
+Write native macOS apps in TypeScript using [AppKit](https://foreign-views.lil.tech/appkit), [React](https://foreign-views.lil.tech/react) or [Solid](https://foreign-views.lil.tech/solid). Develop with Bun and ship with Bun or [system JavaScriptCore](docs/standalone.md). Both runtimes send binary updates to AppKit and SwiftUI on the main thread. Each window can mix native controls, a Metal surface and an isolated WebKit document.
 
-[Quick start](https://foreign-views.lil.tech/) · [API reference](https://foreign-views.lil.tech/api) · [Example apps](#try-the-apps) · [SDK guide](docs/sdk.md) · [Architecture](docs/architecture.md)
+[Your first app](https://foreign-views.lil.tech/) · [Reference](https://foreign-views.lil.tech/api) · [Examples](https://foreign-views.lil.tech/apps)
 
-## Open a native window
+## Your first app
+
+Create a counter, change the button label while the window is open and test the result. To try an existing app, [set up the SDK](#set-up-the-sdk) and skip to [the demo commands](#try-the-apps).
+
+### Set up the SDK
 
 Use macOS 26 or later, Xcode with Swift 6.2 and the macOS 26 SDK or newer, and Bun. The graphics demos require Metal. Tested on Apple silicon with Bun 1.4.5.
 
@@ -16,20 +20,9 @@ cd foreign-views
 bun install --frozen-lockfile --ignore-scripts
 ```
 
-`bun run start logbook` opens [Logbook](apps/logbook/src/App.ts), a native AppKit window built in plain TypeScript. Find a log entry by typing **queue**, change the level and use the arrow keys to inspect matching records. The sample contains 100,000 rows. Try [the counter](docs/appkit.md#a-complete-counter) to build a first window of your own.
+### Create a counter
 
-Use `bun run` to list scripts and `bun run start --list` to see all 13 demos. `bun run start` opens Pulse React by default. To see your edits as you save, run `bun run dev logbook` and change a column heading in [src/App.ts](apps/logbook/src/App.ts).
-
-Build Logbook without opening it with `bun run build logbook`, check TypeScript coverage with `bun run check coverage --ts` or serve the [docs](docs/README.md) locally with `bun run docs dev`.
-
-| Pure AppKit | AppKit with SwiftUI and Metal |
-| --- | --- |
-| ![Logbook with sample records and an AppKit text reader](docs/media/logbook-window.jpg) | ![Scope with a Metal knot, AppKit preset table and SwiftUI controls](docs/media/scope-window.jpg) |
-| `bun run dev logbook` | `bun run dev scope` |
-
-## Start your own project
-
-From this checkout, choose a new directory. Use `--react` or `--solid` in place of `--appkit` for JSX.
+Run these commands from `foreign-views/`. Make sure `../MyCounter` does not exist yet. The starter uses plain TypeScript with AppKit. For JSX, replace `--appkit` with [`--react`](https://foreign-views.lil.tech/#starter-react) or [`--solid`](https://foreign-views.lil.tech/#starter-solid).
 
 ```sh
 bun run create-app ../MyCounter --appkit
@@ -39,9 +32,27 @@ bun run check
 bun run dev
 ```
 
-Edit the button in `src/App.ts` or `src/App.tsx`. The entry point and UI live in `src/`, with tests in `tests/` at the project root. Close the window, then run `bun run build` and `open dist/MyCounter.app`. The [starter](docs/sdk.md#start-an-independent-project) has its own local SDK workspaces, tests and build tools. It can move away from this checkout.
+The first run compiles the Swift host. In **MyCounter**, click **Add one** twice. The count should read **2**.
+
+1. In `src/App.ts` (or `src/App.tsx` for JSX), change **Add one** to **Increment** and save. The label changes and the count stays at **2**.
+2. Replace both occurrences of **Add one** in `tests/App.test.ts`. The test finds the button by its label.
+3. Press Control-C in Terminal to stop the app. In `MyCounter/`, run `bun run check` again. Expect one passing test.
+
+Build the app, verify the signature and open the new window.
+
+```sh
+bun run build &&
+  codesign --verify --deep --verbose=2 dist/MyCounter.app &&
+  open dist/MyCounter.app
+```
+
+Look for `valid on disk` in Terminal and **0** above **Increment** in the new window. This [signature is for local use](https://foreign-views.lil.tech/shipping). The [generated project](docs/sdk.md#start-an-independent-project) includes the SDK source and build tools in `vendor/foreign-views`, so you can move it independently.
 
 To package the same counter with system JavaScriptCore, run `bun run build --jsc` and `open dist/jsc/MyCounter.app`. Both versions use the same `src/main.ts`. See [runtime choices and limits](docs/standalone.md#choose-a-runtime) and [how unused native controls affect app size](docs/standalone.md#what-ships-in-the-app).
+
+## Explore native controls
+
+Run these commands from the original `foreign-views/` checkout.
 
 For a [reading tracker](docs/sdk.md#try-generated-swiftui-controls) with a native Stepper, Gauge and Toggle, start with `bun run create-app ../Reading --swiftui`. Add `--react` or `--solid` for JSX.
 
@@ -73,7 +84,18 @@ The [live window comparison](docs/window-benchmarks.md#sustained-interaction-on-
 
 ## Try the apps
 
-From the repository root, choose a command to open a standalone app or watch your edits. Each app name links to a short walkthrough and its source files.
+Run these commands from the `foreign-views/` checkout. `bun run start logbook` opens [Logbook](apps/logbook/src/App.ts), a native AppKit window built in plain TypeScript. Find a log entry by typing **queue**, change the level and use the arrow keys to inspect matching records. The sample contains 100,000 rows.
+
+Use `bun run` to list scripts and `bun run start --list` to see all 13 demos. `bun run start` opens Pulse React by default. To see your edits as you save, run `bun run dev logbook` and change a column heading in [src/App.ts](apps/logbook/src/App.ts).
+
+Build Logbook without opening it with `bun run build logbook`, check TypeScript coverage with `bun run check coverage --ts` or serve the [docs](docs/README.md) locally with `bun run docs dev`.
+
+| Pure AppKit | AppKit with SwiftUI and Metal |
+| --- | --- |
+| ![Logbook with sample records and an AppKit text reader](docs/media/logbook-window.jpg) | ![Scope with a Metal knot, AppKit preset table and SwiftUI controls](docs/media/scope-window.jpg) |
+| `bun run dev logbook` | `bun run dev scope` |
+
+Each app name links to a short walkthrough and its source files.
 
 | App | Build and open | Watch edits | Try this |
 | --- | --- | --- | --- |
@@ -115,7 +137,7 @@ The SDK has seven workspaces under [`packages/`](packages). Apps import the six 
 - [ForeignViewsEmbedded](docs/embedded.md) mounts a local TypeScript panel inside an existing SwiftUI scene. Try [Swatchbook](apps/swatchbook/src/Editor.swift).
 - [ForeignViewsNative](packages/native/src/ForeignViewsNative) creates the AppKit window and renders SwiftUI views. SwiftUI interpolates animations and [Metal handles local interactions](docs/metal.md) without sending every frame through JavaScript.
 
-A Bun process hosts one window. A SwiftUI app can embed several independent panels. Use [native navigation](docs/navigation.md) for split views and toolbars. You can also [build an app-owned native module](docs/modules.md) or [call a Swift service](docs/modules.md#call-a-swift-service) from TypeScript, React and Solid.
+A Bun process hosts one window. A SwiftUI app can embed several independent panels. See the [SDK guide](docs/sdk.md) and [architecture notes](docs/architecture.md) for the details. Use [native navigation](docs/navigation.md) for split views and toolbars. You can also [build an app-owned native module](docs/modules.md) or [call a Swift service](docs/modules.md#call-a-swift-service) from TypeScript, React and Solid.
 
 ## Develop and inspect
 

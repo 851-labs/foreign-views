@@ -1,15 +1,17 @@
 import { Disclosure } from "../components/Disclosure";
 import { Form } from "@base-ui/react/form";
 import { Input } from "@base-ui/react/input";
-import { useRef, useState, type ReactNode } from "react";
+import { useContext, useMemo, useRef, useState, type ReactNode } from "react";
+import { Reading } from "../components/ReadingSession";
 import { useHydrated } from "../components/useHydrated";
-import { GuideLink } from "../components/GuideLink";
+import { ActiveHash, GuideLink } from "../components/GuideLink";
 import { Icon } from "../components/Icon";
 import { HighlightedCode, Snippet, SnippetTabs } from "../components/Snippet";
 import { codeLink, fragmentOf } from "../site";
-import { groupFor, sectionKey } from "./groups";
-import { Inline, Related } from "./Inline";
+import { sectionKey } from "./groups";
+import { ApiTitle, Inline, Related, RelatedResources } from "./Inline";
 import { memberId, pageId, type ApiEntry, type ApiPage, type Example } from "./model";
+import { nameRank } from "./tasks";
 
 function ExampleCode({ example }: { example: Example }) {
   const { language, title, code, note, source } = example;
@@ -29,8 +31,9 @@ function Details({ item }: { item: ApiEntry | ApiPage }) {
 
 function Entry({ item, parent, nested = false }: { item: ApiEntry; parent: string; nested?: boolean }) {
   const id = memberId(parent, item.key);
+  const current = useContext(ActiveHash) === id;
   const Tag = nested ? "h4" : "h3";
-  return <section className={nested ? "api-entry nested" : "api-entry"} id={fragmentOf(id)}>
+  return <section className={nested ? "api-entry nested" : "api-entry"} id={fragmentOf(id)} data-current={current || undefined}>
     <div className="entry-title">
       <Tag><GuideLink id={id} title="Link to this member">{item.name}</GuideLink></Tag>
       {item.role && <span>{item.role}</span>}
@@ -50,43 +53,57 @@ function Entry({ item, parent, nested = false }: { item: ApiEntry; parent: strin
   </section>;
 }
 
+function memberLinks(entries: ApiEntry[], parent: string, prefix = ""): { id: string; name: string; label: string }[] {
+  return entries.flatMap(item => {
+    const id = memberId(parent, item.key);
+    const label = prefix + item.name;
+    return [{ id, name: item.name, label },
+      ...(item.members ? memberLinks(item.members, id, label + ".") : [])];
+  });
+}
+
 function Jump({ page }: { page: ApiPage }) {
-  const items = page.sections.flatMap(s => s.entries);
-  const id = pageId(page.path);
+  const items = useMemo(() => memberLinks(page.sections.flatMap(s => s.entries), pageId(page.path)), [page]);
+  const current = useContext(ActiveHash);
   const [query, setQuery] = useState("");
   const ready = useHydrated();
   const list = useRef<HTMLUListElement>(null);
   if (items.length < 2) return null;
   const long = items.length > 15;
-  const hits = items.filter(i => i.name.toLowerCase().includes(query.trim().toLowerCase()));
+  const term = query.trim().toLowerCase();
+  const field = term.includes(".") ? "label" : "name";
+  const hits = term
+    ? items.filter(item => item[field].toLowerCase().includes(term))
+      .sort((a, b) => nameRank(a[field], term) - nameRank(b[field], term))
+    : items.filter(item => item.label === item.name);
   return <div className="jump">
     {long && <Form className="api-filter" role="search" aria-label="Find on this page" hidden={!ready}
       onSubmit={e => { e.preventDefault(); list.current?.querySelector("a")?.click(); }}>
       <Icon name="search" />
       <Input type="search" aria-label="Find on this page" placeholder="Find on this page" spellCheck={false}
         autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} />
-      <span role="status">{hits.length} of {items.length}</span>
+      <span role="status">{term ? hits.length + " of " + items.length : items.length + " members"}</span>
     </Form>}
     <ul className={"member-list" + (long ? " scrollable" : "")} aria-label="Jump to a member" ref={list}>
-      {hits.map(entry => <li key={entry.key}><GuideLink id={memberId(id, entry.key)}>{entry.name}</GuideLink></li>)}
+      {hits.map(({ id, label }) => <li key={id}>
+        <GuideLink id={id} aria-current={current === id ? "location" : undefined}>{label}</GuideLink>
+      </li>)}
       {!hits.length && <li>No matches. Try part of a name.</li>}
     </ul>
   </div>;
 }
 
 export function ReferencePage({ page, walkthrough }: { page: ApiPage; walkthrough?: ReactNode }) {
-  const group = groupFor(page.group);
   const id = pageId(page.path);
-  const [variant, setVariant] = useState(0);
+  const reading = useContext(Reading);
+  const variant = reading?.renderer === "solid" ? 1 : 0;
+  const setVariant = (index: number) => reading.setRenderer(index ? "solid" : "react");
   const examples = page.examples;
   const pair = page.group === "Components" && examples?.length === 2 &&
     examples[0].title === "React" && examples[1].title === "Solid" ? examples : undefined;
   const sharedNote = pair && pair[0].note === pair[1].note ? pair[0].note : undefined;
   return <article className="api-page" id={id}>
-    <nav className="crumb" aria-label="Breadcrumb">
-      <GuideLink id="api">API reference</GuideLink><span aria-hidden="true">/</span><GuideLink id={group.id}>{group.title}</GuideLink>
-    </nav>
-    <h1>{page.title}</h1>
+    <h1><ApiTitle title={page.title} /></h1>
     <p><Inline>{page.summary}</Inline></p>
     <div className="context">{page.context?.map(t => <span key={t}>{t}</span>)}
       {page.source && <a className="code-source" href={codeLink(page.source)}>Source <Icon name="external" /></a>}
@@ -124,6 +141,6 @@ export function ReferencePage({ page, walkthrough }: { page: ApiPage; walkthroug
       <ul className="member-list">{page.shared.map(field =>
         <li key={field.id}><GuideLink id={field.id}>{field.name}</GuideLink></li>)}</ul>
     </>}
-    {!!page.links?.length && <><h2>Related resources</h2><Related links={page.links} /></>}
+    <RelatedResources links={page.links} />
   </article>;
 }

@@ -6,10 +6,13 @@ import { resolve } from "node:path";
 import { load } from "cheerio/slim";
 import { content, readSnippets } from "./content";
 import { articleElements } from "./markdown";
+import { apps } from "../src/apps-data";
+import { lessons, sectionFor } from "../src/guides";
 import { pageMarkdown } from "../src/markdown";
 import { href, pages, type Page } from "../src/navigation";
+import { groups } from "../src/reference/groups";
 import { loadSearch } from "../src/search";
-import { markdownPath, origin as canonical, pathOf, repository } from "../src/site";
+import { fragmentOf, markdownPath, origin as canonical, pathOf, repository } from "../src/site";
 import targets from "../src/generated/targets.json";
 
 const root = resolve(import.meta.dir, "../..");
@@ -40,6 +43,41 @@ async function batched<T>(list: T[], run: (x: T) => Promise<void>) {
   for (let i = 0; i < list.length; i += 6) await Promise.all(list.slice(i, i + 6).map(run));
 }
 
+function verifyNavigation($: ReturnType<typeof load>, page: Page) {
+  const section = sectionFor(page.id);
+  const topics = { Guides: lessons, Reference: groups, Examples: apps }[section];
+  const links = (selector: string) => $(selector).toArray().map(node => $(node).attr("href"));
+  assert.deepEqual($(".sections a").toArray().map(node => $(node).text()), ["Guides", "Reference", "Examples"], page.path);
+  assert.equal($(".sections a[aria-current=location]").text(), section, page.path);
+  assert.equal($("#topics").attr("aria-label"), section, page.path);
+  assert.deepEqual(links("#topics a"), topics.map(item => href(item.id)), "Unexpected sidebar on " + page.path);
+  const pager = $('nav[aria-label="Adjacent guides"]');
+  if (section === "Guides") {
+    const index = lessons.findIndex(lesson => lesson.id === page.id);
+    const previous = lessons[index - 1], next = lessons[index + 1];
+    assert.equal(pager.find("a[rel=prev]").attr("href"), previous && href(previous.id), "Wrong previous guide on " + page.path);
+    assert.equal(pager.find("a[rel=next]").attr("href"), next && href(next.id), "Wrong next guide on " + page.path);
+  } else assert.equal(pager.length, 0, "Guide navigation outside Guides on " + page.path);
+  // A member page highlights its family. The two directories have no selected child.
+  const family = groups.find(group => group.group === page.group);
+  const selected = topics.find(topic => topic.id === page.id);
+  assert.deepEqual(links("#topics a[aria-current=page]"), selected ? [href(selected.id)] : [], page.path);
+  assert.deepEqual(links("#topics a[aria-current=location]"), family ? [href(family.id)] : [], page.path);
+  const headings = $("article h2[id]").toArray().map(node => ({ id: node.attribs.id, title: $(node).text() }));
+  assert.deepEqual(headings, page.headings.map(({ id, title }) => ({ id: fragmentOf(id), title })), page.path);
+  if (section === "Examples") {
+    // A direct link opens one example with its own outline after hydration.
+    // The static directory must expose the same anchors without JavaScript.
+    for (const app of apps) {
+      const steps = $('article [data-example="' + app.key + '"] h3').toArray();
+      assert.deepEqual(steps.map(node => ({ id: $(node).attr("id"), title: $(node).text() })), app.headings, app.id);
+    }
+  }
+  for (const selector of [".outline", ".more-tools"]) {
+    assert.deepEqual(links(selector + " nav a"), page.headings.map(h => href(h.id)), "Wrong outline on " + page.path);
+  }
+}
+
 async function verify(page: Page) {
   const route = pathOf(page.path);
   const file = resolve(dist, route === "/" ? "index.html" : page.path + ".html");
@@ -67,8 +105,7 @@ async function verify(page: Page) {
     assert.doesNotMatch(response.headers.get("content-disposition") ?? "", /attachment/i, markdown);
     assert.equal(await response.text(), expected, "Wrong Markdown response at " + markdown);
   }
-  assert.equal($("#topics a[aria-current=page]").length, 1, route);
-  assert.equal($("#topics a[aria-current=page]").attr("href"), route);
+  verifyNavigation($, page);
   const pageIds = $("[id]").toArray().map(node => node.attribs.id);
   const seen = new Set(pageIds);
   ids.set(route, seen);

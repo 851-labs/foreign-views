@@ -12,7 +12,6 @@ import IconCheck from "@tabler/icons-react/icons/IconCheck";
 import IconChevronRight from "@tabler/icons-react/icons/IconChevronRight";
 import IconCode from "@tabler/icons-react/icons/IconCode";
 import IconCopy from "@tabler/icons-react/icons/IconCopy";
-import IconDots from "@tabler/icons-react/icons/IconDots";
 import IconFileText from "@tabler/icons-react/icons/IconFileText";
 import IconHierarchy2 from "@tabler/icons-react/icons/IconHierarchy2";
 import IconLayoutGrid from "@tabler/icons-react/icons/IconLayoutGrid";
@@ -47,7 +46,6 @@ const icons = {
   list: IconList,
   menu: IconMenu2,
   metal: IconBox,
-  more: IconDots,
   performance: IconActivity,
   refresh: IconRefresh,
   search: IconSearch,

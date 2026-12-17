@@ -5,15 +5,18 @@ import { command, mac, nativeTools, release, signed } from "./command-entries";
 
 export function checkoutPage(): ApiPage {
   return {
-    path: "api/cli/checkout", group: "Commands", title: "SDK checkout commands", source: "package.json",
+    path: "api/cli/checkout", group: "Commands", title: "In the SDK checkout",
+    terms: ["SDK checkout commands", "repository scripts", "repository root"], source: "package.json",
     summary: "Create a project, develop a window or package a demo from the Foreign Views repository root.",
     context: ["SDK checkout", "Bun", "JavaScriptCore", "Swift panels"],
     details: [
-      mac + " Install the locked workspace dependencies once using the quickstart. Run these commands beside the repository’s package.json.",
+      mac + " Install workspace dependencies once with `bun install --frozen-lockfile --ignore-scripts`. Run these commands beside the repository’s `package.json`.",
+      "Here `bun run dev` takes a demo name or entry file, and `bun run build` can package several apps. In a generated project both commands use its own entry.",
       "On a shared Mac, use the build, snapshot or verification commands. The development watcher and demo launcher normally bring windows to the front. Set `FOREIGN_VIEWS_OFFSCREEN=1` to keep tests hidden and reject launches through `--open`.",
     ],
     links: [
-      { title: "Setup", id: "quickstart" }, { title: "Inside a new project", id: "api-cli-project" },
+      { title: "Set up the SDK", id: "setup" }, { title: "Mail", id: "mail" },
+      { title: "In your project", id: "api-cli-project" },
       { title: "Local checks", id: "api-cli-checks" }, { title: "Benchmarks", id: "api-cli-benchmarks" },
       { title: "Documentation scripts", id: "api-cli-docs" },
     ],
@@ -41,7 +44,7 @@ export function checkoutPage(): ApiPage {
             "The plain TypeScript counter uses AppKit by default. Choose one adapter. Add `--swiftui` to any adapter for a reading tracker with generated Stepper, Gauge and Toggle bindings.",
             "Use a new directory with 1–80 ASCII letters, digits or hyphens, starting with a letter. If the destination already exists, choose another path. Existing directories and symlinks are never replaced.",
           ],
-          links: [{ title: "Use the seven project scripts", id: "api-cli-project" }, { title: "Creation tests", source: "tools/tests/create-app.test.ts" }],
+          links: [{ title: "Create a project", id: "new-project" }, { title: "Use the seven project scripts", id: "api-cli-project" }, { title: "Creation tests", source: "tools/tests/create-app.test.ts" }],
         }),
         command({
           script: "--cwd " + nativePackage + " build", key: "build-native", source: nativePackage + "/package.json", summary: "Compile the debug Swift host used by Bun without opening an app.",
@@ -60,7 +63,7 @@ export function checkoutPage(): ApiPage {
             "The default is Pulse React. Use `--solid` for Pulse Solid or to select the Solid compiler for a JSX entry. TypeScript entries ending in .ts use AppKit. A custom entry exports `windowOptions` and a default component or factory.",
             "Enable the local inspector with `--inspect`. Choose `--inspect-sources` to include available TSX source locations. For a missing entry, check the filename or point directly at it. Use `bun run start swatchbook` for the Swift-hosted demo.",
           ],
-          links: [{ title: "Fast Refresh", id: "refresh" }, { title: "Mail sidebar", source: "apps/mail/src/Mailboxes.tsx" }],
+          links: [{ title: "Run your project", id: "api-cli-project--dev" }, { title: "Fast Refresh", id: "refresh" }, { title: "Mail sidebar", source: "apps/mail/src/Mailboxes.tsx" }],
         }),
         command({
           script: "inspect", source: "tools/inspect.ts", summary: "Query a running development window from a second terminal. The client opens no window.",
@@ -81,7 +84,7 @@ export function checkoutPage(): ApiPage {
           details: [
             "Choose a .png path. If you see “No snapshot”, check the entry and graphics session. For late content set `FOREIGN_VIEWS_SNAPSHOT_DELAY` in seconds, up to 60. Swatchbook uses its own Swift preview build.",
             "Offscreen previews exclude title bars and shadows. Only on a dedicated display, replace the offscreen setting with `FOREIGN_VIEWS_VISIBLE_TESTS=1` to activate the window and request a composited capture.",
-          ], links: [{ title: "Snapshot limitations", source: "docs/sdk.md" }],
+          ], links: [{ title: "Capture a snapshot", id: "snapshots" }, { title: "Snapshot limitations", source: "docs/sdk.md" }],
         }),
       ] },
       { key: "package-windows", title: "Build signed apps", summary: signed, entries: [
@@ -95,7 +98,7 @@ export function checkoutPage(): ApiPage {
             "Use `--all-native` to retain controls referenced only by dynamic names. Add `--open` only if you intend to launch every selected app. The internal `swatchbook --preview` pair is reserved for the snapshot helper.",
             "Run `bun run build --all` for all " + Object.keys(targets).length + " demos. Add `--jsc` for the " + windowTargets.length +
               " portable windows in `.build/jsc`. Logbook and Inspector use Node APIs, Relay uses Bun and Swatchbook hosts Swift panels.",
-          ], links: [...release, { title: "Verify portable windows", id: "api-cli-checks--check-jsc" }],
+          ], links: [{ title: "Build inside your project", id: "api-cli-project--build" }, ...release, { title: "Verify portable windows", id: "api-cli-checks--check-jsc" }],
         }),
       ] },
       { key: "catalogs", title: "Look up controls and generate bindings", entries: [

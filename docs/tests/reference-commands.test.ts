@@ -57,6 +57,17 @@ test("commands cover the right package scripts with unique anchors and working s
   expect(scripts.start).toBe("bun tools/cli/build.ts --open");
 });
 
+test("project and checkout commands keep separate examples and guide destinations", () => {
+  expect(project.title).toBe("In your project");
+  expect(checkout.title).toBe("In the SDK checkout");
+  for (const [page, link] of [[project, "edit-counter"], [checkout, "setup"]] as const) {
+    expect(page.links?.some(item => "id" in item && item.id === link)).toBeTrue();
+    const build = list(page).find(item => item.key === "build")!;
+    expect(build.links?.some(item => "id" in item && item.id === "shipping-runtime")).toBeTrue();
+    expect(build.signature!.includes("--project")).toBe(page === checkout);
+  }
+});
+
 test("a new script, changed wrapper, missing option or undocumented option fails generation", async () => {
   const change = (path: string, from: string, to: string) => commandPages(async file => {
     const text = await read(file);

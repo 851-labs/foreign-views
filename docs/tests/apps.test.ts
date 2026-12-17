@@ -5,20 +5,31 @@ import { load } from "cheerio/slim";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { targets, windowTargets } from "../../tools/cli/targets";
-import { apps, facets, findApps } from "../src/apps-data";
+import { appFor, appGroups, apps, facets, findApps } from "../src/apps-data";
+import { ActiveHash } from "../src/components/GuideLink";
 import Apps from "../src/guides/apps";
 
 const root = resolve(import.meta.dir, "../..");
 const repository = "https://github.com/851-labs/foreign-views/blob/main/";
 const $ = load(renderToStaticMarkup(createElement(Apps)));
 const results = (filters: Parameters<typeof findApps>[0]) => findApps(filters).map(app => app.key);
+const focused = (value: string) => load(renderToStaticMarkup(
+  createElement(ActiveHash.Provider, { value }, createElement(Apps))));
 
 test("static finder keeps a usable index without exposing generated control IDs as anchors", () => {
+  expect($("#apps h1").text()).toBe("Examples");
   const finder = $(".app-finder");
   expect(finder.find('form[hidden][role="search"]')).toHaveLength(1);
   expect(finder.find("[id], [aria-controls]")).toHaveLength(0);
   expect(finder.find(".app-gallery a").toArray().map(link => link.attribs.href))
     .toEqual(apps.map(app => "#" + app.id));
+  expect([...appGroups.keys()]).toEqual(["Browse & search", "Handle input", "Draw graphics", "Connect views"]);
+  expect(finder.find(".app-group-title").toArray().map(item => $(item).text())).toEqual([...appGroups.keys()]);
+  for (const [group, entries] of appGroups) {
+    const gallery = finder.find('ul[aria-label="' + group + '"]');
+    expect(gallery.find("a strong").toArray().map(item => $(item).text())).toEqual(entries.map(app => app.name));
+    expect(results({ query: group })).toEqual(entries.map(app => app.key));
+  }
 });
 
 test("each demo has a static link, a searchable heading, a real source file and a test", () => {
@@ -49,6 +60,49 @@ test("each demo has a static link, a searchable heading, a real source file and 
   expect($("#pulse-solid").text()).toContain("Solid");
 });
 
+test("opening an app focuses a single walkthrough with its own screenshot, guide and API", () => {
+  expect(appFor("apps")).toBeUndefined();
+  expect(appFor("inspector")).toBeUndefined();
+  expect(new Set(apps.map(app => app.image.file)).size).toBe(apps.length);
+  for (const app of apps) {
+    expect(appFor(app.id)).toBe(app);
+    const view = focused(app.id);
+    expect(view(".app-finder")).toHaveLength(0);
+    expect(view("#apps").attr("data-current-app")).toBe(app.id);
+    expect(view("#apps h1").attr("id")).toBe(app.id);
+    expect(view("#apps h1").text()).toBe(app.name);
+    expect(view("[data-example]")).toHaveLength(1);
+    expect(view("[data-example]").attr("data-example")).toBe(app.key);
+    expect(view("figure img").first().attr("src")).toBe("media/" + app.image.file);
+    expect(statSync(resolve(root, "docs/media", app.image.file)).isFile()).toBe(true);
+    expect(view("h2").toArray().map(heading => ({ id: heading.attribs.id, title: view(heading).text() })))
+      .toEqual(app.headings);
+    expect(view('[role="tab"]').toArray().map(tab => view(tab).text()))
+      .toEqual(app.runtimes.length > 1 ? app.runtimes : []);
+    expect(view('a[href^="#api-"]').length).toBeGreaterThan(0);
+    expect(view('a[href^="#"]:not([href^="#api-"], [href="#setup"], [href="#shipping-runtime"])').length)
+      .toBeGreaterThan(0);
+    expect(view("pre code").text()).toBe($("#" + app.id).next().find("pre code").text());
+  }
+});
+
+test("nested links open their own app, including Mail’s row exercise and Pulse comparison", () => {
+  for (const app of apps) {
+    for (const { id, title } of app.headings) {
+      expect(appFor(id)).toBe(app);
+      const view = focused(id);
+      expect(view("h1").attr("id")).toBe(app.id);
+      expect(view("h2#" + id).text()).toBe(title);
+      expect($("#" + app.id).next().find("h3#" + id).text()).toBe(title);
+    }
+  }
+  const mail = focused("mail");
+  expect(mail("article").text()).toMatch(/All Archive.*Personal.*nina.*All Inboxes.*Work.*Mark All as Read.*Undo/);
+  expect(mail('a[href="#api-components-sidebar-item"]')).toHaveLength(1);
+  expect(mail('a[href="#mail-target"]')).toHaveLength(1);
+  expect(focused("compare")("pre code").text()).toContain("bun test ./apps/pulse/tests");
+});
+
 test("launch options match the checkout scripts and supported JavaScriptCore releases", async () => {
   const { scripts } = await Bun.file(resolve(root, "package.json")).json();
   expect(scripts.start).toBe("bun tools/cli/build.ts --open");
@@ -60,7 +114,8 @@ test("launch options match the checkout scripts and supported JavaScriptCore rel
   }
   expect([...windowTargets, "swatchbook"].sort()).toEqual(results({ runtimes: "JavaScriptCore" }).sort());
   expect(results({ runtimes: "Bun" })).toEqual(apps.filter(app => app.key !== "swatchbook").map(app => app.key));
-  expect($("#inspect-demo").next().find("pre code").first().text()).toBe("bun run dev pulse --inspect");
+  expect($("#inspect-demo").next().find("pre code").first().text())
+    .toBe("FOREIGN_VIEWS_INSPECT_LABELS=1 bun run dev pulse --inspect-sources");
 });
 
 test("finder combines task words, API names, renderer, runtime and host", () => {

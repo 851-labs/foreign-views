@@ -6,7 +6,7 @@ import { Form } from "@base-ui/react/form";
 import { Input } from "@base-ui/react/input";
 import { Select } from "@base-ui/react/select";
 import IconSelector from "@tabler/icons-react/icons/IconSelector";
-import { apps, facets, findApps, type Filters } from "../apps-data";
+import { appGroups, apps, facets, findApps, type Filters } from "../apps-data";
 import { GuideLink } from "./GuideLink";
 import { Icon } from "./Icon";
 import { Media } from "./Screenshot";
@@ -46,12 +46,14 @@ function FilterSelect({ field, value, onChange }: {
   </Field.Root>;
 }
 
-export function AppFinder() {
+export function AppFinder({ hidden = false }: { hidden?: boolean }) {
   const ready = useHydrated();
   const [filters, setFilters] = useState<Filters>({});
   const input = useRef<HTMLInputElement>(null);
-  const results = useRef<HTMLUListElement>(null);
+  const results = useRef<HTMLDivElement>(null);
   const media = useContext(Media);
+  // Keep the filters when a reader opens an example and goes Back.
+  if (hidden) return null;
   const matches = findApps(filters);
   const active = Object.values(filters).some(Boolean);
 
@@ -59,8 +61,8 @@ export function AppFinder() {
     setFilters(current => ({ ...current, [key]: value ?? "" }));
   }
 
-  // Only filter the index. Every walkthrough remains a valid destination for
-  // the page outline, history, global search and links from the offline reader.
+  // A search ranks close matches first, even when they belong to different tasks.
+  const groups = active ? new Map([["", matches]]) : appGroups;
   return <div className="app-finder">
     <Form hidden={!ready} role="search" aria-label="Find an example app"
       onFormSubmit={() => results.current?.querySelector("a")?.click()}>
@@ -90,17 +92,24 @@ export function AppFinder() {
     {!matches.length && <p className="app-empty">
       <strong>No matching apps.</strong> Clear a filter or try a shorter search like “PDF”, “sidebar” or “Metal”.
     </p>}
-    <ul className="app-gallery" aria-label="Example walkthroughs" ref={results}>
-      {matches.map(app => <li key={app.key}>
-        <GuideLink id={app.id}>
-          <img data-markdown-src={"/media/" + app.image.file} src={media(app.image.file)} alt="" width={app.image.width} height={app.image.height} loading="lazy" />
-          <span>
-            <strong>{app.name}</strong>
-            <span>{app.task}</span>
-            <small>{app.renderers.join(" · ")}</small>
-          </span>
-        </GuideLink>
-      </li>)}
-    </ul>
+    <div ref={results}>
+      {matches.length > 0 && [...groups].map(([group, examples]) =>
+        <div className="app-group" key={group}>
+          {group && <strong className="app-group-title">{group}</strong>}
+          <ul className="app-gallery" aria-label={group || "Matching examples"}>
+            {examples.map(app => <li key={app.key}>
+              <GuideLink id={app.id}>
+                <img data-markdown-src={"/media/" + app.image.file} src={media(app.image.file)} alt=""
+                  width={app.image.width} height={app.image.height} loading="lazy" />
+                <span>
+                  <strong>{app.name}</strong>
+                  <span>{app.task}</span>
+                  <small>{app.renderers.join(" · ")}</small>
+                </span>
+              </GuideLink>
+            </li>)}
+          </ul>
+        </div>)}
+    </div>
   </div>;
 }

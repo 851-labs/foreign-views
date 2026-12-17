@@ -6,20 +6,20 @@ export default function Refresh() {
   return (
     <article id="refresh">
       <h1>Fast Refresh</h1>
-      <p>Edit TypeScript while the native window stays open. The development runner uses hot module replacement (HMR) to load the change in the same worker and keep its connection to macOS.</p>
-      <h2 id="try-refresh">Try an edit</h2>
-      <p>In a <GuideLink id="new-project">generated starter</GuideLink>, run <code>bun run dev</code> from <code>MyCounter/</code>. The counter opens at 0. <GuideLink id="edit-counter">Change its button caption</GuideLink> after two presses and check that it stays at 2.</p>
-      <p>For a larger example, start in the <GuideLink id="setup">SDK checkout</GuideLink>. Open the React version of Pulse.</p>
+      <p>Keep a counter value, a tempo or a draft while you edit a running app. The development runner uses hot module replacement (HMR) to load the change in the same worker and keep the native window open.</p>
+      <h2 id="try-refresh">Edit a label without resetting state</h2>
+      <p><strong>In your project</strong>, run <code>bun run dev</code> from <code>MyCounter/</code>. Press the button twice. <GuideLink id="edit-counter">Change its caption</GuideLink> and save. The new caption should appear while the count stays at 2.</p>
+      <p><strong>In the <GuideLink id="setup">SDK checkout</GuideLink></strong>, open the React version of <GuideLink id="pulse">Pulse</GuideLink>.</p>
       <Snippet>{`bun run dev pulse`}</Snippet>
       <p>Turn off the first coral pad and change the tempo. In <code>apps/pulse/src/App.tsx</code>, change <strong>Light sequencer</strong> to <strong>Night sequencer</strong> and save. The subtitle changes. Your tempo and the 23 active pads should stay the same.</p>
-      <p>Open Solid Pulse from a second Terminal in the checkout. Repeat the same edit in <code>apps/pulse-solid/src/App.tsx</code>.</p>
+      <p>Open <GuideLink id="pulse-solid">Pulse Solid</GuideLink> from a second terminal in the checkout. Repeat the same edit in <code>apps/pulse-solid/src/App.tsx</code>.</p>
       <Snippet>{`bun run dev pulse-solid`}</Snippet>
-      <p>The <GuideLink id="compare">comparison test</GuideLink> checks the text in both trees. Keep the two subtitles identical or undo both edits before running it.</p>
-      <h2 id="refresh-state">What keeps state</h2>
+      <p>The <GuideLink id="testing-state">comparison test</GuideLink> checks the text in both trees. Keep the two subtitles identical or undo both edits before running it. For another live edit, <GuideLink id="edit-mail-menu">change a native context menu</GuideLink> in the <GuideLink id="mail">Mail example</GuideLink>.</p>
+      <h2 id="refresh-state">Predict which edits preserve state</h2>
       <dl>
         <dt>AppKit</dt><dd>A new <GuideLink id="view-lifetime">builder</GuideLink> replaces the content of the same window. Native handles change. Call <GuideLink id="api-packages-appkit--createHotState"><code>createHotState</code></GuideLink> during construction and register cleanup with <GuideLink id="api-packages-appkit--onHotDispose"><code>onHotDispose</code></GuideLink>. A failed build leaves the previous views and handlers available.</dd>
-        <dt>React</dt><dd>Compatible edits preserve hook state. Changing hook order, a key, or the shape of the component tree can remount views. Effects can run again. Clean up timers and subscriptions.</dd>
-        <dt>Solid</dt><dd>Named components can keep compatible signal state across JSX-only edits. Changing component logic, dependencies, or root identity can remount a component and reset its state.</dd>
+        <dt><GuideLink id="react">React</GuideLink></dt><dd>Compatible edits preserve hook state. Changing hook order, a key, or the shape of the component tree can remount views. Effects can run again. Clean up timers and subscriptions.</dd>
+        <dt><GuideLink id="solid">Solid</GuideLink></dt><dd>Named components can keep compatible signal state across JSX-only edits. Changing component logic, dependencies, or root identity can remount a component and reset its state.</dd>
       </dl>
       <p>Imported <code>.metal</code> changes rebuild the GPU pipeline. Editing a <code>WebView</code>’s HTML reloads its document. Changing only the <code>payload</code> keeps the page alive.</p>
       <h2 id="hot-state">Restore a draft after a remount</h2>
@@ -102,9 +102,9 @@ export default function Draft() {
       <h2 id="refresh-errors">Recover from errors</h2>
       <p>With a working editor open, temporarily remove a closing parenthesis and save. The syntax error leaves the last working view running. Restore the parenthesis and save again to retry. A render exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
       <p>If an edit never appears, check that you saved the file loaded by the running command. <code>MyCounter/</code> uses its own copy of the SDK under <code>vendor/foreign-views/</code>. See <GuideLink id="troubleshooting">troubleshooting</GuideLink> for startup errors.</p>
-      <h2 id="refresh-restart">When to restart</h2>
+      <h2 id="refresh-restart">Restart after a native change</h2>
       <p>Restart after editing <code>windowOptions</code>, installed packages, SDK internals or Swift sources. Stop the development command with <kbd>Control</kbd> <kbd>C</kbd>. For a starter with changes to <code>src/native/module.json</code>, run <GuideLink id="api-cli-project--modules"><code>bun run modules</code></GuideLink> in the starter directory to regenerate the bindings. Rerun the original development command to rebuild the native library and open a fresh window.</p>
-      <p>A <GuideLink id="bundle-counter">standalone build</GuideLink> has no watcher. To verify hot reload itself, run these commands from <code>foreign-views/</code>. They edit temporary files and check the results in offscreen native windows.</p>
+      <p>A <GuideLink id="shipping-build">standalone build</GuideLink> has no watcher. To verify hot reload itself, run these commands from <code>foreign-views/</code>. They edit temporary files and check the results in offscreen native windows.</p>
       <Snippet>{`bun run check appkit-refresh
 bun run check refresh
 bun run check solid-refresh`}</Snippet>

@@ -29,7 +29,7 @@ export const appkit: Notes = {
 runApp({ title: "Library", width: 480, height: 320 }, () =>
   new NSTextField({ text: "No books yet" }));`,
       note: "Use this as the standalone entry. Running it with a native host opens a Library window on macOS." }],
-    links: [{ title: "Start Logbook", source: "apps/logbook/src/main.ts#L4" }],
+    links: [{ title: "NSWindow", id: "api-packages-appkit--NSWindow" }, { title: "Start Logbook", source: "apps/logbook/src/main.ts#L4" }],
   },
   "appkit.NSWindow": {
     summary: "Own the process’s single window inside `launch`. Assign a root view to `contentView` to render it, then call `close()` to quit the app.",
@@ -42,7 +42,9 @@ launch(() => {
   return win;
 });`,
       note: "This standalone entry opens a macOS window. Press Done to close it and quit the process." }],
-    links: [{ title: "Create and close a window", source: "benchmarks/embedded/main.ts#L5-L15" }],
+    terms: ["window options", "window lifecycle", "contentView"],
+    links: [{ title: "Windows & toolbars", id: "windows" }, { title: "TypeScript with AppKit", id: "appkit" },
+      { title: "Create and close a window", source: "benchmarks/embedded/main.ts#L5-L15" }],
   },
 
   "appkit.NSStackView": {

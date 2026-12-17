@@ -51,6 +51,22 @@ test("package manifests, reviewed exports and page anchors agree", () => {
   }
 });
 
+test("package links point to the relevant framework and the canonical NSWindow declaration", () => {
+  for (const [name, guide, app] of [
+    ["appkit", "appkit", "logbook"], ["react", "react", "pulse"], ["solid", "solid", "pulse-solid"],
+    ["core/inspect/client", "inspector", "inspect-demo"],
+  ]) {
+    const page = inventory.pages.find(p => p.title === "@foreign-views/" + name)!;
+    const ids = page.links!.flatMap(link => "id" in link ? [link.id] : []);
+    expect(ids, name).toContain(guide);
+    expect(ids, name).toContain(app);
+    if (name === "appkit") {
+      expect(ids).toContain("api-packages-appkit--NSWindow");
+      expect(entry(name, "NSWindow").links?.some(link => "id" in link && link.id === "windows")).toBeTrue();
+    }
+  }
+});
+
 test("all public signatures, explanations and declaration lines are available offline", () => {
   const lines = new Map<string, number>();
   const errors: string[] = [];

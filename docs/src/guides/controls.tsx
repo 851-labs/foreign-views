@@ -4,11 +4,11 @@ import { Snippet } from "../components/Snippet";
 export default function Controls() {
   return (
     <article id="controls">
-      <h1>Native controls</h1>
-      <p>Wire a click and a keyboard shortcut to the same command, then keep a field, switch and slider in sync. These examples use React state. In <GuideLink id="solid">Solid</GuideLink>, read a signal in each prop and call its setter in the handler. For plain TypeScript, see <GuideLink id="api-appkit">AppKit controls</GuideLink>.</p>
+      <h1>Buttons &amp; fields</h1>
+      <p>Make Play respond to both a click and the Space bar. Then connect a text field, switch and volume slider to React state so their values agree after each edit.</p>
 
-      <h2 id="buttons">Make an action work by mouse and keyboard</h2>
-      <p>After <GuideLink id="setup">setup</GuideLink>, save <code>Playback.tsx</code> in the checkout root. Use <GuideLink id="api-components-button">Button</GuideLink> for a standard command and <GuideLink id="api-components-action">Action</GuideLink> to make a custom row one clickable target.</p>
+      <h2 id="buttons">Run one action by mouse or keyboard</h2>
+      <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Playback.tsx</code> at its root. A <GuideLink id="api-components-button">Button</GuideLink> routes its click and keyboard <GuideLink id="api-components-button--shortcut">shortcut</GuideLink> to one handler. An <GuideLink id="api-components-action">Action</GuideLink> makes the Favorite icon and text a single target.</p>
       <Snippet file="Playback.tsx">{`import { useState } from "react";
 import { Action, Button, HStack, Menu, Symbol, Text } from "@foreign-views/react";
 
@@ -40,13 +40,10 @@ export default function Playback() {
 }`}</Snippet>
       <Snippet>{`bun run dev Playback.tsx`}</Snippet>
       <p>Click Play, then press Space. The icon changes to Pause and back. This example changes the controls without playing audio. The icon replaces the visible title, so update its <GuideLink id="api-components-button--label">accessible label</GuideLink> along with the symbol.</p>
-
-      <h2 id="menus">Show which menu command is active</h2>
-      <p>Choose 1.5× from Speed and reopen the menu. Each item gets a boolean <GuideLink id="api-components-button--selected"><code>selected</code></GuideLink> derived from one speed. Favorite uses the same prop to expose its state to assistive technology and a filled star to show that state visually.</p>
-      <p>Use <GuideLink id="api-components-button--shortcut"><code>shortcut</code></GuideLink> for a command such as <code>cmd+shift+r</code>. For a right-click command, put a <GuideLink id="api-components-menu--variant"><code>Menu variant="context"</code></GuideLink> directly inside an <code>Action</code> or <code>SidebarItem</code>. Capture the clicked row’s ID, as in <GuideLink id="mail-target">Mail’s mailbox menu</GuideLink>.</p>
+      <p>Click Favorite and watch the star fill. Its <code>selected</code> prop exposes the same change to assistive technology. The Speed menu uses that prop to <GuideLink id="menus">mark the active command</GuideLink>. For a command that acts on the row you right-clicked, see <GuideLink id="mail-target">Sidebars &amp; menus</GuideLink>.</p>
 
       <h2 id="inputs">Connect a field, switch and slider</h2>
-      <p>Save <code>Settings.tsx</code> in the same directory. Each <code>onChange</code> receives the new value directly. The switch controls whether the slider accepts input.</p>
+      <p>Close Playback and save <code>Settings.tsx</code> in the same directory. Each <GuideLink id="api-components-text-field--onChange"><code>onChange</code></GuideLink> receives a value directly. The text field sends a string, the switch sends a boolean and the slider sends a number.</p>
       <Snippet file="Settings.tsx">{`import { useState } from "react";
 import { Slider, Text, TextField, Toggle, VStack } from "@foreign-views/react";
 
@@ -73,6 +70,9 @@ export default function Settings() {
       <Snippet>{`bun run dev Settings.tsx`}</Snippet>
       <p>Type Studio and press Return. <GuideLink id="api-components-text-field--onSubmit"><code>onSubmit</code></GuideLink> reads the latest name and updates the heading. Drag Volume and turn Sound off. The slider keeps its last value. Its default range is 0–1, so the visible readout multiplies by 100.</p>
 
+      <p>Try adding a Clear button after the field. Import <code>Button</code> from <code>@foreign-views/react</code> and use the same <code>name</code> for its <GuideLink id="api-components-style--disabled">disabled state</GuideLink>. Typing enables Clear. Pressing it empties the field and disables the button while keeping the saved preset.</p>
+      <Snippet file="Settings.tsx" excerpt>{`<Button label="Clear" disabled={!name} onPress={() => setName("")} />`}</Snippet>
+
       <h2 id="focus">Move focus or accept a line break</h2>
       <p>Change <GuideLink id="api-components-text-field--focusToken"><code>focusToken</code></GuideLink> to a positive number to focus a field. Increment it for each request and set it to zero to clear focus in content. For a longer draft, use <code>multiline</code> and a height. Return now inserts a newline, so give the draft a separate submit button.</p>
 
@@ -81,6 +81,7 @@ export default function Settings() {
       <p>From the checkout root, run <code>bun test ./packages/react/tests/renderer.test.tsx</code> to check accepted and rejected edits in memory. See <GuideLink id="testing">State &amp; testing</GuideLink> to write a similar test.</p>
 
       <h2 id="component-lookup">Look up another control</h2>
+      <p>In <GuideLink id="solid">Solid</GuideLink>, read a signal in each prop and call its setter in the handler. For plain TypeScript, see <GuideLink id="api-appkit">AppKit controls</GuideLink>. For a full player, compare the <GuideLink id="pulse">Pulse examples</GuideLink>.</p>
       <p>Browse the <GuideLink id="api-components">component reference</GuideLink> or run these commands in the checkout root. They print component names, a typed example and machine-readable slider details without opening a window.</p>
       <Snippet>{`bun run describe
 bun run describe Button

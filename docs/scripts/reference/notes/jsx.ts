@@ -117,7 +117,7 @@ export function Folders() {
     {(name, index) => <Text>{index + 1}. {name}</Text>}
   </List>
 }`, "Render Folders inside a React window.", "tsx"),
-    links: [reactRows, link("Row subscriptions during scrolling", "packages/react/tests/bindings.test.tsx#L112"), component("FixedRows")],
+    links: [{ title: "Lists & scrolling", id: "lists" }, reactRows, link("Row subscriptions during scrolling", "packages/react/tests/bindings.test.tsx#L112"), component("FixedRows")],
   },
   "react.ListProps": {
     summary: "Type a reusable list with `ListProps<Item>`. Return a stable React key from `keyOf` so row identity follows the item through sorting.",
@@ -133,7 +133,7 @@ export function Folders() {
     {(name, index) => <Text>{index() + 1}. {name()}</Text>}
   </List>
 }`, "Compile Folders with the Solid JSX plugin.", "tsx"),
-    links: [solidRows, renderer("Rejected list updates", 252), component("FixedRows")],
+    links: [{ title: "Lists & scrolling", id: "lists" }, solidRows, renderer("Rejected list updates", 252), component("FixedRows")],
   },
   "solid.ListProps": {
     summary: "Type the dataset with `ListProps<Item>`. The key function receives a plain item and returns a unique string, number or bigint. The child function receives two accessors.",

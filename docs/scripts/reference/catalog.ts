@@ -6,6 +6,7 @@ import type { Page } from "../../src/navigation";
 import type { Section } from "../../src/search";
 import { directory, groupFor, groups, libraryPage, sectionKey, stylePage } from "../../src/reference/groups";
 import { memberId, pageId, type ApiEntry, type ApiPage, type Link } from "../../src/reference/model";
+import { topicsFor } from "../../src/reference/tasks";
 import { compiler, macOS, sourceHash } from "../../reference/swift/symbols.json";
 import { sharedStyles } from "./components";
 import type { TypeScriptRecord } from "./typescript";
@@ -35,6 +36,9 @@ export function catalog(input: ApiPage[], records: TypeScriptRecord[], guideIds:
   }
   const search = metadata.map(page => {
     register(page.id);
+    if (page.id === directory.id) {
+      page.headings.push({ id: register(memberId(page.id, "jump")), title: "Jump to an API" });
+    }
     return { ...section(page), category: "" };
   });
   const sources = new Map<string, number>();
@@ -75,6 +79,7 @@ export function catalog(input: ApiPage[], records: TypeScriptRecord[], guideIds:
   assert(style, "No shared Style page");
   const styleFields = list(style);
   const aliases = new Map<string, string[]>();
+  const canonical = new Map(records.filter(r => r.id !== r.canonical).map(r => [r.id, r.canonical]));
   const stats = groups.map(({ group }) => ({ group, pages: 0, entries: 0, members: 0, examples: 0 }));
   for (const page of pages) {
     const family = groupFor(page.group);
@@ -111,7 +116,7 @@ export function catalog(input: ApiPage[], records: TypeScriptRecord[], guideIds:
       const qualified = scope + "." + name;
       const terms = distinct([qualified, ...(record.terms ?? [])]);
       search.push({
-        id: key, title: name, category: scope,
+        id: key, title: name, category: scope, canonical: canonical.get(key),
         terms: terms.filter(term => term !== name),
         content: prose(record.summary),
       });
@@ -137,6 +142,12 @@ export function catalog(input: ApiPage[], records: TypeScriptRecord[], guideIds:
         }
       }
     }
+    if (page.links?.length) headings.push({ id: register(memberId(id, "related")), title: "Related resources" });
+  }
+  for (const { id, group } of groups) {
+    const family = metadata.find(page => page.id === id)!;
+    const topics = topicsFor(group, metadata.filter(page => page.group === group));
+    family.headings = topics.map(topic => ({ id: register(memberId(id, topic.id)), title: topic.title }));
   }
   for (const item of search) if (aliases.has(item.id)) item.aliases = aliases.get(item.id);
   for (const [from, to] of links) assert(ids.has(to) || guideIds.has(to), "Unknown link " + from + " → " + to);

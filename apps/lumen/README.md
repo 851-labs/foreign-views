@@ -6,7 +6,7 @@ Lumen lets you shape animated ribbons of light across four compositions, then sa
 
 ## Run
 
-After [setup](../../README.md#open-a-native-window), run this from the repository root on a Mac with Metal support.
+After [setup](../../README.md#set-up-the-sdk), run this from the repository root on a Mac with Metal support.
 
 ```sh
 bun run start lumen

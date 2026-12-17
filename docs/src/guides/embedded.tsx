@@ -6,9 +6,10 @@ export default function Embedded() {
   return (
     <article id="embedded">
       <h1>Embed in SwiftUI</h1>
-      <p>Keep your Mac app’s scenes, menus and state in Swift. Mount a native editor with <code>ForeignView</code>, pass it a value and handle its replies. Bun bundles the panel at build time. Each mounted panel runs in its own JavaScriptCore context.</p>
+      <p>Mount a TypeScript, React or Solid panel in a SwiftUI app. Swift owns the window, menus and state. Each panel sends typed messages back to Swift and receives fresh values in return.</p>
 
-      <h2 id="embedded-swatchbook">Start with Swatchbook</h2>
+      <h2 id="embedded-swatchbook">Try two independent editors</h2>
+      <p><GuideLink id="swatchbook">Swatchbook</GuideLink> uses one <GuideLink id="api-swift-foreign-views-embedded-foreign-view"><code>ForeignView</code></GuideLink> for each end of a gradient. Bun bundles the panel at build time. Each mounted editor runs in its own JavaScriptCore context. If TypeScript opens your window, start with <GuideLink id="hybrid">Mix native views</GuideLink> instead.</p>
       <p>After <GuideLink id="setup">setup</GuideLink>, run these commands from the SDK checkout root. The first checks how the editor formats colors and rounds input. The second builds <code>Swatchbook.app</code> and tests a relocated copy offscreen.</p>
       <Snippet>{`bun test ./apps/swatchbook/tests
 bun run check embedded`}</Snippet>
@@ -23,7 +24,7 @@ bun run check embedded`}</Snippet>
       <p>Rerun the two checks above to rebuild and test the scripts. On the next interactive launch, look for <strong>Hue (°)</strong> in both editors. An already loaded panel keeps its bundled script until you rebuild and restart it.</p>
 
       <h2 id="embedded-entry">Bundle a counter panel</h2>
-      <p>For your own app, save <code>Panel.ts</code> at the checkout root or in an <GuideLink id="new-project">independent starter</GuideLink>. Call <code>embed</code> once at the top level. Its two type arguments describe the value from Swift and the reply to Swift.</p>
+      <p>For your own app, save <code>Panel.ts</code> at the checkout root or in an <GuideLink id="new-project">independent starter</GuideLink>. Call <GuideLink id="api-packages-appkit-embedded--embed"><code>embed</code></GuideLink> once at the top level. Its two type arguments describe the value from Swift and the reply to Swift.</p>
       <Snippet file="Panel.ts">{`import { button, NSButton } from "@foreign-views/appkit";
 import { embed } from "@foreign-views/appkit/embedded";
 
@@ -45,7 +46,7 @@ embed<number, number>((count, send) => {
       <ol>
         <li>Use a macOS 26 or newer app with Swift 6.2 or newer. In Xcode, add <a href="https://github.com/851-labs/foreign-views">Foreign Views</a> as a Swift package at the same revision as the TypeScript SDK. For a local checkout, select the <a href="https://github.com/851-labs/foreign-views/blob/main/Package.swift">repository root</a>. For a starter, select <code>vendor/foreign-views/packages/native</code>.</li>
         <li>Link the <GuideLink id="api-swift">ForeignViewsEmbedded product</GuideLink> to the app target. Add <code>Resources/Panel.js</code> to that target’s <strong>Copy Bundle Resources</strong> phase.</li>
-        <li>Add <code>PanelView.swift</code> to the app target. Keep the count in Swift so it survives a panel retry.</li>
+        <li>Add <code>PanelView.swift</code> to the app target. Use <GuideLink id="api-swift-foreign-views-embedded-foreign-program"><code>ForeignProgram</code></GuideLink> to describe the local script and its two message types. Keep the count in Swift so it survives a panel retry.</li>
       </ol>
       <Snippet file="PanelView.swift">{`import ForeignViewsEmbedded
 import SwiftUI
@@ -77,8 +78,9 @@ struct PanelView: View {
       <p>Build and run your Swift app to see <strong>Count 0</strong>. Press twice for <strong>Count 2</strong>. Change <code>send(1)</code> to <code>send(2)</code>, rebundle and rebuild the app. The first press in a fresh launch should now show <strong>Count 2</strong>.</p>
 
       <h2 id="embedded-jsx">Use React or Solid with the same host</h2>
-      <p>Pick the matching starter or use the full checkout. Save one alternative next to <code>Panel.ts</code>. Each command below replaces the same resource without launching the app. Rebuild the Swift target after bundling.</p>
-      <h3>React</h3>
+      <p>Keep the same <GuideLink id="swift-owner">Swift host</GuideLink>. Both panels take the current count as input and send an increment of one. Save one version next to <code>Panel.ts</code> in the matching starter or SDK checkout. Its command replaces <code>Resources/Panel.js</code>. Rebuild the Swift target and press the button twice to check for <strong>Count 2</strong>.</p>
+      <h3 id="embedded-react">React</h3>
+      <p>Read <code>input</code> each time <GuideLink id="api-packages-react-embedded--embed">React renders the panel</GuideLink>. Send the increment from the press handler.</p>
       <Snippet file="ReactPanel.tsx">{`import { Button } from "@foreign-views/react";
 import { embed } from "@foreign-views/react/embedded";
 
@@ -86,7 +88,8 @@ embed<number, number>(({ input, send }) => (
   <Button label={"Count " + input} onPress={() => send(1)}/>
 ));`}</Snippet>
       <Snippet>bun run embed ReactPanel.tsx Resources/Panel.js</Snippet>
-      <h3>Solid</h3>
+      <h3 id="embedded-solid">Solid</h3>
+      <p>Read <code>props.input</code> inside the JSX so <GuideLink id="api-packages-solid-embedded--embed">Solid</GuideLink> tracks updates. Destructuring it when the panel starts captures the initial value.</p>
       <Snippet file="SolidPanel.tsx">{`/** @jsxImportSource @foreign-views/solid */
 import { Button } from "@foreign-views/solid";
 import { embed } from "@foreign-views/solid/embedded";
@@ -95,7 +98,7 @@ embed<number, number>(props => (
   <Button label={"Count " + props.input} onPress={() => props.send(1)}/>
 ));`}</Snippet>
       <Snippet>bun run embed SolidPanel.tsx Resources/Panel.js</Snippet>
-      <p>The file pragma selects the Solid compiler. You can also pass <code>--solid</code>. Read <code>props.input</code> inside the reactive expression. Destructuring it once when the component starts captures the initial value.</p>
+      <p>The file pragma selects the Solid compiler. You can also pass <code>--solid</code>. See <GuideLink id="swatchbook">Swatchbook</GuideLink> for two panels that share the same script and receive different inputs.</p>
 
       <h2 id="embedded-lifetime">Keep state across input changes</h2>
       <p>Use small JSON values. Swift input conforms to <code>Encodable</code>, <code>Equatable</code> and <code>Sendable</code>. Replies conform to <code>Decodable</code> and <code>Sendable</code>. Use strings for IDs larger than JavaScript’s safe integer range. Agree on date units on both sides.</p>
@@ -133,7 +136,7 @@ bun run modules --check --swift benchmarks/embedded`}</Snippet>
       <p>Pass <code>--check</code> when invoking Swatchbook’s executable directly so <code>Studio</code> runs its checks and closes the window. In your own app keep additional windows hidden and close the test window or terminate the process when the check finishes.</p>
 
       <h2 id="embedded-recovery">Recover a failed panel</h2>
-      <p>The failure view receives <code>ForeignViewError</code>. Fix the cause before retrying. A neighboring editor has its own context and can continue to accept messages.</p>
+      <p>The failure view receives <GuideLink id="api-swift-foreign-views-embedded-foreign-view-error"><code>ForeignViewError</code></GuideLink>. Fix the cause before retrying. A neighboring editor has its own context and can continue to accept messages.</p>
       <ul>
         <li><code>Expected one local .js program</code> means the program needs a local file URL ending in <code>.js</code>. Check target membership and the resource name. Bundle one UTF-8 script up to 16 MiB.</li>
         <li><code>Missing embedded view</code> means no panel registered. Check the <code>/embedded</code> import and call <code>embed</code> once at top level. Use <code>runApp</code> for a standalone window.</li>

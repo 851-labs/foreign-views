@@ -8,9 +8,9 @@ export const groups = [
     description: "Construct and update AppKit controls directly in TypeScript, from buttons to paged tables." },
   { id: "api-packages", path: "api/packages", group: "Packages", title: "TypeScript packages", icon: "code",
     description: "Find the right import, inspect a method signature or follow a type to its consumers." },
-  { id: "api-swift", path: "api/swift", group: "Swift", title: "Swift libraries", icon: "bridge",
+  { id: "api-swift", path: "api/swift", group: "Swift", title: "Swift APIs", icon: "bridge",
     description: "Register a native module or host a TypeScript panel inside an existing SwiftUI app." },
-  { id: "api-cli", path: "api/cli", group: "Commands", title: "Commands", icon: "terminal",
+  { id: "api-cli", path: "api/cli", group: "Commands", title: "CLI commands", icon: "terminal",
     description: "Run, inspect, test and package an app. Compare starter commands with SDK scripts." },
   { id: "api-config", path: "api/config", group: "Configuration", title: "Configuration", icon: "controls",
     description: "Connect native code to a project and define a module with its views, services and dependencies." },
@@ -20,7 +20,7 @@ export const groups = [
 
 export const directory = {
   id: "api", path: "api", title: "API reference", icon: "book",
-  description: "Explore the native controls, TypeScript packages, Swift libraries and tools behind a Foreign Views app.",
+  description: "Look up control props and events, TypeScript and Swift signatures, CLI flags and configuration fields.",
 } as const;
 
 export const libraryPage = "api-components-sidebar-item";

@@ -3,6 +3,8 @@ import { resolve } from "node:path";
 import ts from "typescript";
 import { nativeSources } from "../../../packages/core/src/native-paths";
 import { pageId, type ApiEntry, type ApiPage } from "../../src/reference/model";
+import { apps } from "../../src/apps-data";
+import { guideLink } from "./related";
 import { controls, type Guide } from "./appkit-content";
 import { location, readExports, type Binding } from "./ts-source";
 
@@ -209,6 +211,10 @@ export async function appkitPages(): Promise<ApiPage[]> {
         ...managed,
       ], summary: managed.length ? "The TypeScript class manages the following descriptor fields for you." : undefined },
     ];
+    const app = apps.find(demo => guide.demo[1].startsWith("apps/" + demo.key + "/"));
+    if (!app) throw Error("No example app for " + guide.demo[1]);
+    const task = title.endsWith("TableView") || title === "SummaryListView" ? guideLink("lists")
+      : title === "NSSearchField" ? guideLink("controls") : guideLink("appkit");
     return {
       path: pathFor(title), group: "AppKit", title, summary: guide.summary, details: guide.details,
       source: item.source, terms: [api, descriptor.name, wire.value, implementation.name, ...guide.terms],
@@ -216,7 +222,8 @@ export async function appkitPages(): Promise<ApiPage[]> {
       context: ["TypeScript", "Bun", "JavaScriptCore", "Swift panels"],
       examples: [guide.example], sections: sections.filter(s => s.entries.length),
       links: [
-        { title: guide.guide[0], id: guide.guide[1] },
+        task, { id: app.id, title: app.name },
+        ...(task.id === guide.guide[1] ? [] : [{ title: guide.guide[0], id: guide.guide[1] }]),
         { title: guide.demo[0], source: anchor(guide.demo[1], guide.demo[2]) },
         { title: "Test the control", source: guide.test },
         { title: title + " class", id: item.id },

@@ -1,11 +1,16 @@
+import { appFor } from "./apps-data";
 import { href, owner, pages } from "./navigation";
 import { origin, repository } from "./site";
 
 // JSON strings are valid quoted YAML scalars, including colons and line breaks.
 export function pageMarkdown(article: HTMLElement, guide: string): string {
-  const { title, description } = pages.get(guide)!;
+  // The static Examples page contains every walkthrough. Copying an open
+  // walkthrough should take the reader straight back to that example.
+  const app = appFor(article.getAttribute("data-current-app") ?? "");
+  const title = app?.name ?? pages.get(guide)!.title;
+  const description = app?.description ?? pages.get(guide)!.description;
   const header = ["---", "title: " + JSON.stringify(title), "description: " + JSON.stringify(description), "---"];
-  return header.join("\n") + "\n\n" + articleMarkdown(article, guide);
+  return header.join("\n") + "\n\n" + articleMarkdown(article, app?.id ?? guide);
 }
 
 // Convert both prerendered and interactive articles. textContent and childNodes include

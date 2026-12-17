@@ -20,7 +20,13 @@ const { html, snippets: blocks, referenceIds }: {
 const ids = new Set<string>();
 const links: string[] = [];
 const snippets = new Map<string, string>();
-const articles: string[] = [], topics: string[] = [];
+const articles: string[] = [];
+const examplePages = new Map<string, string>();
+const counters = new Map([
+  ["AppKitCounter.ts", "appkit"],
+  ["Counter.tsx", "react"],
+  ["SolidCounter.tsx", "solid"],
+]);
 const rewriter = new HTMLRewriter()
   .on("[id]", { element(e) {
     const id = e.getAttribute("id")!;
@@ -28,7 +34,9 @@ const rewriter = new HTMLRewriter()
     ids.add(id);
   } })
   .on("article", { element(e) { articles.push(e.getAttribute("id")!); } })
-  .on("#topics a", { element(e) { topics.push(e.getAttribute("href")!.slice(1)); } })
+  .on("article pre[data-file]", { element(e) {
+    if (e.getAttribute("data-excerpt") !== "true") examplePages.set(e.getAttribute("data-file")!, articles.at(-1)!);
+  } })
   .on("[href], [src], [aria-controls]", { element(e) {
     for (const name of ["href","src","aria-controls"]) {
       const value = e.getAttribute(name);
@@ -36,7 +44,11 @@ const rewriter = new HTMLRewriter()
     }
   } });
 await rewriter.transform(new Response(html)).text();
-assert.deepEqual(topics, articles, "Sidebar and article order must match");
+// --inspect renders the articles alone. Each framework guide must contain
+// the runnable counter that we exercise against the native host below.
+for (const [file, page] of counters) {
+  assert.equal(examplePages.get(file), page, "Expected " + file + " in the " + page + " guide");
+}
 // API pages are checked separately, but guides can link to any API member.
 for (const id of referenceIds) {
   assert(!ids.has(id), "Duplicate documentation ID " + id);
@@ -133,11 +145,11 @@ try {
 
   if (process.argv.includes("--windows")) {
     const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
-    for (const name of [...library, "AppKitCounter.ts", "Counter.tsx", "SolidCounter.tsx", "Draft.ts", "Draft.tsx",
+    for (const name of [...library, ...counters.keys(), "Draft.ts", "Draft.tsx",
                         "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Pages.ts", "Search.ts", "Mixed.ts",
-                        "Studio.tsx", "Status.tsx", "Reading.tsx", "Playback.tsx", "Settings.tsx", "Catalog.tsx",
+                        "Studio.tsx", "Find.tsx", "Status.tsx", "Reading.tsx", "Playback.tsx", "Settings.tsx", "Catalog.tsx",
                         "Hybrid.tsx", "Wash.tsx", "BadgeLab/App.ts", "Preferences/App.ts"]) {
-      assert(snippets.has(name) || snippets.has(name.split("/").at(-1)!));
+      assert(snippets.has(name) || snippets.has(name.split("/").at(-1)!), "Missing runnable example " + name);
       await checkWindow([process.execPath, "tools/cli/dev.ts", join(dir,name), "--inspect"], { env },
         async ({ pid, commits, until }) => {
           if (name === "BadgeLab/App.ts") {
@@ -145,7 +157,7 @@ try {
             assert.equal(commits[1].bytes, 19 + Buffer.byteLength("Harbor plan · Studio visit · Harbor notes"));
           }
           if (name === "Pages.ts") await until(() => commits.length >= 3, "last page and neighbor");
-          if (library.includes(name)) {
+          if (name === "Find.tsx" || library.includes(name)) {
             async function control(label: string, kind = "sidebarItem") {
               const { nodes } = await request(pid, { cmd: "tree", kind, search: label });
               const row = nodes.find(node => node.label === label);
@@ -157,20 +169,39 @@ try {
               await request(pid, { cmd, id, value });
               await until(() => commits.length > before, cmd + " in " + name);
             }
-            const books = await control("Books");
             const filter = await control("Filter folders", "field");
-            await send(books, "toggle", true);
-            await send(await control("Fiction"), "press");
-            await send(filter, "text", "audio");
-            assert.equal((await request(pid, { cmd: "tree", kind: "sidebarItem" })).total, 0);
-            await send(filter, "text", "");
-            const restored = await control("Books");
-            assert.notEqual(restored, books);
-            assert.equal((await request(pid, { cmd: "node", id: restored })).props.expanded, true);
-            assert.equal((await request(pid, { cmd: "node", id: await control("Fiction") })).props.selected, true);
+            if (name === "Find.tsx") {
+              const toolbar = await control("Library", "toolbar");
+              assert.equal((await request(pid, { cmd: "node", id: filter })).parent, toolbar);
+              const [text] = (await request(pid, { cmd: "tree", kind: "text" })).nodes;
+              assert(text, "Missing search result in " + name);
+              for (const value of ["Books", ""]) {
+                await send(filter, "text", value);
+                const { recent } = await request(pid, { cmd: "bridge" });
+                assert(recent.at(-1)?.changes.some(c => c.id === text.id && c.op === "patch"),
+                  "Search must update the existing result in " + name);
+              }
+              assert.equal(await control("Filter folders", "field"), filter);
+            } else {
+              const books = await control("Books");
+              await send(books, "toggle", true);
+              await send(await control("Fiction"), "press");
+              await send(filter, "text", "audio");
+              assert.equal((await request(pid, { cmd: "tree", kind: "sidebarItem" })).total, 0);
+              await send(filter, "text", "");
+              const restored = await control("Books");
+              assert.notEqual(restored, books);
+              assert.equal((await request(pid, { cmd: "node", id: restored })).props.expanded, true);
+              assert.equal((await request(pid, { cmd: "node", id: await control("Fiction") })).props.selected, true);
+            }
             assert.equal((await request(pid, { cmd: "info" })).errors, 0);
           }
-          const label = name.includes("Counter") ? "Add one" : name === "Mixed.ts" ? "Confirm" : undefined;
+          const framework = counters.get(name);
+          if (framework) {
+            const info = await request(pid, { cmd: "info" });
+            assert.equal(info.renderer, framework === "appkit" ? "typescript" : framework, "Wrong renderer for " + name);
+          }
+          const label = framework ? "Add one" : name === "Mixed.ts" ? "Confirm" : undefined;
           if (label) {
             const tree = await request(pid, { cmd: "tree", search: label });
             const button = tree.nodes.find(n => n.label === label);
@@ -185,7 +216,7 @@ try {
               // Each measured counter sends one string property. AppKit
               // sends its label options together in a nativeConfig field.
               const text = String(step);
-              const value = name === "AppKitCounter.ts" ? JSON.stringify({ text, size: 40, weight: "bold" }) : text;
+              const value = framework === "appkit" ? JSON.stringify({ text, size: 40, weight: "bold" }) : text;
               assert.equal(edit.properties, 1);
               assert.equal(edit.nodes, commits[0].nodes);
               assert.equal(edit.bytes, 19 + Buffer.byteLength(value));

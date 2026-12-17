@@ -1,6 +1,6 @@
 # Foreign Views SDK guide
 
-Read the [searchable guides](https://foreign-views.lil.tech/) or run `bun run docs export` from the repo root and open `.build/Foreign-Views-Docs.html` offline. Run examples from this checkout after [setup](../README.md). Bun resolves the SDK packages through local workspaces. For a separate directory, [start an independent project](#start-an-independent-project).
+Start with [Your first app](https://foreign-views.lil.tech/) or run `bun run docs export` from the repo root and open `.build/Foreign-Views-Docs.html` offline. Run examples from this checkout after [setup](../README.md#set-up-the-sdk). Bun resolves the SDK packages through local workspaces. For a separate directory, [start an independent project](#start-an-independent-project).
 
 | TypeScript package | Responsibility |
 | --- | --- |

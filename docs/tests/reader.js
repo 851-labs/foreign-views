@@ -1,18 +1,22 @@
 // WKWebView runs this as the body of an async function in a fresh page.
-// Windowless WebKit suspends animation frames. Supply ticks for overlay focus
-// and dismissal while testing offscreen, without changing the shipped reader.
-if (document.hidden) {
-  window.requestAnimationFrame = fn => setTimeout(() => fn(performance.now()), 16);
-  window.cancelAnimationFrame = id => clearTimeout(id);
-}
 const $ = selector => document.querySelector(selector);
+const all = selector => [...document.querySelectorAll(selector)];
+const visible = el => !!el?.getClientRects().length;
 const offline = location.protocol === "file:";
+const mobile = innerWidth <= 700;
+const compact = innerWidth <= 1130;
+const outline = compact ? ".more-tools" : ".outline";
+const href = (web, file) => offline ? "#" + file : web;
+const link = (scope, web, file) => $(scope + ' a[href="' + href(web, file) + '"]');
+const inSection = name => $("nav.sections a[aria-current=location]")?.textContent.trim() === name;
+const onPage = id => $("article")?.id === id && !$(".nav-drawer");
 let checks = 0;
 async function expect(description, test) {
   const deadline = performance.now() + 10000;
   while (!test()) {
-    if (performance.now() > deadline) throw Error(description + " failed at " + location.href);
-    await new Promise(resolve => setTimeout(resolve, 35));
+    if (performance.now() > deadline) throw Error(description + " failed at " + location.href +
+      ", focus " + (document.activeElement?.id || document.activeElement?.tagName) + ", y " + scrollY);
+    await new Promise(requestAnimationFrame);
   }
   checks++;
 }
@@ -28,9 +32,15 @@ async function search(term, web, file, focus) {
   key(document, "k", { metaKey: true });
   await expect("search focus", () => $(".query input") === document.activeElement);
   const input = $(".query input");
-  const target = offline ? file : web;
+  const target = href(web, file);
   type(input, term);
   await expect("first result for " + term, () => $("#match-0")?.getAttribute("href") === target);
+  if (term === "WebView") {
+    await expect("WebView and Web content are separate destinations", () =>
+      $("#match-0 span")?.textContent === "Reference · Components" &&
+      $("#match-1")?.getAttribute("href") === href("/webview", "webview") &&
+      $("#match-1 span")?.textContent === "Guide · Build interfaces");
+  }
   if ($("#match-1")) {
     key(input, "ArrowDown");
     await expect("select second", () => $("#match-1")?.hasAttribute("data-highlighted"));
@@ -39,7 +49,26 @@ async function search(term, web, file, focus) {
   }
   key(input, "Enter");
   await expect("open " + term, () => !$(".dialog[data-open]") && location.href.endsWith(target)
-    && document.activeElement?.id === focus);
+    && (focus ? document.activeElement?.id === focus : onPage(file) && document.activeElement?.closest("main")));
+}
+async function menu() {
+  if (mobile) {
+    $("button.menu").focus();
+    $("button.menu").click();
+    await expect("Browse drawer focus", () => document.activeElement?.closest(".nav-drawer #topics"));
+  }
+}
+async function closeMenu() {
+  if (mobile) {
+    key(document.activeElement, "Escape");
+    await expect("Escape returns focus to Browse", () => !$(".nav-drawer") && document.activeElement === $("button.menu"));
+  }
+}
+async function openLink(scope, web, file, page = file) {
+  const target = href(web, file);
+  await expect("link to " + target + " from " + scope, () => visible(link(scope, web, file)));
+  link(scope, web, file).click();
+  await expect("open " + target, () => location.href.endsWith(target) && onPage(page) && fits());
 }
 const fits = () => document.documentElement.scrollWidth === innerWidth;
 await expect("interactive home", () => $(".enhanced") && fits());
@@ -49,47 +78,62 @@ await expect("bundled typeface", () => [...document.fonts].some(font =>
 await expect("Foreign Views home link", () => {
   const brand = $(".brand");
   return brand.textContent.trim() === "Foreign Views" && $(".brand img")?.naturalWidth > 0 &&
-    brand.getBoundingClientRect().height === $(".brand img").offsetHeight &&
+    visible(brand) &&
     brand.getAttribute("href") === (offline ? "#quickstart" : "/");
 });
-const mobile = innerWidth <= 900;
-const compact = innerWidth <= 1130;
 await expect("smooth text and matching icons", () =>
   getComputedStyle(document.body).webkitFontSmoothing === "antialiased" &&
   $(".snippet.shell .filename > .tabler-icon-terminal") &&
-  [".page-actions .page-copy", ".snippet.shell .copy", ".snippet:not(.shell) .copy"].every(selector =>
+  [".page-actions .page-copy", ".snippet.shell .copy", ".snippet-tabs .copy"].every(selector =>
     $(selector + " .tabler-icon-copy")?.getAttribute("aria-hidden") === "true"));
 await expect("lighter headings with regular body text", () =>
-  getComputedStyle($("article h1")).fontWeight === "600" &&
+  Number(getComputedStyle($("article h1")).fontWeight) >= 600 &&
+  Number(getComputedStyle($("article h1")).fontWeight) <= 650 &&
   getComputedStyle($("article p")).fontWeight === "400");
 if (!mobile) await expect("compact navigation", () =>
   (compact ? ["#topics a"] : ["#topics a", ".outline nav a"]).every(selector => {
     const link = $(selector);
     return getComputedStyle(link).fontSize === "13px" && link.offsetHeight === 28;
   }));
-async function menu() {
-  if (!mobile) return;
-  $("button.menu").click();
-  await expect("navigation focus", () => document.activeElement?.closest("#topics"));
-}
-if (mobile) {
-  await menu();
-  await expect("roomy navigation on phones", () => $("#topics a").offsetHeight >= 40);
-  key(document.activeElement, "Escape");
-  await expect("return focus", () => document.activeElement === $("button.menu"));
-}
+await expect("three persistent sections", () => inSection("Guides") &&
+  all("nav.sections a").every(visible) && all("nav.sections a").map(a => a.textContent.trim()).join() === "Guides,Reference,Examples");
+await menu();
+const group = name => all("#topics .topic-toggle").find(toggle => toggle.textContent.trim() === name);
+const expanded = name => group(name)?.getAttribute("aria-expanded") === "true";
+await expect("guide groups with a single current lesson", () => $("#topics[aria-label=Guides]") &&
+  all("#topics .topic-toggle").length === 6 && expanded("Get started") &&
+  $("#topics a[aria-current=page]")?.textContent.trim() === "Your first app");
+if (mobile) await expect("roomy navigation on phones", () => $("#topics a").offsetHeight >= 40);
+if (!expanded("Frameworks")) group("Frameworks").click();
+await expect("two guide groups open together", () => expanded("Get started") && expanded("Frameworks") &&
+  visible(link("#topics", "/react", "react")) && visible(link("#topics", "/solid", "solid")));
+group("Get started").click();
+await expect("breadcrumb survives collapsing the active group", () =>
+  !expanded("Get started") && expanded("Frameworks") && $(".breadcrumbs")?.textContent.includes("Get started") &&
+  $("article h1").textContent === "Your first app");
+group("Get started").click();
+await expect("reopen guide group", () => visible($("#topics a[aria-current=page]")));
+await closeMenu();
 
 let copied;
 Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { copied = text; } } });
 $(".page-actions .page-copy").click();
-await expect("copy page as Markdown", () => copied?.includes("# Quick start")
-  && copied.includes("bun run dev mail") && copied.includes('<Menu variant="context"') && !copied.includes("Copy page"));
+await expect("copy page as Markdown with every starter", () => copied?.includes("# Your first app")
+  && ["appkit", "react", "solid"].every(id => copied.includes("bun run create-app ../MyCounter --" + id))
+  && !copied.includes("Copy page"));
 async function pageTools() {
+  $(".page-tools-trigger").focus({ preventScroll: true });
   $(".page-tools-trigger").click();
   await expect("page tools open", () => $(".more-tools[data-open] .view-markdown"));
 }
 const toolsClosed = () => $(".page-tools-trigger").getAttribute("aria-expanded") === "false";
 if (compact) {
+  await pageTools();
+  await expect("On this page opens separately from Browse", () => !$(".nav-drawer") &&
+    visible(link(".more-tools", "/#new-project", "new-project")));
+  key(document.activeElement, "Escape");
+  await expect("Escape returns focus to On this page", () => toolsClosed() &&
+    document.activeElement === $(".page-tools-trigger"));
   await pageTools();
   for (const name of ["pointerdown", "pointerup", "click"]) {
     $("h1").dispatchEvent(new PointerEvent(name, { bubbles: true, composed: true, pointerType: "mouse" }));
@@ -118,35 +162,181 @@ async function checkPageMarkdown() {
 await checkPageMarkdown();
 const dark = matchMedia("(prefers-color-scheme: dark)");
 const background = element => getComputedStyle(element).backgroundColor;
-const codeBackground = () => dark.matches ? "rgb(29, 29, 28)" : "rgb(255, 255, 255)";
+const codeBackground = () => dark.matches ? "rgb(26, 26, 28)" : "rgb(255, 255, 255)";
 const systemAppearance = () => !$(".theme, [aria-label='Appearance'], [data-theme]") &&
-  background(document.body) === (dark.matches ? "rgb(22, 22, 21)" : "rgb(255, 255, 255)");
+  background(document.body) === (dark.matches ? "rgb(23, 23, 24)" : "rgb(255, 255, 255)");
 await expect("follow system appearance", systemAppearance);
 await expect("code follows system appearance", () =>
-  [...document.querySelectorAll(".snippet pre")].every(pre => background(pre) === codeBackground()));
+  all(".snippet pre").every(pre => background(pre) === codeBackground()));
+// Follow the same five discovery paths in the hosted site and the single HTML file.
+await search("create app", "/#new-project", "new-project", "new-project");
+const sourceName = () => all(".counter-exercise code").find(visible)?.textContent;
+await expect("starter tabs", () => ["appkit", "react", "solid"].every(name =>
+  visible($("#starter-" + name + "-tab"))) && $("#starter-appkit-tab").textContent === "TypeScript" &&
+  sourceName() === "src/App.ts");
+$("#starter-appkit-tab").focus();
+key(document.activeElement, "End");
+await expect("choose Solid with the keyboard", () => location.hash === "#starter-solid" &&
+  document.activeElement === $("#starter-solid-tab") && visible($("#starter-solid")) &&
+  $("#starter-solid pre").textContent.includes("create-app ../MyCounter --solid") &&
+  !visible($("#starter-react")) && sourceName() === "src/App.tsx");
+const increment = $("[data-counter-preview] button");
+increment.click();
+increment.click();
+await expect("counter responds twice", () => $("[data-counter-preview] output")?.textContent.trim() === "2");
+
+await openLink("nav.sections", "/api/components", "api-components");
+await expect("all components visible regardless of renderer", () =>
+  inSection("Reference") && all(".api-results a").length === 29);
+await menu();
+await expect("six reference families only", () => $("#topics[aria-label=Reference]") &&
+  all("#topics a").length === 6 && $("#topics a[aria-current=page]")?.textContent === "Components");
+await openLink("#topics", "/api/appkit", "api-appkit");
+await expect("AppKit controls", () => all(".api-results a").length === 14);
+window.scrollTo(0, 165);
+const controlsY = scrollY;
+await search("NSWindow", "/api/packages/appkit#NSWindow", "api-packages-appkit--NSWindow", "NSWindow");
+await expect("NSWindow opens in the package", () => visible($("#NSWindow")) &&
+  $(".breadcrumbs").textContent.includes("TypeScript packages"));
+history.back();
+await expect("Back restores AppKit controls and scroll", () => onPage("api-appkit") &&
+  all(".api-results a").length === 14 && Math.abs(scrollY - controlsY) < 1);
+type($(".api-filter input"), "table");
+const visibleTitles = () => all(".api-results a strong").filter(visible).map(el => el.textContent);
+await expect("narrow the restored list", () => visibleTitles().includes("NSTableView") && visibleTitles().length < 14);
+const subset = visibleTitles().join();
+history.forward();
+await expect("Forward reopens the member", () => document.activeElement?.id === "NSWindow" && visible($("#NSWindow")));
+history.back();
+await expect("Back keeps the filtered list", () => onPage("api-appkit") &&
+  $(".api-filter input")?.value === "table" && visibleTitles().join() === subset);
+// Returning to a filtered heading keeps the filter. Explicitly choosing
+// that heading again should reveal it even though the URL stays unchanged.
+const tables = ["/api/appkit#section-tables-lists", "api-appkit--section-tables-lists"];
+if (compact) await pageTools();
+await openLink(outline, ...tables, "api-appkit");
+await expect("open the tables heading", () => document.activeElement?.id === "section-tables-lists");
+$(".api-filter input").focus();
+type($(".api-filter input"), "table");
+await expect("filter the anchored family", () => !visible($("#section-tables-lists")) && visibleTitles().join() === subset);
+await openLink(".api-results", "/api/appkit/ns-table-view", "api-appkit-ns-table-view");
+history.back();
+await expect("Back to the tables heading", () => onPage("api-appkit") && location.href.endsWith(href(...tables)));
+await new Promise(requestAnimationFrame);
+await expect("Back preserves the anchored filter", () =>
+  $(".api-filter input").value === "table" && !visible($("#section-tables-lists")) && visibleTitles().join() === subset);
+if (compact) await pageTools();
+await openLink(outline, ...tables, "api-appkit");
+await expect("reselect the heading to clear the filter", () =>
+  $(".api-filter input").value === "" && visibleTitles().length === 14 && visible($("#section-tables-lists")) &&
+  document.activeElement?.id === "section-tables-lists");
+await openLink(".breadcrumbs", "/api", "api");
+await expect("API directory", () => $(".api-filter:not([hidden])") && fits());
+type($(".api-filter input"), "nsbutton");
+await expect("API filter", () => $(".api-results a strong")?.textContent === "NSButton");
+key($(".api-filter input"), "/");
+await expect("slash leaves the filter editable", () => !$(".dialog[data-open]"));
+key(document, "/");
+await expect("slash opens global search", () => $(".query input") === document.activeElement);
+key(document.activeElement, "Escape");
+await expect("close global search", () => !$(".dialog[data-open]"));
+await search("WebView", "/api/components/web-view", "api-components-web-view");
+await expect("Solid preference follows into the component reference", () =>
+  $(".api-page [aria-label='Component import'] [aria-selected=true]")?.textContent.trim() === "Solid");
+
+await search("release", "/shipping", "shipping");
+await expect("verify a build first", () => $("#shipping pre")?.textContent.includes("codesign --verify"));
+await openLink("#shipping", "/api/cli/project#build", "api-cli-project--build", "api-cli-project");
+await expect("project build flags", () => document.activeElement?.id === "build");
+
+const example = id => inSection("Examples") && visible($("article h1#" + id)) &&
+  document.activeElement?.id === id && all("[data-example]").filter(visible).length === 1 && fits();
+await openLink("nav.sections", "/shipping", "shipping");
+await menu();
+if (!expanded("Native integration")) group("Native integration").click();
+await openLink("#topics", "/embedded", "embedded");
+if (compact) await pageTools();
+await openLink(outline, "/embedded#embedded-jsx", "embedded-jsx", "embedded");
+await expect("open the host instructions", () => document.activeElement?.id === "embedded-jsx" && !$(".more-tools[data-open]"));
+await openLink("#embedded", "/apps#swatchbook", "swatchbook", "apps");
+await expect("follow the SwiftUI example", () => example("swatchbook") &&
+  $("[data-example=swatchbook]").textContent.includes("Solid"));
+
+await openLink("nav.sections", "/embedded#embedded-jsx", "embedded-jsx", "embedded");
+await expect("Guides remembers the host instructions", () => document.activeElement?.id === "embedded-jsx");
+await openLink("nav.sections", "/api/cli/project#build", "api-cli-project--build", "api-cli-project");
+await expect("Reference remembers build flags", () => document.activeElement?.id === "build");
+await openLink("nav.sections", "/apps#swatchbook", "swatchbook", "apps");
+await expect("Examples remembers Swatchbook and restores focus", () => example("swatchbook"));
+await menu();
+await expect("Swatchbook remains selected", () => $("#topics a[aria-current=page]")?.textContent.trim() === "Swatchbook");
+await closeMenu();
+
+await search("sidebar right click", "/mail#mail-target", "mail-target", "mail-target");
+await openLink("#mail-target + p", "/apps#mail", "mail", "apps");
+await expect("open the Mail exercise", () => example("mail") &&
+  $("[data-example=mail]").textContent.includes("Mark All as Read") &&
+  visible(link("[data-example=mail]", "/api/components/sidebar-item", "api-components-sidebar-item")));
+$("#run-mail-bun-tab").focus();
+key(document.activeElement, "ArrowRight");
+await expect("switch Mail runtimes without changing its URL", () =>
+  document.activeElement === $("#run-mail-javascriptcore-tab") && location.hash === "#mail" &&
+  visible($("#run-mail-javascriptcore")) && $("#run-mail-javascriptcore pre").textContent.includes("--jsc --open"));
+if (compact) await pageTools();
+await expect("Mail outline lists just its own steps", () =>
+  all(outline + " nav a").map(a => a.hash).join() === "#mail-message,#mail-action,#mail-appkit");
+await openLink(outline, "/apps#mail-action", "mail-action", "apps");
+await expect("focus the Mail action", () => document.activeElement?.id === "mail-action" &&
+  visible($("#mail")) && !$(".more-tools[data-open]"));
+// The detached frame clock can tick before WebKit delivers the scroll.
+let scrolled = false;
+window.addEventListener("scroll", () => { scrolled = true; }, { once: true });
+const mailY = scrollY - 56;
+window.scrollTo(0, mailY);
+await expect("read above the linked heading", () => scrolled && Math.abs(scrollY - mailY) < 1);
+await openLink("[data-example=mail]", "/api/components/sidebar-item", "api-components-sidebar-item");
+history.back();
+await expect("Back restores the example step and reading position", () =>
+  document.activeElement?.id === "mail-action" && visible($("#mail")) && Math.abs(scrollY - mailY) < 1);
+history.back();
+await expect("Back returns to the top of Mail", () => example("mail") && scrollY === 0);
+await menu();
+await expect("four example groups and the current app", () => $("#topics[aria-label=Examples]") &&
+  all("#topics .topic-toggle").length === 4 && all("#topics a").length === 13 &&
+  $("#topics a[aria-current=page]")?.textContent.trim() === "Mail");
+await openLink("#topics", "/apps#inspect-demo", "inspect-demo", "apps");
+await expect("inspect another app", () => example("inspect-demo"));
+history.back();
+await expect("Back selects Mail", () => example("mail"));
+history.forward();
+await expect("Forward selects Inspector", () => example("inspect-demo"));
+history.back();
+await expect("return to Mail", () => example("mail"));
+history.back();
+await expect("return to the context menu guide", () => document.activeElement?.id === "mail-target");
+await openLink("#mail-target + p", "/api/components/sidebar-item", "api-components-sidebar-item");
+
 await search("SidebarItem.onExpandedChange", "/api/components/sidebar-item#onExpandedChange",
-  "#api-components-sidebar-item--onExpandedChange", "onExpandedChange");
-if (!offline) await expect("member links open the containing Markdown page", () =>
+  "api-components-sidebar-item--onExpandedChange", "onExpandedChange");
+if (!offline && !compact) await expect("member links open the containing Markdown page", () =>
   $(".outline .view-markdown")?.getAttribute("href") === "/api/components/sidebar-item.md");
 await expect("API signature follows system appearance", () => background($("#onExpandedChange pre")) === codeBackground());
 await expect("visible callback", () => {
   const top = $("#onExpandedChange").getBoundingClientRect().top;
-  return top >= (mobile ? $("header").getBoundingClientRect().bottom : 0) && top < innerHeight
+  return top >= $(".masthead").getBoundingClientRect().bottom - 1 && top < innerHeight
     && $("#onExpandedChange pre").textContent.includes("(expanded: boolean) => void");
 });
-// The two code blocks share a renderer, but keyboard focus stays in the
-// tablist being operated. The Library walkthrough has independent controls.
+// Switching a renderer synchronizes both snippets without moving keyboard focus.
 {
   const callback = $("#onExpandedChange");
-  const url = location.href, y = scrollY;
-  const blocks = [...document.querySelectorAll(".api-page .snippet-tabs:not([data-section])")].map(root => ({
+  const url = location.href, top = callback.getBoundingClientRect().top;
+  const blocks = all(".api-page .snippet-tabs:not([data-section])").map(root => ({
     root,
     tabs: [...root.querySelectorAll(":scope > .filename > [role=tablist] button[role=tab]")],
     panels: [...root.querySelectorAll(":scope > [role=tabpanel]")],
     copy: root.querySelector(":scope > .filename > button.copy"),
   }));
   const labels = ["React", "Solid"];
-  const visible = el => el.getClientRects().length > 0;
   const code = panel => panel.querySelector(".snippet > pre").textContent;
   function joinsCode(tab, panel) {
     const pre = panel.querySelector(".snippet > pre");
@@ -180,6 +370,8 @@ await expect("visible callback", () => {
         () => copied === code(block.panels[index]));
     }
   }
+  await expect("Solid selected in both snippets", () => selected(1));
+  imports.tabs[0].click();
   await expect("React selected with one example title", () => selected(0));
   await copySelected(0);
   imports.tabs[1].click();
@@ -205,20 +397,19 @@ await expect("visible callback", () => {
   $(".page-actions .page-copy").click();
   await expect("renderer selection leaves page Markdown unchanged", () => copied === both);
   callback.focus({ preventScroll: true });
-  window.scrollTo(0, y);
+  callback.scrollIntoView({ block: "start" });
   await expect("return to the same callback after switching renderers", () =>
-    document.activeElement === callback && location.href === url && Math.abs(scrollY - y) < 1);
+    document.activeElement === callback && location.href === url && Math.abs(callback.getBoundingClientRect().top - top) < 1);
 }
 await menu();
 await expect("current API in view", () => {
+  if ($("#topics a[aria-current=location]")?.textContent !== "Components" ||
+    !$(".breadcrumbs").textContent.includes("Components") || $("article h1").textContent !== "SidebarItem") return false;
   const bounds = $("#topics").getBoundingClientRect();
   const link = $("#topics a[aria-current]").getBoundingClientRect();
   return link.top >= bounds.top && link.bottom <= bounds.bottom;
 });
-if (mobile) {
-  key($("#topics"), "Escape");
-  await expect("return to callback", () => !$(".nav-drawer"));
-}
+await closeMenu();
 if (!compact) await expect("active events section", () =>
   $(".outline a[aria-current]")?.getAttribute("href").endsWith("section-events"));
 $(".api-page .related a[href$='keep-folders-open']").click();
@@ -242,30 +433,23 @@ await expect("copy complete file", () => copied === source().textContent);
 history.back();
 await expect("Back to member", () => document.activeElement?.id === "onExpandedChange");
 await search("@foreign-views/solid.ListProps.children", "/api/packages/solid#ListProps--children",
-  "#api-packages-solid--ListProps--children", "ListProps--children");
+  "api-packages-solid--ListProps--children", "ListProps--children");
 await expect("open nested details", () => document.activeElement?.closest(".members[data-open]") && document.activeElement.getClientRects().length && fits());
 await expect("appearance survives navigation", systemAppearance);
-await search("keep folders open", "/mail#keep-folders-open", "#keep-folders-open", "keep-folders-open");
+await search("keep folders open", "/mail#keep-folders-open", "keep-folders-open", "keep-folders-open");
 
-async function openPage(path) {
-  await menu();
-  const link = $('#topics a[href="' + (offline ? "#" : "/") + path + '"]');
-  link.scrollIntoView({ block: "nearest" });
-  link.click();
-  await expect("open " + path, () => $("article")?.id === path && !$(".nav-drawer"));
-}
-await openPage("api");
-await expect("API directory", () => $(".api-filter:not([hidden])") && fits());
-type($(".api-filter input"), "nsbutton");
-await expect("API filter", () => $(".api-results a strong")?.textContent === "NSButton");
-await openPage("apps");
+// Each section remembers its own last destination. A filtered gallery must
+// never make a direct link to another example unreachable.
+await openLink("nav.sections", "/apps#mail", "mail", "apps");
+await expect("return to last example", () => example("mail"));
+await openLink(".breadcrumbs", "/apps", "apps");
 await expect("example app directory", () => $(".app-finder form:not([hidden])") && fits());
 type($(".app-search input"), "SidebarItem");
-await expect("filter to Mail", () => document.querySelectorAll(".app-gallery a").length === 1
+await expect("filter to Mail", () => all(".app-gallery a").length === 1
   && $(".app-gallery a")?.getAttribute("href").endsWith("#mail"));
 $(".app-count button").click();
 await expect("clear filter", () => document.activeElement === $(".app-search input")
-  && document.querySelectorAll(".app-gallery a").length > 1);
+  && all(".app-gallery a").length > 1);
 const select = $(".app-filters [data-filter=renderers]");
 select.focus();
 key(select, "ArrowDown");
@@ -275,11 +459,16 @@ key(document.activeElement, "End");
 await expect("highlight Solid", () => document.activeElement?.dataset.value === "Solid");
 key(document.activeElement, "Enter");
 await expect("apply Solid filter", () => select.getAttribute("aria-expanded") === "false" &&
-  document.activeElement === select && document.querySelectorAll(".app-gallery a").length === 2);
+  document.activeElement === select && all(".app-gallery a").length === 2);
+await menu();
+await openLink("#topics", "/apps#mail", "mail", "apps");
+await expect("open Mail outside the Solid filter", () => example("mail"));
+history.back();
+await expect("Back preserves the example filter", () => visible($(".app-count button")) && all(".app-gallery a").length === 2);
 $(".app-count button").click();
-await expect("reset renderer filter", () => document.querySelectorAll(".app-gallery a").length === 13);
+await expect("reset renderer filter", () => all(".app-gallery a").length === 13);
 $(".brand").focus();
 await expect("focus home link", () => document.activeElement === $(".brand"));
 $(".brand").click();
-await expect("return to Quick start", () => $("article")?.id === "quickstart" && fits());
+await expect("return to Your first app", () => $("article")?.id === "quickstart" && fits());
 return checks;

@@ -29,6 +29,7 @@ test("each manifest field has a unique, deterministic destination and a current 
   const fields = pages.flatMap(page => page.sections.flatMap(section => section.entries));
   expect(fields.length).toBe(52);
   for (const page of pages) {
+    expect(page.links?.some(link => "id" in link && link.id === "native-modules")).toBeTrue();
     const keys = page.sections.flatMap(section => [section.key, ...section.entries.map(entry => entry.key)]);
     expect(new Set(keys).size).toBe(keys.length);
     expect(keys.every(key => /^[\w-]+$/.test(key))).toBe(true);

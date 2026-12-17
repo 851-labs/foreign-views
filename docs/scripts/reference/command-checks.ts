@@ -136,6 +136,7 @@ export function checksPage(): ApiPage {
       "Read the first failing diagnostic in the terminal. Fix the named input or rebuild its generator, then rerun the focused command before repeating a longer suite.",
     ],
     links: [
+      { title: "State & testing", id: "testing" },
       { title: "Project-local check", id: "api-cli-project--check" }, { title: "Window settings", source: "tools/check/verification.ts" },
       { title: "Performance measurements", id: "api-cli-benchmarks" },
     ],

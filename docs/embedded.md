@@ -29,7 +29,7 @@ To keep TypeScript in charge of the whole window while using JavaScriptCore, use
 
 ## Mount a counter
 
-Use macOS 26 or newer and Swift 6.2 or newer. Follow [setup](../README.md#open-a-native-window). The SDK TypeScript packages are local workspaces. For an independent app, follow [the starter guide](sdk.md#start-an-independent-project) and create the panel inside that project.
+Use macOS 26 or newer and Swift 6.2 or newer. Follow [setup](../README.md#set-up-the-sdk). The SDK TypeScript packages are local workspaces. For an independent app, follow [the starter guide](sdk.md#start-an-independent-project) and create the panel inside that project.
 
 Save this as `Panel.ts`. Call `embed` exactly once at the top level. The builder creates a retained button. Each click sends a delta to Swift. A new input changes its title without replacing the control.
 

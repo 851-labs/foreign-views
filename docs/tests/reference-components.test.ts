@@ -73,6 +73,26 @@ test("qualified links use the exact field spelling and resolve to documented mem
   }
 });
 
+test("component lookups connect to the task and its runnable example", () => {
+  const paths = {
+    SidebarItem: ["mail-target", "mail"],
+    Menu: ["mail-guide", "mail"],
+    Toolbar: ["windows", "mail"],
+    Button: ["controls", "waveform"],
+    WebView: ["webview", "lumen"],
+    MetalView: ["metalview", "scope", "lumen"],
+    ScrollView: ["lists", "siri"],
+    FixedRows: ["lists", "relay", "api-packages-react--List", "api-packages-solid--List"],
+  };
+  for (const [name, expected] of Object.entries(paths)) {
+    const item = page(name);
+    expect(item.context?.slice(0, 2), name).toEqual(["React", "Solid"]);
+    const links = item.links!.flatMap(link => "id" in link ? [link.id] : []);
+    for (const id of expected) expect(links, name).toContain(id);
+    expect(new Set(links).size, name).toBe(links.length);
+  }
+});
+
 test("window declarations document only the Style fields their controllers consume", () => {
   const windowPages = pages.filter(page => page.context?.includes("Standalone window"));
   expect(windowPages.map(page => page.title).sort()).toEqual(Object.keys(sharedStyles).sort());

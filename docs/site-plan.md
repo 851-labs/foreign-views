@@ -6,15 +6,17 @@ The [site](https://foreign-views.lil.tech/) connects guides, member-level refere
 
 ## Current coverage
 
-The redesigned reader has 24 guides, seven reference indexes and 103 detail pages. [Quick start](https://foreign-views.lil.tech/) uses the [actual context menu](../apps/mail/src/Mailboxes.tsx) from Mail. The [first project guide](https://foreign-views.lil.tech/first-app) covers creating, testing and signing an app. The [app finder](https://foreign-views.lil.tech/apps) covers all 13 demo directories.
+The site has 133 pages across 22 guides, seven reference indexes, 103 API detail pages and one [examples directory](https://foreign-views.lil.tech/apps) for all 13 apps. Each page also has a Markdown URL.
+
+[Your first app](https://foreign-views.lil.tech/) walks through creating, editing, testing and signing a counter. [React](https://foreign-views.lil.tech/react), [Solid](https://foreign-views.lil.tech/solid) and [TypeScript with AppKit](https://foreign-views.lil.tech/appkit) cover the differences in setup and state. The [Mail exercise](https://foreign-views.lil.tech/mail#mail-target) uses the [actual context menu](../apps/mail/src/Mailboxes.tsx) to explain row targeting.
 
 | Reference | Detail pages | Source of truth |
 | --- | ---: | --- |
 | [Components](https://foreign-views.lil.tech/api/components) | 29 | [28 built-in tags and shared styles](scripts/reference/components.ts) |
-| [AppKit](https://foreign-views.lil.tech/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
-| [Packages](https://foreign-views.lil.tech/api/packages) | 26 | [395 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
-| [Swift](https://foreign-views.lil.tech/api/swift) | 27 | [127 declarations in two products](reference/swift/README.md) |
-| [Commands](https://foreign-views.lil.tech/api/cli) | 5 | [66 SDK and starter commands](scripts/reference/commands.ts) |
+| [AppKit controls](https://foreign-views.lil.tech/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
+| [TypeScript packages](https://foreign-views.lil.tech/api/packages) | 26 | [395 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
+| [Swift APIs](https://foreign-views.lil.tech/api/swift) | 27 | [127 declarations in two products](reference/swift/README.md) |
+| [CLI commands](https://foreign-views.lil.tech/api/cli) | 5 | [66 SDK and starter commands](scripts/reference/commands.ts) |
 | [Configuration](https://foreign-views.lil.tech/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |
 
 Run `bun docs/scripts/prepare.ts --coverage` to refresh these counts for a new revision.
@@ -38,13 +40,11 @@ The TypeScript count follows the export maps in each package manifest. Resolve a
 
 | Section | Reader’s question | First destinations |
 | --- | --- | --- |
-| **Start** | How do I get a window running? | Try an app, start a project, or embed a panel in a Swift app. Each path ends with one edit, one test and a build. |
-| **Guides** | How do I build this feature? | Windows and navigation, state and events, lists and data, native modules, hybrid views, testing, debugging, distribution. |
-| **API reference** | What can I pass here and what happens next? | Components, package exports, Swift products, CLI commands and configuration. Browse by purpose or by package. |
-| **Examples** | Where is this used in a working app? | Search by capability, renderer, runtime and host. Link a relevant file, a test, a command and one interaction to try. |
-| **Internals** | How does it work and what does it cost? | Event flow, threading, packet format, lifecycle, release selection, benchmarks and measurement limits. |
+| **Guides** | How do I build this feature? | Start with a counter. Pick a framework, build a native interface, integrate Swift, test and debug, then [build a signed app](https://foreign-views.lil.tech/shipping). |
+| **Reference** | What can I pass here and what happens next? | Choose a family in the sidebar. Browse its index by task or search for a specific symbol. |
+| **Examples** | Where is this used in a working app? | Find an app by task. Check its renderer, runtime and window owner, then follow its command, interaction, source and test. |
 
-Keep a short, ordered sidebar for tutorials. Give the reference its own index, package switcher and member list. Move Inspector into the debugging journey. Keep one canonical explanation of a shared concept. A guide should link to the relevant member at the line where the reader needs it.
+Keep the [three sections](README.md#edit-the-navigation) in the header. The sidebar follows the current section. Use the breadcrumb to show the current location and the page outline to navigate within an article. Link each guide to the relevant API and example at the step where the reader needs them.
 
 ## Verify a complete lookup
 
@@ -53,7 +53,7 @@ A developer wants folders to stay expanded after search. The guide starts with t
 | Question | What to check on the [SidebarItem page](https://foreign-views.lil.tech/api/components/sidebar-item) |
 | --- | --- |
 | Where does it belong? | `SplitView → Sidebar → SidebarSection → SidebarItem`. Show nesting, the optional context menu and native outline behavior. Link the toolbar and split pane siblings. |
-| How do I use it? | A switch between React, Solid and plain TypeScript changes both the import and the complete code. Explain the child-array constructor in AppKit. Show one offscreen screenshot of the working result and include a text description. |
+| How do I use it? | Show each supported renderer with its import and complete code. Link to the related AppKit control where one exists. |
 | Who owns expansion? | `defaultExpanded` seeds the initial state. For app-owned state, pair `expanded` with `onExpandedChange?: (expanded: boolean) => void`. Explain the different initial behavior of a section and a nested row. Distinguish selection, expansion and sidebar collapse. |
 | How do I verify it? | Expand a folder, filter and restore it, then open a menu on a different row. Show the affected ID, keyboard path and expected state. Link [Mail](../apps/mail/src/Mailboxes.tsx), the [three-renderer test](../packages/core/tests/navigation.test.tsx) and [native tests](../packages/native/Tests/ForeignViewsNativeTests/WindowNavigationTests.swift). |
 
@@ -97,6 +97,16 @@ Use these tasks to review guide coverage as the SDK evolves.
 - Run the [site checker](scripts/check.ts), [reader walkthrough](tests/Reader.swift) and [Mac verifier](../tools/check/docs.ts) locally. See the [commands](README.md#verify-the-reader). Keep native checks offscreen.
 - Check [Markdown export](tests/markdown.test.ts) across all registered articles. [Code blocks](tests/snippet.test.tsx) must preserve source text, including indentation and JSX markup.
 
+Check these five searches in the browser and offline. Use Back after opening a result to confirm the reader returns to the previous page and scroll position.
+
+| Query | What to check |
+| --- | --- |
+| `create app` | Open [Create a project](https://foreign-views.lil.tech/#new-project). Choose Solid, then check that the full API reference remains available. |
+| `release` | Open [signature verification](https://foreign-views.lil.tech/shipping#shipping-build) and follow the link to the project build command. |
+| `sidebar right click` | Open [the clicked mailbox](https://foreign-views.lil.tech/mail#mail-target) and follow the links to Mail and SidebarItem. |
+| `WebView` | Distinguish the [component](https://foreign-views.lil.tech/api/components/web-view) from the [Web content guide](https://foreign-views.lil.tech/webview). |
+| `NSWindow` | Start in AppKit controls and land on the [TypeScript package member](https://foreign-views.lil.tech/api/packages/appkit#NSWindow). |
+
 ## Delivery order
 
 Use these checks when extending a section.
@@ -104,9 +114,9 @@ Use these checks when extending a section.
 | Order | Deliverable | Ready when |
 | --- | --- | --- |
 | FV-77 | Inventory and coverage report | Every current export resolves to one classified record. Adding a temporary export shows the missing ID. A second run is identical. |
-| FV-78 | Routes, search and sidebar pilot | The Library → `SidebarItem` → Mail journey works in three renderers, online and offline. |
+| FV-78 | Routes, search and sidebar pilot | The Library → `SidebarItem` → Mail journey works online and offline. Each example offers the renderers that support it. |
 | FV-79 | Component and package reference | All built-in tags, AppKit descriptors and package entry points have verified member links. Relevant examples compile and the report names any missing prose. |
 | FV-80 | Swift, CLI and manifest reference | Both public Swift products regenerate cleanly. Every documented flag and both manifest kinds have fixture checks. |
 | FV-81 | Start, guides and sample finder | Each starting path works from a clean project. All 13 demo directories have a discoverable task, source and test. |
 | FV-82 | Quality gates and release | All in-scope entries meet the usefulness bar. Build, export, offscreen smoke, accessibility and preview checks pass before promoting the site. |
-| FV-83 | Reader layout and Quick start | Run Mail, edit a menu and test the change. Check code copying, Markdown, search, themes, deep links and narrow screens on the website and offline. |
+| FV-83 | Reader layout and first app | Run the counter and then edit a menu in Mail. Check code copying, Markdown, search, system appearance, deep links and narrow screens on the website and offline. |

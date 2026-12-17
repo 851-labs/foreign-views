@@ -3,6 +3,17 @@
 import AppKit
 import WebKit
 
+@MainActor
+final class FrameClock: NSObject, WKScriptMessageHandlerWithReply {
+    func userContentController(_ userContentController: WKUserContentController,
+        didReceive message: WKScriptMessage, replyHandler: @escaping @MainActor (Any?, String?) -> Void) {
+        Task {
+            try? await Task.sleep(for: .milliseconds(16))
+            replyHandler(true, nil)
+        }
+    }
+}
+
 let app = NSApplication.shared
 app.setActivationPolicy(.prohibited)
 
@@ -10,6 +21,25 @@ app.setActivationPolicy(.prohibited)
 func exercise(_ url: URL, width: Int, script: String) async throws {
     let config = WKWebViewConfiguration()
     config.websiteDataStore = .nonPersistent()
+    config.userContentController.addScriptMessageHandler(FrameClock(), contentWorld: .page, name: "frame")
+    // WebKit suspends frames without a window. Install a test clock before
+    // any component captures requestAnimationFrame for dismissal and focus.
+    config.userContentController.addUserScript(WKUserScript(source: """
+        (() => {
+          let next = 0;
+          const pending = new Map();
+          window.requestAnimationFrame = fn => {
+            const id = ++next;
+            pending.set(id, fn);
+            window.webkit.messageHandlers.frame.postMessage(null).then(() => {
+              pending.get(id)?.(performance.now());
+              pending.delete(id);
+            });
+            return id;
+          };
+          window.cancelAnimationFrame = id => pending.delete(id);
+        })();
+        """, injectionTime: .atDocumentStart, forMainFrameOnly: true))
     let frame = NSRect(x: 0, y: 0, width: width, height: width > 900 ? 920 : 844)
     let view = WKWebView(frame: frame, configuration: config)
     if url.isFileURL {
@@ -29,12 +59,12 @@ func exercise(_ url: URL, width: Int, script: String) async throws {
                 const deadline = performance.now() + 5000;
                 while (media.matches !== dark || !document.querySelector(".snippet pre")) {
                   if (performance.now() > deadline) throw Error("System appearance did not change");
-                  await new Promise(resolve => setTimeout(resolve, 35));
+                  await new Promise(requestAnimationFrame);
                 }
                 const color = selector => getComputedStyle(document.querySelector(selector)).backgroundColor;
                 const white = "rgb(255, 255, 255)";
-                if (color("body") !== (dark ? "rgb(22, 22, 21)" : white) ||
-                    color(".snippet pre") !== (dark ? "rgb(29, 29, 28)" : white)) {
+                if (color("body") !== (dark ? "rgb(23, 23, 24)" : white) ||
+                    color(".snippet pre") !== (dark ? "rgb(26, 26, 28)" : white)) {
                   throw Error("Page or code colors did not follow system appearance");
                 }
                 """, arguments: ["dark": dark], in: nil, contentWorld: .page)
@@ -44,7 +74,8 @@ func exercise(_ url: URL, width: Int, script: String) async throws {
     guard let checks = result as? Int, checks > 0 else {
         throw NSError(domain: "Reader", code: 1, userInfo: [NSLocalizedDescriptionKey: "Missing test result"])
     }
-    print("\(width) px · \(checks) checks passed")
+    let label = url.fragment.map { "#\($0) · " } ?? ""
+    print("\(width) px · \(label)\(checks) checks passed")
 }
 
 guard CommandLine.arguments.count == 2 else {
@@ -63,7 +94,8 @@ func run(_ url: URL, width: Int, script: String) async {
         try await exercise(url, width: width, script: script)
     } catch {
         let error = error as NSError
-        print("\(width) px · \(error.userInfo["WKJavaScriptExceptionMessage"] ?? error.localizedDescription)")
+        let line = error.userInfo["WKJavaScriptExceptionLineNumber"].map { "line \($0) · " } ?? ""
+        print("\(width) px · \(line)\(error.userInfo["WKJavaScriptExceptionMessage"] ?? error.localizedDescription)")
         exit(1)
     }
 }
@@ -72,20 +104,30 @@ Task { @MainActor in
     // Each width has a separate, windowless view. Let WebKit run their timers
     // together so background timer throttling does not add up across widths.
     async let desktop: Void = run(url, width: 1320, script: script)
+    async let tablet: Void = run(url, width: 780, script: script)
     async let mobile: Void = run(url, width: 390, script: script)
     async let compact: Void = run(url, width: 320, script: script)
-    var member = URLComponents(url: url, resolvingAgainstBaseURL: true)!
-    if !url.isFileURL { member.path = "/api/packages/solid" }
-    member.fragment = url.isFileURL ? "api-packages-solid--ListProps--children" : "ListProps--children"
-    await run(member.url!, width: 390, script: """
-        const deadline = performance.now() + 10000;
-        while (document.activeElement?.id !== "ListProps--children" || !document.activeElement.offsetHeight) {
-          if (performance.now() > deadline) throw Error("Direct link did not reveal the nested API member");
-          await new Promise(resolve => setTimeout(resolve, 35));
-        }
-        return 1;
-        """)
-    _ = await (desktop, mobile, compact)
+    // Start with no prior reader state for each kind of shared URL.
+    for (path, anchor, offline, focus, selector) in [
+        ("/api/packages/solid", "ListProps--children", "api-packages-solid--ListProps--children",
+         "ListProps--children", ".members[data-open] #ListProps--children"),
+        ("/", "starter-solid", "starter-solid", "new-project", "#starter-solid"),
+        ("/apps", "mail-action", "mail-action", "mail-action", "[data-example=mail] #mail-action"),
+        ("/apps", "inspect-demo", "inspect-demo", "inspect-demo", "[data-example=inspector]"),
+    ] {
+        var page = URLComponents(url: url, resolvingAgainstBaseURL: true)!
+        if !url.isFileURL { page.path = path }
+        page.fragment = url.isFileURL ? offline : anchor
+        await run(page.url!, width: 390, script: """
+            const deadline = performance.now() + 10000;
+            while (document.activeElement?.id !== "\(focus)" || !document.querySelector("\(selector)")?.offsetHeight) {
+              if (performance.now() > deadline) throw Error("Direct link failed at " + location.href);
+              await new Promise(requestAnimationFrame);
+            }
+            return 1;
+            """)
+    }
+    _ = await (desktop, tablet, mobile, compact)
     exit(0)
 }
 Task { @MainActor in

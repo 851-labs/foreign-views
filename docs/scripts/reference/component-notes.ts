@@ -1,6 +1,7 @@
 import type { ComponentName } from "../../../packages/core/src/describe";
 import { nativePackage, nativeSources } from "../../../packages/core/src/native-paths";
 import type { Link } from "../../src/reference/model";
+import { exampleLink, guideLink } from "./related";
 
 type Note = {
   summary: string;
@@ -35,7 +36,8 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["shared props", "layout", "modifiers", "padding", "color", "motion", "a11y", "VoiceOver", "Liquid Glass"],
     related: ["VStack", "Text", "Action", "Button"], native: "Renderer",
-    links: [sample("Motion and materials", nativeSources + "/ForeignViewsNative/Effects.swift"),
+    links: [guideLink("layout"), { id: "modifiers", title: "Choose which view stretches" },
+      { id: "text-symbols", title: "Style text and symbols" }, sample("Motion and materials", nativeSources + "/ForeignViewsNative/Effects.swift"),
       sample("Direct binding tests", "packages/core/tests/property-bindings.test.tsx"), accessibility],
   },
   SplitView: {
@@ -46,7 +48,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["NSSplitViewController", "NSSplitView", "navigation", "split screen", "columns", "master detail", "window root"],
     related: ["Sidebar", "SplitPane", "Toolbar"], native: "WindowNavigation", window: true,
-    links: [mail, navigation, nativeNavigation],
+    links: [guideLink("windows"), exampleLink("mail"), mail, navigation, nativeNavigation],
   },
   SplitPane: {
     summary: "Host one content view in a resizable column of a SplitView.",
@@ -55,7 +57,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "The content starts below the window’s top safe area. Apply backgrounds, insets and accessibility grouping to the child. Give separate panes separate identities.",
     ],
     terms: ["NSSplitViewItem", "column", "detail", "divider", "resizing"],
-    related: ["SplitView", "Sidebar", "Toolbar"], native: "WindowNavigation", window: true, links: [mail, navigation],
+    related: ["SplitView", "Sidebar", "Toolbar"], native: "WindowNavigation", window: true, links: [guideLink("windows"), exampleLink("mail"), mail, navigation],
   },
   Toolbar: {
     summary: "Install native window commands, search and tracking separators in a SplitView.",
@@ -66,7 +68,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["NSToolbar", "NSSearchToolbarItem", "NSTrackingSeparatorToolbarItem", "Liquid Glass", "titlebar", "search", "overflow", "Command-F"],
     related: ["SplitView", "ToolbarGroup", "TextField", "Divider", "Spacer"], native: "WindowToolbar", window: true,
-    links: [commands, navigation, nativeNavigation],
+    links: [guideLink("windows"), exampleLink("mail"), commands, navigation, nativeNavigation],
   },
   ToolbarGroup: {
     summary: "Keep related toolbar commands in one native group as the window resizes.",
@@ -75,7 +77,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Supply `accessible` to name the group or let the toolbar join its command labels. Give each icon a distinct action name.",
     ],
     terms: ["NSToolbarItemGroup", "segment", "commands", "button group", "Liquid Glass"],
-    related: ["Toolbar", "Button", "Menu"], native: "WindowToolbar", window: true, links: [commands, navigation],
+    related: ["Toolbar", "Button", "Menu"], native: "WindowToolbar", window: true, links: [guideLink("windows"), exampleLink("mail"), commands, navigation],
   },
   Sidebar: {
     summary: "Place a native source list at the leading edge of a SplitView.",
@@ -85,7 +87,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["NSOutlineView", "source list", "outline", "tree", "collapse", "navigation", "mailboxes"],
     related: ["SplitView", "SidebarItem", "SidebarSection", "SidebarFooter"], native: "WindowSidebar", window: true,
-    links: [mailboxes, navigation, nativeNavigation],
+    links: [guideLink("mail-guide"), exampleLink("mail"), mailboxes, navigation, nativeNavigation],
   },
   SidebarSection: {
     summary: "Group sidebar rows under a heading the user can expand or collapse.",
@@ -94,19 +96,19 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Set `defaultExpanded` once to choose the initial state. To preserve a user’s choice when filtering removes the section, store disclosure outside the filtered tree and supply `expanded`.",
     ],
     terms: ["NSOutlineView", "source list", "heading", "section header", "disclosure", "collapsed"],
-    related: ["Sidebar", "SidebarItem"], native: "WindowSidebar", window: true, links: [mailboxes, navigation],
+    related: ["Sidebar", "SidebarItem"], native: "WindowSidebar", window: true, links: [guideLink("mail-guide"), exampleLink("mail"), mailboxes, navigation],
   },
   SidebarItem: {
     summary: "Add a selectable source-list row with an optional symbol, count, disclosure triangle and context menu.",
     details: [
       "Nest rows under `SplitView` → `Sidebar` → `SidebarSection`, directly inside a sidebar, or under another item. AppKit supplies native keyboard selection and disclosure. Give each row a stable identity. Selecting the same row again does not fire another selection change.",
-      "Opening a folder and selecting it are independent. A change in selection can reveal a child by opening its AppKit-managed ancestors. When you control disclosure, open the corresponding ancestors in your state.",
-      "Right-click commands target the clicked row even when another row is selected. Shift-F10 and the accessibility Show Menu action open commands for the selected row. Capture the row ID in each command.",
+      "Store the active row ID in `onPress` and derive each row’s `selected` value from that ID. Opening a folder is independent of selecting a row. AppKit reveals a selected child by opening its ancestors unless you control disclosure. In that case, open them in your state.",
+      "Nest a `Menu` with `variant=\"context\"` under the item. Right-click targets the clicked row, even when another row is selected. Shift-F10 and the accessibility Show Menu action target the selected row. Capture the row ID in each command.",
     ],
     terms: ["NSOutlineView", "source list", "folder", "mailbox", "row", "selection", "disclosure", "right click", "Show Menu", "Shift-F10"],
     related: ["Sidebar", "SidebarSection", "Menu", "SplitPane", "Toolbar"], native: "WindowSidebar", window: true,
-    links: [{ id: "keep-folders-open", title: "Keep a folder open during search" },
-      { id: "mail-guide", title: "Build a mailbox" }, mailboxes, navigation, nativeNavigation],
+    links: [guideLink("mail-guide", "mail-target"), exampleLink("mail"), { id: "keep-folders-open", title: "Keep a folder open during search" },
+      mailboxes, navigation, nativeNavigation],
   },
   SidebarFooter: {
     summary: "Keep a status line or control visible below the scrolling sidebar rows.",
@@ -115,7 +117,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Set `hidden` on the footer to give the space back to the outline. Use readable text alongside a status symbol so its meaning survives without color.",
     ],
     terms: ["pinned", "status", "bottom", "progress", "NSOutlineView"],
-    related: ["Sidebar", "SidebarItem", "HStack"], native: "WindowSidebar", window: true, links: [mailboxes, nativeNavigation],
+    related: ["Sidebar", "SidebarItem", "HStack"], native: "WindowSidebar", window: true, links: [guideLink("mail-guide"), exampleLink("mail"), mailboxes, nativeNavigation],
   },
   VStack: {
     summary: "Lay out views in a vertical column with a shared horizontal alignment.",
@@ -124,7 +126,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "A named accessibility group lets people navigate related controls together while retaining their individual actions.",
     ],
     terms: ["vertical stack", "column", "gap", "layout"], related: ["HStack", "ZStack", "ScrollView", "Spacer"],
-    native: "Renderer", links: [waveform, accessibility],
+    native: "Renderer", links: [guideLink("layout"), waveform, accessibility],
   },
   HStack: {
     summary: "Arrange labels and controls in one horizontal row.",
@@ -133,7 +135,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Use an `Action` when the whole row represents a single command. Keep independently actionable children in an ordinary stack.",
     ],
     terms: ["horizontal stack", "row", "gap", "layout"], related: ["VStack", "Spacer", "Action"],
-    native: "Renderer", links: [waveform, accessibility],
+    native: "Renderer", links: [guideLink("layout"), waveform, accessibility],
   },
   ZStack: {
     summary: "Layer views on top of one another with a common alignment.",
@@ -142,7 +144,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Mark purely decorative layers with `accessibilityHidden` and keep essential controls visible and reachable.",
     ],
     terms: ["overlay", "layers", "background", "stacking", "z order"], related: ["HStack", "VStack", "LinearGradient"],
-    native: "Renderer", links: [lumen],
+    native: "Renderer", links: [guideLink("layout"), exampleLink("lumen"), lumen],
   },
   FixedRows: {
     summary: "Render a fixed-height list while the native scroll view reports which records to supply.",
@@ -153,6 +155,8 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["virtual list", "windowing", "range", "pagination", "overscan", "row height", "List"],
     related: ["ScrollView", "Action"], native: "FixedRows", links: [
+      guideLink("lists"), exampleLink("relay"),
+      { id: "api-packages-react--List", title: "React List" }, { id: "api-packages-solid--List", title: "Solid List" },
       sample("React List implementation", "packages/react/src/list.tsx"), sample("Solid List implementation", "packages/solid/src/list.ts"), relay],
   },
   ScrollView: {
@@ -162,7 +166,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "For a transcript, provide a `scrollToEnd` token. Change it when a new message should bring the reader back to the bottom.",
     ],
     terms: ["LazyVStack", "vertical scroll", "chat", "scroll to bottom", "transcript"], related: ["VStack", "FixedRows"],
-    native: "Controls", links: [siri],
+    native: "Controls", links: [guideLink("lists"), exampleLink("siri"), siri],
   },
   Action: {
     summary: "Turn a custom row of views into one accessible, keyboard-activatable button.",
@@ -171,7 +175,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Supply an explicit label and optionally attach a context menu. For a conventional glass button with a title or symbol, use `Button`.",
     ],
     terms: ["clickable row", "tap", "onClick", "hit target", "context menu", "custom button"],
-    related: ["Button", "HStack", "Menu"], native: "Controls", links: [relay, accessibility],
+    related: ["Button", "HStack", "Menu"], native: "Controls", links: [guideLink("controls"), exampleLink("pulse"), relay, accessibility],
   },
   Spacer: {
     summary: "Use available space to push siblings apart in a stack or toolbar.",
@@ -180,7 +184,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Inside `Toolbar`, omit the width for flexible space. Supplying a width requests the standard AppKit fixed space. The toolbar chooses the actual distance.",
     ],
     terms: ["flex", "spring", "flexible space", "gap", "alignment"], related: ["HStack", "VStack", "Toolbar"],
-    native: "Renderer", links: [commands, waveform],
+    native: "Renderer", links: [guideLink("layout"), commands, waveform],
   },
   Divider: {
     summary: "Separate neighboring views, menu commands or toolbar columns with a native rule.",
@@ -189,7 +193,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Each toolbar divider tracks the next split boundary. Keep the number of toolbar dividers within the number of boundaries in the window.",
     ],
     terms: ["separator", "hairline", "NSTrackingSeparatorToolbarItem", "rule"], related: ["Toolbar", "HStack", "Menu"],
-    native: "Renderer", links: [commands, navigation],
+    native: "Renderer", links: [guideLink("layout"), commands, navigation],
   },
   Text: {
     summary: "Display a label or paragraph as native text with system typography.",
@@ -198,7 +202,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "A bound record can own text, RGB color and opacity. Avoid setting those same color or opacity fields through other props. Enable `selectable` for values readers may want to copy.",
     ],
     terms: ["label", "font", "paragraph", "text wrapping", "typography", "binding", "BoundText", "copy"],
-    related: ["TextField", "Symbol"], native: "Renderer", links: [waveform, sample("Text binding tests", "packages/core/tests/bindings.test.tsx")],
+    related: ["TextField", "Symbol"], native: "Renderer", links: [guideLink("layout"), waveform, sample("Text binding tests", "packages/core/tests/bindings.test.tsx")],
   },
   Symbol: {
     summary: "Display a system SF Symbol with a chosen size, stroke weight and foreground color.",
@@ -207,7 +211,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Use a button’s own `icon` for a standard command. Use `Symbol` inside `Action` when the target needs both an icon and custom content.",
     ],
     terms: ["SF Symbols", "systemName", "glyph", "icon", "pictogram"], related: ["Image", "Action", "Button"],
-    native: "Renderer", links: [relay, accessibility],
+    native: "Renderer", links: [guideLink("layout"), relay, accessibility],
   },
   Image: {
     summary: "Display embedded image bytes inside a native view.",
@@ -216,7 +220,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Images are decorative by default. Set `accessible` to describe meaningful content. Use `Symbol` to reference a system image by name.",
     ],
     terms: ["Base64", "data URL", "PNG", "JPEG", "thumbnail", "ImageIO", "alt text"], related: ["Symbol", "ZStack"],
-    native: "EmbeddedImage", links: [siri],
+    native: "EmbeddedImage", links: [guideLink("layout"), exampleLink("siri"), siri],
   },
   Button: {
     summary: "Trigger a command with a native text or symbol button.",
@@ -225,7 +229,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Keep the label specific even for an icon. Use `help` for a longer explanation or `accessible` to customize the spoken name. Give separate commands separate shortcuts.",
     ],
     terms: ["command", "click", "onClick", "press", "keyboard shortcut", "Liquid Glass", "NSToolbarItem"],
-    related: ["Action", "Menu", "ToolbarGroup"], native: "Controls", links: [waveform, commands],
+    related: ["Action", "Menu", "ToolbarGroup"], native: "Controls", links: [guideLink("controls"), exampleLink("waveform"), waveform, commands],
   },
   Menu: {
     summary: "Offer commands in a native pop-up, submenu or contextual menu.",
@@ -234,7 +238,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Use short action labels. Give a checkable menu button a boolean `selected` and update it on activation. Use a divider between command groups.",
     ],
     terms: ["NSMenu", "submenu", "right click", "context menu", "dropdown", "checkmark"],
-    related: ["Button", "Action", "SidebarItem", "Divider"], native: "Controls", links: [mail, mailboxes],
+    related: ["Button", "Action", "SidebarItem", "Divider"], native: "Controls", links: [guideLink("mail-guide"), { id: "mail-target", title: "Act on the clicked mailbox" }, exampleLink("mail"), mail, mailboxes],
   },
   TextField: {
     summary: "Edit a controlled string in a single-line field, multiline editor or native toolbar search field.",
@@ -243,7 +247,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Return submits and clears focus in a single-line content field. A multiline editor inserts a line break. In a toolbar, Command-F focuses the search field.",
     ],
     terms: ["input", "TextEditor", "NSSearchToolbarItem", "search", "placeholder", "multiline", "Return", "focus"],
-    related: ["Toolbar", "Text"], native: "Controls", links: [mail, commands],
+    related: ["Toolbar", "Text"], native: "Controls", links: [guideLink("controls"), exampleLink("mail"), mail, commands],
   },
   Toggle: {
     summary: "Expose a boolean setting as a labeled native switch.",
@@ -252,7 +256,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "The switch uses a fixed native size. Place it in a flexible row with a spacer if the surrounding layout needs to stretch.",
     ],
     terms: ["boolean", "switch", "on off", "checkbox", "controlled"], related: ["Slider", "HStack"],
-    native: "Renderer", links: [waveform],
+    native: "Renderer", links: [guideLink("controls"), exampleLink("waveform"), waveform],
   },
   Slider: {
     summary: "Adjust a controlled number continuously within an inclusive range.",
@@ -261,7 +265,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "The control keeps its label for assistive technology. Use `Text` with `digits` for a visible readout that stays steady as the thumb moves.",
     ],
     terms: ["range", "thumb", "volume", "numeric", "continuous", "controlled"], related: ["Text", "Toggle"],
-    native: "Renderer", links: [lumen, controlValidation],
+    native: "Renderer", links: [guideLink("controls"), exampleLink("lumen"), lumen, controlValidation],
   },
   MeshGradient: {
     summary: "Blend a grid of colors in SwiftUI and optionally move its control points over time.",
@@ -270,7 +274,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "A wave samples `base + amplitude × sin(time × frequency + phase)` on the native timeline. Time is in seconds, frequency in radians per second and phase in radians, default zero. Mark decorative backgrounds with `accessibilityHidden`.",
     ],
     terms: ["Wave", "mesh", "gradient", "TimelineView", "animated background", "coordinates"],
-    related: ["LinearGradient", "MetalView", "ZStack"], native: "Renderer", links: [controlValidation],
+    related: ["LinearGradient", "MetalView", "ZStack"], native: "Renderer", links: [guideLink("layout"), controlValidation],
   },
   LinearGradient: {
     summary: "Paint a horizontal or vertical strip of evenly spaced colors.",
@@ -279,7 +283,7 @@ export const notes: Record<ComponentName | "Style", Note> = {
       "Check that text remains readable across the full gradient. Hide decorative backgrounds from assistive technology and include a label for any data encoded by color.",
     ],
     terms: ["gradient", "background", "color stops", "RGB"], related: ["MeshGradient", "ZStack"],
-    native: "Renderer", links: [lumen],
+    native: "Renderer", links: [guideLink("layout"), exampleLink("lumen"), lumen],
   },
   MetalView: {
     summary: "Run a fragment shader and optional point pass in a native MetalKit surface.",
@@ -290,7 +294,9 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["MetalKit", "MTKView", "GPU", "MSL", "fvFragment", "FVFrame", "FVVertex", "shader", "PNG", "orbit"],
     related: ["Slider", "ZStack", "MeshGradient"], native: "MetalSurface",
-    links: [lumen, sample("Shader interface", nativeSources + "/ForeignViewsNative/MetalProgram.swift"), sample("Metal tests", "packages/core/tests/metal.test.ts")],
+    links: [guideLink("metalview"), { id: "bindings", title: "Pass data to the shader" },
+      exampleLink("lumen"), exampleLink("scope"), { id: "api-packages-metal", title: "@foreign-views/metal" },
+      lumen, sample("Shader interface", nativeSources + "/ForeignViewsNative/MetalProgram.swift"), sample("Metal tests", "packages/core/tests/metal.test.ts")],
   },
   WebView: {
     summary: "Embed a trusted HTML document in a nonpersistent WKWebView.",
@@ -301,6 +307,8 @@ export const notes: Record<ComponentName | "Style", Note> = {
     ],
     terms: ["WebKit", "WKWebView", "HTML", "JavaScript", "postMessage", "inline scripts", "foreignViews", "CSP"],
     related: ["Text", "Image", "MetalView"], native: "LocalWebView",
-    links: [waveform, sample("Relay message bridge", "apps/relay/src/Telemetry.tsx")],
+    links: [guideLink("webview"), { id: "web-messages", title: "Send a message from HTML" }, exampleLink("lumen"),
+      { id: "api-packages-react--WebView", title: "React WebView" }, { id: "api-packages-solid--WebView", title: "Solid WebView" },
+      waveform, sample("Relay message bridge", "apps/relay/src/Telemetry.tsx")],
   },
 };

@@ -1,20 +1,40 @@
-import { Fragment, useLayoutEffect, useRef } from "react";
-import { guides } from "../guides";
-import type { Page } from "../navigation";
-import { directory, groups } from "../reference/groups";
+import { Collapsible } from "@base-ui/react/collapsible";
+import { useContext, useLayoutEffect, useRef, type ReactNode } from "react";
+import { appGroups } from "../apps-data";
+import { guideGroups } from "../guides";
+import { groups } from "../reference/groups";
 import { GuideLink } from "./GuideLink";
+import { Icon } from "./Icon";
+import { Reading, type Section } from "./ReadingSession";
+import { useHydrated } from "./useHydrated";
 
-const featured = ["Button", "Toggle", "Slider", "Menu", "Text", "TextField", "Image", "ScrollView"];
+function TopicGroup({ name, active, children }: { name: string; active: boolean; children: ReactNode }) {
+  const { expanded, toggle } = useContext(Reading);
+  const open = expanded.has(name);
+  const label = <>{name}<Icon name="chevron" /></>;
+  if (!useHydrated()) return <details className="topic-group" open={open || active}>
+    <summary className="topic-toggle" data-active={active || undefined}>{label}</summary>
+    <div className="topic-children">{children}</div>
+  </details>;
 
-export function Sidebar({ current, close, catalog }: {
-  current?: string; close?: () => void; catalog?: Map<string, Page>;
+  return <Collapsible.Root className="topic-group" open={open} onOpenChange={next => toggle(name, next)}>
+    <h2><Collapsible.Trigger className="topic-toggle" data-active={active || undefined}>
+      {label}
+    </Collapsible.Trigger></h2>
+    <Collapsible.Panel className="topic-children" keepMounted>{children}</Collapsible.Panel>
+  </Collapsible.Root>;
+}
+
+export function Sidebar({ section, current, group, close }: {
+  section: Section; current: string; group?: string; close: () => void;
 }) {
   const nav = useRef<HTMLElement>(null);
-  const page = current && catalog?.get(current);
-  const family = page && groups.find(g => g.id === current || g.group === page.group);
+  const { expanded } = useContext(Reading);
+  const ready = useHydrated();
+  const visible = section === "Reference" || !group || expanded.has(group);
   useLayoutEffect(() => {
     const list = nav.current;
-    const link = list?.querySelector<HTMLAnchorElement>("a[aria-current=page]");
+    const link = list?.querySelector<HTMLElement>(visible ? "a[aria-current]" : ".topic-toggle[data-active]");
     if (!link || !list) return;
     const reveal = () => {
       if (!list.clientHeight) return;
@@ -25,45 +45,33 @@ export function Sidebar({ current, close, catalog }: {
       }
     };
     reveal();
-    // Search appears after hydration, reducing the available height on deep links.
     const observer = new ResizeObserver(reveal);
     observer.observe(list);
     return () => observer.disconnect();
-  }, [current]);
+  }, [current, ready, visible]);
 
-  function item({ id, title }: { id: string; title: string }) {
+  function item(id: string, title: string) {
     return <GuideLink key={id} id={id} aria-current={current === id ? "page" : undefined} onClick={close}>
-      {title.replace("@foreign-views/", "")}
+      {title}
     </GuideLink>;
   }
-  const api = catalog ? [...catalog.values()].filter(p => p.path.startsWith("api/")) : [];
-  const components = api.filter(p => p.group === "Components").sort((a, b) => {
-    const rank = (p: Page) => featured.includes(p.title) ? featured.indexOf(p.title) : featured.length;
-    return rank(a) - rank(b);
-  });
-  const sections = new Map<string, typeof guides>();
-  for (const g of guides) {
-    if (!sections.has(g.group)) sections.set(g.group, []);
-    sections.get(g.group)!.push(g);
-  }
 
-  return <nav ref={nav} id="topics" aria-label="Documentation">
-    {[...sections].map(([group, list]) => <Fragment key={group}>
-      <h2>{group}</h2>
-      {list.map(item)}
-      {group === "Getting started" && catalog && item(directory)}
-      {group === "Guides" && catalog && <>
-        <h2>Components</h2>
-        {(family && family.group === "Components" ? components : components.slice(0, featured.length)).map(item)}
-        {item({ id: "api-components", title: "All components" })}
-        <h2>Reference</h2>
-        {groups.slice(1).map(g => <Fragment key={g.id}>
-          {item(g)}
-          {family && family.id === g.id && <div className="topic-children">
-            {api.filter(p => p.group === g.group).map(item)}
-          </div>}
-        </Fragment>)}
-      </>}
-    </Fragment>)}
+  return <nav ref={nav} id="topics" aria-label={section}>
+    {section === "Guides" && [...guideGroups].map(([name, entries]) =>
+      <TopicGroup key={name} name={name} active={group === name}>
+        {entries.map(guide => item(guide.id, guide.title))}
+      </TopicGroup>
+    )}
+    {section === "Reference" && groups.map(family =>
+      <GuideLink key={family.id} id={family.id} onClick={close}
+        aria-current={current === family.id ? "page" : group === family.group ? "location" : undefined}>
+        <Icon name={family.icon} />{family.title}
+      </GuideLink>
+    )}
+    {section === "Examples" && [...appGroups].map(([name, entries]) =>
+      <TopicGroup key={name} name={name} active={group === name}>
+        {entries.map(app => item(app.id, app.name))}
+      </TopicGroup>
+    )}
   </nav>;
 }

@@ -97,6 +97,8 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
         note: "The first command generates TypeScript bindings. The second checks them without writing. Neither opens a window or compiles Swift." },
     ],
     links: [
+      { id: "native-modules", title: "Native modules" }, { id: "scope", title: "Scope" },
+      { id: "module-manifest", title: "Connect the two manifests" },
       { id: pageId(modulePath), title: "Write module.json" },
       { id: "api-cli-project--modules", title: "Generate bindings in a starter" },
       { id: "extensions-contract", title: "Connect an inbox’s views and search service" },
@@ -151,7 +153,8 @@ export async function configPages(read = readConfigSource): Promise<ApiPage[]> {
     ],
     links: [
       { id: pageId(projectPath), title: "Select this module in foreign-views.json" },
-      { id: "native-modules", title: "Build and use a native view" },
+      { id: "native-modules", title: "Native modules" }, { id: "folio", title: "Folio" },
+      { id: "module-manifest", title: "Connect the two manifests" }, { id: "extensions-contract", title: "Design the control and service" },
       { source: "packages/core/tests/generator.test.ts", title: "Accepted and rejected declarations" },
       { source: "tools/starters/reading.ts", title: "Reading starter" },
     ],

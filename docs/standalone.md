@@ -4,7 +4,7 @@ Use the same `src/main.ts` and UI under two runtimes. Develop with Bun, includin
 
 ## Try both builds
 
-Start in the Foreign Views checkout after [setup](../README.md#open-a-native-window).
+Start in the Foreign Views checkout after [setup](../README.md#set-up-the-sdk).
 
 ```sh
 bun run build pulse

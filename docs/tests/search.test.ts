@@ -36,3 +36,26 @@ test("prefer phrases, allow words across fields and keep ties in reading order",
   expect(ranked(sections, "button  OTHER")).toEqual([sections[0]]);
   expect(ranked(sections, "controls missing")).toEqual([]);
 });
+
+test("keep exact symbols ahead of related tasks and recognize typed task phrases", () => {
+  const sections = [
+    section("body", { content: "How do I right click a row?" }),
+    section("guide", { aliases: ["right click", "SidebarItem"] }),
+    section("api-components-sidebar-item", { title: "SidebarItem" }),
+  ];
+  for (const query of ["right click", "right-click", "right‑click", "how do I right click a row?"]) {
+    expect(ranked(sections, query)[0]?.id, query).toBe("guide");
+  }
+  expect(ranked(sections, "SidebarItem").map(s => s.id)).toEqual(["api-components-sidebar-item", "guide"]);
+});
+
+test("return one result per declaration and keep explicitly qualified re-exports", () => {
+  const source = section("api-packages-core--Options", { title: "Options", category: "@foreign-views/core" });
+  const reExport = section("api-packages-react--Options", {
+    title: "Options", category: "@foreign-views/react", canonical: source.id,
+  });
+  const sections = [reExport, source, source];
+  expect(ranked(sections, "Options")).toEqual([source]);
+  expect(ranked(sections, "react Options")).toEqual([reExport]);
+  expect(ranked(sections, "@foreign-views/react#Options")).toEqual([reExport]);
+});

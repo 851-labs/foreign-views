@@ -1,10 +1,14 @@
 # Foreign Views documentation
 
-[Quick start](https://foreign-views.lil.tech/) · [Your first app](https://foreign-views.lil.tech/first-app) · [API reference](https://foreign-views.lil.tech/api) · [Example apps](https://foreign-views.lil.tech/apps)
+[Your first app](https://foreign-views.lil.tech/) · [Reference](https://foreign-views.lil.tech/api) · [Examples](https://foreign-views.lil.tech/apps)
 
-Quick start walks through a menu edit in the [Mail example](../apps/mail). The guide [extracts the JSX](library/prepare.ts) from the app and links to the same lines on GitHub. Use **⌘ K** or **Ctrl K** to find a guide, import or API member.
+Start in **Guides** with a counter. Create it in [TypeScript with AppKit](https://foreign-views.lil.tech/#starter-appkit), [React](https://foreign-views.lil.tech/#starter-react) or [Solid](https://foreign-views.lil.tech/#starter-solid), change its button while the window stays open, run the test and build a signed app.
 
-**View as Markdown** opens the page as plain text. Append `.md` to any page path, including [the homepage](https://foreign-views.lil.tech/.md) and [TextField](https://foreign-views.lil.tech/api/components/text-field.md). **Copy page** includes the title, description and every renderer example. The single-file offline reader displays Markdown in a dialog so it works without a network connection.
+For a second exercise, try [Mail](https://foreign-views.lil.tech/apps#mail). [Sidebars & menus](https://foreign-views.lil.tech/mail#mail-target) explains how a right-click can mark one inbox as read while another mailbox stays selected. [SidebarItem](https://foreign-views.lil.tech/api/components/sidebar-item) documents the row’s props and callbacks. Use **⌘ K** or **Ctrl K** to search all three sections for a task, import or API member.
+
+**View as Markdown** opens the page as plain text. Append `.md` to any page path, including [the homepage](https://foreign-views.lil.tech/.md) and [TextField](https://foreign-views.lil.tech/api/components/text-field.md). The single-file offline reader displays Markdown in a dialog so it works without a network connection.
+
+**Copy page** includes the title, description and all code variants. On an individual example it copies just that app’s walkthrough. Open [`/apps.md`](https://foreign-views.lil.tech/apps.md) for all 13 examples. The copy button in a code block copies only the selected tab.
 
 The [site plan](site-plan.md) records coverage and verification for each part of the SDK.
 
@@ -21,19 +25,28 @@ Visit the local address printed by Vite. The first run generates route types, se
 
 | Command | Result |
 | --- | --- |
+| `bun run docs test` | Regenerates the reference and runs the docs tests without a production build. |
 | `bun run docs build` | Generates the API and search index, emits HTML and Markdown for every page, builds the sitemap, checks types, runs the docs tests and verifies links and assets. |
 | `bun run docs export` | Writes `.build/Foreign-Views-Docs.html` with its own search index, scripts, styles, Inter font and images. Open it locally in a browser. |
 | `bun run check docs` | On macOS, checks repository links, type-checks the examples and exercises native windows offscreen. |
 
+## Edit the navigation
+
+| Section | Where to edit |
+| --- | --- |
+| Guides | Add the page ID, title and loader to the appropriate group in [guides.ts](src/guides.ts). The order also controls previous and next links. |
+| Reference | Define [families](src/reference/groups.ts) in the sidebar and group detail pages by [task](src/reference/tasks.ts) on each family index. |
+| Examples | Give each [app](src/apps-data.ts) a task, search terms, screenshot and links to its source and tests. Keep one entry per [launch target](../tools/cli/targets.ts). |
+
 ## Edit a guide
 
-The [guide list](src/guides.ts) determines the sidebar, previous and next links and build targets. Each [guide](src/guides) exports a React component with an `article` ID matching its entry. Quick start lives at `/`. Other guides use their ID with a final `-guide` removed. For example, `mail-guide` becomes [`/mail`](https://foreign-views.lil.tech/mail).
+Each [guide](src/guides) exports a React component with an `article` ID matching its entry. **Your first app** has the ID `quickstart` and lives at `/`. Other guides use their ID with a final `-guide` removed. For example, `mail-guide` becomes [`/mail`](https://foreign-views.lil.tech/mail).
 
 Use a unique, stable `id` on every `h2`. The first paragraph supplies the page description. The [indexer](scripts/content.tsx) renders the components to derive the section list, search entries and image imports. A `GuideLink` can target any article, section or example by ID. The [TanStack Start reader](src/reader.tsx) resolves guide and API routes from one catalog. The [offline reader](src/offline.tsx) keeps the same content and controls with fragment links.
 
-Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/check/docs.ts) use the exact text the reader copies. For a partial example, use `<Snippet file="Mailboxes.tsx" excerpt>` and explain its location in the surrounding paragraph. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
+Use `Snippet` for a command or code block. Give a runnable example a unique `file` so the [native checks](../tools/check/docs.ts) use the exact text the reader copies. For a partial example, use `<Snippet file="Mailboxes.tsx" excerpt>` and explain its location in the surrounding paragraph. For the Mail exercise, the [build script](library/prepare.ts) extracts JSX from the app and links to the same lines on GitHub. Put screenshots in [media](media) and reference them with `Screenshot`. Vite fingerprints only the images used by the site.
 
-Use [Base UI](https://base-ui.com/) primitives for interactive controls. Import each primitive from its own `@base-ui/react` entry point. Keep links as anchors and use [Tabler icons](src/components/Icon.tsx) for actions. Use [Examples](src/components/Examples.tsx) for AppKit, React and Solid variants. [SnippetTabs](src/components/Snippet.tsx) places the renderer choices in the code header. The copy button uses the selected source. The prerendered article, print view and page Markdown include all variants.
+Use [Base UI](https://base-ui.com/) primitives for interactive controls. Import each primitive from its own `@base-ui/react` entry point. Keep links as anchors and use [Tabler icons](src/components/Icon.tsx) for actions. Use [Examples](src/components/Examples.tsx) for AppKit, React and Solid variants. [SnippetTabs](src/components/Snippet.tsx) places the renderer choices in the code header. The prerendered article, print view and page Markdown include all variants.
 
 ## Update the API reference
 

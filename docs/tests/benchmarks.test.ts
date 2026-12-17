@@ -3,6 +3,7 @@ import { load } from "cheerio/slim";
 import { content } from "../scripts/content";
 import { ranked } from "../src/search";
 import { benchmarks } from "../../benchmarks/cli";
+import { apps } from "../../benchmarks/bundle-size/baseline.json";
 import { summary } from "../../benchmarks/desktop/results/m4-max.json";
 
 test("search and both release tables use the checked-in Pulse trial results", async () => {
@@ -30,6 +31,41 @@ test("search and both release tables use the checked-in Pulse trial results", as
       }
     });
   }
+});
+
+test("the signed app guide verifies each project build before comparing their sizes", async () => {
+  const { html } = await content();
+  const $ = load(html);
+  const project = $("#shipping-build").nextUntil("h2");
+  expect(project.find('a[href="#api-cli-project--build"]')).toHaveLength(1);
+  expect($("#shipping-checkout").nextUntil("h2").find('a[href="#api-cli-checkout--build"]')).toHaveLength(1);
+  for (const [section, build, path] of [
+    [project, "bun run build", "dist/MyCounter.app"],
+    [$("#shipping-runtime").nextUntil("h2"), "bun run build --jsc", "dist/jsc/MyCounter.app"],
+  ] as const) {
+    const commands = section.find("pre code").first().text();
+    expect(commands).toStartWith(build);
+    expect(commands).toContain("codesign --verify --deep --verbose=2 " + path);
+    expect(commands).not.toContain("--open");
+  }
+  const fallbacks = $("#shipping-native").nextUntil("h2").find("pre code")
+    .toArray().map(node => $(node).text());
+  expect(fallbacks).toEqual([
+    "bun run build --all-native",
+    "bun run build --jsc --all-native",
+    "bun run build pulse --jsc --all-native",
+  ]);
+
+  const rows = $("#shipping-size").nextUntil("h2").find("tbody tr");
+  expect(rows.length).toBeGreaterThan(0);
+  rows.each((_, row) => {
+    const cells = $(row).find("td");
+    for (const [index, runtime] of ["bun", "jsc"].entries()) {
+      const key = runtime + "/" + cells.eq(0).text();
+      const { total } = apps[key as keyof typeof apps];
+      expect(cells.eq(index + 1).text()).toBe((total / 2 ** 20).toFixed(2) + " MiB");
+    }
+  });
 });
 
 test("snippets that activate benchmark windows include the explicit display opt-in", async () => {

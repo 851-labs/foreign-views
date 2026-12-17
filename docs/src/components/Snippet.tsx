@@ -177,28 +177,29 @@ export function SnippetTabs({ label, prefix, section, tabs, active, onSelect }: 
   label: string;
   prefix: string;
   section?: string;
-  tabs: (SnippetItem & { label: string })[];
+  tabs: (SnippetItem & { label: string; renderer?: string })[];
   active: number;
   onSelect: (index: number) => void;
 }) {
   const pre = useRef<HTMLPreElement>(null);
   const ready = useHydrated();
   const selected = tabs[active];
-  const panelId = (name: string) => prefix + "-" + name.toLowerCase();
+  const renderer = (i: number) => tabs[i].renderer ?? tabs[i].label.toLowerCase();
+  const panelId = (i: number) => prefix + "-" + renderer(i);
 
   // Keep the shareable guide fragments stable across server, browser and offline renders.
   return <Tabs.Root className="snippet-tabs" data-section={section} value={active} onValueChange={onSelect}>
     <div className="filename" data-markdown-ignore="">
       <Tabs.List activateOnFocus aria-label={label}>
         {tabs.map(({ label: name }, i) =>
-          <Tabs.Tab key={name} value={i} id={panelId(name) + "-tab"} aria-controls={panelId(name)}
-            data-renderer={name.toLowerCase()}>{name}</Tabs.Tab>)}
+          <Tabs.Tab key={name} value={i} id={panelId(i) + "-tab"} aria-controls={panelId(i)}
+            data-renderer={renderer(i)}>{name}</Tabs.Tab>)}
       </Tabs.List>
       <CopyButton pre={pre} source={selected.code}
         label={"Copy " + selected.label + (selected.file === "Import" ? " import" : " example")} />
     </div>
     {tabs.map(({ label: name, file, language = inferLanguage(file), code, after }, i) =>
-      <Tabs.Panel key={name} keepMounted value={i} id={panelId(name)} aria-labelledby={panelId(name) + "-tab"}
+      <Tabs.Panel key={name} keepMounted value={i} id={panelId(i)} aria-labelledby={panelId(i) + "-tab"}
         data-markdown-label={name} hidden={ready && i !== active} inert={ready && i !== active}>
         <div className={language === "sh" ? "snippet shell" : "snippet"} data-label={name}>
           <SourceCode file={file} language={language} code={code} pre={i === active ? pre : undefined} />

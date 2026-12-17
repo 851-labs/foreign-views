@@ -153,9 +153,9 @@ export async function componentPages(): Promise<ApiPage[]> {
       context: ["React", "Solid", "Bun", "JavaScriptCore", note.window ? "Standalone window" : "Swift panels"],
       imports: ["react", "solid"].map(packageName => `import { ${field} } from "@foreign-views/${packageName}";`),
       links: [
+        ...note.links,
         ...(name === "Style" ? [] : [{ title: "Shared style properties", id: pageId(pathFor("Style")) }]),
         ...note.related.map(other => ({ title: other, id: pageId(pathFor(other)) })),
-        ...note.links,
         { title: "Native implementation", source: nativeSources + "/ForeignViewsNative/" + note.native + ".swift" },
       ],
       examples: componentExamples(name),
