@@ -4,6 +4,7 @@ import type { Graph } from "../cli/sdk/symbols";
 import { rejectedCalls } from "../cli/sdk/compiler";
 import { candidates, manifest } from "../cli/swiftui/signatures";
 import { combine } from "../cli/swiftui/compiler";
+import { examples } from "../cli/swiftui/examples";
 
 // Small synthetic graphs make no assumptions about which SDK is installed.
 type Field = [string, string, string, boolean?];
@@ -41,6 +42,20 @@ test("both Swift builder spellings and external model conformances produce the s
   expect(view.forms[0].declaration.bindings).toEqual({isOn:"onChange"});
   expect(view.forms[0].declaration.slots).toEqual(["label"]);
   expect(candidates([a,b])[0].initializers).toBe(1);
+});
+
+test("SwiftUI slot examples import JSX controls separately from the generic renderer", () => {
+  const builder = graph([["label","label","() -> Label"]]);
+  builder.symbols.at(-1)!.functionSignature!.parameters![0].declarationFragments.unshift(
+    { kind: "attribute", spelling: "@ViewBuilder " });
+  const slot = examples(candidates([builder])[0].forms[0]);
+  const leaf = examples(candidates([graph([["value","value","Double"]])])[0].forms[0]);
+  expect(slot.ts).toContain('import { Text } from "@foreign-views/swiftui";');
+  for (const renderer of ["react", "solid"] as const) {
+    expect(slot[renderer]).toContain(`import { nativeComponent } from "@foreign-views/${renderer}";`);
+    expect(slot[renderer]).toContain(`import { Text } from "@foreign-views/swiftui/${renderer}";`);
+    expect(leaf[renderer]).not.toContain("@foreign-views/swiftui/");
+  }
 });
 
 test("labels, numeric specializations, actions, default arguments and OS guards survive extraction", () => {

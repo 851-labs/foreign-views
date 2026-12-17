@@ -35,3 +35,20 @@ export function projectDirectory(entry: string) {
   const parent = dirname(dir);
   return sourceDirectory(parent) === dir ? parent : dir;
 }
+
+// A component-only entry can import its toolkit without any renderer helpers.
+// Scan actual imports so a type, comment or string cannot change the compiler.
+export function usesSolid(source: string, loader: "ts" | "tsx" = "tsx") {
+  if (!source.includes("solid")) return false;
+  // Only leading comments are pragmas. A quoted example can contain the same line.
+  const header = source.match(/^(?:#![^\r\n]*)?(?:\s+|\/\/[^\r\n]*|\/\*[\s\S]*?\*\/)*/)![0];
+  if (/^\s*(?:\/\/|\/?\*+)\s*@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)(?=\s|\*\/|$)/m.test(header)) return true;
+  try {
+    const imports = new Bun.Transpiler({ loader }).scanImports(source);
+    return imports.some(({ kind, path }) => kind === "import-statement" &&
+      /^@foreign-views\/(?:[^/]+\/solid|solid(?:\/embedded)?)$/.test(path));
+  } catch {
+    // Let the development watcher or release compiler report syntax errors.
+    return false;
+  }
+}

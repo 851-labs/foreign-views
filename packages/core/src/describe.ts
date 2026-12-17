@@ -1,14 +1,17 @@
 import { components, style } from "./component-data.generated";
 import { kindsByName } from "./components";
 import { schema, EventID } from "./schema";
+import { toolkitFor, type ComponentName } from "./toolkit";
 
-export type ComponentName = keyof typeof kindsByName;
+export { toolkitFor, type ComponentName };
 export const componentNames = Object.keys(kindsByName) as ComponentName[];
 type Field = keyof typeof schema;
 type Event = keyof typeof EventID;
 export type Property = { type: string; required: boolean; doc?: string; choices?: string[] };
 export type Description = {
   name: ComponentName;
+  /** Import from @foreign-views/<toolkit>, appending /react or /solid for JSX. */
+  toolkit: ReturnType<typeof toolkitFor>;
   kind: typeof kindsByName[ComponentName];
   props: Record<string, Property & { shared: boolean; wire: { field: Field; encoding: string }[] }>;
   handlers: Record<string, Property & { events: Event[]; wire: { field: Field; encoding: string }[] }>;
@@ -97,12 +100,12 @@ const notes: Partial<Record<ComponentName, string[]>> = {
 };
 
 export function describeComponent(name: ComponentName): Description {
-  if (!Object.hasOwn(components, name)) throw Error("Unknown component " + name);
+  const toolkit = toolkitFor(name);
   const props: Description["props"] = {}, handlers: Description["handlers"] = {};
   for (const [key, data] of Object.entries({ ...style, ...components[name] })) {
     const wire = fields(name, key).map(field => ({ field, encoding: schema[field] }));
     if (key.startsWith("on")) handlers[key] = { ...data, events: events(name, key), wire };
     else props[key] = { ...data, shared: Object.hasOwn(style, key), wire };
   }
-  return { name, kind: kindsByName[name], props, handlers, example: examples[name], notes: [...(notes[name] ?? [])] };
+  return { name, toolkit, kind: kindsByName[name], props, handlers, example: examples[name], notes: [...(notes[name] ?? [])] };
 }

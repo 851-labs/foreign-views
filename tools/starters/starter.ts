@@ -24,7 +24,8 @@ export default function App() {
 function jsx(solid: boolean) {
   const view = solid ? "solid" : "react";
   const state = solid ? "createHotSignal" : "useHotState";
-  return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + `import { Button, Text, VStack, ${state} } from "@foreign-views/${view}";
+  return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + `import { ${state} } from "@foreign-views/${view}";
+import { Button, Text, VStack } from "@foreign-views/swiftui/${view}";
 
 export const windowOptions = { title: "Counter", width: 340, height: 240 };
 
@@ -93,6 +94,7 @@ test("pressing Add one updates the existing label", () => {
 
 export function starter(adapter: Adapter, name: string, swiftui = false) {
   const file = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
+  const binding = adapter === "appkit" ? "" : "/" + adapter;
   const code = adapter === "appkit" ? appkit : jsx(adapter === "solid");
   const steps = swiftui ? `This reading tracker uses SwiftUI Stepper, Gauge and Toggle. Change the page,
 switch between percentage and pages left, then edit \`${file}\`. The page and
@@ -130,6 +132,11 @@ bun run dev
 \`\`\`
 
 ${steps}
+
+Import \`Button\` and \`Text\` from \`@foreign-views/swiftui${binding}\`,
+\`Sidebar\` and \`Toolbar\` from \`@foreign-views/appkit${binding}\`,
+and \`MetalView\` from \`@foreign-views/metal${binding}\`.
+Use \`@foreign-views/${adapter}\` for \`runApp\` and state helpers.
 
 \`\`\`sh
 bun run build

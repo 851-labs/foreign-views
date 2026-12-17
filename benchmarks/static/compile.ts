@@ -44,7 +44,7 @@ export function compileStatic(path: string, modelPath: string, renderer: Adapter
 
   function template(node: JSX): Template | undefined {
     const head = ts.isJsxElement(node) ? node.openingElement : node;
-    const name = imported(head.tagName, "@foreign-views/" + renderer);
+    const name = imported(head.tagName, "@foreign-views/swiftui/" + renderer);
     if (!name || !pure.has(name)) return;
     const tag = head.tagName.getText(source);
     const args: string[] = [], children: Template[] = [];

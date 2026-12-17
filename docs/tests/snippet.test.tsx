@@ -5,8 +5,8 @@ import { HighlightedCode, Snippet, SnippetTabs } from "../src/components/Snippet
 
 test("one tab strip identifies both source panels and the active copy action before hydration", () => {
   const tabs = [
-    { label: "React", file: "Import", code: 'import { Button } from "@foreign-views/react";' },
-    { label: "Solid", file: "Import", code: 'import { Button } from "@foreign-views/solid";' },
+    { label: "React", file: "Import", code: 'import { Button } from "@foreign-views/swiftui/react";' },
+    { label: "Solid", file: "Import", code: 'import { Button } from "@foreign-views/swiftui/solid";' },
   ];
   const $ = load(renderToStaticMarkup(<SnippetTabs label="Import renderer" prefix="import"
     tabs={tabs} active={1} onSelect={() => {}} />));

@@ -1,7 +1,7 @@
 import { isBuiltin } from "node:module";
 import { dirname, join, resolve } from "node:path";
 import { mkdir, rename, rm } from "node:fs/promises";
-import { sdkRoot, usageError } from "./project";
+import { sdkRoot, usageError, usesSolid } from "./project";
 
 const core = join(sdkRoot, "packages/core/src");
 const embedded = join(core, "embedded");
@@ -12,7 +12,7 @@ async function bundleProgram(input: string, solid: boolean, kind: "panel" | "win
   const entry = resolve(input);
   const source = Bun.file(entry);
   if (!/\.[jt]sx?$/.test(entry) || !await source.exists()) throw Error("Missing TypeScript " + kind + " " + entry);
-  const jsx = solid || /@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)\b/.test(await source.slice(0,1024).text());
+  const jsx = solid || usesSolid(await source.text(), entry.endsWith("x") ? "tsx" : "ts");
   const runner = join(embedded, "bootstrap.ts");
   const plugins: Bun.BunPlugin[] = [{
     name: "foreign-views-embedded",

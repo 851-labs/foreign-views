@@ -2,10 +2,10 @@ import { readFile } from "node:fs/promises";
 import { resolve } from "node:path";
 import ts from "typescript";
 import { components, style } from "../../../packages/core/src/component-data.generated";
-import { componentNames, describeComponent, type ComponentName, type Property } from "../../../packages/core/src/describe";
+import { componentNames, describeComponent, toolkitFor, type ComponentName, type Property } from "../../../packages/core/src/describe";
 import { nativeSources } from "../../../packages/core/src/native-paths";
-import { pageId, type ApiEntry, type ApiPage } from "../../src/reference/model";
-import { componentExamples } from "./component-examples";
+import { memberId, pageId, type ApiEntry, type ApiPage } from "../../src/reference/model";
+import { componentExamples, componentPackage, renderers } from "./component-examples";
 import { fields, styleFields } from "./component-fields";
 import { notes } from "./component-notes";
 
@@ -13,6 +13,7 @@ type PageName = ComponentName | "Style";
 const pathFor = (name: PageName) => "api/components/" +
   name.replace(/([a-z0-9])([A-Z])/g, "$1-$2").replace(/([A-Z])([A-Z][a-z])/g, "$1-$2").toLowerCase();
 const source = "packages/core/src/components.ts";
+const toolkitLabels = { appkit: "AppKit", swiftui: "SwiftUI", metal: "Metal", core: "Core" } as const;
 
 // The window controllers consume declarations instead of applying the SwiftUI
 // Style modifier. Keep their inherited links aligned with WindowNavigation,
@@ -79,6 +80,26 @@ async function sourceLines() {
   };
 }
 
+// Resolve declaration sites at build time so edits above a Swift implementation
+// never leave the link pointing at a neighboring component.
+async function nativeLines() {
+  const files = new Set(Object.values(notes).map(note => note.native[0]));
+  const sources = new Map(await Promise.all([...files].map(async file => {
+    const path = nativeSources + "/ForeignViewsNative/" + file + ".swift";
+    const text = await readFile(resolve(import.meta.dir, "../../..", path), "utf8");
+    return [file, { path, lines: text.split("\n") }] as const;
+  })));
+  return (name: PageName) => {
+    const [file, marker] = notes[name].native;
+    const { path, lines } = sources.get(file)!;
+    const matches = (line: string) => line.includes(marker);
+    const index = lines.findIndex(matches);
+    if (index < 0 || index !== lines.findLastIndex(matches))
+      throw Error("Expected one native implementation for " + name + " in " + path);
+    return path + "#L" + (index + 1);
+  };
+}
+
 // This runs in the generator as well as tsc. Extra fields from object spreads
 // and stale descriptions must fail the build even when Bun strips the types.
 export function checkFieldNames(page: PageName, descriptions: Record<string, string>) {
@@ -132,11 +153,12 @@ function sections(name: PageName, location: (key: string) => string): ApiPage["s
 }
 
 export async function componentPages(): Promise<ApiPage[]> {
-  const location = await sourceLines();
+  const [location, nativeLocation] = await Promise.all([sourceLines(), nativeLines()]);
   const names: PageName[] = [...componentNames, "Style"];
   return names.map(name => {
     const note = notes[name];
-    const field = name === "Style" ? "type Style" : name;
+    const toolkit = name === "Style" ? "core" : toolkitFor(name);
+    const packages = name === "Style" ? ["core"] : renderers.map(renderer => componentPackage(name, renderer));
     const details = [...note.details];
     if (note.window) {
       const supported = sharedStyles[name];
@@ -150,13 +172,18 @@ export async function componentPages(): Promise<ApiPage[]> {
     return {
       path: pathFor(name), group: "Components", title: name, summary: note.summary, details,
       source: location(name), terms: note.terms,
-      context: ["React", "Solid", "Bun", "JavaScriptCore", note.window ? "Standalone window" : "Swift panels"],
-      imports: ["react", "solid"].map(packageName => `import { ${field} } from "@foreign-views/${packageName}";`),
+      context: [...renderers, "Bun", "JavaScriptCore", note.window ? "Standalone window" : "Swift panels"],
+      imports: packages.map(path => `import${name === "Style" ? " type" : ""} { ${name} } from "@foreign-views/${path}";`),
+      provider: {
+        name: toolkitLabels[toolkit], source: nativeLocation(name),
+        exports: packages.map(path => ({
+          title: "@foreign-views/" + path, id: memberId(pageId("api/packages/" + path), name),
+        })),
+      },
       links: [
         ...note.links,
         ...(name === "Style" ? [] : [{ title: "Shared style properties", id: pageId(pathFor("Style")) }]),
         ...note.related.map(other => ({ title: other, id: pageId(pathFor(other)) })),
-        { title: "Native implementation", source: nativeSources + "/ForeignViewsNative/" + note.native + ".swift" },
       ],
       examples: componentExamples(name),
       sections: sections(name, location),

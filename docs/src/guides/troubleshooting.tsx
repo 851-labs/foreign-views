@@ -26,13 +26,16 @@ export default function Troubleshooting() {
       <p>If schema verification fails, reconcile the generated files with the <GuideLink id="extend">schema source</GuideLink> before rebuilding. For a generated project, <GuideLink id="fix-upgrade">check its vendored SDK</GuideLink> and restart its own <code>bun run dev</code>. Confirm that the window opens and handles a button press.</p>
 
       <h2 id="fix-render">Unsupported native view</h2>
-      <p>Check the name after the diagnostic. Use a capitalized <GuideLink id="controls">native component</GuideLink> imported from your renderer. In a <GuideLink id="solid">Solid</GuideLink> entry, put <code>/** @jsxImportSource @foreign-views/solid */</code> at the top and restart the dev runner. Confirm the control appears in the <GuideLink id="inspect-cli">Inspector tree</GuideLink>.</p>
+      <p>Check the name after the diagnostic. Use a capitalized <GuideLink id="controls">native component</GuideLink> from the <GuideLink id="toolkit-imports">toolkit package for your framework</GuideLink>. In a <GuideLink id="solid">Solid</GuideLink> entry, put <code>/** @jsxImportSource @foreign-views/solid */</code> at the top and restart the dev runner. Confirm the control appears in the <GuideLink id="inspect-cli">Inspector tree</GuideLink>.</p>
       <dl>
         <dt>Text cannot have both children and a binding</dt>
         <dd>Two sources provide text. Keep either the child or <code>{`<Text bind={step} />`}</code>. Format the value with <code>step.map</code> if needed. Run the <GuideLink id="testing-bindings">binding test</GuideLink> and check that only one property changed.</dd>
         <dt>Slider outside its range</dt>
         <dd>Check the <GuideLink id="inputs">slider limits</GuideLink>. The minimum must be smaller than the maximum and the value must lie between them, including both ends. Defaults are 0 and 1. If the limits change, clamp the value in the same update. Test the minimum, maximum and first restored value.</dd>
       </dl>
+
+      <h3 id="fix-imports">Module has no exported member</h3>
+      <p>Check which package exports the missing name. In React, import <code>Button</code> from <code>@foreign-views/swiftui/react</code> and <code>Toolbar</code> from <code>@foreign-views/appkit/react</code>. In Solid, use the <code>/solid</code> suffix for both. Keep <code>runApp</code> and <code>nativeComponent</code> in the <GuideLink id="renderer-imports">renderer import</GuideLink>.</p>
 
       <h2 id="fix-list">List keys must be unique</h2>
       <p>Check the result of <code>keyOf</code> for duplicate values in the Solid list. Return a stable item ID. If IDs repeat across folders, include the folder ID too. Sort, filter and restore the list to check that <GuideLink id="row-state">row state</GuideLink> follows the item.</p>

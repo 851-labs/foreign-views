@@ -16,7 +16,7 @@ export async function verifyAssets(entry: string, renderer: "react" | "solid", a
   }
   await Bun.write(data, '{"name":"Alpha"}');
   await Bun.write(entry, `
-    import { Text } from "@foreign-views/${renderer}";
+    import { Text } from "@foreign-views/swiftui/${renderer}";
     import data from "./data.json";
     export const windowOptions = { title: "Asset Test", width: 310, height: 150 };
     export default function AssetReadout() {

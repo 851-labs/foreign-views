@@ -127,6 +127,16 @@ To add a TypeScript demo to this checkout, follow [Logbook’s layout](apps/logb
 
 ## How the packages fit together
 
+Import a view from its native toolkit. For JSX, add `/react` or `/solid` to the package name. A React window can use all three toolkits together.
+
+```tsx
+import { SplitPane, SplitView } from "@foreign-views/appkit/react";
+import { MetalView } from "@foreign-views/metal/react";
+import { Text, VStack } from "@foreign-views/swiftui/react";
+```
+
+Use [the import table](docs/sdk.md#choose-an-import) to find a view or type. For plain TypeScript, use constructors from the toolkit root, such as `new NSButton(...)` from `@foreign-views/appkit`. For JSX, import `runApp`, `nativeComponent` and development state helpers from [`@foreign-views/react`](packages/react) or [`@foreign-views/solid`](packages/solid).
+
 The SDK has seven workspaces under [`packages/`](packages). Apps import the six TypeScript packages by their scoped names. The private [`@foreign-views/native`](packages/native) workspace builds and tests the Swift runtime. Swift apps add the [public package at the repository root](Package.swift) through SwiftPM.
 
 - [`@foreign-views/core`](packages/core) owns the mounted tree, [direct property bindings](docs/bindings.md), scheduling, packet encoder and native bridge. It has no React or Solid dependency.
@@ -149,7 +159,7 @@ Inspection is local, opt-in and read-only by default. Use `--inspect` to omit so
 
 Plain TypeScript edits replace the contents of the same AppKit window. Compatible React and Solid edits keep the native window and component state. [Versioned state keys](docs/session.md) can keep specific values across a development remount. Closing the process discards them. Restart after changing window options, the SDK itself or Swift sources.
 
-Run `bun run describe Button` for accepted props, callbacks and a JSX example. Add `--json` for the [machine-readable reference](docs/sdk.md#look-up-a-component). Use `bun run docs dev` for the [docs site](docs/README.md) or `bun run docs export` for a searchable, self-contained `.build/Foreign-Views-Docs.html`. See the [performance guide](docs/performance.md) for measurement scope and workload details.
+Run `bun run describe Button` for import paths, accepted props, callbacks and a JSX example. Add `--json` for the [machine-readable reference](docs/sdk.md#look-up-a-component). Use `bun run docs dev` for the [docs site](docs/README.md) or `bun run docs export` for a searchable, self-contained `.build/Foreign-Views-Docs.html`. See the [performance guide](docs/performance.md) for measurement scope and workload details.
 
 ## Verify and package
 

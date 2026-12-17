@@ -3,6 +3,27 @@ import { pageId, type ReferenceGroup } from "./model";
 
 const swiftModules = (...names: string[]) => names.map(name => "foreign-views-modules/" + name);
 
+function packageTopic(title: string, ...subpaths: string[]) {
+  const name = title.toLowerCase();
+  const id = pageId(groupFor("Packages").path + "/" + name);
+  return { name, title, id, paths: [name, ...subpaths.map(path => name + "/" + path)] };
+}
+
+// The sidebar and package catalog share one ordering. The main entry point
+// comes first, followed by the public bindings and then supporting tools.
+export const packageGroups = [
+  { title: "UI packages", packages: [
+    packageTopic("SwiftUI", "react", "solid"),
+    packageTopic("AppKit", "react", "solid", "dev", "embedded", "testing"),
+    packageTopic("Metal", "react", "solid"),
+  ] },
+  { title: "Renderers & core", packages: [
+    packageTopic("React", "embedded", "testing"),
+    packageTopic("Solid", "client", "compiler", "dev", "embedded", "jsx-runtime", "jsx-dev-runtime", "testing"),
+    packageTopic("Core", "describe", "embedded", "generator", "inspect/client", "source-plugin", "tags", "testing", "watch"),
+  ] },
+];
+
 // Paths relative to each family. The catalog, breadcrumbs and previous/next
 // links share this order. Page names and summaries come from the SDK index.
 const topics: Record<ReferenceGroup, Record<string, string[]>> = {
@@ -19,14 +40,7 @@ const topics: Record<ReferenceGroup, Record<string, string[]>> = {
     "Input & actions": ["ns-button", "ns-segmented-control", "ns-search-field", "open-file-button"],
     "Tables & lists": ["ns-table-view", "paged-table-view", "summary-list-view"],
   },
-  Packages: {
-    "Build a window": ["appkit", "react", "solid", "core", "swiftui", "metal"],
-    "Embed in SwiftUI": ["appkit/embedded", "react/embedded", "solid/embedded", "core/embedded"],
-    "Test & inspect": ["appkit/testing", "react/testing", "solid/testing", "core/testing", "core/inspect/client", "core/describe"],
-    "Refresh during development": ["appkit/dev", "solid/dev", "core/watch", "core/source-plugin"],
-    "Compile Solid JSX": ["solid/compiler", "solid/client", "solid/jsx-runtime", "solid/jsx-dev-runtime"],
-    "Generate native bindings": ["core/generator", "core/tags"],
-  },
+  Packages: Object.fromEntries(packageGroups.flatMap(group => group.packages.map(p => [p.title, p.paths]))),
   Swift: {
     "Host a panel": ["foreign-program", "foreign-view", "foreign-view-error", "embedded-debug", "offscreen-host"]
       .map(name => "foreign-views-embedded/" + name),

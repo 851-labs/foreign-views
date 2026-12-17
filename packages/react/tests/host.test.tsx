@@ -1,7 +1,8 @@
 import { expect, spyOn, test } from "bun:test";
 import { useEffect, useState } from "react";
 import * as core from "@foreign-views/core";
-import { Button, createRoot, nativeComponent, runApp, Text } from "@foreign-views/react";
+import { createRoot, nativeComponent, runApp } from "@foreign-views/react";
+import { Button, Text } from "@foreign-views/swiftui/react";
 import { embed } from "@foreign-views/react/embedded";
 import { openRuntime as openScriptWindow } from "../../core/src/embedded/window";
 import { changes } from "../../core/src/inspect/changes";

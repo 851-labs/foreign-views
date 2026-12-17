@@ -1,6 +1,6 @@
 import { dirname, join, resolve } from "node:path";
 import { nativePackage } from "../../packages/core/src/native-paths";
-import { hasDemos, projectDirectory, requireDemo, sdkRoot, sourceDirectory, usageError } from "./project";
+import { hasDemos, projectDirectory, requireDemo, sdkRoot, sourceDirectory, usageError, usesSolid } from "./project";
 import { demoHelp } from "./targets";
 
 async function demoEntry(name: string) {
@@ -51,8 +51,7 @@ await launch(async () => {
     const { devAppKit } = await import("@foreign-views/appkit/dev");
     return devAppKit(entry);
   }
-  const solid = args.includes("--solid") || name === "pulse-solid" ||
-    /@jsxImportSource\s+(?:solid-js|@foreign-views\/solid)\b/.test(await file.slice(0, 1024).text());
+  const solid = args.includes("--solid") || name === "pulse-solid" || usesSolid(await file.text());
   if (solid) {
     const { devSolid } = await import("@foreign-views/solid/dev");
     return devSolid(entry);

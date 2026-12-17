@@ -51,8 +51,9 @@ function snippet({declaration: d}: Form, adapter: "ts" | "react" | "solid") {
     if (solid) lines.push("/** @jsxImportSource @foreign-views/solid */");
     const use = solid ? "createSignal" : "useState";
     if (bindings.length) lines.push('import { ' + use + ' } from "' + (solid ? "solid-js" : "react") + '";');
-    lines.push('import { nativeComponent' + (slots.length ? ", Text" : "") + ' } from "@foreign-views/' + adapter + '";',
-      spec, "", ...options, "", "const Control = nativeComponent(" + type + ");", "", "export default function App() {");
+    lines.push('import { nativeComponent } from "@foreign-views/' + adapter + '";');
+    if (slots.length) lines.push('import { Text } from "@foreign-views/swiftui/' + adapter + '";');
+    lines.push(spec, "", ...options, "", "const Control = nativeComponent(" + type + ");", "", "export default function App() {");
     for (const [key] of bindings)
       lines.push("  const [read" + cap(key) + ", set" + cap(key) + "] = " + use + "(" + sample(key,d.props[key]) + ");");
     const attrs = [

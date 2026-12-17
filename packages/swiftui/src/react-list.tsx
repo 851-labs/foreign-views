@@ -1,5 +1,9 @@
 import { Fragment, useState, type Key, type ReactNode } from "react";
-import { FixedRows, type Style } from "./components";
+import type { Style } from "@foreign-views/core";
+import * as tags from "@foreign-views/core/tags";
+import { hostComponent } from "@foreign-views/react";
+
+export const FixedRows = /* @__PURE__ */ hostComponent("FixedRows", tags.FixedRows);
 
 export type ListProps<T> = Style & {
   data: readonly T[];

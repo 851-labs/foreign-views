@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { Activity, useState, useEffect, useRef, createContext, useContext, memo } from "react";
-import { Button, Text, Slider, ScrollView, VStack, TextField, Toggle, WebView, MetalView } from "@foreign-views/react";
+import { Button, Text, Slider, ScrollView, VStack, TextField, Toggle, WebView } from "@foreign-views/swiftui/react";
+import { MetalView } from "@foreign-views/metal/react";
 import { createTestClock, mount } from "@foreign-views/react/testing";
 import { fieldID, version, Packet } from "@foreign-views/core";
 

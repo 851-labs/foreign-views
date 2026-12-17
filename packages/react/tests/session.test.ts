@@ -1,7 +1,8 @@
 import { test, expect } from "bun:test";
 import { createElement } from "react";
 import { EventID, hotSlot, startHotSession, withHotReload } from "@foreign-views/core";
-import { createRoot as reactRoot, useHotState, Button } from "@foreign-views/react";
+import { createRoot as reactRoot, useHotState } from "@foreign-views/react";
+import { Button } from "@foreign-views/swiftui/react";
 import { withSessionEntry } from "../../core/tests/session-fixture";
 
 const dev = test.skipIf(process.env.NODE_ENV === "production");
@@ -13,7 +14,8 @@ dev("React restores the explicit field across a real hook signature change", () 
   async function edit(extra: boolean, version = 1) {
     await Bun.write(entry, `
       import { useState } from "react";
-      import { Button, useHotState } from "@foreign-views/react";
+      import { useHotState } from "@foreign-views/react";
+      import { Button } from "@foreign-views/swiftui/react";
       export const windowOptions = {title: "Draft", width: 300, height: 180};
       export default function Draft() {
         ${extra ? "useState(0);" : ""}

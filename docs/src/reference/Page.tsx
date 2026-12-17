@@ -84,7 +84,7 @@ function Jump({ page }: { page: ApiPage }) {
         autoComplete="off" value={query} onChange={event => setQuery(event.target.value)} />
       <span role="status">{term ? hits.length + " of " + items.length : items.length + " members"}</span>
     </Form>}
-    <ul className={"member-list" + (long ? " scrollable" : "")} aria-label="Jump to a member" ref={list}>
+    <ul className="member-list" aria-label="Jump to a member" ref={list}>
       {hits.map(({ id, label }) => <li key={id}>
         <GuideLink id={id} aria-current={current === id ? "location" : undefined}>{label}</GuideLink>
       </li>)}
@@ -98,20 +98,33 @@ export function ReferencePage({ page, walkthrough }: { page: ApiPage; walkthroug
   const reading = useContext(Reading);
   const variant = reading?.renderer === "solid" ? 1 : 0;
   const setVariant = (index: number) => reading.setRenderer(index ? "solid" : "react");
+  const provider = page.provider;
   const examples = page.examples;
   const pair = page.group === "Components" && examples?.length === 2 &&
     examples[0].title === "React" && examples[1].title === "Solid" ? examples : undefined;
   const sharedNote = pair && pair[0].note === pair[1].note ? pair[0].note : undefined;
-  return <article className="api-page" id={id}>
+  return <article className="api-page" id={id} data-provider={provider?.name}>
     <h1><ApiTitle title={page.title} /></h1>
     <p><Inline>{page.summary}</Inline></p>
-    <div className="context">{page.context?.map(t => <span key={t}>{t}</span>)}
-      {page.source && <a className="code-source" href={codeLink(page.source)}>Source <Icon name="external" /></a>}
+    <div className={provider && "api-provider"}>
+      <div className="context">
+        {provider && <strong>{provider.name}</strong>}
+        {page.context?.map(t => <span key={t}>{t}</span>)}
+        {!provider && page.source && <a className="code-source" href={codeLink(page.source)}>Source <Icon name="external" /></a>}
+      </div>
+      {provider && <div className="context api-sources">
+        {page.source && <a className="code-source" href={codeLink(page.source)}>TypeScript declaration <Icon name="external" /></a>}
+        {provider.source && <a className="code-source" href={codeLink(provider.source)}>Native implementation <Icon name="external" /></a>}
+      </div>}
     </div>
     {pair && page.imports?.length === pair.length
       ? <SnippetTabs prefix={id + "-import"} label="Component import" active={variant} onSelect={setVariant}
           tabs={page.imports.map((code, i) => ({ label: pair[i].title!, file: "Import", language: "ts", code }))} />
       : page.imports?.map(line => <Snippet key={line} file="Import">{line}</Snippet>)}
+    {provider && <div className="context api-exports">
+      <strong>Exports</strong>
+      {provider.exports.map(item => <GuideLink key={item.id} id={item.id}>{item.title}</GuideLink>)}
+    </div>}
     <Jump page={page} />
     <Details item={page} />
     {walkthrough}

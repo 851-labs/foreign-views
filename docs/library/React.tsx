@@ -1,7 +1,6 @@
 import { useState } from "react";
-import {
-  Sidebar, SidebarItem, SplitPane, SplitView, Text, TextField, Toolbar,
-} from "@foreign-views/react";
+import { Sidebar, SidebarItem, SplitPane, SplitView, Toolbar } from "@foreign-views/appkit/react";
+import { Text, TextField } from "@foreign-views/swiftui/react";
 
 export const windowOptions = { title: "Library", width: 720, height: 440 };
 

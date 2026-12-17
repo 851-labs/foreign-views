@@ -20,8 +20,21 @@ export function starterVersion(name: string, spec = "catalog:"): string {
   return version;
 }
 
-function vendoredManifest(source: string) {
+function vendoredManifest(source: string, adapter: Adapter) {
   const pkg = JSON.parse(source);
+  // Bun resolves workspace:* against the generated project. Omit the bindings
+  // and peers for any renderer that the project doesn't vendor.
+  for (const [renderer, runtime] of Object.entries({ react: "react", solid: "solid-js" })) {
+    if (renderer === adapter || !pkg.exports["./" + renderer]) continue;
+    delete pkg.exports["./" + renderer];
+    for (const name of ["@foreign-views/" + renderer, runtime]) {
+      delete pkg.peerDependencies[name];
+      delete pkg.peerDependenciesMeta[name];
+    }
+  }
+  for (const key of ["peerDependencies", "peerDependenciesMeta"]) {
+    if (pkg[key] && !Object.keys(pkg[key]).length) delete pkg[key];
+  }
   for (const group of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
     for (const [name, spec] of Object.entries<string>(pkg[group] ?? {}))
       pkg[group][name] = starterVersion(name, spec);
@@ -72,10 +85,13 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   }));
 
   async function include(path: string) {
+    // Toolkit bindings and their helpers share a prefix (react.ts, react-list.tsx).
+    const binding = /^packages\/(?:appkit|swiftui|metal)\/src\/(react|solid)[.-]/.exec(path);
+    if (binding && binding[1] !== adapter) return;
     const full = join(sdk, path);
     if (!(await lstat(full)).isFile()) throw Error("Expected a regular SDK source file at " + path);
     const source = await readFile(full, "utf8");
-    files.set(vendor + "/" + path, path.endsWith("/package.json") ? vendoredManifest(source) : source);
+    files.set(vendor + "/" + path, path.endsWith("/package.json") ? vendoredManifest(source, adapter) : source);
   }
   async function sources(path: string, accepts: RegExp) {
     for (const file of await readdir(join(sdk, path), { withFileTypes: true })) {

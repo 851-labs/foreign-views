@@ -54,7 +54,8 @@ export default function Draft() {
         },
         {
           file: "Draft.tsx",
-          code: `import { TextField, useHotState } from "@foreign-views/react";
+          code: `import { useHotState } from "@foreign-views/react";
+import { TextField } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Draft", width: 420, height: 220,
@@ -76,7 +77,8 @@ export default function Draft() {
         {
           file: "SolidDraft.tsx",
           code: `/** @jsxImportSource @foreign-views/solid */
-import { TextField, createHotSignal } from "@foreign-views/solid";
+import { createHotSignal } from "@foreign-views/solid";
+import { TextField } from "@foreign-views/swiftui/solid";
 
 export const windowOptions = {
   title: "Draft", width: 420, height: 220,

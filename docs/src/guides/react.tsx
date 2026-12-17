@@ -5,12 +5,12 @@ export default function ReactGuide() {
   return (
     <article id="react">
       <h1>React</h1>
-      <p>Use React hooks to drive native controls. Import hooks from <code>react</code> and SwiftUI components from <GuideLink id="api-packages-react"><code>@foreign-views/react</code></GuideLink>.</p>
+      <p>Use React hooks to drive native controls. Import hooks from <code>react</code> and SwiftUI components from <GuideLink id="api-packages-swiftui-react"><code>@foreign-views/swiftui/react</code></GuideLink>.</p>
 
       <h2 id="counter-react">Render a native button</h2>
       <p>In the <GuideLink id="starter-react">React starter</GuideLink>, the development runner loads <code>src/App.tsx</code>. To try a standalone component, save <code>Counter.tsx</code> at the root of the <GuideLink id="setup">SDK checkout</GuideLink> (<code>foreign-views/</code>) and run the command there.</p>
       <Snippet file="Counter.tsx">{`import { useState } from "react";
-import { Button, Text, VStack } from "@foreign-views/react";
+import { Button, Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Counter", width: 340, height: 240,
@@ -29,6 +29,10 @@ export default function Counter() {
 }`}</Snippet>
       <Snippet>{`bun run dev Counter.tsx`}</Snippet>
       <p>The development runner defaults to React for <code>.tsx</code> entries. It reads <GuideLink id="window-options"><code>windowOptions</code></GuideLink> at launch and renders the default export. Use <GuideLink id="api-components-button"><code>Button</code></GuideLink> and <code>onPress</code> for native input. There’s no DOM in this window.</p>
+
+      <h3 id="react-imports">Where the imports come from</h3>
+      <p>SwiftUI lays out the button and label in a native <code>VStack</code>. React owns the count. The runner uses <GuideLink id="api-packages-react"><code>@foreign-views/react</code></GuideLink> to mount the component and apply changes. Import that renderer directly when you need <GuideLink id="run-app"><code>runApp</code></GuideLink> or <GuideLink id="react-refresh"><code>useHotState</code></GuideLink>.</p>
+      <p>To add a <GuideLink id="window-toolbar">window toolbar</GuideLink>, import <code>Toolbar</code> from <GuideLink id="api-packages-appkit-react"><code>@foreign-views/appkit/react</code></GuideLink>. You can mix <GuideLink id="native-toolkits">native toolkits</GuideLink> in the same component.</p>
 
       <h2 id="react-update">Follow a state update</h2>
       <p>Press <strong>Add one</strong>. React passes the previous count to the updater and renders <code>Counter</code> again with <code>count</code> equal to <strong>1</strong>. The reconciler matches the views by type and position. Only the <GuideLink id="button-event">changed label</GuideLink> needs a native update.</p>

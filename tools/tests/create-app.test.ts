@@ -21,7 +21,24 @@ async function verifyStarterPackages(dir: string, adapter: Adapter) {
   const packages: Record<string, string> = {};
   for (const path of app.workspaces) {
     const vendored = await Bun.file(join(dir, path, "package.json")).json();
-    const original = await Bun.file(join(checkout, "packages", basename(path), "package.json")).json();
+    const workspace = basename(path);
+    const original = await Bun.file(join(checkout, "packages", workspace, "package.json")).json();
+    if (["appkit", "swiftui", "metal"].includes(workspace)) {
+      // Only the chosen JSX binding and its helpers may leave the checkout.
+      for (const renderer of ["react", "solid"]) {
+        if (renderer !== adapter) delete original.exports["./" + renderer];
+        const sources = new Bun.Glob(renderer + "{.,-}*").scanSync({ cwd: join(dir, path, "src") });
+        const expected = [renderer + ".ts"];
+        if (workspace === "swiftui") expected.push(renderer === "react" ? "react-list.tsx" : "solid-list.ts");
+        expect([...sources].sort()).toEqual(renderer === adapter ? expected.sort() : []);
+      }
+      for (const field of ["peerDependencies", "peerDependenciesMeta"]) {
+        for (const name of Object.keys(original[field])) {
+          if (!Object.hasOwn(app.dependencies, name)) delete original[field][name];
+        }
+        if (!Object.keys(original[field]).length) delete original[field];
+      }
+    }
     if (original.name === "@foreign-views/react") {
       expect(app.dependencies.react).toBe(catalog.react);
       expect(vendored.peerDependencies.react).toBe(original.peerDependencies.react);
@@ -53,6 +70,12 @@ async function verifyVendoredSdk(dir: string, adapter: Adapter) {
   const sdk = join(dir, vendor);
   const project = await verifyStarterPackages(dir, adapter);
   const entry = adapter === "appkit" ? "src/App.ts" : "src/App.tsx";
+  if (adapter !== "appkit") {
+    const source = await Bun.file(join(dir, entry)).text();
+    expect(source).toContain('from "@foreign-views/swiftui/' + adapter + '"');
+    expect(source).toContain('from "@foreign-views/' + adapter + '"');
+    expect(source.startsWith("/** @jsxImportSource @foreign-views/solid */")).toBe(adapter === "solid");
+  }
   const cli = "bun vendor/foreign-views/tools/cli/";
   expect(project.scripts).toEqual({
     dev: cli + "dev.ts " + entry,
@@ -94,6 +117,10 @@ async function verifyVendoredSdk(dir: string, adapter: Adapter) {
   expect(project.dependencies["@foreign-views/native"]).toBeUndefined();
   expect(project.devDependencies["@foreign-views/native"]).toBeUndefined();
   const readme = await Bun.file(join(dir, "README.md")).text();
+  for (const toolkit of ["appkit", "swiftui", "metal"]) {
+    const binding = adapter === "appkit" ? "" : "/" + adapter;
+    expect(readme).toContain("`@foreign-views/" + toolkit + binding + "`");
+  }
   expect(readme).toContain(vendor + "/" + nativePackage);
   expect(readme).toContain("src/native/module.json");
   expect(readme).toContain(entry);

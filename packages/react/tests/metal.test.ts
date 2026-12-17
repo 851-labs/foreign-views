@@ -1,6 +1,6 @@
 import { expect, test } from "bun:test";
 import { createElement } from "react";
-import { MetalView } from "@foreign-views/react";
+import { MetalView } from "@foreign-views/metal/react";
 import { mount } from "@foreign-views/react/testing";
 
 test("Metal drag subscriptions can change independently on one mounted surface", () => {

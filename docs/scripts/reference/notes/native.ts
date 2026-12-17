@@ -67,7 +67,7 @@ controlMember("isEnabled")   // false`, "Use this check when filtering propertie
   },
   "core.PanelProps": {
     summary: "Gives an embedded component its latest Swift input and a typed `send` callback. Send JSON messages from interactions and let the host supply the next input.",
-    links: [link("Swatchbook’s React panel", "apps/swatchbook/src/panels/React.tsx#L9"), link("Input and message types", "apps/swatchbook/src/panels/model.ts#L6")],
+    links: [link("Swatchbook’s React panel", "apps/swatchbook/src/panels/React.tsx#L10"), link("Input and message types", "apps/swatchbook/src/panels/model.ts#L6")],
   },
   "core.registerPanel": {
     summary: "Connects one renderer root to a Swift-owned panel. The first input starts the driver. Later inputs call its `update` method while the mounted tree stays alive.",
@@ -173,7 +173,7 @@ const reveal: NativeCommand<typeof summaryList> = ["reveal", 42]`),
   },
   "core.NativeHandle": {
     summary: "Exposes a mounted component’s ID and typed `command` method through a renderer ref. Read the current ref at the time of the action. A saved handle stops accepting commands after unmount.",
-    links: [link("Mail’s list focus command", "apps/mail/src/controls.tsx#L39"), test("Ref lifetime and command order", "commands.test.tsx#L44")],
+    links: [link("Mail’s list focus command", "apps/mail/src/controls.tsx#L40"), test("Ref lifetime and command order", "commands.test.tsx#L44")],
   },
   "core.NativeLayout": {
     summary: "Groups sizing, visibility, accessibility and interaction options in a native view’s `layout` prop. Dimensions are nonnegative points and opacity ranges from zero to one.",
@@ -540,7 +540,7 @@ pages.setText(2)`),
   html: "<h2>Listening history</h2><p>12 tracks this week</p>",
   height: 120, fill: true
 })`),
-    links: [link("Waveform’s inline chart", "apps/waveform/src/App.tsx#L46"), link("Relay’s interactive telemetry", "apps/relay/src/Telemetry.tsx#L49"), { title: "WebView props", id: "api-components-web-view" }],
+    links: [link("Waveform’s inline chart", "apps/waveform/src/App.tsx#L47"), link("Relay’s interactive telemetry", "apps/relay/src/Telemetry.tsx#L49"), { title: "WebView props", id: "api-components-web-view" }],
   },
   "swiftui.ZStack": {
     summary: "Overlays children in array order with the last view in front. Use `align` and `alignY` to place the layers horizontally and vertically within the stack.",

@@ -1,13 +1,22 @@
 import navigation from "./generated/navigation.json";
 import { fragmentOf, pathOf } from "./site";
 
+export interface Heading {
+  id: string;
+  title: string;
+  /** Heading level in the article. Ordinary sections default to h2. */
+  level?: number;
+  code?: boolean;
+  members?: Heading[];
+}
+
 export interface Page {
   id: string;
   path: string;
   title: string;
   description: string;
   group: string;
-  headings: { id: string; title: string }[];
+  headings: Heading[];
 }
 
 const anchors: ReadonlyMap<string, string> = new Map(Object.entries(navigation.anchors));

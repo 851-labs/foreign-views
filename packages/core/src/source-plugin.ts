@@ -1,11 +1,14 @@
 import { basename, relative } from "node:path";
 import { kindsByName } from "./components";
+import { toolkitFor, type ComponentName } from "./toolkit";
 
 // The compiler has Babel's AST already. Run this pass before the Solid preset
 // consumes JSX and before React Refresh inserts any extra lines.
-type Name = { type: string; name: string; object?: Name; property?: Name };
+type Name = { type: string; name: string; object?: Name; property?: Name; computed?: boolean };
+type Scope = { getBinding(name: string): Binding | undefined };
 type Binding = {
   path: {
+    scope: Scope;
     node: { type: string; imported?: Name; init?: { type: string; callee: Name } };
     parent: { source?: { value?: string } };
   };
@@ -15,31 +18,34 @@ type Opening = {
     name: Name; loc?: { start: { line: number; column: number } };
     attributes: { type: string; name?: Name; value?: { type: string; value: string } }[];
   };
-  scope: { getBinding(name: string): Binding | undefined };
+  scope: Scope;
 };
 type Program = { traverse(visitors: { JSXOpeningElement(path: Opening): void }): void };
 
-function imported(binding?: Binding) {
-  return /^@foreign-views\/(react|solid)$/.test(binding?.path.parent.source?.value ?? "");
+// Follow named imports (including aliases) and one level of namespace access.
+function resolveBinding(scope: Scope, name: Name) {
+  const member = name.type === "JSXMemberExpression" || name.type === "MemberExpression";
+  const base = member ? name.object : name;
+  if (name.computed || (base?.type !== "JSXIdentifier" && base?.type !== "Identifier")) return;
+  const binding = scope.getBinding(base.name);
+  if (!binding || (member && binding.path.node.type !== "ImportNamespaceSpecifier")) return;
+  const { node, parent } = binding.path;
+  return { node, scope: binding.path.scope, source: parent.source?.value,
+    name: member ? name.property?.name : node.imported?.name };
 }
 
 function host(path: Opening) {
-  const name = path.node.name;
-  if (name.type === "JSXMemberExpression" && name.object?.type === "JSXIdentifier") {
-    const base = path.scope.getBinding(name.object.name);
-    return imported(base) && base?.path.node.type === "ImportNamespaceSpecifier" &&
-      Object.hasOwn(kindsByName, name.property?.name ?? "");
+  const ref = resolveBinding(path.scope, path.node.name);
+  if (!ref) return false;
+  const { node, name, source } = ref;
+  if (node.type === "VariableDeclarator" && node.init?.type === "CallExpression") {
+    const factory = resolveBinding(ref.scope, node.init.callee);
+    return factory?.name === "nativeComponent" &&
+      (factory.source === "@foreign-views/react" || factory.source === "@foreign-views/solid");
   }
-  if (name.type !== "JSXIdentifier") return false;
-  const binding = path.scope.getBinding(name.name);
-  if (!binding) return false;
-  const node = binding.path.node;
-  if (node.type === "ImportSpecifier") return imported(binding) && Object.hasOwn(kindsByName, node.imported?.name ?? "");
-  if (node.type === "VariableDeclarator" && node.init?.type === "CallExpression" && node.init.callee.type === "Identifier") {
-    const factory = path.scope.getBinding(node.init.callee.name);
-    return imported(factory) && factory?.path.node.imported?.name === "nativeComponent";
-  }
-  return false;
+  if (!name || !Object.hasOwn(kindsByName, name)) return false;
+  const pkg = "@foreign-views/" + toolkitFor(name as ComponentName);
+  return source === pkg + "/react" || source === pkg + "/solid";
 }
 
 export function sourcePlugins(path: string) {

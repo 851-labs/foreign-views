@@ -1,8 +1,10 @@
 import type { Accessor } from "solid-js";
-import type { JSX } from "./jsx-runtime";
 import type { Style } from "@foreign-views/core";
-import { createComponent, createMemo, createRenderEffect, createSignal, mapArray, mergeProps, splitProps } from "./client";
-import { FixedRows } from "./components";
+import * as tags from "@foreign-views/core/tags";
+import { hostComponent, type JSX } from "@foreign-views/solid";
+import { createComponent, createMemo, createRenderEffect, createSignal, mapArray, mergeProps, splitProps } from "@foreign-views/solid/client";
+
+export const FixedRows = /* @__PURE__ */ hostComponent("FixedRows", tags.FixedRows);
 
 type Key = string | number | bigint;
 export type ListProps<T> = Style & {

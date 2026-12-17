@@ -5,9 +5,9 @@ Use `SplitView` as the only root of a Foreign Views window. AppKit manages the u
 ```tsx
 import { useState } from "react";
 import {
-  Button, Divider, Menu, Sidebar, SidebarItem, SidebarSection,
-  Spacer, SplitPane, SplitView, Text, TextField, Toolbar, ToolbarGroup,
-} from "@foreign-views/react";
+  Sidebar, SidebarItem, SidebarSection, SplitPane, SplitView, Toolbar, ToolbarGroup,
+} from "@foreign-views/appkit/react";
+import { Button, Divider, Menu, Spacer, Text, TextField } from "@foreign-views/swiftui/react";
 
 export const windowOptions = { title: "Library", width: 960, height: 630, minWidth: 620, minHeight: 380 };
 
@@ -42,7 +42,9 @@ export default function Library() {
 }
 ```
 
-The same component names are available from `@foreign-views/solid`. With plain TypeScript, use the [constructors](../packages/appkit/src/navigation.ts) from `@foreign-views/appkit` with a child array first and props second. Import the shared button, menu, divider and field declarations from `@foreign-views/swiftui`. AppKit creates their native toolbar representations. [This test](../packages/core/tests/navigation.test.tsx) builds the same layout three ways.
+In Solid, import the navigation components from [`@foreign-views/appkit/solid`](https://foreign-views.lil.tech/api/packages/appkit/solid) and the controls from [`@foreign-views/swiftui/solid`](https://foreign-views.lil.tech/api/packages/swiftui/solid). Use signals for the selected section, search query and sidebar visibility.
+
+With plain TypeScript, use the [constructors](../packages/appkit/src/navigation.ts) from `@foreign-views/appkit` with a child array first and props second. Import the shared button, menu, divider and field declarations from `@foreign-views/swiftui`. AppKit creates their native toolbar representations. [This test](../packages/core/tests/navigation.test.tsx) builds the same layout three ways.
 
 ## Layout and interaction
 

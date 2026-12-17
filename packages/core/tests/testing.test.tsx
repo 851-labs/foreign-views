@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { mountTestView } from "@foreign-views/core/testing";
 import { HostTree } from "../src/tree";
-import { Button } from "@foreign-views/react";
+import { Button } from "@foreign-views/swiftui/react";
 import { mount as mountReact } from "@foreign-views/react/testing";
-import { Button as SolidButton } from "@foreign-views/solid";
+import { Button as SolidButton } from "@foreign-views/swiftui/solid";
 import { mount as mountSolid } from "@foreign-views/solid/testing";
 
 for (const failure of ["throw", "report"]) {

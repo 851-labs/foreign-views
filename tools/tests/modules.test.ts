@@ -4,7 +4,26 @@ import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { bindings, loadModules, packageSource } from "../cli/modules";
 import { stageBundle } from "../cli/release/bundle";
-import { projectDirectory, sourceDirectory } from "../cli/project";
+import { projectDirectory, sourceDirectory, usesSolid } from "../cli/project";
+
+test("dev and release select the Solid compiler from a JSX pragma or a runtime import", () => {
+  for (const kit of ["appkit", "swiftui", "metal", "future-kit"]) {
+    expect(usesSolid(`import * as UI from "@foreign-views/${kit}/solid";`)).toBeTrue();
+    expect(usesSolid(`import * as UI from "@foreign-views/${kit}/react";`)).toBeFalse();
+  }
+  expect(usesSolid('/** @jsxImportSource @foreign-views/solid */\nimport App from "./App";')).toBeTrue();
+  expect(usesSolid('/** @jsxImportSource solid-js */\nconst n = <Widget />;')).toBeTrue();
+  expect(usesSolid('// License\n/**\n * @jsxImportSource @foreign-views/solid\n */\nconst n = <Widget />;')).toBeTrue();
+  expect(usesSolid('import { Text } from "@foreign-views/swiftui/react";\nconst code = `\n/** @jsxImportSource @foreign-views/solid */\n`;')).toBeFalse();
+  expect(usesSolid('import { runApp } from "@foreign-views/solid"; const n = <number>1;', "ts")).toBeTrue();
+  expect(usesSolid('import { embed } from "@foreign-views/solid/embedded";')).toBeTrue();
+  expect(usesSolid('import { Text } from "@foreign-views/future-kit/internal/solid";')).toBeFalse();
+  expect(usesSolid('import { Text } from "@elsewhere/future-kit/solid";')).toBeFalse();
+  expect(usesSolid('import type { ListProps } from "@foreign-views/swiftui/solid";')).toBeFalse();
+  expect(usesSolid('// import { Text } from "@foreign-views/swiftui/solid";')).toBeFalse();
+  expect(usesSolid('const example = "@foreign-views/metal/solid";')).toBeFalse();
+  expect(usesSolid('import { Text } from "@foreign-views/swiftui/react"; const n = <Text>solid</Text>;')).toBeFalse();
+});
 
 test("development, builds and bindings agree on src/ and existing flat projects", async () => {
   const project = await mkdtemp(join(tmpdir(), "fv layout "));

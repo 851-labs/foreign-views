@@ -2,9 +2,9 @@ import { expect, test } from "bun:test";
 import { batch, column, NSButton } from "@foreign-views/appkit";
 import { mount } from "@foreign-views/appkit/testing";
 import { createViewRoot, EventID, HostTree, Instance, type MenuBar } from "@foreign-views/core";
-import { VStack } from "@foreign-views/react";
+import { VStack } from "@foreign-views/swiftui/react";
 import { mount as react } from "@foreign-views/react/testing";
-import { VStack as SolidStack } from "@foreign-views/solid";
+import { VStack as SolidStack } from "@foreign-views/swiftui/solid";
 import { mount as solid } from "@foreign-views/solid/testing";
 import { detail } from "../src/inspect/elements";
 

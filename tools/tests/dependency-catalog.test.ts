@@ -1,6 +1,24 @@
 import { expect, test } from "bun:test";
 import { join, resolve } from "node:path";
 
+test("toolkit JSX entry points have optional peers matching their renderer", async () => {
+  const workspace = (name: string) => Bun.file(join(import.meta.dir, "../../packages", name, "package.json")).json();
+  for (const [renderer, runtime] of [["react", "react"], ["solid", "solid-js"]]) {
+    const adapter = await workspace(renderer);
+    for (const toolkit of ["appkit", "metal", "swiftui"]) {
+      const pkg = await workspace(toolkit);
+      expect(pkg.exports["./" + renderer]).toBe("./src/" + renderer + ".ts");
+      expect(pkg.peerDependencies[adapter.name]).toBe("workspace:*");
+      expect(pkg.peerDependenciesMeta[adapter.name]).toEqual({ optional: true });
+      expect(pkg.dependencies[adapter.name]).toBeUndefined();
+      if (toolkit === "swiftui") {
+        expect(pkg.peerDependencies[runtime]).toBe(adapter.peerDependencies[runtime]);
+        expect(pkg.peerDependenciesMeta[runtime]).toEqual({ optional: true });
+      }
+    }
+  }
+});
+
 test("all workspaces share one root dependency catalog", async () => {
   const root = resolve(import.meta.dir, "../..");
   const manifest = await Bun.file(join(root, "package.json")).json();

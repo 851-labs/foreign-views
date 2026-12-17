@@ -8,9 +8,9 @@ export default function WebView() {
       <p>Put an HTML button in a native window and update a SwiftUI counter when it’s clicked. Only the document inside <GuideLink id="api-components-web-view">WebView</GuideLink> runs in WebKit.</p>
 
       <h2 id="web-messages">Send a message from HTML to React</h2>
-      <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Hybrid.tsx</code> at its root. React holds the count and passes it to <GuideLink id="api-packages-react--WebView"><code>WebView</code></GuideLink>. The HTML button sends the string <code>add</code> and waits for React to return the new value.</p>
+      <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Hybrid.tsx</code> at its root. React holds the count and passes it to <GuideLink id="api-packages-swiftui-react--WebView"><code>WebView</code></GuideLink>. The HTML button sends the string <code>add</code> and waits for React to return the new value.</p>
       <Snippet file="Hybrid.tsx">{`import { useState } from "react";
-import { Text, VStack, WebView } from "@foreign-views/react";
+import { Text, VStack, WebView } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Hybrid", width: 340, height: 240,
@@ -66,7 +66,7 @@ export default function Hybrid() {
       <h2 id="web-lifecycle">Keep data separate from markup</h2>
       <p>Changing <code>html</code> or <code>interactive</code> reloads the document and loses page-local state. Keep the markup fixed when a drag or keyboard focus must survive an edit. Send data through <code>payload</code>, parse it in the page and use <code>textContent</code> for text. Accept only expected commands in <code>onMessage</code>.</p>
       <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/src/ForeignViewsNative/LocalWebView.swift">WebKit adapter</a> uses a nonpersistent store, allows local document navigation, inline styles and data images, and blocks external resources. When the view unmounts, it stops loading, clears the navigation delegate and removes the message handler.</p>
-      <p>For other renderers, use <GuideLink id="api-packages-solid--WebView">Solid’s WebView</GuideLink> or <GuideLink id="api-packages-swiftui--WebView">the plain TypeScript constructor</GuideLink>. The <GuideLink id="mixing-views">native views guide</GuideLink> shows where to keep state when several surfaces share a window.</p>
+      <p>For other renderers, use <GuideLink id="api-packages-swiftui-solid--WebView">Solid’s WebView</GuideLink> or <GuideLink id="api-packages-swiftui--WebView">the plain TypeScript constructor</GuideLink>. The <GuideLink id="mixing-views">native views guide</GuideLink> shows where to keep state when several surfaces share a window.</p>
       <p>If a button stays silent, check <code>interactive</code>, the exact name <code>foreignViews</code> and the message type. Objects and oversized strings are ignored. From the checkout, run this <a href="https://github.com/851-labs/foreign-views/blob/main/apps/lumen/tests/App.test.tsx">headless test</a> to check input validation and the resulting uniform change. It simulates the message without starting WebKit.</p>
       <Snippet>{`bun test ./apps/lumen/tests`}</Snippet>
     </article>

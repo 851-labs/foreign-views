@@ -1,5 +1,6 @@
 import { button, label as textField } from "@foreign-views/appkit";
-import { HStack, Slider, Spacer, Symbol, Text, VStack, nativeComponent } from "@foreign-views/react";
+import { nativeComponent } from "@foreign-views/react";
+import { HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/react";
 import { embed } from "@foreign-views/react/embedded";
 import { change, channels, hex, label, maximum, requirements, rotate, value, type Input, type Message } from "./model";
 

@@ -1,6 +1,6 @@
 import ts from "typescript";
 import { pageId, type ApiEntry, type ApiPage, type Link } from "../../src/reference/model";
-import { lookup, noteKey, notes } from "./notes";
+import { noteKey, notes } from "./notes";
 import { exampleLink, guideLink } from "./related";
 import { renderType } from "./ts-signatures";
 import { canonical, compare, readExports, type Binding } from "./ts-source";
@@ -15,6 +15,10 @@ const introductions: Record<string, ReturnType<typeof about>> = {
     guideLink("refresh"), exampleLink("logbook")),
   "appkit/embedded": about("Create a retained TypeScript view for a Swift-owned panel. Handle input changes and release resources on disposal.",
     guideLink("embedded"), exampleLink("swatchbook")),
+  "appkit/react": about("Compose a React window with AppKit split panes, a native sidebar and a toolbar. Add controls from `@foreign-views/swiftui/react` inside the panes.",
+    guideLink("windows"), guideLink("react"), exampleLink("mail")),
+  "appkit/solid": about("Compose an AppKit window in Solid JSX. Keep the sidebar selection and toolbar actions in sync with the active pane using signals.",
+    guideLink("windows"), guideLink("solid")),
   "appkit/testing": about("Mount a TypeScript view in memory, dispatch input and inspect the resulting update packets.",
     guideLink("testing")),
   core: about("Share window options, native contracts and bindings across renderers. The tree, packet and runtime APIs support custom integrations.",
@@ -37,13 +41,17 @@ const introductions: Record<string, ReturnType<typeof about>> = {
     guideLink("refresh")),
   metal: about("Create and control a Metal surface from plain TypeScript. Pass a shader, buffers and event handlers through the shared Metal props.",
     guideLink("metalview"), exampleLink("scope")),
-  react: about("Render React elements in a macOS window. Use native JSX controls, windowed lists and adapters for app-owned Swift views.",
+  "metal/react": about("Render a Metal shader in React with `MetalView`. Import `MetalProps` from `@foreign-views/metal` to type its inputs.",
+    guideLink("metalview"), guideLink("react"), exampleLink("scope")),
+  "metal/solid": about("Render a Metal shader in Solid with `MetalView`. Pass signal values through JSX props to update its uniforms.",
+    guideLink("metalview"), guideLink("solid")),
+  react: about("Render React elements in a macOS window. Import JSX components from the SwiftUI, AppKit and Metal packages using their `/react` paths.",
     guideLink("react"), exampleLink("pulse")),
   "react/embedded": about("Connect a React component to a Swift-owned panel. Swift supplies input and receives messages from React.",
     guideLink("embedded"), exampleLink("swatchbook")),
   "react/testing": about("Mount React elements in memory and flush React work between simulated clock callbacks.",
     guideLink("testing")),
-  solid: about("Render native JSX from a Solid view factory. Use signals, windowed lists and adapters for custom native views.",
+  solid: about("Render a Solid view factory in a macOS window. Import JSX components from the SwiftUI, AppKit and Metal packages using their `/solid` paths.",
     guideLink("solid"), exampleLink("pulse-solid")),
   "solid/client": about("Share one Solid client runtime across the compiler, renderer and refresh session when running under Bun.",
     guideLink("solid")),
@@ -61,6 +69,10 @@ const introductions: Record<string, ReturnType<typeof about>> = {
     guideLink("testing")),
   swiftui: about("Construct SwiftUI views in plain TypeScript. Compose stacks, text and controls, then apply modifiers in order.",
     guideLink("appkit"), guideLink("hybrid")),
+  "swiftui/react": about("Build React views with SwiftUI stacks, controls, gradients and `WebView`. Use `List` to render visible rows from an array.",
+    guideLink("react"), guideLink("lists"), exampleLink("pulse")),
+  "swiftui/solid": about("Build reactive SwiftUI layouts, controls, gradients and `WebView` in Solid JSX. Use `List` with item and index accessors for keyed rows.",
+    guideLink("solid"), guideLink("lists"), exampleLink("pulse-solid")),
 };
 
 export interface TypeScriptRecord {
@@ -111,10 +123,8 @@ export function typescriptReference(readFile?: ts.CompilerHost["readFile"]) {
   const records: TypeScriptRecord[] = [];
   for (const group of groups.values()) {
     const primary = canonical(group);
-    const source = primary.source.split("#")[0];
-    const owner = primary.endpoint.name;
-    const reviewKey = noteKey(owner, primary.name, source);
-    const note = lookup(owner, primary.name, source);
+    const reviewKey = noteKey(primary);
+    const note = notes[reviewKey];
     const surface = renderType(checker, primary, exported);
     const reviewed = !!note?.summary.trim() && !!(note.links?.length || note.examples?.length);
     for (const item of group) {
@@ -148,11 +158,14 @@ export function typescriptReference(readFile?: ts.CompilerHost["readFile"]) {
     const intro = introductions[key];
     if (!intro) throw Error("Missing package introduction " + specifier);
     if (!entries.get(endpoint)!.length) throw Error("No exports found for " + specifier);
-    const related = endpoints.filter(e => e.name === endpoint.name && e !== endpoint &&
-      (key === endpoint.name || e.specifier === "@foreign-views/" + endpoint.name));
+    const related = endpoints.filter(e => {
+      const other = e.specifier.slice("@foreign-views/".length);
+      if (key === e.renderer || other === endpoint.renderer) return true;
+      return e.name === endpoint.name && e !== endpoint && (key === endpoint.name || other === endpoint.name);
+    });
     return {
       path, title: specifier, source: file, group: "Packages", summary: intro.summary,
-      terms: [specifier, key], context: ["TypeScript"],
+      terms: [specifier, key], context: endpoint.renderer ? [endpoint.renderer === "react" ? "React" : "Solid", "JSX"] : ["TypeScript"],
       links: [...intro.links, ...related.map(e => ({ id: pageId(e.path), title: e.specifier }))],
       sections: sections(entries.get(endpoint)!),
     };

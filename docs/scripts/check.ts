@@ -7,12 +7,15 @@ import { load } from "cheerio/slim";
 import { content, readSnippets } from "./content";
 import { articleElements } from "./markdown";
 import { apps } from "../src/apps-data";
+import { loaders } from "../src/generated/loaders";
 import { lessons, sectionFor } from "../src/guides";
 import { pageMarkdown } from "../src/markdown";
 import { href, pages, type Page } from "../src/navigation";
 import { groups } from "../src/reference/groups";
+import { memberId, type ApiPage } from "../src/reference/model";
+import { packageGroups, topicsFor } from "../src/reference/tasks";
 import { loadSearch } from "../src/search";
-import { fragmentOf, markdownPath, origin as canonical, pathOf, repository } from "../src/site";
+import { codeLink, markdownPath, origin as canonical, pathOf, repository } from "../src/site";
 import targets from "../src/generated/targets.json";
 
 const root = resolve(import.meta.dir, "../..");
@@ -21,6 +24,8 @@ const origin = process.argv[2] ? new URL(process.argv[2]).origin : undefined;
 const { anchors, snippets } = await content();
 const search = await loadSearch();
 const routes = [...pages.values()].map(page => pathOf(page.path));
+const packages = topicsFor("Packages", [...pages.values()].filter(page => page.group === "Packages"))
+  .flatMap(topic => topic.pages);
 const assets = new Set((await readdir(resolve(dist, "assets"))).map(file => "/assets/" + file));
 for (const file of ["/fonts/InterVariable.woff2", "/fonts/Inter-LICENSE.txt", "/Tabler-LICENSE.txt"]) {
   const original = Bun.file(resolve(root, "docs/public" + file));
@@ -45,12 +50,17 @@ async function batched<T>(list: T[], run: (x: T) => Promise<void>) {
 
 function verifyNavigation($: ReturnType<typeof load>, page: Page) {
   const section = sectionFor(page.id);
-  const topics = { Guides: lessons, Reference: groups, Examples: apps }[section];
+  const topics = { Guides: lessons, Reference: [...groups, ...packages], Examples: apps }[section];
   const links = (selector: string) => $(selector).toArray().map(node => $(node).attr("href"));
   assert.deepEqual($(".sections a").toArray().map(node => $(node).text()), ["Guides", "Reference", "Examples"], page.path);
   assert.equal($(".sections a[aria-current=location]").text(), section, page.path);
   assert.equal($("#topics").attr("aria-label"), section, page.path);
   assert.deepEqual(links("#topics a"), topics.map(item => href(item.id)), "Unexpected sidebar on " + page.path);
+  if (section === "Reference") {
+    assert.deepEqual($("#topics .package-group > h2").toArray().map(node => $(node).text()),
+      packageGroups.map(group => group.title), page.path);
+    assert.deepEqual(links("#topics .package-group a"), packages.map(item => href(item.id)), page.path);
+  }
   const pager = $('nav[aria-label="Adjacent guides"]');
   if (section === "Guides") {
     const index = lessons.findIndex(lesson => lesson.id === page.id);
@@ -58,13 +68,24 @@ function verifyNavigation($: ReturnType<typeof load>, page: Page) {
     assert.equal(pager.find("a[rel=prev]").attr("href"), previous && href(previous.id), "Wrong previous guide on " + page.path);
     assert.equal(pager.find("a[rel=next]").attr("href"), next && href(next.id), "Wrong next guide on " + page.path);
   } else assert.equal(pager.length, 0, "Guide navigation outside Guides on " + page.path);
-  // A member page highlights its family. The two directories have no selected child.
-  const family = groups.find(group => group.group === page.group);
+  // Each package has its own sidebar link. Other details highlight their family.
   const selected = topics.find(topic => topic.id === page.id);
+  const family = selected ? undefined : groups.find(group => group.group === page.group);
   assert.deepEqual(links("#topics a[aria-current=page]"), selected ? [href(selected.id)] : [], page.path);
   assert.deepEqual(links("#topics a[aria-current=location]"), family ? [href(family.id)] : [], page.path);
-  const headings = $("article h2[id]").toArray().map(node => ({ id: node.attribs.id, title: $(node).text() }));
-  assert.deepEqual(headings, page.headings.map(({ id, title }) => ({ id: fragmentOf(id), title })), page.path);
+  assert.equal($("#topics details:not([open]) a[aria-current]").length, 0, "Hidden selection on " + page.path);
+  // API entry links come from the loaded article, so the shared navigation
+  // metadata only needs the section headings. Nested members stay collapsed.
+  const headings = section === "Guides" ? "h2[id], h3[id], h4[id]" : "h2[id], .entry-group > .api-entry[id]";
+  const outline = $("article").find(headings).toArray().map(node => {
+    const entry = $(node).hasClass("api-entry");
+    const id = section === "Reference" ? memberId(page.id, node.attribs.id) : node.attribs.id;
+    const title = (entry ? $(node).children(".entry-title").children("h3").text() : $(node).text()).trim();
+    const code = entry || $(node).children("code").text() === title;
+    return { id, title, level: entry ? 3 : Number(node.name[1]), entry, code };
+  });
+  assert.deepEqual(outline.filter(h => !h.entry).map(({ id, title, level }) => ({ id, title, level })),
+    page.headings.map(({ id, title, level = 2 }) => ({ id, title, level })), page.path);
   if (section === "Examples") {
     // A direct link opens one example with its own outline after hydration.
     // The static directory must expose the same anchors without JavaScript.
@@ -74,7 +95,25 @@ function verifyNavigation($: ReturnType<typeof load>, page: Page) {
     }
   }
   for (const selector of [".outline", ".more-tools"]) {
-    assert.deepEqual(links(selector + " nav a"), page.headings.map(h => href(h.id)), "Wrong outline on " + page.path);
+    const items = $(selector).find("nav a").toArray();
+    assert.deepEqual(items.map(node => ({
+      href: node.attribs.href, title: $(node).text(), level: Number(node.attribs["data-level"]),
+      code: $(node).children("code").length > 0,
+    })), outline.map(h => ({ href: href(h.id), title: h.title, level: h.level, code: h.code })),
+      "Wrong outline in " + selector + " on " + page.path);
+  }
+}
+
+async function verifyProvider($: ReturnType<typeof load>, page: Page, markdown: string) {
+  const { provider, source } = (await loaders[page.id]()).default as ApiPage;
+  assert(provider && source, "Missing component provenance on " + page.path);
+  assert.equal($("article").attr("data-provider"), provider.name, page.path);
+  const exports = provider.exports.map(item => href(item.id));
+  const sources = [codeLink(source), ...(provider.source ? [codeLink(provider.source)] : [])];
+  assert.deepEqual($(".api-exports a").toArray().map(a => a.attribs.href), exports, page.path);
+  assert.deepEqual($(".api-provider a.code-source").toArray().map(a => a.attribs.href), sources, page.path);
+  for (const url of [...exports.map(path => canonical + path), ...sources]) {
+    assert(markdown.includes("(" + url + ")"), "Missing Markdown link to " + url + " on " + page.path);
   }
 }
 
@@ -99,6 +138,7 @@ async function verify(page: Page) {
   const [article] = articleElements($.html("article"));
   const expected = pageMarkdown(article, page.id);
   assert.equal(await Bun.file(dist + markdown).text(), expected, "Wrong Markdown at " + markdown);
+  if (page.group === "Components") await verifyProvider($, page, expected);
   if (origin) {
     const response = await get(markdown);
     assert.match(response.headers.get("content-type") ?? "", /^text\/plain;\s*charset=utf-8$/i, markdown);

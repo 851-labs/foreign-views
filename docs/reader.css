@@ -81,7 +81,7 @@ kbd {
   font-size: 13px; line-height: 1.35;
 }
 .topic-group + .topic-group { margin-top: 9px; }
-.topic-group h2, .outline h2 {
+.topic-group h2, .package-group h2, .outline h2 {
   color: var(--text); font-size: 13px; font-weight: 575; letter-spacing: -.012em;
   line-height: 1.35; margin: 0;
 }
@@ -102,9 +102,27 @@ kbd {
 #topics .topic-children a {
   position: relative; min-height: 28px; padding: 4px 5px 4px 15px; border-radius: 0 5px 5px 0;
 }
-#topics > a { min-height: 34px; padding: 8px 8px 8px 9px; }
-#topics > a + a { margin-top: 3px; }
+#topics > a { min-height: 30px; padding: 6px 8px 6px 9px; }
+#topics > a + a { margin-top: 1px; }
 #topics > a svg { width: 16px; height: 16px; }
+.package-group { margin-top: 15px; }
+#topics > a + .package-group { padding-top: 13px; border-top: 1px solid var(--line); }
+.package-group h2 { padding: 4px 9px 6px; }
+.package-item { position: relative; --toggle-size: 28px; }
+.package-name { min-height: 28px; padding: 4px 9px; }
+.package-item > .package-name { margin-right: var(--toggle-size); }
+.package-item .topic-toggle {
+  position: absolute; top: 0; right: 0; width: var(--toggle-size); min-height: var(--toggle-size);
+  justify-content: center; padding: 0;
+}
+.package-item .topic-toggle svg { margin: 0; }
+.package-item .topic-children { margin-block: 1px 4px; }
+.package-item:has(.topic-toggle[data-active][aria-expanded=false], details:not([open]) > .topic-toggle[data-active]) > .package-name {
+  color: var(--accent);
+}
+.package-item code {
+  font-size: 12px; color: inherit; background: none; border: 0; padding: 0;
+}
 #topics a:hover, .topic-toggle:hover { background: var(--hover); color: var(--text); }
 #topics a[aria-current] { color: var(--accent); background: var(--active); font-weight: var(--weight-emphasis); }
 #topics :focus-visible, .outline a:focus-visible { outline-offset: -2px; }
@@ -147,18 +165,41 @@ details[open] > .page-tools-trigger [data-icon=chevron] { transform: rotate(-90d
 .outline { padding: 33px 24px 28px 0; overflow-wrap: anywhere; }
 .outline h2 { display: flex; align-items: center; gap: 6px; margin-bottom: 10px; }
 .outline h2 svg { width: 16px; height: 16px; }
-.outline nav a {
+:is(.outline, .more-tools) nav :is(ul, li) { margin: 0; padding: 0; list-style: none; }
+:is(.outline, .more-tools) nav a {
+  --depth: 0px; --previous: 0px; --indent: 11px;
+  --shift: calc(var(--previous) - var(--depth));
+  --step: min(7px, max(var(--shift), -1 * var(--shift)));
   position: relative; display: block; font-size: 13px; line-height: 20px;
-  padding: 4px 0 4px 12px; border-left: 1px solid var(--line); color: var(--muted);
+  margin-left: var(--depth); overflow-wrap: anywhere; text-decoration: none;
+  padding: 4px 0 4px 13px; color: var(--muted);
 }
-.outline nav a:hover, .page-links :is(a, button):hover, .more-tools nav a:hover { color: var(--text); }
-.outline nav a[aria-current] { color: var(--accent); font-weight: var(--weight-medium); }
-.outline nav a[aria-current]::before, .topic-children a[aria-current]::before {
-  content: ""; position: absolute; inset: 0 auto 0 -1px; width: 2px;
-  background: var(--marker); border-radius: 2px;
+:is(.outline, .more-tools) nav code {
+  font-size: 12px; color: inherit; background: var(--raised); border: 0; padding: .08em .25em;
+}
+:is(.outline, .more-tools) nav a[data-level="3"] { --depth: var(--indent); }
+:is(.outline, .more-tools) nav a[data-level="4"] { --depth: calc(2 * var(--indent)); }
+:is(.outline, .more-tools) nav a[data-previous-level="3"] { --previous: var(--indent); }
+:is(.outline, .more-tools) nav a[data-previous-level="4"] { --previous: calc(2 * var(--indent)); }
+/* Tilt the first few pixels of the guide toward the preceding level. */
+:is(.outline, .more-tools) nav a::before {
+  content: ""; position: absolute; inset: var(--step) auto 0 0; width: 1px; background: var(--line);
+}
+:is(.outline, .more-tools) nav a[data-previous-level]::after {
+  content: ""; position: absolute; bottom: calc(100% - var(--step)); left: 0;
+  width: 1px; height: hypot(var(--shift), var(--step)); background: var(--line);
+  transform-origin: bottom; transform: rotate(atan2(var(--shift), var(--step)));
+}
+:is(.outline, .more-tools) nav a:hover, .page-links :is(a, button):hover { color: var(--text); }
+:is(.outline, .more-tools) nav a[aria-current] { color: var(--accent); font-weight: var(--weight-medium); }
+.topic-children a[aria-current]::before {
+  content: ""; position: absolute; inset: 0 auto 0 -1px;
+}
+:is(.outline, .more-tools) nav a[aria-current]::before, .topic-children a[aria-current]::before {
+  width: 2px; background: var(--marker); border-radius: 2px;
 }
 .outline nav + .page-links { border-top: 1px solid var(--line); margin-top: 16px; padding-top: 10px; }
-.page-links :is(a, button), .more-tools nav a {
+.page-links :is(a, button) {
   display: flex; align-items: center; gap: 6px; color: var(--muted); font-size: 13px;
   text-decoration: none; line-height: 20px; padding-block: 4px;
 }
@@ -243,8 +284,10 @@ details[open] > .page-tools-trigger [data-icon=chevron] { transform: rotate(-90d
   .search-open span, .menu span { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); }
 }
 @media (pointer: coarse), (max-width: 700px) {
+  .package-item { --toggle-size: 44px; }
   #topics a, #topics .topic-children a, .topic-toggle, .icon-button, .github,
-  .more-tools nav a, .page-links :is(a, button), .outline nav a { min-height: 44px; }
+  .page-links :is(a, button) { min-height: 44px; }
+  :is(.outline, .more-tools) nav a { padding-block: 12px; }
   .more-tools nav a, .more-tools .page-links :is(a, button) { font-size: 14px; }
   .icon-button { width: 44px; }
   .page-copy, .page-tools-trigger { min-height: 40px; }
@@ -263,7 +306,6 @@ details[open] > .page-tools-trigger [data-icon=chevron] { transform: rotate(-90d
 /* The prerendered site also works when the browser cannot run scripts. */
 .static-reader :is(button.menu, .search-open, .page-actions .page-copy, .library-controls) { display: none; }
 .static-reader .library-frame[hidden] { display: block !important; }
-.static-reader .member-list.scrollable { max-height: none; }
 .static-reader figure button { cursor: auto; pointer-events: none; }
 @media (max-width: 700px) {
   .static-reader .workspace { display: flex; flex-direction: column; }

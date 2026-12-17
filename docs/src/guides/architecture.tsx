@@ -17,6 +17,23 @@ export default function Architecture() {
       </ol>
       <p>To trace an AppKit button in the source, start with <a href="https://github.com/851-labs/foreign-views/blob/main/packages/appkit/src/controls.ts#L55-L61"><code>NSButton</code></a>. The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/src/modules.ts#L200-L257">core encoder</a> sends the title and keeps the handler in JavaScript. Swift’s <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/src/ForeignViewsNative/AppKitControls.swift#L56-L83"><code>ButtonControl</code></a> applies the title and emits <code>onPress</code> for a click.</p>
 
+      <h2 id="native-toolkits">Choose imports for a native view</h2>
+      <p>The toolkit determines which native view you create. The renderer connects your framework’s state to that view. In the <GuideLink id="counter-react">React counter</GuideLink>, <code>{`<VStack spacing={18}>`}</code> creates a <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/src/ForeignViewsNative/Renderer.swift#L91-L92">SwiftUI stack</a>. Switching to <GuideLink id="counter-solid">Solid</GuideLink> changes how the label updates. SwiftUI still lays out the children 18 points apart.</p>
+
+      <h3 id="toolkit-imports">Import JSX from the toolkit</h3>
+      <p>Choose the package for each control and use the same framework suffix throughout the file.</p>
+      <ul>
+        <li>For <code>VStack</code>, <code>Button</code>, <code>List</code> or <code>WebView</code>, use <GuideLink id="api-packages-swiftui-react"><code>@foreign-views/swiftui/react</code></GuideLink> or <GuideLink id="api-packages-swiftui-solid"><code>@foreign-views/swiftui/solid</code></GuideLink>.</li>
+        <li>For <code>SplitView</code>, <code>Sidebar</code> or <code>Toolbar</code>, use <GuideLink id="api-packages-appkit-react"><code>@foreign-views/appkit/react</code></GuideLink> or <GuideLink id="api-packages-appkit-solid"><code>@foreign-views/appkit/solid</code></GuideLink>.</li>
+        <li>For <code>MetalView</code>, use <GuideLink id="api-packages-metal-react"><code>@foreign-views/metal/react</code></GuideLink> or <GuideLink id="api-packages-metal-solid"><code>@foreign-views/metal/solid</code></GuideLink>.</li>
+      </ul>
+      <p>Try <GuideLink id="window-toolbar">putting a search field in a toolbar</GuideLink>. The field comes from the SwiftUI package and the toolbar comes from AppKit. Both can read the same state.</p>
+      <p>For shared types, import <GuideLink id="api-packages-core--Style"><code>Style</code></GuideLink> from <code>@foreign-views/core</code>. Import <GuideLink id="api-packages-metal--MetalProps"><code>MetalProps</code></GuideLink> from <code>@foreign-views/metal</code> and <GuideLink id="api-packages-swiftui--WebProps"><code>WebProps</code></GuideLink> or <GuideLink id="api-packages-swiftui--Wave"><code>Wave</code></GuideLink> from <code>@foreign-views/swiftui</code>.</p>
+
+      <h3 id="renderer-imports">Mount the app with one renderer</h3>
+      <p>The development runner mounts your default export. When you <GuideLink id="run-app">write your own entry</GuideLink>, import <code>runApp</code> from <GuideLink id="api-packages-react--runApp"><code>@foreign-views/react</code></GuideLink> or <GuideLink id="api-packages-solid--runApp"><code>@foreign-views/solid</code></GuideLink>. Those packages also supply Fast Refresh helpers and <code>nativeComponent</code> for wrapping native modules.</p>
+      <p>Using plain TypeScript? Import constructors like <code>NSButton</code> directly from <GuideLink id="api-packages-appkit"><code>@foreign-views/appkit</code></GuideLink> and <GuideLink id="counter-appkit">update a label by reference</GuideLink>.</p>
+
       <h2 id="shared-core">What the renderers share</h2>
       <p><GuideLink id="api-packages-core"><code>@foreign-views/core</code></GuideLink> tracks mounted views by ID in a <GuideLink id="api-packages-core--HostTree">host tree</GuideLink>. Each commit compares affected properties and child ranges with their last accepted values. Replacing a JavaScript handler alone sends zero bytes.</p>
       <p>AppKit and SwiftUI handle layout, focus, accessibility and drawing for their own controls. JSX describes native views without a DOM. For a label driven by an external source such as a level meter, give a <GuideLink id="text-bindings">direct binding</GuideLink> sole control of its value. Keep changes to the view hierarchy in JSX.</p>
@@ -62,7 +79,7 @@ console.log(sizes);`}</Snippet>
 
       <h2 id="extend">Add a native view</h2>
       <p>To combine existing AppKit, SwiftUI, Metal or web content, <GuideLink id="hybrid">mix native views</GuideLink>. Use a <GuideLink id="native-modules">native module</GuideLink> for an app-owned API.</p>
-      <p>For a new built-in primitive, add its shared types and kind in <code>packages/core/src/components.ts</code> and its fields in <code>packages/core/src/schema.ts</code>. Export it from each renderer. Run <code>bun tools/cli/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
+      <p>For a new built-in primitive, add its shared types and kind in <code>packages/core/src/components.ts</code> and its fields in <code>packages/core/src/schema.ts</code>. Export its React and Solid components from the toolkit that owns the view. Run <code>bun tools/cli/schema.ts</code>, add the Swift rendering and events, run <code>bun run check</code>, then restart the development runner.</p>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/src/reconciler.ts">React renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/renderer.ts">Solid renderer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/src/wire.ts">Writer</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/src/ForeignViewsNative/Packet.swift">Reader</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/native/src/ForeignViewsNative/Renderer.swift">SwiftUI renderer</a></p>
     </article>
   );

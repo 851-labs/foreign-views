@@ -8,9 +8,10 @@ export default function MetalView() {
       <p>Drive an animated gradient from a native slider. React sends the value to <GuideLink id="api-components-metal-view">MetalView</GuideLink> when it changes. Metal draws the frames on its own clock.</p>
 
       <h2 id="fragment">Control a shader with a slider</h2>
-      <p>On a Mac with Metal support, save <code>Wash.tsx</code> in the <GuideLink id="setup">SDK checkout root</GuideLink>. The <GuideLink id="api-packages-react--MetalView">React component</GuideLink> passes the slider’s phase as the first <GuideLink id="api-components-metal-view--uniforms">uniform</GuideLink>. The shader reads it from <code>f.params[0]</code> and adds it to the elapsed time to set the blue channel.</p>
+      <p>On a Mac with Metal support, save <code>Wash.tsx</code> in the <GuideLink id="setup">SDK checkout root</GuideLink>. The <GuideLink id="api-packages-metal-react--MetalView">React component</GuideLink> passes the slider’s phase as the first <GuideLink id="api-components-metal-view--uniforms">uniform</GuideLink>. The shader reads it from <code>f.params[0]</code> and adds it to the elapsed time to set the blue channel.</p>
       <Snippet file="Wash.tsx">{`import { useState } from "react";
-import { Button, MetalView, Slider, Text, VStack } from "@foreign-views/react";
+import { MetalView } from "@foreign-views/metal/react";
+import { Button, Slider, Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Wash", width: 520, height: 380,

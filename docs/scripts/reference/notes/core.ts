@@ -30,13 +30,13 @@ const tags: Notes = {
     source("Pulse pad with a selection state", "apps/pulse/src/App.tsx", 13)),
   "core.Button": tag("Button",
     "Use `button` for a standard press target. Text children supply its label when you omit `label`.",
-    source("Mailbox context commands", "apps/mail/src/Mailboxes.tsx", 40)),
+    source("Mailbox context commands", "apps/mail/src/Mailboxes.tsx", 41)),
   "core.Divider": tag("Divider",
     "The `divider` kind separates content horizontally by default. Set `vertical` for a separator in a row.",
     source("Inspector status bar", "apps/inspector/src/App.tsx", 79)),
   "core.FixedRows": tag("FixedRows",
     "The `list` kind maps mounted rows to a fixed-height range. Keep `itemCount` equal to the full data size as `first` changes.",
-    source("Solid range updates and row identity", "packages/solid/tests/renderer.test.ts", 76)),
+    source("Solid range updates and row identity", "packages/solid/tests/renderer.test.ts", 75)),
   "core.HStack": tag("HStack",
     "The `hstack` kind lays children out in a row. Use `alignY` to line up children of different heights.",
     source("Pulse transport controls", "apps/pulse/src/App.tsx", 45)),
@@ -48,28 +48,28 @@ const tags: Notes = {
     source("Lumen color strip", "apps/lumen/src/App.tsx", 41)),
   "core.Menu": tag("Menu",
     "The `menu` kind groups commands. A context menu inside a sidebar item can act on the clicked row independently of selection.",
-    source("Mail actions for the clicked mailbox", "apps/mail/src/Mailboxes.tsx", 39)),
+    source("Mail actions for the clicked mailbox", "apps/mail/src/Mailboxes.tsx", 40)),
   "core.MeshGradient": tag("MeshGradient",
     "The `mesh` kind needs a rectangular grid with at least two rows and two columns. Pair each point with one RGB color.",
     test("Invalid mesh dimensions", "controls.test.ts", 4)),
   "core.MetalView": tag("MetalView",
     "Use `metal` for a custom shader surface. An `orbitOffset` reserves two adjacent uniform values for native camera control.",
-    source("Relay globe and orbit controls", "apps/relay/src/App.tsx", 104)),
+    source("Relay globe and orbit controls", "apps/relay/src/App.tsx", 105)),
   "core.ScrollView": tag("ScrollView",
     "Use `scroll` to put a vertical stack in a viewport. Change `scrollToEnd` when new content should bring the last item into view.",
     source("Scrolling the Siri transcript", "apps/siri/src/Transcript.tsx", 115)),
   "core.Sidebar": tag("Sidebar",
     "The `sidebar` kind supplies a source list inside a split view. Omit `collapsed` to let AppKit manage visibility.",
-    source("Mail sidebar visibility", "apps/mail/src/Mailboxes.tsx", 48)),
+    source("Mail sidebar visibility", "apps/mail/src/Mailboxes.tsx", 49)),
   "core.SidebarFooter": tag("SidebarFooter",
     "Use `sidebarFooter` to pin one child below the scrolling sidebar. Its default height is 48 points.",
-    source("Mail download progress", "apps/mail/src/Mailboxes.tsx", 57)),
+    source("Mail download progress", "apps/mail/src/Mailboxes.tsx", 58)),
   "core.SidebarItem": tag("SidebarItem",
     "A `sidebarItem` can contain nested rows. Handle activation with `onPress` and track disclosure separately with `onExpandedChange`.",
-    source("Mail folder and account rows", "apps/mail/src/Mailboxes.tsx", 36)),
+    source("Mail folder and account rows", "apps/mail/src/Mailboxes.tsx", 37)),
   "core.SidebarSection": tag("SidebarSection",
     "The `sidebarSection` kind labels a group of rows. Sections start open unless you seed `defaultExpanded` or control `expanded`.",
-    source("Mail account sections that start closed", "apps/mail/src/Mailboxes.tsx", 53)),
+    source("Mail account sections that start closed", "apps/mail/src/Mailboxes.tsx", 54)),
   "core.Slider": tag("Slider",
     "The `slider` kind accepts a controlled number. The value must stay between `min` and `max`, which default to 0 and 1.",
     source("Pulse tempo in whole beats per minute", "apps/pulse/src/App.tsx", 56)),
@@ -78,28 +78,28 @@ const tags: Notes = {
     source("Separating the Pulse title and tempo controls", "apps/pulse/src/App.tsx", 55)),
   "core.SplitPane": tag("SplitPane",
     "Wrap one child in `splitPane`. Use `width` to set its starting width and `minWidth` and `maxWidth` to constrain resizing.",
-    source("Resizable Mail message list", "apps/mail/src/App.tsx", 119)),
+    source("Resizable Mail message list", "apps/mail/src/App.tsx", 120)),
   "core.SplitView": tag("SplitView",
     "Use `splitView` at the window root. Place any toolbar and sidebar before the content panes.",
-    source("Mail window structure", "apps/mail/src/App.tsx", 115)),
+    source("Mail window structure", "apps/mail/src/App.tsx", 116)),
   "core.Symbol": tag("Symbol",
     "The `symbol` kind looks up an SF Symbol by name. Mark a decorative icon as `accessibilityHidden` when nearby text describes it.",
-    source("Swatchbook color marker", "apps/swatchbook/src/panels/React.tsx", 12)),
+    source("Swatchbook color marker", "apps/swatchbook/src/panels/React.tsx", 13)),
   "core.Text": tag("Text",
     "A `text` node takes its label from children or a direct binding. Supplying both fails when the host samples the binding.",
     test("Conflicting text sources", "bindings.test.tsx", 8)),
   "core.TextField": tag("TextField",
     "Use `field` for controlled text input. Publish the accepted string from `onChange` so the native editor reflects any normalization.",
-    source("Mail draft fields", "apps/mail/src/App.tsx", 76)),
+    source("Mail draft fields", "apps/mail/src/App.tsx", 77)),
   "core.Toggle": tag("Toggle",
     "The `toggle` kind sends a boolean to `onChange`. Store the accepted value and pass it back through `value`.",
-    source("Waveform harmonics switch", "apps/waveform/src/App.tsx", 48)),
+    source("Waveform harmonics switch", "apps/waveform/src/App.tsx", 49)),
   "core.Toolbar": tag("Toolbar",
     "Place `toolbar` inside the split view to install window commands. A single text field can serve as toolbar search.",
-    source("Mail toolbar and search field", "apps/mail/src/controls.tsx", 41)),
+    source("Mail toolbar and search field", "apps/mail/src/controls.tsx", 42)),
   "core.ToolbarGroup": tag("ToolbarGroup",
     "The `toolbarGroup` kind keeps related buttons and menus together inside a window toolbar.",
-    source("Grouped Mail commands", "apps/mail/src/controls.tsx", 47)),
+    source("Grouped Mail commands", "apps/mail/src/controls.tsx", 48)),
   "core.VStack": tag("VStack",
     "Use `vstack` for a column of children. Set `align` to `leading` to line up labels of different widths.",
     source("Pulse title and subtitle", "apps/pulse/src/App.tsx", 51)),
@@ -114,7 +114,7 @@ const tags: Notes = {
 const inputs: Notes = {
   "core.Binding": note(
     "A read-only connection to a store. `get` reads a snapshot and `subscribe` returns cleanup. A mapped binding caches its projection until `Object.is` sees a different source value.",
-    source("Project a reading into a colored label", "packages/react/tests/bindings.test.tsx", 24)),
+    source("Project a reading into a colored label", "packages/react/tests/bindings.test.tsx", 25)),
   "core.binding": note(
     "Adapt an existing store to direct updates. Construction and `map` are lazy. Have the store notify subscribers after replacing its snapshot, and return a function that removes that subscriber.",
     test("Adapt a store and verify unsubscription", "property-bindings.test.tsx", 10),
@@ -139,7 +139,7 @@ stop()`),
     test("Share one reader across control fields", "property-bindings.test.tsx", 59)),
   "core.Signal": note(
     "A writable binding. `set` updates the value synchronously and skips notifications when `Object.is` considers the values equal. Replace object snapshots when their contents change.",
-    source("Repeated signal writes in a mounted React view", "packages/react/tests/bindings.test.tsx", 41)),
+    source("Repeated signal writes in a mounted React view", "packages/react/tests/bindings.test.tsx", 42)),
   "core.signal": note(
     "Create a value that can drive native properties directly. Several writes in one turn can produce one patch. Use `map` to derive a display value without rerendering the component.",
     test("Drive React and Solid from one signal", "bindings.test.tsx", 74),
@@ -214,11 +214,11 @@ const search: ComponentProps<never>["TextField"] = {
     test("Keep a decorative value out of an accessible group", "accessibility.test.tsx", 9)),
   "core.MetalProps": note(
     "Supply a fragment shader and optional buffers for `MetalView`. The first 16 uniform floats are available in `FVFrame.params`. Provide four floats per particle and one byte per texture pixel.",
-    source("Relay shader, camera values and particle buffer", "apps/relay/src/App.tsx", 104)),
+    source("Relay shader, camera values and particle buffer", "apps/relay/src/App.tsx", 105)),
   "core.Wave": note(
     "Each mesh coordinate can be fixed or animated. Swift evaluates `base + amplitude × sin(seconds × frequency + phase)`. Frequency is in radians per second and phase defaults to zero.",
     test("Mesh grid validation", "controls.test.ts", 4),
-    `import type { Wave } from "@foreign-views/core"
+    `import type { Wave } from "@foreign-views/swiftui"
 
 const center: [Wave, Wave] = [
   { base: 0.5, amplitude: 0.1, frequency: Math.PI },
@@ -232,16 +232,23 @@ const center: [Wave, Wave] = [
     source("Folio window constraints and linked requirements", "apps/folio/src/App.ts", 6)),
   "core.kindsByName": note(
     "Look up the host kind for a component name, such as `TextField` → `field`. Dynamic access can keep every native feature in a release. Use individual imports from `@foreign-views/core/tags` when the names are known.",
-    source("Verify native feature selection for each tag", "tools/tests/native-features.test.ts", 29)),
+    source("Verify native feature selection for each tag", "tools/tests/native-features.test.ts", 48)),
   "core.ComponentName": note(
     "The exact, case-sensitive keys of the built-in component catalog. Use public names such as `FixedRows` for lookups and the returned `kind` for host-tree filters.",
     test("Enumerate all public component names", "describe.test.ts", 12)),
   "core.componentNames": note(
     "Enumerate the built-in tags accepted by `describeComponent`. Renderer helpers such as `List` compose these tags and have separate APIs.",
-    test("Mount the catalog examples in both renderers", "describe.test.ts", 72)),
+    test("Mount the catalog examples in both renderers", "describe.test.ts", 73)),
+  "core.toolkitFor": note(
+    "Return the package that provides a built-in component. Append `/react` or `/solid` for JSX. Use `FixedRows` when looking up the host tag behind `List`.",
+    source("Look up the toolkit in a component description", "packages/core/src/describe.ts", 103),
+    `import { toolkitFor } from "@foreign-views/core/describe"
+
+const toolkit = toolkitFor("Toolbar")
+console.log("@foreign-views/" + toolkit + "/react") // @foreign-views/appkit/react`),
   "core.describeComponent": note(
     "Look up a built-in component’s props, handlers, wire encodings, example and usage notes. Unknown names throw. Check `componentNames` before accepting a name from user input.",
-    test("Follow converted props to native fields", "describe.test.ts", 20),
+    test("Follow converted props to native fields", "describe.test.ts", 27),
     `import { describeComponent } from "@foreign-views/core/describe"
 
 const toggle = describeComponent("Toggle")
@@ -252,7 +259,7 @@ console.log(toggle.handlers.onChange.events) // ["toggle"]`),
     test("Check the texture fields and event names", "describe.test.ts", 12)),
   "core.Property": note(
     "Read `required` independently of the displayed TypeScript type. When present, `choices` lists accepted literal strings and `doc` supplies the declaration’s usage note.",
-    test("Button choices, required handlers and shared width", "describe.test.ts", 20)),
+    test("Button choices, required handlers and shared width", "describe.test.ts", 27)),
 };
 
 const contracts: Notes = {
@@ -459,7 +466,7 @@ const rendering: Notes = {
     test("Dispatch controlled input through both renderers", "inspect-renderers.test.ts", 27)),
   "core.bridgeStats": note(
     "Read a snapshot of cumulative commit counts, commands, bytes, encoding time and synchronous native submission time. `nodes` is the latest mounted count. Subtract two readings to measure work over an interval.",
-    source("Relay samples bridge traffic over time", "apps/relay/src/App.tsx", 24),
+    source("Relay samples bridge traffic over time", "apps/relay/src/App.tsx", 25),
     `import { batch, bridgeStats } from "@foreign-views/core"
 
 function measureBindingEdit(edit: () => void) {
@@ -475,7 +482,8 @@ function measureBindingEdit(edit: () => void) {
     "Start a standalone app once. In Bun the main thread runs AppKit and a worker evaluates the entry again, so keep side effects in the callback. Standalone JavaScriptCore calls it directly. For a Swift-owned panel use the renderer’s `embed` entry.",
     source("Pulse standalone entry", "apps/pulse/src/main.ts", 6),
     `import { launch } from "@foreign-views/core"
-import { runApp, Text } from "@foreign-views/react"
+import { runApp } from "@foreign-views/react"
+import { Text } from "@foreign-views/swiftui/react"
 import { createElement } from "react"
 
 launch(() => runApp(
@@ -504,7 +512,7 @@ launch(() => {
 })`),
   "core.HostTree": note(
     "Stage renderer changes and submit a packet on `flush`. The internal root has ID 0. Adding a node makes it part of the pending layout. A successful initial submission registers the node in `mounted` and activates its bindings.",
-    source("Retry a rejected mount with a fresh snapshot", "packages/react/tests/bindings.test.tsx", 165),
+    source("Retry a rejected mount with a fresh snapshot", "packages/react/tests/bindings.test.tsx", 166),
     `import { HostTree, Instance } from "@foreign-views/core"
 import { Text } from "@foreign-views/core/tags"
 
@@ -517,7 +525,7 @@ tree.root.remove(label)
 tree.flush()`),
   "core.Instance": note(
     "One renderer node with a tree-local ID. `input` holds the supplied props and callbacks, `props` holds normalized fields and `sent` tracks the host’s values. Pass the complete next input to `update` and flush the tree to apply it.",
-    test("Validate the next input before replacing a working node", "describe.test.ts", 53),
+    test("Validate the next input before replacing a working node", "describe.test.ts", 61),
     `import { HostTree, Instance } from "@foreign-views/core"
 import { Text } from "@foreign-views/core/tags"
 
@@ -539,7 +547,7 @@ const history: Uint8Array[] = []
 const submit: Submit = bytes => { history.push(bytes.slice()) }`),
   "core.CommitStats": note(
     "A successful packet’s size, command count, property count and timings. `nodes` excludes the internal root. `nativeMs` covers synchronous submission, with later layout and display outside this interval.",
-    source("A single-field patch in a large tree", "packages/react/tests/renderer.test.tsx", 86)),
+    source("A single-field patch in a large tree", "packages/react/tests/renderer.test.tsx", 87)),
   "core.Packet": note(
     "Encode a native transaction into a reusable buffer. `patch` skips equal fields and `splice` describes a contiguous child edit. Call `finish` to write the header and copy the bytes before `reset` if you need to retain them.",
     test("Inspect creates, splices and patches across resets", "inspect.test.ts", 211),
@@ -558,19 +566,19 @@ const wire: Notes = {
     test("Dispatch selection, expansion and collapse", "navigation.test.tsx", 50)),
   "core.Kind": note(
     "The set of valid host-tree node names. Use a tag constant for a built-in view. `root` identifies the tree’s internal parent and `native` identifies a component supplied by a native module.",
-    source("Check the built-in kinds against the tag exports", "tools/tests/native-features.test.ts", 29)),
+    source("Check the built-in kinds against the tag exports", "tools/tests/native-features.test.ts", 48)),
   "core.Props": note(
     "A low-level dictionary for renderer input and encoded fields. Conversion depends on the node kind. Use `ComponentProps` for compile-time checking of a specific control’s public values and callbacks.",
-    test("Unsupported props and handler suggestions", "describe.test.ts", 53)),
+    test("Unsupported props and handler suggestions", "describe.test.ts", 61)),
   "core.fieldID": note(
     "Look up a field’s zero-based packet ID by its encoded name. Unknown names return `undefined`. A cleared field sets the high bit of its ID byte.",
-    source("Verify the clear flags for color and opacity", "packages/react/tests/bindings.test.tsx", 131)),
+    source("Verify the clear flags for color and opacity", "packages/react/tests/bindings.test.tsx", 132)),
   "core.fields": note(
     "Field names in wire order. Decode a property byte with `fields[byte & 127]`, then inspect the high bit to distinguish clearing the field from supplying a value.",
     test("Recover field names including a cleared property", "inspect.test.ts", 211)),
   "core.kinds": note(
     "Host kinds in packet order. Index zero is reserved for the existing root. Treat the order as part of the shared schema when reading packets.",
-    source("Check release coverage of supported kinds", "tools/tests/native-features.test.ts", 29)),
+    source("Check release coverage of supported kinds", "tools/tests/native-features.test.ts", 48)),
   "core.schema": note(
     "Map a normalized host field to its binary encoding. The schema describes fields after conversion, so a public `Toggle.value` uses the `checked` boolean field.",
     test("Validate catalog fields against their encodings", "describe.test.ts", 12)),
@@ -655,7 +663,7 @@ try {
 } finally { end() }`),
   "core.readSource": note(
     "Read a UTF-8 source file in Bun and record its path in the supplied set. Pass the set from `watchSources` so the watcher can compare future saves against the exact contents used for compilation.",
-    source("Track TSX, shader and HTML dependencies", "packages/solid/tests/compiler.test.ts", 52),
+    source("Track TSX, shader and HTML dependencies", "packages/solid/tests/compiler.test.ts", 56),
     `import { readSource } from "@foreign-views/core/watch"
 
 const files = new Set<string>()

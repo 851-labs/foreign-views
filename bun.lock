@@ -54,6 +54,14 @@
       "dependencies": {
         "@foreign-views/core": "workspace:*",
       },
+      "peerDependencies": {
+        "@foreign-views/react": "workspace:*",
+        "@foreign-views/solid": "workspace:*",
+      },
+      "optionalPeers": [
+        "@foreign-views/react",
+        "@foreign-views/solid",
+      ],
     },
     "packages/core": {
       "name": "@foreign-views/core",
@@ -65,6 +73,14 @@
       "dependencies": {
         "@foreign-views/core": "workspace:*",
       },
+      "peerDependencies": {
+        "@foreign-views/react": "workspace:*",
+        "@foreign-views/solid": "workspace:*",
+      },
+      "optionalPeers": [
+        "@foreign-views/react",
+        "@foreign-views/solid",
+      ],
     },
     "packages/native": {
       "name": "@foreign-views/native",
@@ -104,6 +120,18 @@
       "dependencies": {
         "@foreign-views/core": "workspace:*",
       },
+      "peerDependencies": {
+        "@foreign-views/react": "workspace:*",
+        "@foreign-views/solid": "workspace:*",
+        "react": "^19.3.0",
+        "solid-js": "catalog:",
+      },
+      "optionalPeers": [
+        "@foreign-views/react",
+        "@foreign-views/solid",
+        "react",
+        "solid-js",
+      ],
     },
   },
   "catalog": {

@@ -1,4 +1,4 @@
-import { HStack, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
+import { HStack, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/react";
 
 export const canvas = 0x111318, pane = 0x171a20, raised = 0x232831, edge = 0x2d323d;
 export const paper = 0xf4f6fa, soft = 0xb6bfcd, dim = 0x929fb4, active = 0x25405a;

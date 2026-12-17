@@ -2,10 +2,11 @@ import { useLayoutEffect, useRef, useState, type Dispatch, type RefObject } from
 import type { NativeHandle } from "@foreign-views/core";
 import { summaryList } from "@foreign-views/appkit";
 import { mailSnapshot, rowEdit, tableProps, type MailSnapshot } from "./table";
+import { nativeComponent } from "@foreign-views/react";
+import { Sidebar, SidebarFooter, SidebarItem, SidebarSection } from "@foreign-views/appkit/react";
 import {
-  nativeComponent, Action, Button, Divider, HStack, List, Menu, Sidebar, SidebarFooter, SidebarItem,
-  SidebarSection, Spacer, Symbol, Text, VStack,
-} from "@foreign-views/react";
+  Action, Button, Divider, HStack, List, Menu, Spacer, Symbol, Text, VStack,
+} from "@foreign-views/swiftui/react";
 import {
   accounts, belongs, correspondent, flags, folderNames, folders, title, unreadCount,
   type Mailbox, type MailEvent, type MailState, type Message,

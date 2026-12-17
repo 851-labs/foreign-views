@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { Action, HStack, List, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
+import { Action, HStack, List, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/react";
 import type { Change, Commit, Dashboard, EventLog } from "@foreign-views/core/inspect/client";
 import { bytes, duration, time } from "./model";
 import { active, blue, canvas, dim, gold, Heading, Message, mint, pane, paper, raised, Rule, Separator, soft, violet } from "./theme";

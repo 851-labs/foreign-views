@@ -161,7 +161,9 @@ test("checkout examples resolve SidebarItem, verify both binding languages and e
   try {
     const lookup = run(["tools/describe.ts", ...args("describe")]);
     expect(lookup.exitCode, lookup.stderr.toString()).toBe(0);
-    expect(JSON.parse(lookup.stdout.toString()).handlers.onExpandedChange).toBeDefined();
+    const sidebar = JSON.parse(lookup.stdout.toString());
+    expect(sidebar.toolkit).toBe("appkit");
+    expect(sidebar.handlers.onExpandedChange).toBeDefined();
     const modules = run(["tools/cli/modules.ts", ...args("modules")]);
     expect(modules.exitCode, modules.stderr.toString()).toBe(0);
     const panel = args("embed");

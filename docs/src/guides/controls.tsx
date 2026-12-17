@@ -10,7 +10,7 @@ export default function Controls() {
       <h2 id="buttons">Run one action by mouse or keyboard</h2>
       <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Playback.tsx</code> at its root. A <GuideLink id="api-components-button">Button</GuideLink> routes its click and keyboard <GuideLink id="api-components-button--shortcut">shortcut</GuideLink> to one handler. An <GuideLink id="api-components-action">Action</GuideLink> makes the Favorite icon and text a single target.</p>
       <Snippet file="Playback.tsx">{`import { useState } from "react";
-import { Action, Button, HStack, Menu, Symbol, Text } from "@foreign-views/react";
+import { Action, Button, HStack, Menu, Symbol, Text } from "@foreign-views/swiftui/react";
 
 export const windowOptions = { title: "Player", width: 440, height: 180 };
 
@@ -45,7 +45,7 @@ export default function Playback() {
       <h2 id="inputs">Connect a field, switch and slider</h2>
       <p>Close Playback and save <code>Settings.tsx</code> in the same directory. Each <GuideLink id="api-components-text-field--onChange"><code>onChange</code></GuideLink> receives a value directly. The text field sends a string, the switch sends a boolean and the slider sends a number.</p>
       <Snippet file="Settings.tsx">{`import { useState } from "react";
-import { Slider, Text, TextField, Toggle, VStack } from "@foreign-views/react";
+import { Slider, Text, TextField, Toggle, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = { title: "Settings", width: 380, height: 300 };
 
@@ -70,7 +70,7 @@ export default function Settings() {
       <Snippet>{`bun run dev Settings.tsx`}</Snippet>
       <p>Type Studio and press Return. <GuideLink id="api-components-text-field--onSubmit"><code>onSubmit</code></GuideLink> reads the latest name and updates the heading. Drag Volume and turn Sound off. The slider keeps its last value. Its default range is 0–1, so the visible readout multiplies by 100.</p>
 
-      <p>Try adding a Clear button after the field. Import <code>Button</code> from <code>@foreign-views/react</code> and use the same <code>name</code> for its <GuideLink id="api-components-style--disabled">disabled state</GuideLink>. Typing enables Clear. Pressing it empties the field and disables the button while keeping the saved preset.</p>
+      <p>Try adding a Clear button after the field. Import <code>Button</code> from <code>@foreign-views/swiftui/react</code> and use the same <code>name</code> for its <GuideLink id="api-components-style--disabled">disabled state</GuideLink>. Typing enables Clear. Pressing it empties the field and disables the button while keeping the saved preset.</p>
       <Snippet file="Settings.tsx" excerpt>{`<Button label="Clear" disabled={!name} onPress={() => setName("")} />`}</Snippet>
 
       <h2 id="focus">Move focus or accept a line break</h2>

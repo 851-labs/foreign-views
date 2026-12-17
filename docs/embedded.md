@@ -109,8 +109,8 @@ The same Swift scene accepts either of the following entries. Choose the corresp
 ### React
 
 ```tsx
-import { Button } from "@foreign-views/react";
 import { embed } from "@foreign-views/react/embedded";
+import { Button } from "@foreign-views/swiftui/react";
 
 embed<number, number>(({ input, send }) => (
   <Button label={"Count " + input} onPress={() => send(1)}/>
@@ -121,8 +121,8 @@ embed<number, number>(({ input, send }) => (
 
 ```tsx
 /** @jsxImportSource @foreign-views/solid */
-import { Button } from "@foreign-views/solid";
 import { embed } from "@foreign-views/solid/embedded";
+import { Button } from "@foreign-views/swiftui/solid";
 
 embed<number, number>(props => (
   <Button label={"Count " + props.input} onPress={() => props.send(1)}/>

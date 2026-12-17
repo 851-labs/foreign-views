@@ -4,6 +4,9 @@ import { resolve } from "node:path";
 import * as core from "@foreign-views/core";
 import * as watch from "@foreign-views/core/watch";
 import { EventID } from "@foreign-views/core";
+import { Toolbar } from "@foreign-views/appkit/solid";
+import { MetalView } from "@foreign-views/metal/solid";
+import { Button } from "@foreign-views/swiftui/solid";
 import { createComponent, createRoot } from "@foreign-views/solid";
 import type { mount } from "@foreign-views/solid/testing";
 import { buildSolid, compileSolid, type SolidApp } from "@foreign-views/solid/compiler";
@@ -34,7 +37,8 @@ test("Solid TSX shares the client graph with stores, reactive props, children an
     /** @jsxImportSource @foreign-views/solid */
     import { createSignal, Show } from "solid-js";
     import { createStore } from "solid-js/store";
-    import { Button, VStack, Text, WebView, MetalView } from "@foreign-views/solid";
+    import { Button, VStack, Text, WebView } from "@foreign-views/swiftui/solid";
+    import { MetalView } from "@foreign-views/metal/solid";
     import shader from "./fx.metal" with { type: "text" };
     import html from "./page.html" with { type: "text" };
     export const windowOptions = { title: "Signals", width: 340, height: 280 };
@@ -72,8 +76,11 @@ test("compiled JSX and the testing adapter share one Solid context", () => fixtu
   const entry = dir + "/Counter.tsx";
   await Bun.write(entry, `
     import { createSignal } from "solid-js";
-    import { Button } from "@foreign-views/solid";
+    import { Button } from "@foreign-views/swiftui/solid";
     import { mount } from "@foreign-views/solid/testing";
+    export { Button };
+    export { Toolbar } from "@foreign-views/appkit/solid";
+    export { MetalView } from "@foreign-views/metal/solid";
     export function renderCounter() {
       return mount(() => {
         const [count, setCount] = createSignal(0);
@@ -81,7 +88,13 @@ test("compiled JSX and the testing adapter share one Solid context", () => fixtu
       });
     }
   `);
-  const { app } = await compileSolid<{ renderCounter(): ReturnType<typeof mount> }>(entry);
+  const { app } = await compileSolid<{
+    Button: typeof Button; Toolbar: typeof Toolbar; MetalView: typeof MetalView;
+    renderCounter(): ReturnType<typeof mount>;
+  }>(entry);
+  expect(app.Button).toBe(Button);
+  expect(app.Toolbar).toBe(Toolbar);
+  expect(app.MetalView).toBe(MetalView);
   const ui = app.renderCounter();
   try {
     const button = ui.control("Count 0");
@@ -99,7 +112,7 @@ test("Solid refresh keeps signal state and handlers across JSX changes and broke
   const component = (label: string) => `
     import { createSignal } from "solid-js";
     import { createStore } from "solid-js/store";
-    import { Button } from "@foreign-views/solid";
+    import { Button } from "@foreign-views/swiftui/solid";
     import { initial } from "./model";
     export function Counter() {
       const [count, set] = createSignal(initial());
@@ -163,7 +176,7 @@ test("Solid refresh keeps signal state and handlers across JSX changes and broke
 test("unregistered Solid roots remount, invalid exports leave the previous view usable", () => fixture(async dir => {
   const entry = dir + "/App.tsx";
   const app = (title: string) => `
-    import { Text } from "@foreign-views/solid";
+    import { Text } from "@foreign-views/swiftui/solid";
     export const windowOptions = { title: "Example", width: 240, height: 180 };
     export default () => {
       const title = "${title}";
@@ -194,7 +207,7 @@ test("a failed Solid setup is never used as the patch target for a later save", 
   });
   const save = async (body: string) => {
     await Bun.write(entry, `
-      import { Text } from "@foreign-views/solid";
+      import { Text } from "@foreign-views/swiftui/solid";
       export const windowOptions = { title: "Recovery", width: 240, height: 180 };
       export default function Demo() { ${body} }
     `);
@@ -224,7 +237,7 @@ test("buildSolid produces a standalone counter using the production client", () 
   const output = dir + "/counter";
   await Bun.write(entry, `
     import { createSignal, DEV } from "solid-js";
-    import { Button } from "@foreign-views/solid";
+    import { Button } from "@foreign-views/swiftui/solid";
     import { mount } from "@foreign-views/solid/testing";
     const ui = mount(() => {
       const [count, set] = createSignal(0);
@@ -266,7 +279,7 @@ test("runSolid validates exports before opening a window and renders compiled co
   expect(open).not.toHaveBeenCalled();
   await Bun.write(entry, `
     import { version } from "@foreign-views/core";
-    import { Text } from "@foreign-views/solid";
+    import { Text } from "@foreign-views/swiftui/solid";
     export const windowOptions = { title: "Schema", width: 240, height: 180 };
     export default function Schema() { return <Text>{version}</Text>; }
   `);
@@ -296,7 +309,7 @@ test("devSolid routes errors to the live window and remounts on a declined updat
   };
   const app = (title: string, decline = false) => `
     import { createSignal } from "solid-js";
-    import { Button } from "@foreign-views/solid";
+    import { Button } from "@foreign-views/swiftui/solid";
     ${decline ? "if (import.meta.hot) import.meta.hot.decline();" : ""}
     export const windowOptions = { title: "Counter", width: 280, height: 200 };
     export default function Counter() {

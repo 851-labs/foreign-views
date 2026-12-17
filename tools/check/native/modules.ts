@@ -40,7 +40,8 @@ try {
       '}',
     ] : [
       isReact ? 'import { useState } from "react";' : 'import { createSignal } from "solid-js";',
-      'import { nativeComponent, Text } from "@foreign-views/' + renderer + '";',
+      'import { nativeComponent } from "@foreign-views/' + renderer + '";',
+      'import { Text } from "@foreign-views/swiftui/' + renderer + '";',
       'import { ProbeBadge, requiredViews } from "./foreign-views.generated";',
       options, 'const Badge = nativeComponent(ProbeBadge);',
       'export default function Demo() {',
@@ -102,7 +103,8 @@ try {
       '}',
     ] : [
       isReact ? 'import { useState, useRef } from "react";' : 'import { createSignal } from "solid-js";',
-      'import { nativeComponent, Text, VStack } from "@foreign-views/' + renderer + '";',
+      'import { nativeComponent } from "@foreign-views/' + renderer + '";',
+      'import { Text, VStack } from "@foreign-views/swiftui/' + renderer + '";',
       'const Meter = nativeComponent(ProbeMeter);',
       'export default function Demo() {',
       isReact ? '  const meter = useRef<NativeHandle<typeof ProbeMeter>>(null);'
@@ -162,7 +164,8 @@ try {
         '}',
       ] : [
         isReact ? 'import { useState as state } from "react";' : 'import { createSignal as state } from "solid-js";',
-        'import { nativeComponent, Text, VStack } from "@foreign-views/' + renderer + '";',
+        'import { nativeComponent } from "@foreign-views/' + renderer + '";',
+        'import { Text, VStack } from "@foreign-views/swiftui/' + renderer + '";',
         'const Adjust = nativeComponent(ProbeAdjust);',
         'export default function Demo() {',
         '  const [level, setLevel] = state(0), [enabled, setEnabled] = state(false), [done, finish] = state(false);',
@@ -215,7 +218,7 @@ try {
         '}',
       ] : [
         isReact ? 'import { useEffect, useState } from "react";' : 'import { createSignal, onMount } from "solid-js";',
-        'import { Text } from "@foreign-views/' + renderer + '";',
+        'import { Text } from "@foreign-views/swiftui/' + renderer + '";',
         'export default function Search() {',
         '  const [title, set] = ' + (isReact ? "useState" : "createSignal") + '("Loading");',
         isReact ? '  useEffect(() => { void probe().then(set); }, []);' : '  onMount(() => { void probe().then(set); });',

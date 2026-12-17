@@ -54,6 +54,41 @@ test("the component reference covers each catalog field once, with shared Style 
   }
 });
 
+test("component imports and package links identify each toolkit in both renderers", () => {
+  for (const name of componentNames) {
+    const current = page(name);
+    const toolkit = Object.hasOwn(sharedStyles, name) ? "AppKit" : name === "MetalView" ? "Metal" : "SwiftUI";
+    expect(current.provider?.name, name).toBe(toolkit);
+    const packages = ["react", "solid"].map(renderer => toolkit.toLowerCase() + "/" + renderer);
+    expect(current.imports).toEqual(packages.map(path => `import { ${name} } from "@foreign-views/${path}";`));
+    expect(current.provider?.exports).toEqual(packages.map(path => ({
+      title: "@foreign-views/" + path, id: memberId(pageId("api/packages/" + path), name),
+    })));
+  }
+  expect(page("Style").imports).toEqual(['import type { Style } from "@foreign-views/core";']);
+  expect(page("Style").provider?.name).toBe("Core");
+  expect(page("Style").provider?.exports).toEqual([{ title: "@foreign-views/core", id: "api-packages-core--Style" }]);
+  for (const example of page("Toolbar").examples!) {
+    const renderer = example.title!.toLowerCase();
+    expect(example.code).toContain(`import { SplitPane, SplitView, Toolbar, ToolbarGroup } from "@foreign-views/appkit/${renderer}";`);
+    expect(example.code).toContain(`import { Button, Spacer, Text, TextField } from "@foreign-views/swiftui/${renderer}";`);
+  }
+});
+
+test("native links point to Swift implementations separately from the typed props", () => {
+  for (const item of pages) {
+    const native = item.provider?.source;
+    if (!native) throw Error("Missing native source for " + item.title);
+    expect(item.source).toMatch(/^packages\/core\/src\/components\.ts#L\d+$/);
+    expect(native).toMatch(/^packages\/native\/src\/ForeignViewsNative\/\w+\.swift#L\d+$/);
+    const [path, line] = native.split("#L");
+    const implementation = readFileSync(resolve(root, path), "utf8").split("\n")[Number(line) - 1];
+    expect(implementation.trim().length).toBeGreaterThan(0);
+    if (item.title === "VStack") expect(implementation).toContain("VStack(alignment: horizontal");
+    if (item.title === "WebView") expect(implementation).toContain("struct LocalWebView: NSViewRepresentable");
+  }
+});
+
 test("qualified links use the exact field spelling and resolve to documented members", () => {
   for (const [name, slug] of Object.entries({
     VStack: "v-stack", HStack: "h-stack", ZStack: "z-stack", TextField: "text-field",
@@ -82,7 +117,7 @@ test("component lookups connect to the task and its runnable example", () => {
     WebView: ["webview", "lumen"],
     MetalView: ["metalview", "scope", "lumen"],
     ScrollView: ["lists", "siri"],
-    FixedRows: ["lists", "relay", "api-packages-react--List", "api-packages-solid--List"],
+    FixedRows: ["lists", "relay", "api-packages-swiftui-react--List", "api-packages-swiftui-solid--List"],
   };
   for (const [name, expected] of Object.entries(paths)) {
     const item = page(name);
@@ -122,12 +157,13 @@ test("catalog expressions and complete reference examples typecheck in React and
   expect(errors).toEqual([]);
   const virtual = new Map<string, string>();
   const fixture = (name: string, code: string) => virtual.set(resolve(root, "reference-" + name + ".tsx"), code);
-  for (const renderer of ["react", "solid"]) {
+  for (const [index, renderer] of ["react", "solid"].entries()) {
     const prefix = renderer === "solid" ? "/** @jsxImportSource @foreign-views/solid */\n" : "";
-    const imports = `import { ${componentNames.join(", ")} } from "@foreign-views/${renderer}";`;
+    const imports = componentNames.map(name => page(name).imports![index]).join("\n");
     const expressions = componentNames.map(name => describeComponent(name).example);
     // The negative fixture also proves the virtual program really loaded each renderer’s props.
-    fixture(renderer, [prefix + imports, ...expressions.map(code => "(" + code + ");"),
+    fixture(renderer, [prefix + imports, page("Style").imports![0], "const style: Style = { top: 2 };",
+      ...expressions.map(code => "(" + code + ");"),
       "// @ts-expect-error The callback must be spelled onExpandedChange.",
       '<SidebarItem label="Books" onPress={() => {}} onExpandChange={() => {}}/>;',
     ].join("\n"));

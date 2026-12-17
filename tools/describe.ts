@@ -1,13 +1,15 @@
 import { parseArgs } from "node:util";
 import { componentNames, describeComponent, type Description, type Property } from "@foreign-views/core/describe";
 
-function print({ name, kind, props, handlers, example, notes }: Description) {
+function print({ name, toolkit, kind, props, handlers, example, notes }: Description) {
   const line = ([key, value]: [string, Property]) =>
     "  " + (key + (value.required ? "" : "?")).padEnd(19) + value.type + (value.doc ? "   " + value.doc : "");
   function group(title: string, items: [string, Property][]) {
     if (items.length) console.log("\n" + title + "\n" + items.map(line).join("\n"));
   }
-  console.log(name + "  ·  " + kind + "  ·  ? marks optional props\n\n  " + example);
+  const pkg = "@foreign-views/" + toolkit;
+  console.log(name + "  ·  " + kind + "  ·  ? marks optional props");
+  console.log("  TypeScript  " + pkg + "\n  React       " + pkg + "/react\n  Solid       " + pkg + "/solid\n\n  " + example);
   for (const note of notes) console.log("  " + note);
   group("Props", Object.entries(props).filter(([,p]) => !p.shared));
   group("Handlers", Object.entries(handlers));

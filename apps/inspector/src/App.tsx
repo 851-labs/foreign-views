@@ -1,5 +1,5 @@
 import { useEffect, useState } from "react";
-import { Action, Button, Divider, HStack, Menu, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
+import { Action, Button, Divider, HStack, Menu, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/react";
 import type { Dashboard } from "@foreign-views/core/inspect/client";
 import { Changes, Events, Metrics } from "./Activity";
 import { Hierarchy, Properties } from "./Hierarchy";

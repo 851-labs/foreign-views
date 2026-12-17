@@ -95,7 +95,7 @@ try {
     await writeFile(file, [
       react ? 'import { useState } from "react";' : 'import { createSignal, For } from "solid-js";',
       'import { signal } from "@foreign-views/core";',
-      'import { Button, Text, VStack } from "@foreign-views/' + renderer + '";',
+      'import { Button, Text, VStack } from "@foreign-views/swiftui/' + renderer + '";',
       'export const windowOptions = { title: "Identity", width: 300, height: 200 };',
       'const locked = signal(false), opacity = locked.map(on => on ? 0.4 : 1);',
       'export default function Test() {',
@@ -109,8 +109,9 @@ try {
       '}',
     ].join("\n"));
     const env = { FOREIGN_VIEWS_INSPECT_ACTIONS: "1", FOREIGN_VIEWS_INSPECT_SOURCES: "0" };
-    await checkWindow([process.execPath, "tools/cli/dev.ts", file, "--inspect", ...(react ? [] : ["--solid"])], { env },
+    await checkWindow([process.execPath, "tools/cli/dev.ts", file, "--inspect"], { env },
       async ({ pid }) => {
+        assert.equal((await request(pid, { cmd: "info" })).renderer, renderer);
         const { nodes } = await request(pid, { cmd: "tree", kind: "button" });
         const detail = await request(pid, { cmd: "node", id: nodes[0].id });
         assert(!detail.source && !detail.label);

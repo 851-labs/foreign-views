@@ -2,14 +2,25 @@
 
 Start with [Your first app](https://foreign-views.lil.tech/) or run `bun run docs export` from the repo root and open `.build/Foreign-Views-Docs.html` offline. Run examples from this checkout after [setup](../README.md#set-up-the-sdk). Bun resolves the SDK packages through local workspaces. For a separate directory, [start an independent project](#start-an-independent-project).
 
-| TypeScript package | Responsibility |
-| --- | --- |
-| [`@foreign-views/core`](../packages/core) | Shared control types, native node model, binary protocol, events, Swift bridge, and diagnostics. The core runs independently of React and Solid. |
-| [`@foreign-views/react`](../packages/react) | Typed React components and a custom React reconciler. Import hooks from `react`. |
-| [`@foreign-views/solid`](../packages/solid) | Native Solid components, reactive property updates, JSX compiler, and development tools. Import signals and effects from `solid-js` inside compiled entries. |
-| [`@foreign-views/appkit`](../packages/appkit) | [Imperative AppKit](appkit.md) with a window, views, controls and a reusable table. |
-| [`@foreign-views/swiftui`](../packages/swiftui) | [Imperative SwiftUI](hybrid.md) with ordered modifiers and AppKit hosting. |
-| [`@foreign-views/metal`](../packages/metal) | [Metal rendering](metal.md) under a native container. |
+## Choose an import
+
+Choose the toolkit that owns the view, then pick the entry point for your renderer. For example, a React component imports a vertical stack with `import { VStack } from "@foreign-views/swiftui/react"`.
+
+| UI packages | TypeScript constructors | React JSX | Solid JSX |
+| --- | --- | --- | --- |
+| [SwiftUI](hybrid.md) · stacks, controls and `WebView` | [`@foreign-views/swiftui`](https://foreign-views.lil.tech/api/packages/swiftui) | [`@foreign-views/swiftui/react`](https://foreign-views.lil.tech/api/packages/swiftui/react) | [`@foreign-views/swiftui/solid`](https://foreign-views.lil.tech/api/packages/swiftui/solid) |
+| [AppKit](navigation.md) · split panes, toolbars and sidebars | [`@foreign-views/appkit`](https://foreign-views.lil.tech/api/packages/appkit) | [`@foreign-views/appkit/react`](https://foreign-views.lil.tech/api/packages/appkit/react) | [`@foreign-views/appkit/solid`](https://foreign-views.lil.tech/api/packages/appkit/solid) |
+| [Metal](metal.md) · `MetalView` | [`@foreign-views/metal`](https://foreign-views.lil.tech/api/packages/metal) | [`@foreign-views/metal/react`](https://foreign-views.lil.tech/api/packages/metal/react) | [`@foreign-views/metal/solid`](https://foreign-views.lil.tech/api/packages/metal/solid) |
+
+Import `List` and its `ListProps<T>` type together from the SwiftUI entry for [React](../packages/swiftui/src/react-list.tsx) or [Solid](../packages/swiftui/src/solid-list.ts). Use `import type` from `@foreign-views/swiftui` for `Wave` and `WebProps`, from `@foreign-views/metal` for `MetalProps` and from `@foreign-views/core` for shared `Style` fields.
+
+### Renderers and core
+
+Use the renderer package for `runApp`, `openWindow` and `nativeComponent`. It also provides helpers to keep state through a development edit.
+
+- [`@foreign-views/react`](https://foreign-views.lil.tech/api/packages/react) reconciles React elements and provides `useHotState`. Import standard hooks from `react`.
+- [`@foreign-views/solid`](https://foreign-views.lil.tech/api/packages/solid) handles reactive updates and provides `createHotSignal`. Keep `@jsxImportSource @foreign-views/solid` in Solid files and import signals and effects from `solid-js`.
+- [`@foreign-views/core`](https://foreign-views.lil.tech/api/packages/core) handles shared types, the mounted tree, events, bindings and the Swift bridge.
 
 The seventh SDK workspace, [`@foreign-views/native`](../packages/native), is private. Run `bun run --cwd packages/native build` from the SDK root to build the Bun host. To test it, prepare the demo scenes with `bun tools/check/scenes.ts`, then run `bun run --cwd packages/native test`.
 
@@ -26,12 +37,13 @@ bun run describe Toggle --json
 bun run describe --all --json
 ```
 
-Use `describe` for JSX shared by React and Solid. A question mark marks an optional prop. The examples are JSX expressions you can paste inside a component after importing the named views. JSON output includes the names and encodings of native fields, callback signatures and input events. In TypeScript, use the same data without starting a window.
+Use `describe` to find the TypeScript, React and Solid import paths for a built-in view. A question mark marks an optional prop. The examples are JSX expressions you can paste inside a component after importing the named views. JSON output includes the toolkit, native field names and encodings, callback signatures and input events. In TypeScript, use the same data without starting a window.
 
 ```ts
 import { describeComponent } from "@foreign-views/core/describe";
 
-const { props, handlers } = describeComponent("Toggle");
+const { toolkit, props, handlers } = describeComponent("Toggle");
+console.log(toolkit);                  // "swiftui"
 console.log(props.value.wire);          // [{ field: "checked", encoding: "bool" }]
 console.log(handlers.onChange.events);  // ["toggle"]
 ```
@@ -48,7 +60,7 @@ Save as `Counter.tsx`.
 
 ```tsx
 import { useState } from "react";
-import { Button, Text, VStack } from "@foreign-views/react";
+import { Button, Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = { title: "Counter", width: 340, height: 240 };
 
@@ -74,7 +86,7 @@ Save as `SolidCounter.tsx`. The Solid version reads a signal with `count()`. The
 ```tsx
 /** @jsxImportSource @foreign-views/solid */
 import { createSignal } from "solid-js";
-import { Button, Text, VStack } from "@foreign-views/solid";
+import { Button, Text, VStack } from "@foreign-views/swiftui/solid";
 
 export const windowOptions = { title: "Counter · Solid", width: 340, height: 240 };
 
@@ -111,7 +123,7 @@ For a plain TypeScript app, pass a view builder to `runApp` from `@foreign-views
 
 Use `host: "appkit"` or `host: "swiftui"` to select [the root hosting mode](hybrid.md). The defaults are AppKit for plain TypeScript and SwiftUI for JSX. `requires` lists the [compiled modules](modules.md) the app needs before startup.
 
-For a native window with resizable columns, place [`SplitView`, `Toolbar` and `Sidebar`](navigation.md) at the root. The [Mail demo](../apps/mail/src/App.tsx) uses them from React. The same declarations work with Solid and plain TypeScript.
+For a native window with resizable columns, place [`SplitView`, `Toolbar` and `Sidebar`](navigation.md) at the root. The [Mail demo](../apps/mail/src/App.tsx) imports these from `@foreign-views/appkit/react`. Use `@foreign-views/appkit/solid` with Solid or `@foreign-views/appkit` for plain TypeScript.
 
 Set `title`, `width`, and `height` on `windowOptions`. Positive sizes use points. Optional `minWidth` and `minHeight` default to the initial dimensions. Set `appearance` to `"light"` or `"dark"`, and optionally set a numeric RGB `background`. Content extends behind the title bar. Reserve space for the window controls at the upper left. Set `trafficLights: "inset"` for the taller unified toolbar placement.
 
@@ -119,7 +131,7 @@ Use the [application menu bar](appkit.md#application-menus) on your root view fo
 
 ## Native controls
 
-Both adapters share [the component types](../packages/core/src/components.ts). The following snippets use React unless marked otherwise.
+The controls below come from `@foreign-views/swiftui/react` or `@foreign-views/swiftui/solid`. Both renderers share the [native component types](../packages/core/src/components.ts). The following snippets use React unless marked otherwise.
 
 | Component | Purpose |
 | --- | --- |
@@ -145,7 +157,7 @@ For frequent readings, connect a stable source to a mounted `Text` in either ren
 
 ```tsx
 import { signal } from "@foreign-views/core";
-import { Button, Text, VStack } from "@foreign-views/react";
+import { Button, Text, VStack } from "@foreign-views/swiftui/react";
 
 const level = signal(-82);
 const display = level.map(dbm => ({
@@ -186,6 +198,8 @@ Keep the same view mounted and pass the animated property at both ends of a chan
 
 ### Large lists
 
+Import `Action`, `List`, `Spacer` and `Text` from `@foreign-views/swiftui/react` for this row.
+
 ```tsx
 <List data={satellites} keyOf={s => s.id} rowHeight={39} fill grow>
   {s => <Action label={s.name} fill onPress={() => select(s.id)}>
@@ -208,7 +222,7 @@ Run `bun run dev waveform` to edit [Waveform](../apps/waveform/src/App.tsx) or `
 
 ```tsx
 import { useState } from "react";
-import { WebView } from "@foreign-views/react";
+import { WebView } from "@foreign-views/swiftui/react";
 
 const page = `
   <button id="inc">Increment</button>
@@ -232,6 +246,8 @@ Keep HTML stable and send state in `payload`. The bridge passes it as a WebKit a
 ## Metal surfaces
 
 ```tsx
+import { MetalView } from "@foreign-views/metal/react";
+
 const shader = `
 fragment float4 fvFragment(FVVertex v [[stage_in]],
                            constant FVFrame &f [[buffer(0)]]) {
@@ -239,9 +255,11 @@ fragment float4 fvFragment(FVVertex v [[stage_in]],
 }
 `;
 
-<MetalView shader={shader} uniforms={[phase]} paused={paused} fill grow
-  onError={message => setError(message)}
-  onStats={(fps, time) => console.log(fps, time)} />
+export default function Gradient({ phase = 0, paused = false }) {
+  return <MetalView shader={shader} uniforms={[phase]} paused={paused} fill grow
+    onError={message => console.error(message)}
+    onStats={(fps, time) => console.log(fps, time)} />;
+}
 ```
 
 The host supplies a full-screen triangle and compiles the fragment function with [the Metal prelude](../packages/native/src/ForeignViewsNative/MetalSurface.swift). The drawable is BGRA8Unorm. UV coordinates start at the top left.
@@ -353,7 +371,7 @@ This is a layout preview. It excludes system window chrome and shadows. Glass ef
 
 Launch `bun run dev pulse --inspect` and run `bun run start inspector` in another terminal for the native viewer, or `bun run inspect watch` for the CLI. See [the Inspector guide](inspector.md) for the data shown and optional test actions.
 
-Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/src/components.ts), update [the schema](../packages/core/src/schema.ts), and export the component from both renderers. Regenerate with `bun tools/cli/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
+Compose existing controls in TSX. To ship a missing API from your own Swift target, follow the [native modules guide](modules.md). To add a built-in SwiftUI primitive to the SDK, define its shared props and kind in [components.ts](../packages/core/src/components.ts), update [the schema](../packages/core/src/schema.ts) and export the component from SwiftUI’s [React](../packages/swiftui/src/react.ts) and [Solid](../packages/swiftui/src/solid.ts) entry points. Regenerate with `bun tools/cli/schema.ts` and `bun run catalog`, then extend the Swift renderer and event handling. Run `bun run check` and restart the development runner.
 
 ## Start an independent project
 

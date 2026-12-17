@@ -10,7 +10,7 @@ export default function Layout() {
       <h2 id="stacks">Keep a status label at the trailing edge</h2>
       <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Status.tsx</code> at its root. In this React example, <GuideLink id="api-components-h-stack">HStack</GuideLink> places the station and its status side by side. A <GuideLink id="api-components-spacer">Spacer</GuideLink> takes up the room between them.</p>
       <Snippet file="Status.tsx">{`import { useState } from "react";
-import { Button, HStack, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
+import { Button, HStack, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Station", width: 520, minWidth: 340, height: 240,
@@ -56,7 +56,7 @@ export default function Status() {
       <p>For a reading that changes more often than its surroundings, connect a <GuideLink id="api-packages-core--signal">signal</GuideLink> directly to <GuideLink id="api-components-text--bind"><code>Text.bind</code></GuideLink>. Save this second example as <code>Reading.tsx</code> in the checkout root.</p>
       <Snippet file="Reading.tsx">{`import { useMemo } from "react";
 import { signal } from "@foreign-views/core";
-import { Button, Text, VStack } from "@foreign-views/react";
+import { Button, Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Signal", width: 320, height: 220,

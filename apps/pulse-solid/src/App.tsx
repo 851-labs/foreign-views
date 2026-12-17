@@ -2,7 +2,8 @@
 import { createEffect, createSelector, For, onCleanup } from "solid-js";
 import { createStore } from "solid-js/store";
 import { systemClock } from "@foreign-views/core";
-import { Action, createHotSignal, createHotState, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/solid";
+import { createHotSignal, createHotState } from "@foreign-views/solid";
+import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/solid";
 import {
   accent, advance, beats, countPads, editPattern, initialPattern, initialTempo, ink,
   muted, pad, type PadProps, type PulseProps, stepDuration, stepNumber, tracks, windowSize,

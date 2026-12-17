@@ -1,6 +1,7 @@
 import { expect, test } from "bun:test";
 import { Fragment } from "react";
-import { Button, List, Text, VStack, createRoot } from "@foreign-views/react";
+import { createRoot } from "@foreign-views/react";
+import { Button, List, Text, VStack } from "@foreign-views/swiftui/react";
 import {
   batchBindings, binding, EventID, fieldID, signal, type BoundText,
 } from "@foreign-views/core";

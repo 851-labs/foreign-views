@@ -1,4 +1,4 @@
-import { Action, HStack, Text, ZStack } from "@foreign-views/react";
+import { Action, HStack, Text, ZStack } from "@foreign-views/swiftui/react";
 import { paper, raised, soft } from "./theme";
 
 type Props<T> = {

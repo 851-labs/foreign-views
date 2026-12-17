@@ -1,6 +1,7 @@
 import { expect, spyOn, test } from "bun:test";
 import * as core from "@foreign-views/core";
-import { Button, createRoot, nativeComponent, runApp, Text } from "@foreign-views/solid";
+import { createRoot, nativeComponent, runApp } from "@foreign-views/solid";
+import { Button, Text } from "@foreign-views/swiftui/solid";
 import { createSignal, onCleanup } from "@foreign-views/solid/client";
 import { embed } from "@foreign-views/solid/embedded";
 import { openRuntime as openScriptWindow } from "../../core/src/embedded/window";

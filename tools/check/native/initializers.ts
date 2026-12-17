@@ -51,9 +51,11 @@ export default function App() {
 `;
 
 function jsx(solid: boolean) {
+  const adapter = solid ? "solid" : "react";
   const read = solid ? "phase()" : "phase";
   return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + common + `
-import { Button, Text, VStack, nativeComponent } from "@foreign-views/${solid ? "solid" : "react"}";
+import { nativeComponent } from "@foreign-views/${adapter}";
+import { Button, Text, VStack } from "@foreign-views/swiftui/${adapter}";
 import { ${solid ? "createSignal" : "useState"} as state } from "${solid ? "solid-js" : "react"}";
 const ActionScene = nativeComponent(api.ActionScene);
 const Toggle = nativeComponent(api.Notifications);
@@ -98,7 +100,8 @@ export default function App() {
 `;
   const solid = adapter === "solid";
   return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + start + `
-import { Button, VStack, nativeComponent } from "@foreign-views/${adapter}";
+import { nativeComponent } from "@foreign-views/${adapter}";
+import { Button, VStack } from "@foreign-views/swiftui/${adapter}";
 import { ${solid ? "createSignal" : "useState"} as state } from "${solid ? "solid-js" : "react"}";
 const Scene = nativeComponent(api.ActionScene);
 const Probe = nativeComponent(api.ActionChecks);

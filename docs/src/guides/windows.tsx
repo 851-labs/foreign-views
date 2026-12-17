@@ -9,7 +9,7 @@ export default function Windows() {
 
       <h2 id="own-entry">Open a window from a file</h2>
       <p>After <GuideLink id="setup">setting up the SDK checkout</GuideLink>, save <code>Hello.tsx</code> at its root so Bun can resolve the workspace packages. The development runner reads the named <GuideLink id="api-packages-core--WindowOptions"><code>windowOptions</code></GuideLink> export at launch and renders the default component.</p>
-      <Snippet file="Hello.tsx">{`import { Text, VStack } from "@foreign-views/react";
+      <Snippet file="Hello.tsx">{`import { Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Hello", width: 360, height: 220,
@@ -28,7 +28,8 @@ export default function Hello() {
 
       <h2 id="window-options">Set a starting size and a minimum</h2>
       <p>Close Hello and save <code>Studio.tsx</code> beside it. Give the window a starting size of 640 × 360 points and set smaller minimums to make both dimensions resizable.</p>
-      <Snippet file="Studio.tsx">{`import { Text, VStack, type WindowOptions } from "@foreign-views/react";
+      <Snippet file="Studio.tsx">{`import type { WindowOptions } from "@foreign-views/core";
+import { Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions: WindowOptions = {
   title: "Studio",
@@ -54,7 +55,8 @@ export default function Studio() {
       <h2 id="window-toolbar">Put search in the native toolbar</h2>
       <p>Close Studio and save <code>Find.tsx</code> at the checkout root. Use one <GuideLink id="api-components-split-view">SplitView</GuideLink> as the window root. Put the <GuideLink id="api-components-toolbar">Toolbar</GuideLink> and <GuideLink id="api-components-split-pane">SplitPane</GuideLink> directly inside it. AppKit turns the toolbar’s single <GuideLink id="api-components-text-field">TextField</GuideLink> into a native search field.</p>
       <Snippet file="Find.tsx">{`import { useState } from "react";
-import { SplitPane, SplitView, Text, TextField, Toolbar } from "@foreign-views/react";
+import { SplitPane, SplitView, Toolbar } from "@foreign-views/appkit/react";
+import { Text, TextField } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Library", width: 620, height: 360, minWidth: 360, minHeight: 220,
@@ -78,7 +80,10 @@ export default function Find() {
       <p>To filter folders, add the <GuideLink id="library-code">Library sidebar</GuideLink> before the content pane. For a second content column, give the first pane a starting width and let the last one fill the remaining space. See how <GuideLink id="mail-navigation">Mail aligns toolbar commands with its columns</GuideLink> or <GuideLink id="mail">run the Mail example</GuideLink>.</p>
 
       <h2 id="run-app">Launch without a file watcher</h2>
-      <p>Close the development window. To open Studio directly, save this entry beside <code>Studio.tsx</code> and run the two commands from the same directory. The Swift build prepares the debug library. Bun then opens Studio once.</p>
+      <p>Close the development window. Use the entry for your renderer to open a window directly from Bun. Both examples use the same debug build of the Swift library.</p>
+
+      <h3 id="launch-react">Launch a React component</h3>
+      <p>Save this entry beside <code>Studio.tsx</code> in the checkout root. Build the library, then open Studio.</p>
       <Snippet file="Launch.tsx">{`import { launch } from "@foreign-views/core";
 import { runApp } from "@foreign-views/react";
 import Studio, { windowOptions } from "./Studio";
@@ -87,7 +92,9 @@ launch(() => runApp(windowOptions, <Studio />));`}</Snippet>
       <Snippet>{`bun run --cwd packages/native build
 bun Launch.tsx`}</Snippet>
       <p><GuideLink id="api-packages-core--launch"><code>launch</code></GuideLink> gives AppKit the main thread and runs the entry again in a Bun worker. Keep side effects inside the callback. React’s <GuideLink id="api-packages-react--runApp"><code>runApp</code></GuideLink> takes a node. The <GuideLink id="api-packages-appkit--runApp">plain TypeScript helper</GuideLink> takes a view builder and calls <code>launch</code> itself.</p>
-      <p>For Solid, save <GuideLink id="counter-solid">SolidCounter.tsx</GuideLink> and this entry in the checkout root. After the same Swift build, run <code>bun LaunchSolid.ts</code>. <GuideLink id="api-packages-solid-dev--runSolid"><code>runSolid</code></GuideLink> compiles the TSX file and opens the counter.</p>
+
+      <h3 id="launch-solid">Compile and launch a Solid entry</h3>
+      <p>Save <GuideLink id="counter-solid">SolidCounter.tsx</GuideLink> and this entry in the checkout root. Run <code>bun run --cwd packages/native build</code> if you skipped the React example, then <code>bun LaunchSolid.ts</code>. <GuideLink id="api-packages-solid-dev--runSolid"><code>runSolid</code></GuideLink> compiles the TSX file and opens the counter.</p>
       <Snippet file="LaunchSolid.ts">{`import { launch } from "@foreign-views/core";
 import { runSolid } from "@foreign-views/solid/dev";
 

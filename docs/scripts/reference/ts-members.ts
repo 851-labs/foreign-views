@@ -210,6 +210,7 @@ const summary: Record<string, Descriptions> = {
   },
   Description: {
     name: "Public component name accepted by `describeComponent`.",
+    toolkit: "Owning package. Append `/react` or `/solid` to the package name for its JSX bindings.",
     kind: "Native tag sent to the host for this component.",
     props: "Property types, required flags and their serialized fields, including shared style properties.",
     handlers: "Callback signatures paired with native event names and any required wire fields.",
@@ -382,7 +383,7 @@ function description(item: Binding, key: string, parent: string | undefined, sig
   if (name === "schema") return encoding[signature.split('"')[1]];
   if (name === "kindsByName") return component[key];
   if (name === "PagedRows") return controls.PagedTableView.helpers?.["PagedRows." + key];
-  if (group === "ListProps" && key === "children" && item.endpoint.name === "solid")
+  if (group === "ListProps" && key === "children" && item.endpoint.renderer === "solid")
     return "Use the item and index accessors inside reactive expressions to follow the same keyed row.";
   if (group === "View" && key === "setChildren" && controls[name] &&
       !["NSStackView", "NSSplitView"].includes(name))

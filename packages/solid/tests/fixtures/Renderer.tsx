@@ -4,7 +4,7 @@ import {
 } from "solid-js";
 import { createStore } from "solid-js/store";
 import type { Instance } from "@foreign-views/core";
-import { Button, List, ScrollView, Text, VStack } from "@foreign-views/solid";
+import { Button, List, ScrollView, Text, VStack } from "@foreign-views/swiftui/solid";
 
 const Prefix = createContext("unprovided");
 

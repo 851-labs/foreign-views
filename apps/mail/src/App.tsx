@@ -1,9 +1,10 @@
 import { useRef, useState, type Dispatch, type SetStateAction } from "react";
+import { useHotState } from "@foreign-views/react";
+import { SplitPane, SplitView } from "@foreign-views/appkit/react";
 import {
-  Action, Button, HStack, Menu, ScrollView, Spacer, SplitPane, SplitView, Symbol, Text, TextField,
-  VStack, ZStack, useHotState, type WindowOptions,
-} from "@foreign-views/react";
-import type { NativeHandle } from "@foreign-views/core";
+  Action, Button, HStack, Menu, ScrollView, Spacer, Symbol, Text, TextField, VStack, ZStack,
+} from "@foreign-views/swiftui/react";
+import type { NativeHandle, WindowOptions } from "@foreign-views/core";
 import { summaryList } from "@foreign-views/appkit";
 import { Mailboxes, MessageList } from "./Mailboxes";
 import { colors, MailToolbar, type StartDraft } from "./controls";

@@ -46,9 +46,11 @@ export default function App() {
 `;
 
 function jsx(solid: boolean) {
+  const adapter = solid ? "solid" : "react";
   const gain = solid ? "gain()" : "gain", power = solid ? "power()" : "power", label = solid ? "label()" : "label";
   return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + common + `
-import { Button, VStack, nativeComponent } from "@foreign-views/${solid ? "solid" : "react"}";
+import { nativeComponent } from "@foreign-views/${adapter}";
+import { Button, VStack } from "@foreign-views/swiftui/${adapter}";
 import { ${solid ? "createSignal" : "useState"} as state } from "${solid ? "solid-js" : "react"}";
 const Gain = nativeComponent(api.Gain);
 const Active = nativeComponent(api.Active);

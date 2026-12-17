@@ -1,7 +1,8 @@
 import { useState, type Dispatch, type RefObject } from "react";
 import type { NativeHandle } from "@foreign-views/core";
 import type { summaryList } from "@foreign-views/appkit";
-import { Button, Divider, Menu, Spacer, TextField, Toolbar, ToolbarGroup } from "@foreign-views/react";
+import { Toolbar, ToolbarGroup } from "@foreign-views/appkit/react";
+import { Button, Divider, Menu, Spacer, TextField } from "@foreign-views/swiftui/react";
 import {
   flags, title, unreadCount, type Draft, type Flag, type Location, type MailEvent, type MailState, type Message,
 } from "./model";

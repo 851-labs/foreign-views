@@ -2,12 +2,11 @@ import { openRuntime, type WindowOptions } from "@foreign-views/core";
 import { createMemo } from "./client";
 import { createRoot, type View } from "./renderer";
 
-export * from "./components";
-export * from "./list";
+export { hostComponent, nativeComponent } from "./components";
 export { createRoot, type View };
 export type { JSX } from "./jsx-runtime";
 export { bridgeStats } from "@foreign-views/core";
-export type { CommitStats, NativeHandle, Instance, MetalProps, Style, Wave, WebProps, WindowOptions } from "@foreign-views/core";
+export type { CommitStats, NativeHandle, Instance, Style, WindowOptions } from "@foreign-views/core";
 
 // Helpers emitted by babel-preset-solid in universal mode.
 export { createComponent, createRenderEffect as effect, mergeProps } from "./client";

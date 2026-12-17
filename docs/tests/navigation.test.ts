@@ -1,9 +1,15 @@
 import { expect, test } from "bun:test";
+import { load } from "cheerio/slim";
+import { createElement } from "react";
+import { renderToStaticMarkup } from "react-dom/server";
 import { apps } from "../src/apps-data";
+import { headingAt, Outline } from "../src/components/Outline";
+import { PageLinks } from "../src/components/PageActions";
 import { positionFor } from "../src/components/PageNavigation";
 import { guideGroups, sectionFor } from "../src/guides";
 import { href, owner, pages } from "../src/navigation";
 import { directory, groupFor, groups } from "../src/reference/groups";
+import { articles, useHeadings } from "../src/registry";
 import { home } from "../src/site";
 
 const inSection = (section: ReturnType<typeof sectionFor>) =>
@@ -42,5 +48,63 @@ test("each reference page links back to its family index and a real topic headin
     expect([root.id, index.id], page.path).toEqual([directory.id, family.id]);
     const headings = pages.get(family.id)!.headings;
     expect(headings.some(h => h.id === topic.id && h.title === topic.title), page.path).toBe(true);
+  }
+});
+
+test("guide subheadings are nested under their own section in both outlines", () => {
+  const headings = pages.get("embedded")!.headings;
+  for (const compact of [false, true]) {
+    const $ = load(renderToStaticMarkup(createElement(Outline, { headings, hash: "", compact })));
+    const jsx = $('a[href="#embedded-jsx"]');
+    expect(jsx.attr("data-level")).toBe("2");
+    const entries = jsx.next("ul").find("li > a");
+    expect(entries.toArray().map(a => a.attribs.href)).toEqual(["#embedded-react", "#embedded-solid"]);
+    expect(entries.first().attr("data-previous-level")).toBe("2");
+    expect(entries.last().attr("data-level")).toBe("3");
+    expect(entries.find("code").length).toBe(0);
+    expect($('a[href="#embedded-lifetime"]').attr("data-previous-level")).toBe("3");
+    expect(href("embedded-solid")).toBe("/embedded#embedded-solid");
+  }
+});
+
+test("only the loaded article supplies symbol headings and its nested member links", async () => {
+  const id = "api-packages-swiftui-solid";
+  const sections = pages.get(id)!.headings;
+  await articles.get(id)!();
+  expect(sections.every(section => !section.members && !section.code)).toBe(true);
+  function Symbols({ expanded }: { expanded: boolean }) {
+    const headings = useHeadings(id, sections);
+    return createElement(Outline, {
+      hash: "", headings: expanded ? headings.flatMap(h => [h, ...h.members ?? []]) : headings,
+    });
+  }
+  const props = 'a[href="#' + id + '--ListProps"]';
+  const member = 'a[href="#' + id + '--ListProps--children"]';
+  const closed = load(renderToStaticMarkup(createElement(Symbols, { expanded: false })));
+  expect(closed('a[href="#' + id + '--section-types"]').next("ul").find(props).text()).toBe("ListProps");
+  expect(closed(props).children("code").text()).toBe("ListProps");
+  expect(closed(member).length).toBe(0);
+  const open = load(renderToStaticMarkup(createElement(Symbols, { expanded: true })));
+  expect(open(props).next("ul").find(member).attr("data-level")).toBe("4");
+  expect(open(member).children("code").text()).toBe("children");
+  expect(href(id + "--ListProps--children")).toBe("/api/packages/swiftui/solid#ListProps--children");
+});
+
+test("scrolling across a long outline finds the last heading above the reading position", () => {
+  const stops = Array.from({ length: 512 }, (_, i) => ({ id: String(i), top: 100 + i * 50 }));
+  expect(headingAt([], 0)).toBeUndefined();
+  expect(headingAt(stops, 0)).toBe("0");
+  expect(headingAt(stops, 10099.5)).toBe("199");
+  expect(headingAt(stops, 10100)).toBe("200");
+  expect(headingAt(stops, 50000)).toBe("511");
+});
+
+test("edit links for JSX entry points go to the JSX notes", () => {
+  for (const toolkit of ["swiftui", "appkit", "metal"]) {
+    for (const renderer of ["react", "solid"]) {
+      const guide = `api-packages-${toolkit}-${renderer}`;
+      const $ = load(renderToStaticMarkup(createElement(PageLinks, { guide })));
+      expect($(".page-links a").first().attr("href")).toEndWith("/docs/scripts/reference/notes/jsx.ts");
+    }
   }
 });

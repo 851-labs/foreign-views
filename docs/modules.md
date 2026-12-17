@@ -161,7 +161,7 @@ bun run modules Preferences
 bun run dev Preferences
 ```
 
-For JSX, import `nativeComponent` and `Text` from the React or Solid adapter. Wrap the generated `Notifications` definition once, then pass `enabled`, `onChange` and `slots={{caption: <Text>Notifications</Text>}}`. Compare the [three implementations](../tools/check/native/initializers.ts).
+For JSX, import `nativeComponent` from the renderer and `Text` from the matching [SwiftUI entry point](sdk.md#choose-an-import). Wrap the generated `Notifications` definition once, then pass `enabled`, `onChange` and `slots={{caption: <Text>Notifications</Text>}}`. Compare the [three implementations](../tools/check/native/initializers.ts).
 
 ### Map arguments in declaration order
 
@@ -318,10 +318,11 @@ Commit `foreign-views.generated.ts` with the manifest and Swift files. Regenerat
 
 ### Use JSX instead
 
-The generated `Badge` definition is the same for all renderers. Import `nativeComponent` and `Text` from `@foreign-views/react` or `@foreign-views/solid`.
+The generated `Badge` definition is the same for all renderers. Use `nativeComponent` to make it available in JSX and SwiftUI’s `Text` to render its child.
 
 ```tsx
-import { nativeComponent, Text } from "@foreign-views/react";
+import { nativeComponent } from "@foreign-views/react";
+import { Text } from "@foreign-views/swiftui/react";
 import { Badge } from "./foreign-views.generated";
 
 const NativeBadge = nativeComponent(Badge);
@@ -353,10 +354,11 @@ const rate = new PlaybackRateView({
 rate.setSlot("heading", new Text("Choose speed"));
 ```
 
-The same definition accepts JSX from either renderer. Switch the import to `@foreign-views/solid` to use Solid.
+The same definition accepts JSX from either renderer. For Solid, import `nativeComponent` from `@foreign-views/solid` and `Text` from `@foreign-views/swiftui/solid`.
 
 ```tsx
-import { nativeComponent, Text } from "@foreign-views/react";
+import { nativeComponent } from "@foreign-views/react";
+import { Text } from "@foreign-views/swiftui/react";
 import { PlaybackRate } from "./foreign-views.generated";
 
 const Rate = nativeComponent(PlaybackRate);

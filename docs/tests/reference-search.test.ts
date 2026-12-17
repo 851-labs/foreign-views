@@ -1,4 +1,5 @@
 import { beforeAll, test, expect } from "bun:test";
+import { componentNames, toolkitFor } from "../../packages/core/src/describe";
 import { content } from "../scripts/content";
 import { reference } from "../scripts/reference";
 import { pageId, memberId, type ApiEntry } from "../src/reference/model";
@@ -53,18 +54,41 @@ test("show each build command in its directory and prefer the original package f
   expect(ranked(index, "@foreign-views/react.WindowOptions")[0]?.id).toBe("api-packages-react--WindowOptions");
 });
 
-test("show a component once while keeping every package-specific lookup", () => {
+test("separate the JSX component and its task guide from the TypeScript constructor", () => {
   const web = ranked(index, "WebView").filter(s => s.title === "WebView");
-  expect(web.map(s => s.id)).toEqual(["api-components-web-view"]);
-  for (const pkg of ["react", "solid", "swiftui"]) {
-    expect(ranked(index, `@foreign-views/${pkg}.WebView`)[0]?.id).toBe(`api-packages-${pkg}--WebView`);
-  }
+  expect(web.map(s => s.id)).toEqual(["api-components-web-view", "api-packages-swiftui--WebView"]);
+  expect(ranked(index, "SwiftUI React WebView")[0]?.id).toBe("api-packages-swiftui-react--WebView");
+  expect(ranked(index, "SwiftUI WebView")[0]?.id).toBe("api-packages-swiftui--WebView");
   expect(ranked(index, "ComponentProps.WebView")[0]?.id).toBe("api-packages-core--ComponentProps--WebView");
+});
+
+test("each native tag has one component page and two toolkit-qualified JSX exports", () => {
+  const components = api.pages.filter(page => page.group === "Components" && page.title !== "Style");
+  expect(components).toHaveLength(componentNames.length);
+  for (const name of componentNames) {
+    const toolkit = toolkitFor(name);
+    const page = components.find(p => p.title === name)!;
+    expect(page.provider?.name.toLowerCase(), name).toBe(toolkit);
+    expect(ranked(index, name)[0]?.id, name).toBe(pageId(page.path));
+    for (const renderer of ["react", "solid"]) {
+      const pkg = `@foreign-views/${toolkit}/${renderer}`;
+      const id = `api-packages-${toolkit}-${renderer}--${name}`;
+      expect(page.provider?.exports, name).toContainEqual({ title: pkg, id });
+      expect(ranked(index, pkg + " " + name)[0]?.id, name).toBe(id);
+      // A partial name may still suggest a different export such as MenuBar.
+      const root = ranked(index, `@foreign-views/${renderer}.${name}`);
+      expect(root.map(s => s.title), name).not.toContain(name);
+    }
+  }
 });
 
 test("a qualified property opens the definition and a task opens the guide", () => {
   const first = (q: string) => ranked(index, q)[0]?.id;
   const lookups = {
+    "SwiftUI": "api-packages-swiftui",
+    "SwiftUI Solid": "api-packages-swiftui-solid",
+    "React Button": "api-components-button",
+    "Toolbar Solid": "api-components-toolbar",
     "SidebarItem.onExpandedChange": "api-components-sidebar-item--onExpandedChange",
     "outline view": "keep-folders-open",
     "Keep folders open": "keep-folders-open",
@@ -76,8 +100,19 @@ test("a qualified property opens the definition and a task opens the guide", () 
     "NSButton.onPress": "api-appkit-ns-button--onPress",
     "NativeContext.emit": "api-swift-foreign-views-modules-native-context--emit",
     "react runApp": "api-packages-react--runApp",
-    "@foreign-views/solid.ListProps.children": "api-packages-solid--ListProps--children",
-    "@foreign-views/react#ListProps.children": "api-packages-react--ListProps--children",
+    "@foreign-views/swiftui/solid ListProps": "api-packages-swiftui-solid--ListProps",
+    "@foreign-views/swiftui/solid.ListProps.children": "api-packages-swiftui-solid--ListProps--children",
+    "@foreign-views/swiftui/react#ListProps.children": "api-packages-swiftui-react--ListProps--children",
+    "@foreign-views/swiftui/react VStack": "api-packages-swiftui-react--VStack",
+    "@foreign-views/appkit/solid SidebarItem": "api-packages-appkit-solid--SidebarItem",
+    "@foreign-views/metal/react MetalView": "api-packages-metal-react--MetalView",
+    "@foreign-views/metal.MetalView": "api-packages-metal--MetalView",
+    "@foreign-views/metal.MetalProps": "api-packages-metal--MetalProps",
+    "@foreign-views/swiftui.WebProps": "api-packages-swiftui--WebProps",
+    "@foreign-views/swiftui.Wave": "api-packages-swiftui--Wave",
+    "@foreign-views/core.Style": "api-packages-core--Style",
+    "@foreign-views/react.hostComponent": "api-packages-react--hostComponent",
+    "@foreign-views/solid.nativeComponent": "api-packages-solid--nativeComponent",
     "bun run start": "api-cli-checkout--start",
     "bun run build": "api-cli-checkout--build",
     "bun run check coverage": "api-cli-checks--check-coverage",
@@ -87,6 +122,8 @@ test("a qualified property opens the definition and a task opens the guide", () 
   };
   for (const [query, id] of Object.entries(lookups)) expect(first(query), query).toBe(id);
   expect(first("@foreign-views/nonexistent.runApp")).toBeUndefined();
+  expect(first("@foreign-views/solid.ListProps.children")).toBeUndefined();
+  expect(first("@foreign-views/react.List")).toBeUndefined();
 });
 
 test("the index covers each member and resolves shared styles without shadowing overrides", () => {

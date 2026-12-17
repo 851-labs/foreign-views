@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
 import { mount as react } from "@foreign-views/react/testing";
 import { mount as solid } from "@foreign-views/solid/testing";
-import { nativeComponent as reactView, Text } from "@foreign-views/react";
-import { nativeComponent as solidView, Text as SolidText } from "@foreign-views/solid";
+import { nativeComponent as reactView } from "@foreign-views/react";
+import { Text } from "@foreign-views/swiftui/react";
+import { nativeComponent as solidView } from "@foreign-views/solid";
+import { Text as SolidText } from "@foreign-views/swiftui/solid";
 import { GridInk, PlaybackRate } from "../src/foreign-views.generated";
 import { mount } from "@foreign-views/appkit/testing";
 import App from "../src/App";

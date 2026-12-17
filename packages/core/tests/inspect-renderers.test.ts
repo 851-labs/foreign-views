@@ -1,7 +1,9 @@
 import { test, expect } from "bun:test";
 import { createElement, useState } from "react";
-import { TextField as ReactField, createRoot as reactRoot } from "@foreign-views/react";
-import { TextField as SolidField, createComponent, createRoot as solidRoot } from "@foreign-views/solid";
+import { createRoot as reactRoot } from "@foreign-views/react";
+import { TextField as ReactField } from "@foreign-views/swiftui/react";
+import { createComponent, createRoot as solidRoot } from "@foreign-views/solid";
+import { TextField as SolidField } from "@foreign-views/swiftui/solid";
 import { createSignal } from "@foreign-views/solid/client";
 import { monitor } from "../src/inspect/monitor";
 import { changes } from "../src/inspect/changes";

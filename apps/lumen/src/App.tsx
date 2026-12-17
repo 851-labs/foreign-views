@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useState } from "react";
+import { MetalView } from "@foreign-views/metal/react";
 import {
-  Action, Button, Divider, HStack, LinearGradient, MetalView, Slider, Spacer,
-  Symbol, Text, VStack, WebView, ZStack,
-} from "@foreign-views/react";
+  Action, Button, Divider, HStack, LinearGradient, Slider, Spacer, Symbol, Text, VStack, WebView, ZStack,
+} from "@foreign-views/swiftui/react";
 import { looks, palettes, readPoint, uniforms } from "./model";
 import shader from "./silk.metal" with { type: "text" };
 import editor from "./curve.html" with { type: "text" };

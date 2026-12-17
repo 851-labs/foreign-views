@@ -80,6 +80,7 @@ export function catalog(input: ApiPage[], records: TypeScriptRecord[], guideIds:
   const styleFields = list(style);
   const aliases = new Map<string, string[]>();
   const canonical = new Map(records.filter(r => r.id !== r.canonical).map(r => [r.id, r.canonical]));
+  const declarations = new Map(records.map(record => [record.id, record]));
   const stats = groups.map(({ group }) => ({ group, pages: 0, entries: 0, members: 0, examples: 0 }));
   for (const page of pages) {
     const family = groupFor(page.group);
@@ -93,7 +94,20 @@ export function catalog(input: ApiPage[], records: TypeScriptRecord[], guideIds:
     const headings: Page["headings"] = [];
     const meta = { id, title: page.title, path: page.path, description: prose(page.summary), group: page.group, headings };
     metadata.push(meta);
-    search.push({ ...section(meta), terms: distinct([...(page.terms ?? []), ...(page.context ?? [])]) });
+    const terms = [...(page.terms ?? []), ...(page.context ?? [])];
+    if (page.provider) {
+      const { name, source, exports } = page.provider;
+      if (source) checkSource(source);
+      terms.push(name);
+      for (const link of exports) {
+        const declaration = declarations.get(link.id);
+        assert(declaration?.name === page.title && declaration.specifier === link.title,
+          "Wrong package export for " + id + " → " + link.id);
+        links.push([id, link.id]);
+      }
+    }
+    if (page.group === "Packages") terms.push(page.title.replace(/^@foreign-views\//, "").replaceAll("/", " "));
+    search.push({ ...section(meta), terms: distinct(terms) });
     if (id === libraryPage) {
       headings.push({ id: register(memberId(id, "walkthrough")), title: "Try the sidebar" },
         { id: register(memberId(id, "library-source")), title: "Run Library" });

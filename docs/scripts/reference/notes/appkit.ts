@@ -146,7 +146,7 @@ const notes = column([
   },
   "appkit.button": {
     summary: "Pass this descriptor to `nativeComponent(button)` in React or Solid to render an AppKit push button. Use the same descriptor in a panel’s `requires` list.",
-    links: [controls.button, { title: "Wrap the rotate button for React", source: "apps/swatchbook/src/panels/React.tsx#L6-L16" }],
+    links: [controls.button, { title: "Wrap the rotate button for React", source: "apps/swatchbook/src/panels/React.tsx#L7-L17" }],
   },
   "appkit.segments": {
     summary: "Native descriptor for single selection. When managing the props directly, start with a positive `revision` and increase it when labels change. Selecting a different index can keep the same revision.",
@@ -154,7 +154,7 @@ const notes = column([
   },
   "appkit.label": {
     summary: "Native descriptor for a read-only text field. Wrap it with `nativeComponent(label)` and pass the displayed string in `text`.",
-    links: [controls.label, { title: "Make a copyable value in React", source: "apps/swatchbook/src/panels/React.tsx#L7-L14" }],
+    links: [controls.label, { title: "Make a copyable value in React", source: "apps/swatchbook/src/panels/React.tsx#L8-L15" }],
   },
   "appkit.search": {
     summary: "Native descriptor for a search field. Echo accepted text in `value` and increment `focusToken` when a command should move focus back to the field.",
@@ -310,7 +310,7 @@ const cleared = packSummaryMarks([]);` }],
   },
   "appkit.summaryList": {
     summary: "Native descriptor for a two-line list with per-row actions. Wrap it with `nativeComponent(summaryList)` and keep a native handle to issue focus and reveal commands.",
-    links: [controls.summaryList, { title: "Create Mail’s native message list", source: "apps/mail/src/Mailboxes.tsx#L115-L126" }],
+    links: [controls.summaryList, { title: "Create Mail’s native message list", source: "apps/mail/src/Mailboxes.tsx#L116-L129" }],
   },
 
   "appkit.SplitView": {
@@ -327,27 +327,27 @@ const library = new SplitView([
   "appkit.SplitPane": {
     summary: "Wrap one content view in each pane of a `SplitView`. Pass sizing props after the child array. Set an initial `width` on earlier panes and leave room for the last pane to grow.",
     links: [{ id: "api-components-split-pane", title: "SplitPane sizing" }, navigation,
-      { title: "Limit the width of Mail’s list", source: "apps/mail/src/App.tsx#L119-L122" }],
+      { title: "Limit the width of Mail’s list", source: "apps/mail/src/App.tsx#L120-L123" }],
   },
   "appkit.Toolbar": {
     summary: "Install window commands inside `SplitView`. Use the `Button`, `Menu`, `Divider` and `TextField` constructors from `@foreign-views/swiftui` for the child array. AppKit turns a single text field into toolbar search.",
     links: [{ id: "api-components-toolbar", title: "Toolbar commands and search" }, navigation,
-      { title: "Handle Return in Mail search", source: "apps/mail/src/controls.tsx#L105-L108" }],
+      { title: "Handle Return in Mail search", source: "apps/mail/src/controls.tsx#L106-L109" }],
   },
   "appkit.ToolbarGroup": {
     summary: "Keep related buttons and menus together in the toolbar. Pass group props after the children, for example `{ disabled: true }` when a command needs a selection.",
     links: [{ id: "api-components-toolbar-group", title: "ToolbarGroup children" }, navigation,
-      { title: "Disable commands without a selected message", source: "apps/mail/src/controls.tsx#L76-L88" }],
+      { title: "Disable commands without a selected message", source: "apps/mail/src/controls.tsx#L77-L89" }],
   },
   "appkit.Sidebar": {
     summary: "Pass source-list sections and rows in the first argument. Omit `collapsed` for native visibility, or store the boolean from `onCollapsedChange` and send it back as `collapsed`.",
     links: [{ id: "api-components-sidebar", title: "Sidebar visibility" }, navigation,
-      { title: "Connect Mail’s sidebar to its toolbar", source: "apps/mail/src/App.tsx#L115-L118" }],
+      { title: "Connect Mail’s sidebar to its toolbar", source: "apps/mail/src/App.tsx#L116-L119" }],
   },
   "appkit.SidebarSection": {
     summary: "Group sidebar items under a required `label`. Sections start open. Set `defaultExpanded: false` for an initially closed group, or pair `expanded` with `onExpandedChange` to own its state.",
     links: [{ id: "api-components-sidebar-section", title: "SidebarSection disclosure" }, navigation,
-      { title: "Start Mail accounts closed", source: "apps/mail/src/Mailboxes.tsx#L52-L56" }],
+      { title: "Start Mail accounts closed", source: "apps/mail/src/Mailboxes.tsx#L53-L57" }],
   },
   "appkit.SidebarItem": {
     summary: "Pass `[]` as the first argument for a leaf, or include child items for a folder. Supply a `label` and an `onPress` action. Folders start closed.",
@@ -359,12 +359,12 @@ const books = new SidebarItem([], {
   onPress() { books.set({ selected: true }); },
 });` }],
     links: [{ id: "api-components-sidebar-item--onExpandedChange", title: "Handle disclosure changes" }, navigation,
-      { title: "Build nested Mail folders with row menus", source: "apps/mail/src/Mailboxes.tsx#L36-L45" }],
+      { title: "Build nested Mail folders with row menus", source: "apps/mail/src/Mailboxes.tsx#L37-L46" }],
   },
   "appkit.SidebarFooter": {
     summary: "Pin one view below the scrolling rows. Pass it in a single-element array and set `height` in points on the footer. Wrap several controls in a stack first.",
     links: [{ id: "api-components-sidebar-footer", title: "SidebarFooter layout" }, navigation,
-      { title: "Pin Mail’s download progress", source: "apps/mail/src/Mailboxes.tsx#L57-L68" }],
+      { title: "Pin Mail’s download progress", source: "apps/mail/src/Mailboxes.tsx#L58-L69" }],
   },
 
   "appkit.createHotState": {

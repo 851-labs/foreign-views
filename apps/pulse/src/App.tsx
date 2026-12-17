@@ -1,6 +1,6 @@
 import { memo, useCallback, useEffect, useState } from "react";
 import { systemClock } from "@foreign-views/core";
-import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
+import { Action, HStack, Slider, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/react";
 import {
   accent, advance, beats, countPads, editPattern, initialPattern, initialTempo, ink,
   muted, pad, type PadProps, type PulseProps, stepDuration, stepNumber, tracks, windowSize,

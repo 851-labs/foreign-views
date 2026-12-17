@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { batchBindings, binding, HostTree, Instance, signal } from "@foreign-views/core";
-import { Text, VStack } from "@foreign-views/react";
+import { Text, VStack } from "@foreign-views/swiftui/react";
 import { mount as mountReact } from "@foreign-views/react/testing";
-import { Text as SolidText } from "@foreign-views/solid";
+import { Text as SolidText } from "@foreign-views/swiftui/solid";
 import { mount as mountSolid } from "@foreign-views/solid/testing";
 
 test("a Text binding cannot share a label with children", () => {

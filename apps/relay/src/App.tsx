@@ -1,8 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from "react";
+import { bridgeStats } from "@foreign-views/react";
+import { MetalView } from "@foreign-views/metal/react";
 import {
-  Action, Button, Divider, HStack, Menu, MetalView, Spacer, Symbol, Text, VStack,
-  ZStack, bridgeStats,
-} from "@foreign-views/react";
+  Action, Button, Divider, HStack, Menu, Spacer, Symbol, Text, VStack, ZStack,
+} from "@foreign-views/swiftui/react";
 import { Catalog } from "./Catalog";
 import { Segments } from "./Segments";
 import { Telemetry } from "./Telemetry";

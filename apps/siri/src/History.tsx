@@ -1,7 +1,8 @@
 import { useState } from "react";
+import { useHotState } from "@foreign-views/react";
 import {
-  Action, Button, Divider, HStack, Image, Menu, ScrollView, Spacer, Symbol, Text, TextField, useHotState, VStack,
-} from "@foreign-views/react";
+  Action, Button, Divider, HStack, Image, Menu, ScrollView, Spacer, Symbol, Text, TextField, VStack,
+} from "@foreign-views/swiftui/react";
 import { thumbnails } from "./illustrations";
 import { filterHistory, filters, type Filter, type Thread } from "./model";
 

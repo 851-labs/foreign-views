@@ -1,5 +1,8 @@
 import { useState } from "react";
-import { Action, Button, HStack, Menu, Spacer, Symbol, Text, TextField, useHotState, VStack, ZStack } from "@foreign-views/react";
+import { useHotState } from "@foreign-views/react";
+import {
+  Action, Button, HStack, Menu, Spacer, Symbol, Text, TextField, VStack, ZStack,
+} from "@foreign-views/swiftui/react";
 import { History } from "./History";
 import { AttachmentPreview, Transcript } from "./Transcript";
 import {

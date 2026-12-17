@@ -1,10 +1,9 @@
 import { expect, test } from "bun:test";
 import { resolve } from "node:path";
 import { event } from "@foreign-views/core/testing";
-import {
-  Button, createComponent, createRoot, List, MetalView, Slider, Text, TextField,
-  Toggle, VStack, WebView,
-} from "@foreign-views/solid";
+import { createComponent, createRoot } from "@foreign-views/solid";
+import { Button, List, Slider, Text, TextField, Toggle, VStack, WebView } from "@foreign-views/swiftui/solid";
+import { MetalView } from "@foreign-views/metal/solid";
 import { batch, createSignal, onCleanup } from "@foreign-views/solid/client";
 import { compileSolid } from "@foreign-views/solid/compiler";
 import { mount } from "@foreign-views/solid/testing";

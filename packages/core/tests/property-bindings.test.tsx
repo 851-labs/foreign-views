@@ -1,8 +1,8 @@
 import { expect, test } from "bun:test";
 import { batchBindings as batch, binding, HostTree, Instance, signal, type BoundText } from "@foreign-views/core";
-import { Action, Button, Text, VStack } from "@foreign-views/react";
+import { Action, Button, Text, VStack } from "@foreign-views/swiftui/react";
 import { mount as react } from "@foreign-views/react/testing";
-import { Action as SolidAction, Button as SolidButton, Text as SolidText, VStack as SolidStack } from "@foreign-views/solid";
+import { Action as SolidAction, Button as SolidButton, Text as SolidText, VStack as SolidStack } from "@foreign-views/swiftui/solid";
 import { createSignal } from "@foreign-views/solid/client";
 import { mount as solid } from "@foreign-views/solid/testing";
 import { changes } from "../src/inspect/changes";

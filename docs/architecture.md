@@ -2,6 +2,8 @@
 
 Foreign Views has three ways to build a window. [Plain TypeScript](../packages/core/src/imperative.ts) owns view objects, [React](../packages/react) reconciles JSX and [Solid](../packages/solid) compiles JSX into reactive expressions. All three share [the host tree](../packages/core/src/tree.ts), packet encoder and Swift runtime. AppKit owns the window. Each framework handles layout, drawing, keyboard focus and accessibility for its controls.
 
+Each toolkit provides [JSX entry points](sdk.md#choose-an-import) for both renderers. For example, the [React](../packages/swiftui/src/react.ts) and [Solid](../packages/swiftui/src/solid.ts) versions of `Button` use the same native tag. The renderer decides when a state change reaches the host tree.
+
 ## Who owns the window
 
 A Bun application hands the main thread to AppKit and runs TypeScript on a worker. A [standalone JavaScriptCore build](standalone.md) runs the same entry on a private serial queue and links the Swift runtime into the executable. A [SwiftUI application](embedded.md) can keep its scenes and mount one or more independent TypeScript panels instead. Each panel uses a bundled script, a private JavaScriptCore context and a native tree. All three use the same TypeScript renderers and validate the same binary packets. Only the Bun host uses `bun:ffi`. See the [comparison](embedded.md#compare-the-hosts) for measured size, startup and input costs.

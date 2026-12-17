@@ -81,7 +81,7 @@ struct PanelView: View {
       <p>Keep the same <GuideLink id="swift-owner">Swift host</GuideLink>. Both panels take the current count as input and send an increment of one. Save one version next to <code>Panel.ts</code> in the matching starter or SDK checkout. Its command replaces <code>Resources/Panel.js</code>. Rebuild the Swift target and press the button twice to check for <strong>Count 2</strong>.</p>
       <h3 id="embedded-react">React</h3>
       <p>Read <code>input</code> each time <GuideLink id="api-packages-react-embedded--embed">React renders the panel</GuideLink>. Send the increment from the press handler.</p>
-      <Snippet file="ReactPanel.tsx">{`import { Button } from "@foreign-views/react";
+      <Snippet file="ReactPanel.tsx">{`import { Button } from "@foreign-views/swiftui/react";
 import { embed } from "@foreign-views/react/embedded";
 
 embed<number, number>(({ input, send }) => (
@@ -91,7 +91,7 @@ embed<number, number>(({ input, send }) => (
       <h3 id="embedded-solid">Solid</h3>
       <p>Read <code>props.input</code> inside the JSX so <GuideLink id="api-packages-solid-embedded--embed">Solid</GuideLink> tracks updates. Destructuring it when the panel starts captures the initial value.</p>
       <Snippet file="SolidPanel.tsx">{`/** @jsxImportSource @foreign-views/solid */
-import { Button } from "@foreign-views/solid";
+import { Button } from "@foreign-views/swiftui/solid";
 import { embed } from "@foreign-views/solid/embedded";
 
 embed<number, number>(props => (

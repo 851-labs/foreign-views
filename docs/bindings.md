@@ -11,7 +11,7 @@ Save this file as `Meter.tsx` in the repository root and run `bun run dev Meter.
 ```tsx
 import { useMemo } from "react";
 import { signal } from "@foreign-views/core";
-import { Button, Text, VStack } from "@foreign-views/react";
+import { Button, Text, VStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = { title: "Radio", width: 320, height: 220 };
 
@@ -37,11 +37,11 @@ A binding can yield a string, a number, or an object with a required `text` and 
 
 ## Bind a control
 
-`bindProps` accepts `disabled` and `opacity` on styled views. A `Button` or `Action` also accepts `selected`. Use a boolean source for disabled and selected, and a finite number from 0 through 1 for opacity. This entire file works with `bun run dev Lock.tsx`. For Solid, switch the component import to `@foreign-views/solid` and launch with `--solid`.
+`bindProps` accepts `disabled` and `opacity` on styled views. A `Button` or `Action` also accepts `selected`. Use a boolean source for disabled and selected, and a finite number from 0 through 1 for opacity. This entire file works with `bun run dev Lock.tsx`. For Solid, import the controls from `@foreign-views/swiftui/solid` and launch with `--solid`.
 
 ```tsx
 import { signal } from "@foreign-views/core";
-import { Button, HStack } from "@foreign-views/react";
+import { Button, HStack } from "@foreign-views/swiftui/react";
 
 export const windowOptions = { title: "Lock", width: 320, height: 150 };
 const locked = signal(false);
@@ -65,14 +65,23 @@ Lock changes three properties on a single view. The two booleans use the same su
 The `binding` helper takes a snapshot reader and a function that subscribes a listener and returns its cleanup. In a React row, keep the resulting binding stable until its feed or ID changes.
 
 ```tsx
+import { useMemo } from "react";
 import { binding } from "@foreign-views/core";
+import { Text } from "@foreign-views/swiftui/react";
 
-const reading = useMemo(() => binding(
-  () => feed.read(id),
-  notify => feed.observe(id, notify),
-), [feed, id]);
+type Feed = {
+  read(id: string): number;
+  observe(id: string, notify: () => void): () => void;
+};
 
-return <Text mono bind={reading} />;
+export function Reading({ feed, id }: { feed: Feed; id: string }) {
+  const reading = useMemo(() => binding(
+    () => feed.read(id),
+    notify => feed.observe(id, notify),
+  ), [feed, id]);
+
+  return <Text mono bind={reading} />;
+}
 ```
 
 The snapshot should remain identical until its value changes. Return a fresh object after an edit to an object-valued snapshot. The `map` helper caches its result by `Object.is` and runs only when the projected value is read. Keep that function pure. Each mounted label subscribes independently, so an external store should support multiple listeners for one ID.

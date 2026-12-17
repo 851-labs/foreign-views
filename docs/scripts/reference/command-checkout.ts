@@ -105,9 +105,13 @@ export function checkoutPage(): ApiPage {
         command({
           script: "describe", source: "tools/describe.ts", summary: "Read the generated component catalog without invoking Swift or opening an app.",
           usage: "[Component | --all] [--json] [--help]", args: "SidebarItem --json",
-          note: "Prints the SidebarItem contract with props, handlers and shared styles. If a lookup fails, omit the name to list all supported names.",
-          details: ["Names are case-insensitive. Choose one component or `--all` for the whole catalog. JSON output is a single object for one component and an array for a list."],
-          links: [{ title: "SidebarItem", id: "api-components-sidebar-item" }],
+          note: "The `toolkit` field identifies the package that owns the component. For `SidebarItem`, it is `appkit`.",
+          details: [
+            "Omit `--json` to see the TypeScript, React and Solid import paths alongside the props, handlers and shared styles.",
+            "Names are case-insensitive. Omit the name to list all supported names. JSON output is a single object for one component and an array for the whole catalog with `--all`.",
+          ],
+          links: [{ title: "SidebarItem", id: "api-components-sidebar-item" },
+            { title: "Look up a toolkit in TypeScript", id: "api-packages-core-describe--toolkitFor" }],
         }),
         command({
           script: "catalog", source: "tools/catalog.ts", summary: "Derive the checked-in component descriptions from TypeScript component and style declarations.",

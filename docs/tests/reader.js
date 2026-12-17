@@ -189,8 +189,26 @@ await openLink("nav.sections", "/api/components", "api-components");
 await expect("all components visible regardless of renderer", () =>
   inSection("Reference") && all(".api-results a").length === 29);
 await menu();
-await expect("six reference families only", () => $("#topics[aria-label=Reference]") &&
-  all("#topics a").length === 6 && $("#topics a[aria-current=page]")?.textContent === "Components");
+await expect("six reference families and package navigation", () => $("#topics[aria-label=Reference]") &&
+  all("#topics > a").length === 6 && $("#topics > a[aria-current=page]")?.textContent === "Components" &&
+  all("#topics .package-group a.package-name").length === 6);
+await closeMenu();
+async function checkProvider(name, component) {
+  const pkg = name.toLowerCase();
+  await expect(component + " links to both " + name + " exports", () =>
+    $(".api-provider strong")?.textContent === name && all(".api-provider a.code-source").length === 2 &&
+    ["react", "solid"].every(renderer => visible(link(".api-exports",
+      "/api/packages/" + pkg + "/" + renderer + "#" + component,
+      "api-packages-" + pkg + "-" + renderer + "--" + component))));
+}
+await openLink(".api-results", "/api/components/v-stack", "api-components-v-stack");
+await checkProvider("SwiftUI", "VStack");
+await openLink(".api-exports", "/api/packages/swiftui/solid#VStack",
+  "api-packages-swiftui-solid--VStack", "api-packages-swiftui-solid");
+await expect("go to the Solid export", () => document.activeElement?.id === "VStack");
+await menu();
+await expect("reveal the package after following an export", () =>
+  visible(link("#topics .package-group", "/api/packages/swiftui/solid", "api-packages-swiftui-solid")));
 await openLink("#topics", "/api/appkit", "api-appkit");
 await expect("AppKit controls", () => all(".api-results a").length === 14);
 window.scrollTo(0, 165);
@@ -243,6 +261,68 @@ await expect("close global search", () => !$(".dialog[data-open]"));
 await search("WebView", "/api/components/web-view", "api-components-web-view");
 await expect("Solid preference follows into the component reference", () =>
   $(".api-page [aria-label='Component import'] [aria-selected=true]")?.textContent.trim() === "Solid");
+
+// The renderer packages and each UI package's renderer-specific imports
+// have separate destinations. Only the exact entry point should be selected.
+await menu();
+for (const name of ["SwiftUI", "AppKit", "Metal"]) {
+  const toggle = $('.package-group button[aria-label="' + name + ' entry points"]');
+  await expect(name + " entry points toggle", () => visible(toggle));
+  if (toggle.getAttribute("aria-expanded") !== "true") toggle.click();
+  for (const renderer of ["react", "solid"]) {
+    const entry = name.toLowerCase() + "/" + renderer;
+    const path = "/api/packages/" + entry, id = "api-packages-" + entry.replace("/", "-");
+    await openLink("#topics .package-group", path, id);
+    await expect("read " + entry, () => $("article h1").textContent === "@foreign-views/" + entry &&
+      inSection("Reference") && document.activeElement?.closest("main"));
+    await menu();
+    await expect("select only " + entry, () => all("#topics a[aria-current]").length === 1 &&
+      visible(link("#topics .package-group", path, id)) &&
+      link("#topics .package-group", path, id).getAttribute("aria-current") === "page");
+  }
+}
+await openLink("#topics", "/api/packages/appkit", "api-packages-appkit");
+await expect("all AppKit exports wrap in the document", () => {
+  const list = $(".jump .member-list");
+  const entries = all(".entry-group > .api-entry");
+  return entries.length > 15 && all(".jump .member-list a").length === entries.length &&
+    list.scrollHeight <= list.clientHeight + 1 && list.scrollWidth <= list.clientWidth + 1 && fits();
+});
+const appkit = key => ["/api/packages/appkit#" + key, "api-packages-appkit--" + key];
+const outlineItem = key => link(outline + " nav", ...appkit(key));
+const activeMember = key => outlineItem(key)?.getAttribute("aria-current") === "location";
+const parentItem = item => item?.closest("ul[role=list]")?.parentElement.querySelector(":scope > a");
+type($(".jump input"), "NSWindow.contentView");
+await openLink(".jump", ...appkit("NSWindow--contentView"), "api-packages-appkit");
+await expect("matching child opens its parent", () => document.activeElement?.id === "NSWindow--contentView" &&
+  visible($("#NSWindow .members[data-open] #NSWindow--contentView")));
+if (compact) {
+  const y = scrollY;
+  await pageTools();
+  await expect("focus current member in popup", () => document.activeElement === outlineItem("NSWindow--contentView"));
+  await new Promise(requestAnimationFrame);
+  await expect("opening the outline keeps the reader in place", () =>
+    activeMember("NSWindow--contentView") && scrollY === y);
+}
+await expect("section, symbol and member in the outline", () => {
+  const section = outlineItem("section-values"), symbol = outlineItem("NSWindow");
+  const child = outlineItem("NSWindow--contentView");
+  return section?.dataset.level === "2" && symbol?.dataset.level === "3" && child?.dataset.level === "4" &&
+    parentItem(child) === symbol && parentItem(symbol) === section && symbol.querySelector("code") &&
+    activeMember("NSWindow--contentView");
+});
+await openLink(outline, ...appkit("NSWindow--close"), "api-packages-appkit");
+await expect("nested outline navigation", () => document.activeElement?.id === "NSWindow--close" &&
+  !$(".more-tools[data-open]"));
+history.back();
+await expect("Back preserves the filter and focuses the previous member", () =>
+  document.activeElement?.id === "NSWindow--contentView" && $(".jump input").value === "NSWindow.contentView");
+$("#NSWindow").scrollIntoView({ block: "start" });
+if (compact) await pageTools();
+await expect("outline follows reading position without rewriting the hash", () =>
+  activeMember("NSWindow") && location.hash.endsWith("NSWindow--contentView"));
+await openLink(outline, ...appkit("NSWindow"), "api-packages-appkit");
+await expect("focus parent symbol", () => document.activeElement?.id === "NSWindow");
 
 await search("release", "/shipping", "shipping");
 await expect("verify a build first", () => $("#shipping pre")?.textContent.includes("codesign --verify"));
@@ -315,6 +395,7 @@ await expect("return to Mail", () => example("mail"));
 history.back();
 await expect("return to the context menu guide", () => document.activeElement?.id === "mail-target");
 await openLink("#mail-target + p", "/api/components/sidebar-item", "api-components-sidebar-item");
+await checkProvider("AppKit", "SidebarItem");
 
 await search("SidebarItem.onExpandedChange", "/api/components/sidebar-item#onExpandedChange",
   "api-components-sidebar-item--onExpandedChange", "onExpandedChange");
@@ -357,7 +438,7 @@ await expect("visible callback", () => {
       tab.getAttribute("aria-selected") === String(i === index) && tab.tabIndex === (i === index ? 0 : -1) &&
       panels[i].hidden === (i !== index) && visible(panels[i]) === (i === index) &&
       (i !== index || joinsCode(tab, panels[i])))) &&
-      code(imports.panels[index]).includes("@foreign-views/" + labels[index].toLowerCase()) &&
+      code(imports.panels[index]).includes("@foreign-views/appkit/" + labels[index].toLowerCase()) &&
       code(example.panels[index]).includes(index ? "createSignal" : "useState") &&
       [...example.root.querySelectorAll(".filename")].filter(visible).length === 1 &&
       !example.panels[index].innerText.split("\n").some(line => line.trim() === labels[index]);
@@ -410,8 +491,8 @@ await expect("current API in view", () => {
   return link.top >= bounds.top && link.bottom <= bounds.bottom;
 });
 await closeMenu();
-if (!compact) await expect("active events section", () =>
-  $(".outline a[aria-current]")?.getAttribute("href").endsWith("section-events"));
+if (!compact) await expect("active event", () =>
+  $(".outline a[aria-current]")?.getAttribute("href").endsWith("onExpandedChange"));
 $(".api-page .related a[href$='keep-folders-open']").click();
 await expect("guide focus", () => document.activeElement?.id === "keep-folders-open");
 for (let step = 2; step <= 5; step++) {
@@ -427,13 +508,14 @@ await expect("close preview", () => !$(".dialog[data-open]"));
 $("#mail-guide button[data-renderer=solid]").click();
 const source = () => $("#library-solid pre[data-file='Solid.tsx'] code");
 await expect("Solid source", () => location.hash.endsWith("library-solid")
-  && !$("#library-solid").hidden && source()?.textContent.includes("@foreign-views/solid"));
+  && !$("#library-solid").hidden && source()?.textContent.includes("@foreign-views/appkit/solid")
+  && source().textContent.includes("@foreign-views/swiftui/solid"));
 source().closest(".snippet").querySelector(".copy").click();
 await expect("copy complete file", () => copied === source().textContent);
 history.back();
 await expect("Back to member", () => document.activeElement?.id === "onExpandedChange");
-await search("@foreign-views/solid.ListProps.children", "/api/packages/solid#ListProps--children",
-  "api-packages-solid--ListProps--children", "ListProps--children");
+await search("@foreign-views/swiftui/solid.ListProps.children", "/api/packages/swiftui/solid#ListProps--children",
+  "api-packages-swiftui-solid--ListProps--children", "ListProps--children");
 await expect("open nested details", () => document.activeElement?.closest(".members[data-open]") && document.activeElement.getClientRects().length && fits());
 await expect("appearance survives navigation", systemAppearance);
 await search("keep folders open", "/mail#keep-folders-open", "keep-folders-open", "keep-folders-open");

@@ -54,7 +54,7 @@ export default function MailGuide() {
         <dt><GuideLink id="windowing">List</GuideLink></dt>
         <dd>For custom JSX rows with a fixed height, give the renderer a stable key. Mail uses <code>message.id</code> and an 80-point row. Store lasting selection above the rows so it survives scrolling.</dd>
         <dt><code>FixedRows</code></dt>
-        <dd>Use the underlying primitive when you want to supply the visible slice yourself. Follow <code>onRange</code> and pass the absolute index of the first mounted row. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/react/src/list.tsx">React implementation</a>.</dd>
+        <dd>Use the underlying primitive when you want to supply the visible slice yourself. Follow <code>onRange</code> and pass the absolute index of the first mounted row. See the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/swiftui/src/react-list.tsx">React implementation</a>.</dd>
         <dt><GuideLink id="mail-appkit">AppKit summary list</GuideLink></dt>
         <dd>Use <code>summaryList</code> for reusable native cells with two lines, a timestamp, flags and keyboard selection. Mail’s <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/src/table.ts">data source</a> sends marks separately and increments the revision when lines or order change. An action from an older revision is ignored.</dd>
         <dt><GuideLink id="native-table">NSTableView</GuideLink></dt>

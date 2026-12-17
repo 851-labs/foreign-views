@@ -1,8 +1,7 @@
 /** @jsxImportSource @foreign-views/solid */
 import { createSignal, Show } from "solid-js";
-import {
-  Sidebar, SidebarItem, SplitPane, SplitView, Text, TextField, Toolbar,
-} from "@foreign-views/solid";
+import { Sidebar, SidebarItem, SplitPane, SplitView, Toolbar } from "@foreign-views/appkit/solid";
+import { Text, TextField } from "@foreign-views/swiftui/solid";
 
 export const windowOptions = { title: "Library", width: 720, height: 440 };
 

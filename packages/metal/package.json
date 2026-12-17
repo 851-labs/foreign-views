@@ -5,9 +5,23 @@
   "license": "MIT",
   "type": "module",
   "exports": {
-    ".": "./src/index.ts"
+    ".": "./src/index.ts",
+    "./react": "./src/react.ts",
+    "./solid": "./src/solid.ts"
   },
   "dependencies": {
     "@foreign-views/core": "workspace:*"
+  },
+  "peerDependencies": {
+    "@foreign-views/react": "workspace:*",
+    "@foreign-views/solid": "workspace:*"
+  },
+  "peerDependenciesMeta": {
+    "@foreign-views/react": {
+      "optional": true
+    },
+    "@foreign-views/solid": {
+      "optional": true
+    }
   }
 }

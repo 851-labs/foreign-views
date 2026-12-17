@@ -13,7 +13,8 @@ dev("a Solid store transfers a plain snapshot to a fresh owner only at matching 
     const reload = createSolidReload(entry, app => root.render(() => createComponent(app.default, {})));
     async function edit(name: string, version: number) {
       await Bun.write(entry, `
-        import { Button, createHotState } from "@foreign-views/solid";
+        import { createHotState } from "@foreign-views/solid";
+        import { Button } from "@foreign-views/swiftui/solid";
         import { createStore } from "solid-js/store";
         export const windowOptions = { title: "Steps", width: 320, height: 220 };
         export default function ${name}() {
@@ -48,7 +49,8 @@ dev("Solid restores a signal across owner replacement and forgets disposed owner
   async function edit(name: string, version: number) {
     await Bun.write(entry, `
       import { createSignal } from "solid-js";
-      import { Button, createHotSignal } from "@foreign-views/solid";
+      import { createHotSignal } from "@foreign-views/solid";
+      import { Button } from "@foreign-views/swiftui/solid";
       export const windowOptions = {title: "Draft", width: 300, height: 180};
       export default function ${name}() {
         const [draft, setDraft] = createHotSignal("draft", "empty", ${version});

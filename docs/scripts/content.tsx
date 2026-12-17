@@ -4,6 +4,7 @@ import { load } from "cheerio/slim";
 import { prepareLibrary } from "../library/prepare";
 import { apps } from "../src/apps-data";
 import { guides } from "../src/guides";
+import type { Heading } from "../src/navigation";
 import type { Section } from "../src/search";
 import { searchAliases } from "./search-aliases";
 
@@ -48,13 +49,25 @@ export async function content(verify = false) {
     // state, keeping every tab panel and its instructions in the index.
     const body = article.clone();
     body.find("[data-markdown-ignore], .app-finder, .filename").remove();
-    const headings: { id: string; title: string }[] = [];
+    // The examples directory has its own outline for each focused app.
+    // Keep search grouped by task while linking to every authored subheading.
+    const headings: Heading[] = [];
+    for (const heading of body.find(id === "apps" ? "h2" : "h2, h3, h4").toArray()) {
+      const target = heading.attribs.id;
+      const label = $(heading).text().trim();
+      const level = Number(heading.name.slice(1));
+      assert(target && label && anchors[target] === id, "Missing heading or anchor on " + id);
+      assert(level <= (headings.at(-1)?.level ?? (headings.length ? 2 : 1)) + 1, "Skipped heading level at " + target);
+      const item: Heading = { id: target, title: label };
+      if (level !== 2) item.level = level;
+      if ($(heading).children("code").text() === label) item.code = true;
+      headings.push(item);
+    }
     for (const [index, child] of body.children().toArray().entries()) {
       const el = $(child);
       if (index === 0 || el.is("h2")) {
         const item = index ? { id: child.attribs.id, title: el.text() } : { id, title };
         assert(item.id && item.title, "Missing heading in " + id);
-        if (index) headings.push(item);
         const app = id === "apps" && index ? apps.find(app => app.id === item.id) : undefined;
         search.push({ ...item, category: app?.group ?? (index ? title : ""), content: app?.search ?? "", terms: [] });
       } else {

@@ -187,6 +187,17 @@ test("static Markdown follows public URLs, with front matter and the same source
       "\ndescription: " + JSON.stringify(page.description) + "\n---\n\n# ");
     expect(file, page.id).toContain("<" + origin + href(page.id) + ">");
   }
+  for (const [toolkit, slug, name] of [
+    ["swiftui", "v-stack", "VStack"], ["appkit", "sidebar", "Sidebar"], ["metal", "metal-view", "MetalView"],
+  ]) {
+    const component = files["/api/components/" + slug + ".md"];
+    for (const renderer of ["react", "solid"]) {
+      const path = "/api/packages/" + toolkit + "/" + renderer;
+      expect(component).toContain(`import { ${name} } from "@foreign-views/${toolkit}/${renderer}";`);
+      expect(component).toContain("(" + origin + path + "#" + name + ")");
+      expect(files[path + ".md"], path).toContain("### " + name + "\n");
+    }
+  }
   for (const [id, path] of [[home, "/.md"], ["mail-guide", "/mail.md"], ["apps", "/apps.md"], ["api", "/api.md"],
     ["api-components-text-field", "/api/components/text-field.md"], ["api-packages-core", "/api/packages/core.md"]]) {
     const [article] = articleElements(await render(id));

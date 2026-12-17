@@ -2,6 +2,7 @@ import { beforeAll, expect, test } from "bun:test";
 import { readFileSync, readdirSync } from "node:fs";
 import { resolve } from "node:path";
 import ts from "typescript";
+import { componentNames, toolkitFor } from "../../packages/core/src/describe";
 import { checkTypeScriptCoverage, typescriptReference, typescriptPages } from "../scripts/reference/typescript";
 import { memberId, pageId, type ApiEntry } from "../src/reference/model";
 
@@ -64,6 +65,44 @@ test("package links point to the relevant framework and the canonical NSWindow d
       expect(ids).toContain("api-packages-appkit--NSWindow");
       expect(entry(name, "NSWindow").links?.some(link => "id" in link && link.id === "windows")).toBeTrue();
     }
+  }
+});
+
+test("each toolkit owns its JSX bindings separately from constructors and renderer helpers", () => {
+  for (const renderer of ["react", "solid"]) {
+    const root = inventory.pages.find(p => p.path === "api/packages/" + renderer)!;
+    expect(entry(renderer, "hostComponent").signature).toContain("kind: (typeof tags)[Name]");
+    expect(entry(renderer, "nativeComponent").signature).toContain("NativeDefinition");
+    for (const name of componentNames) {
+      const toolkit = toolkitFor(name);
+      const path = toolkit + "/" + renderer;
+      const binding = entry(path, name);
+      expect(binding.imports).toEqual(['import { ' + name + ' } from "@foreign-views/' + path + '";']);
+      expect(binding.signature).toContain('ComponentProps<' + (renderer === "react" ? "ReactNode" : "JSX.Element") + '>["' + name + '"]');
+      expect(binding.signature).not.toBe(entry(toolkit, name).signature);
+      expect(entry(renderer, name)).toBeUndefined();
+      expect(root.links).toContainEqual({ id: pageId("api/packages/" + path), title: "@foreign-views/" + path });
+    }
+    const path = "swiftui/" + renderer;
+    for (const name of ["List", "ListProps", "FixedRows"]) {
+      expect(entry(path, name).source).toStartWith("packages/swiftui/src/" + renderer + "-list.ts");
+      expect(entry(renderer, name)).toBeUndefined();
+    }
+    expect(entry(path, "ListProps").imports).toEqual(['import type { ListProps } from "@foreign-views/' + path + '";']);
+    const children = entry(path, "ListProps").members!.find(m => m.key === "children")!;
+    expect(children.signature).toContain(renderer === "react" ? "index: number" : "index: Accessor<number>");
+    expect(children.summary).toContain(renderer === "react" ? "React" : "accessors");
+  }
+});
+
+test("toolkit discovery and platform types link to the original declarations", () => {
+  expect(entry("core/describe", "Description").members?.find(m => m.key === "toolkit")?.signature)
+    .toBe("toolkit: ReturnType<typeof toolkitFor>");
+  expect(entry("core/describe", "toolkitFor").signature).toContain("name: ComponentName");
+  for (const [name, toolkit] of [["MetalProps", "metal"], ["WebProps", "swiftui"], ["Wave", "swiftui"]]) {
+    expect(entry(toolkit, name).links?.[0]).toMatchObject({ id: "api-packages-core--" + name });
+    expect(entry("react", name)).toBeUndefined();
+    expect(entry("solid", name)).toBeUndefined();
   }
 });
 

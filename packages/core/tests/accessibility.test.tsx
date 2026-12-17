@@ -1,9 +1,9 @@
 import { expect, test } from "bun:test";
 import { mount as plain } from "@foreign-views/appkit/testing";
 import * as SwiftUI from "@foreign-views/swiftui";
-import { Text, VStack, Slider } from "@foreign-views/react";
+import { Text, VStack, Slider } from "@foreign-views/swiftui/react";
 import { mount as react } from "@foreign-views/react/testing";
-import * as Solid from "@foreign-views/solid";
+import * as Solid from "@foreign-views/swiftui/solid";
 import { mount as solid } from "@foreign-views/solid/testing";
 
 test("all adapters preserve named groups, decorative text and editable children independently", () => {

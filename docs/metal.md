@@ -10,7 +10,8 @@ The view starts with `f.pointer` at `(0.5, 0.5)`. A press, drag or release write
 
 ```tsx
 import { useState } from "react";
-import { Button, MetalView, VStack } from "@foreign-views/react";
+import { MetalView } from "@foreign-views/metal/react";
+import { Button, VStack } from "@foreign-views/swiftui/react";
 
 const shader = `
 fragment float4 fvFragment(FVVertex v [[stage_in]], constant FVFrame &f [[buffer(0)]]) {

@@ -33,22 +33,49 @@ test("source locations require a development JSX file and both inspector permiss
   expect(plugins("App.ts")).toEqual([]);
 });
 
-test("the Babel pass follows renderer imports, aliases and native factories in the original JSX", () => {
-  const output = annotate("views/Panel.tsx", `import { Text as Title, nativeComponent as native } from "@foreign-views/react";
-import * as UI from "@foreign-views/solid";
+test("the Babel pass follows named and namespace imports from each toolkit in both renderers", () => {
+  for (const renderer of ["react", "solid"]) {
+    for (const [toolkit, name] of [["swiftui", "Text"], ["appkit", "Sidebar"], ["metal", "MetalView"]]) {
+      const pkg = `@foreign-views/${toolkit}/${renderer}`;
+      const output = annotate("views/Panel.tsx", `import { ${name} as Control } from "${pkg}";
+import * as UI from "${pkg}";
+const content = <UI.${name}>
+  <Control />
+</UI.${name}>;`);
+      expect(output).toContain(`<UI.${name} sourceLocation="views/Panel.tsx:3:17">`);
+      expect(output).toContain('<Control sourceLocation="views/Panel.tsx:4:3" />');
+    }
+  }
+});
+
+test("native wrappers resolve renderer factories in their declaration scope", () => {
+  const output = annotate("Panel.tsx", `import { nativeComponent as native } from "@foreign-views/react";
+import * as Solid from "@foreign-views/solid";
 const Meter = native(spec);
-const content = <UI.VStack>
-  <Title>Level</Title>
-    <Meter />
-</UI.VStack>;`);
-  expect(output).toContain('<UI.VStack sourceLocation="views/Panel.tsx:4:17">');
-  expect(output).toContain('<Title sourceLocation="views/Panel.tsx:5:3">');
-  expect(output).toContain('<Meter sourceLocation="views/Panel.tsx:6:5" />');
+const Gauge = Solid.nativeComponent(spec);
+function Panel(native, Solid) {
+  return <Meter><Gauge /></Meter>;
+}`);
+  expect(output).toContain('<Meter sourceLocation="Panel.tsx:6:10">');
+  expect(output).toContain('<Gauge sourceLocation="Panel.tsx:6:17" />');
+});
+
+test("renderer roots, plain TypeScript constructors and mismatched toolkits are not JSX bindings", () => {
+  const output = annotate("Panel.tsx", `import * as React from "@foreign-views/react";
+import { Text as Old } from "@foreign-views/solid";
+import { Text as Plain } from "@foreign-views/swiftui";
+import { Button } from "@foreign-views/appkit/react";
+import * as UI from "@foreign-views/swiftui/solid";
+import { nativeComponent } from "@foreign-views/metal/react";
+const Wrapper = nativeComponent(spec);
+const Dynamic = React[nativeComponent](spec);
+const panel = <><React.VStack /><Old /><Plain /><Button /><UI.MetalView /><Wrapper /><Dynamic /></>;`);
+  expect(output).not.toContain("sourceLocation");
 });
 
 test("unrelated JSX, shadowed bindings and local wrappers keep their own props", () => {
-  const output = annotate("views/Panel.tsx", `import * as UI from "@foreign-views/react";
-import { Text } from "@foreign-views/solid";
+  const output = annotate("views/Panel.tsx", `import * as UI from "@foreign-views/swiftui/react";
+import { Text } from "@foreign-views/swiftui/solid";
 import { nativeComponent } from "./other";
 import * as Other from "./other";
 const Custom = nativeComponent(spec);
@@ -61,7 +88,7 @@ const panel = <Wrapper />;`);
 
 test("source annotations do not reveal parent directories or overlong workspace paths", () => {
   for (const path of ["../private/Editor.jsx", "long/".repeat(45) + "Editor.jsx"]) {
-    const output = annotate(path, 'import { Text } from "@foreign-views/react";\n<Text />');
+    const output = annotate(path, 'import { Text } from "@foreign-views/swiftui/react";\n<Text />');
     expect(output).toContain('sourceLocation="Editor.jsx:2:1"');
   }
 });

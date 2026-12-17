@@ -23,6 +23,8 @@ export async function compile(entry: string, files = new Set<string>()) {
     plugins: [{
       name: "foreign-views-fast-refresh",
       setup(builder) {
+        // Preserve toolkit component identity across edits.
+        builder.onResolve({ filter: /^@foreign-views\/[^/]+\/react$/ }, ({ path }) => ({ path, external: true }));
         builder.onLoad({ filter: /\.(metal|html|txt|json)$/ }, async ({path}) => {
           if (path.includes("/node_modules/")) return;
           return { loader: path.endsWith(".json") ? "json" : "text", contents: await readSource(files, path) };

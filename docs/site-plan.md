@@ -6,7 +6,7 @@ The [site](https://foreign-views.lil.tech/) connects guides, member-level refere
 
 ## Current coverage
 
-The site has 133 pages across 22 guides, seven reference indexes, 103 API detail pages and one [examples directory](https://foreign-views.lil.tech/apps) for all 13 apps. Each page also has a Markdown URL.
+The site has 139 pages across 22 guides, seven reference indexes, 109 API detail pages and one [examples directory](https://foreign-views.lil.tech/apps) for all 13 apps. Each page also has a Markdown URL.
 
 [Your first app](https://foreign-views.lil.tech/) walks through creating, editing, testing and signing a counter. [React](https://foreign-views.lil.tech/react), [Solid](https://foreign-views.lil.tech/solid) and [TypeScript with AppKit](https://foreign-views.lil.tech/appkit) cover the differences in setup and state. The [Mail exercise](https://foreign-views.lil.tech/mail#mail-target) uses the [actual context menu](../apps/mail/src/Mailboxes.tsx) to explain row targeting.
 
@@ -14,7 +14,7 @@ The site has 133 pages across 22 guides, seven reference indexes, 103 API detail
 | --- | ---: | --- |
 | [Components](https://foreign-views.lil.tech/api/components) | 29 | [28 built-in tags and shared styles](scripts/reference/components.ts) |
 | [AppKit controls](https://foreign-views.lil.tech/api/appkit) | 14 | [Native descriptors and constructor types](scripts/reference/appkit.ts) |
-| [TypeScript packages](https://foreign-views.lil.tech/api/packages) | 26 | [395 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
+| [TypeScript packages](https://foreign-views.lil.tech/api/packages) | 32 | [392 import entries across six TypeScript packages](scripts/reference/typescript.ts) |
 | [Swift APIs](https://foreign-views.lil.tech/api/swift) | 27 | [127 declarations in two products](reference/swift/README.md) |
 | [CLI commands](https://foreign-views.lil.tech/api/cli) | 5 | [66 SDK and starter commands](scripts/reference/commands.ts) |
 | [Configuration](https://foreign-views.lil.tech/api/config) | 2 | [52 fields across the project and module manifests](scripts/reference/config.ts) |
@@ -41,7 +41,7 @@ The TypeScript count follows the export maps in each package manifest. Resolve a
 | Section | Reader’s question | First destinations |
 | --- | --- | --- |
 | **Guides** | How do I build this feature? | Start with a counter. Pick a framework, build a native interface, integrate Swift, test and debug, then [build a signed app](https://foreign-views.lil.tech/shipping). |
-| **Reference** | What can I pass here and what happens next? | Choose a family in the sidebar. Browse its index by task or search for a specific symbol. |
+| **Reference** | What can I pass here and what happens next? | Browse a family by task, look up a view in **UI packages** or find a runtime helper in **Renderers & core**. |
 | **Examples** | Where is this used in a working app? | Find an app by task. Check its renderer, runtime and window owner, then follow its command, interaction, source and test. |
 
 Keep the [three sections](README.md#edit-the-navigation) in the header. The sidebar follows the current section. Use the breadcrumb to show the current location and the page outline to navigate within an article. Link each guide to the relevant API and example at the step where the reader needs them.

@@ -31,7 +31,8 @@ Register development-only cleanup with `onHotDispose(callback)` inside the build
 ## React
 
 ```tsx
-import { TextField, useHotState } from "@foreign-views/react";
+import { useHotState } from "@foreign-views/react";
+import { TextField } from "@foreign-views/swiftui/react";
 
 export default function Draft() {
   const [body, setBody] = useHotState("compose/body", "", 1);
@@ -47,7 +48,8 @@ Save as `Draft.tsx` and run `bun run dev Draft.tsx`. Type a sentence. Import `us
 
 ```tsx
 /** @jsxImportSource @foreign-views/solid */
-import { TextField, createHotSignal } from "@foreign-views/solid";
+import { createHotSignal } from "@foreign-views/solid";
+import { TextField } from "@foreign-views/swiftui/solid";
 
 export default function Draft() {
   const [body, setBody] = createHotSignal("compose/body", "", 1);

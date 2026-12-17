@@ -1,6 +1,6 @@
 import { memo, useDeferredValue, useMemo, useState } from "react";
 import { binding } from "@foreign-views/core";
-import { Action, Button, HStack, List, Spacer, Symbol, Text, TextField, VStack } from "@foreign-views/react";
+import { Action, Button, HStack, List, Spacer, Symbol, Text, TextField, VStack } from "@foreign-views/swiftui/react";
 import { filtered, sorts, type Satellite } from "./simulation";
 import { SignalFeed } from "./feed";
 import { amber, aqua, dim, mint, panel, paper, raised, soft } from "./theme";

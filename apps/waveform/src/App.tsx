@@ -1,5 +1,6 @@
 import { useState } from "react";
-import { Button, HStack, Spacer, Text, Toggle, VStack, WebView, type WindowOptions } from "@foreign-views/react";
+import type { WindowOptions } from "@foreign-views/core";
+import { Button, HStack, Spacer, Text, Toggle, VStack, WebView } from "@foreign-views/swiftui/react";
 
 export const windowOptions = {
   title: "Waveform", width: 548, height: 396, appearance: "dark",

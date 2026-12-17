@@ -66,7 +66,10 @@ export default function App() {
       <p>React and Solid accept the same property on their root view. Try the checked <strong>View → Filter by Level</strong> submenu in <GuideLink id="logbook">Logbook</GuideLink>.</p>
       <h2 id="segments">Change the options in a segmented control</h2>
       <p>For an <GuideLink id="api-appkit-ns-segmented-control"><code>NSSegmentedControl</code></GuideLink> named <code>picker</code>, set the labels and selected index together. To offer Week and Month with Month selected, call <code>{`picker.set({ labels: ["Week", "Month"], selected: 1 })`}</code>. The index starts at zero. Changing the labels advances the control’s revision so a delayed click cannot select the wrong item.</p>
-      <p>For JSX, wrap <code>segments</code> with <code>nativeComponent</code>. Supply a positive <code>revision</code> and increment it when you change the labels or reorder them. Selection alone keeps the current revision. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/appkit.md#change-a-segmented-control">the AppKit example</a>.</p>
+      <h3 id="segments-jsx">Use the control in JSX</h3>
+      <p>Import <code>segments</code> from <code>@foreign-views/appkit</code> and wrap it with <code>nativeComponent</code> from <GuideLink id="api-packages-react--nativeComponent"><code>@foreign-views/react</code></GuideLink> or <GuideLink id="api-packages-solid--nativeComponent"><code>@foreign-views/solid</code></GuideLink>. Supply a positive <code>revision</code> and increment it when you change the labels or reorder them. Selection alone keeps the current revision. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/appkit.md#change-a-segmented-control">the AppKit example</a>.</p>
+      <p>AppKit also supplies <GuideLink id="toolkit-imports">ready-made JSX components</GuideLink> such as <code>Toolbar</code> and <code>Sidebar</code>. Import them directly from <code>@foreign-views/appkit/react</code> or <code>@foreign-views/appkit/solid</code>.</p>
+
       <h2 id="native-table">Filter a table and edit a row</h2>
       <p>Use an <GuideLink id="api-appkit-ns-table-view"><code>NSTableView</code></GuideLink> to filter by sender. In <code>Inbox.ts</code>, the selected row’s ID tells the button which message to mark as read.</p>
       <Snippet file="Inbox.ts">{`import {

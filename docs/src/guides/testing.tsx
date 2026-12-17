@@ -96,7 +96,7 @@ test("publish the latest tempo before clearing the pads", () => {
       <p>Imagine replacing a Next button with a readout while a press is still queued. Save this test as <code>Step.test.tsx</code> in the checkout root. Keep the old button handle so the test can deliver that exact press after removal.</p>
       <Snippet file="Step.test.tsx">{`import { expect, test } from "bun:test";
 import { batchBindings, signal } from "@foreign-views/core";
-import { Button, Text } from "@foreign-views/react";
+import { Button, Text } from "@foreign-views/swiftui/react";
 import { mount } from "@foreign-views/react/testing";
 
 test("ignore a removed button and publish the final step", () => {

@@ -86,9 +86,8 @@ function jsx(solid: boolean) {
   const left = solid ? "left()" : "left";
   const state = solid ? "createHotSignal" : "useHotState";
   const source = solid ? "solid" : "react";
-  return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + `import {
-  Button, Divider, HStack, Spacer, Symbol, Text, VStack, nativeComponent, ${state},
-} from "@foreign-views/${source}";
+  return (solid ? "/** @jsxImportSource @foreign-views/solid */\n" : "") + `import { nativeComponent, ${state} } from "@foreign-views/${source}";
+import { Button, Divider, HStack, Spacer, Symbol, Text, VStack } from "@foreign-views/swiftui/${source}";
 import {
   SystemGauge, SystemStepper, SystemToggle, requiredViews,
 } from "./foreign-views.generated";

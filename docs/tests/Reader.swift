@@ -88,7 +88,7 @@ let url = URL(string: path).flatMap { ["http", "https"].contains($0.scheme) ? $0
 let test = URL(fileURLWithPath: #filePath).deletingLastPathComponent().appendingPathComponent("reader.js")
 let script = try String(contentsOf: test, encoding: .utf8)
 
-@MainActor
+@MainActor @Sendable
 func run(_ url: URL, width: Int, script: String) async {
     do {
         try await exercise(url, width: width, script: script)
@@ -109,8 +109,10 @@ Task { @MainActor in
     async let compact: Void = run(url, width: 320, script: script)
     // Start with no prior reader state for each kind of shared URL.
     for (path, anchor, offline, focus, selector) in [
-        ("/api/packages/solid", "ListProps--children", "api-packages-solid--ListProps--children",
+        ("/api/packages/swiftui/solid", "ListProps--children", "api-packages-swiftui-solid--ListProps--children",
          "ListProps--children", ".members[data-open] #ListProps--children"),
+        ("/api/packages/appkit", "NSWindow--contentView", "api-packages-appkit--NSWindow--contentView",
+         "NSWindow--contentView", ".members[data-open] #NSWindow--contentView"),
         ("/", "starter-solid", "starter-solid", "new-project", "#starter-solid"),
         ("/apps", "mail-action", "mail-action", "mail-action", "[data-example=mail] #mail-action"),
         ("/apps", "inspect-demo", "inspect-demo", "inspect-demo", "[data-example=inspector]"),

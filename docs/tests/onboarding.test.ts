@@ -5,6 +5,8 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { starter } from "../../tools/starters/starter";
 import QuickStart from "../src/guides/quickstart";
 import Mail from "../src/guides/mail";
+import ReactGuide from "../src/guides/react";
+import SolidGuide from "../src/guides/solid";
 import { menu, search } from "../src/generated/library.json";
 
 const $ = load(renderToStaticMarkup(createElement(QuickStart)));
@@ -56,6 +58,21 @@ test("the counter preview and edit exercise match each generated entry and butto
   expect(edits.find("pre code").text()).toBe("bun run check");
   expect($("#bundle-counter").nextUntil("h2").find("pre code").text()).toBe(
     "bun run build &&\n  codesign --verify --deep --verbose=2 dist/MyCounter.app &&\n  open dist/MyCounter.app");
+});
+
+test("the JSX counter guides and starters use the same SwiftUI controls", () => {
+  for (const [renderer, guide, file] of [
+    ["react", ReactGuide, "Counter.tsx"],
+    ["solid", SolidGuide, "SolidCounter.tsx"],
+  ] as const) {
+    const page = load(renderToStaticMarkup(createElement(guide)));
+    const sample = page(`pre[data-file="${file}"] code`).text();
+    const files: Record<string, string> = starter(renderer, "MyCounter");
+    const toolkit = `from "@foreign-views/swiftui/${renderer}"`;
+    expect(sample).toContain(toolkit);
+    expect(files["src/App.tsx"]).toContain(toolkit);
+    expect(files["src/App.tsx"]).toContain(`from "@foreign-views/${renderer}"`);
+  }
 });
 
 test("Sidebars & menus matches Mail’s live menu and both headless test lookups", async () => {

@@ -19,6 +19,7 @@ export interface Endpoint {
   specifier: string;
   path: string;
   file: string;
+  renderer?: "react" | "solid";
 }
 export interface Binding {
   name: string;
@@ -71,7 +72,8 @@ function entryPoints(): Endpoint[] {
       if ((key !== "." && !/^\.\/[a-z0-9-]+(?:\/[a-z0-9-]+)*$/.test(key)) || typeof file !== "string" || !file.startsWith("./src/"))
         throw Error("Unclassified export mapping " + manifest.name + " " + key);
       const specifier = manifest.name + key.slice(1);
-      entries.push({ specifier, name: dir.name, path: "api/packages/" + dir.name + key.slice(1), file: prefix + file.slice(1) });
+      const renderer = key === "./react" ? "react" : key === "./solid" ? "solid" : undefined;
+      entries.push({ specifier, name: dir.name, path: "api/packages/" + dir.name + key.slice(1), file: prefix + file.slice(1), renderer });
     }
   }
   return entries;

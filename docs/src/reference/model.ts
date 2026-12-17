@@ -40,6 +40,11 @@ export interface ApiPage {
   imports?: string[];
   terms?: string[];
   context?: string[];          // optional compact labels e.g. "React", "Solid"
+  provider?: {
+    name: "SwiftUI" | "AppKit" | "Metal" | "Core";
+    source?: string;           // Native implementation, separate from the props declaration
+    exports: { title: string; id: string }[];
+  };
   links?: Link[];
   examples?: Example[];
   shared?: { id: string; name: string }[];

@@ -54,8 +54,23 @@ test("return one result per declaration and keep explicitly qualified re-exports
   const reExport = section("api-packages-react--Options", {
     title: "Options", category: "@foreign-views/react", canonical: source.id,
   });
-  const sections = [reExport, source, source];
+  const sections = [section("api-packages-react", { title: "@foreign-views/react" }), reExport, source, source];
   expect(ranked(sections, "Options")).toEqual([source]);
   expect(ranked(sections, "react Options")).toEqual([reExport]);
   expect(ranked(sections, "@foreign-views/react#Options")).toEqual([reExport]);
+});
+
+test("a package qualifier selects its actual path and ignores incidental mentions", () => {
+  const pkg = "@foreign-views/swiftui/react";
+  const jsx = section("api-packages-swiftui-react--VStack", { title: "VStack", category: pkg });
+  const sections = [
+    section("api-packages-swiftui-react", { title: pkg }),
+    jsx,
+    section("api-packages-react", { title: "@foreign-views/react" }),
+    section("api-packages-react--runApp", { title: "runApp", category: "@foreign-views/react", content: "Render a VStack." }),
+  ];
+  expect(ranked(sections, pkg + " VStack")).toEqual([jsx]);
+  expect(ranked(sections, pkg + "#VSta")).toEqual([jsx]);
+  expect(ranked(sections, "@foreign-views/swiftui-react.VStack")).toEqual([]);
+  expect(ranked(sections, "@foreign-views/react.VStack")).toEqual([]);
 });

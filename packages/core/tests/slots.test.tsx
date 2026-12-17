@@ -3,8 +3,10 @@ import { defineNativeView, nativeSlot, orderedSlots, SlottedView } from "@foreig
 import { batch, column } from "@foreign-views/appkit";
 import { Text as Label } from "@foreign-views/swiftui";
 import { mount } from "@foreign-views/appkit/testing";
-import { nativeComponent as reactComponent, Text } from "@foreign-views/react";
-import { nativeComponent as solidComponent, Text as SolidText } from "@foreign-views/solid";
+import { nativeComponent as reactComponent } from "@foreign-views/react";
+import { Text } from "@foreign-views/swiftui/react";
+import { nativeComponent as solidComponent } from "@foreign-views/solid";
+import { Text as SolidText } from "@foreign-views/swiftui/solid";
 import { mount as react } from "@foreign-views/react/testing";
 import { mount as solid } from "@foreign-views/solid/testing";
 import { createSignal } from "@foreign-views/solid/client";

@@ -1,8 +1,10 @@
 import { expect, test } from "bun:test";
 import { snapshot } from "@foreign-views/core/testing";
-import * as R from "@foreign-views/react";
+import * as ReactAppKit from "@foreign-views/appkit/react";
+import * as ReactUI from "@foreign-views/swiftui/react";
 import { mount as react } from "@foreign-views/react/testing";
-import * as S from "@foreign-views/solid";
+import * as SolidAppKit from "@foreign-views/appkit/solid";
+import * as SolidUI from "@foreign-views/swiftui/solid";
 import { mount as solid } from "@foreign-views/solid/testing";
 import * as A from "@foreign-views/appkit";
 import { mount as appkit } from "@foreign-views/appkit/testing";
@@ -18,23 +20,27 @@ test("React, Solid and plain TypeScript describe the same native window", () => 
   const search = { label: "Search", value: "", onChange: (s: string) => log.push(s) };
 
   const apps = [
-    react(<R.SplitView>
-      <R.Toolbar {...title}><R.Divider/><R.ToolbarGroup><R.Button {...command}/></R.ToolbarGroup><R.TextField {...search}/></R.Toolbar>
-      <R.Sidebar {...sidebar}>
-        <R.SidebarSection {...section}><R.SidebarItem {...row}/></R.SidebarSection>
-        <R.SidebarFooter><R.Text>Synced</R.Text></R.SidebarFooter>
-      </R.Sidebar>
-      <R.SplitPane><R.Text>Albums</R.Text></R.SplitPane>
-    </R.SplitView>),
-    solid(() => S.SplitView({ children: [
-      S.Toolbar({ ...title, children: [
-        S.Divider({}), S.ToolbarGroup({ children: S.Button(command) }), S.TextField(search),
+    react(<ReactAppKit.SplitView>
+      <ReactAppKit.Toolbar {...title}>
+        <ReactUI.Divider/>
+        <ReactAppKit.ToolbarGroup><ReactUI.Button {...command}/></ReactAppKit.ToolbarGroup>
+        <ReactUI.TextField {...search}/>
+      </ReactAppKit.Toolbar>
+      <ReactAppKit.Sidebar {...sidebar}>
+        <ReactAppKit.SidebarSection {...section}><ReactAppKit.SidebarItem {...row}/></ReactAppKit.SidebarSection>
+        <ReactAppKit.SidebarFooter><ReactUI.Text>Synced</ReactUI.Text></ReactAppKit.SidebarFooter>
+      </ReactAppKit.Sidebar>
+      <ReactAppKit.SplitPane><ReactUI.Text>Albums</ReactUI.Text></ReactAppKit.SplitPane>
+    </ReactAppKit.SplitView>),
+    solid(() => SolidAppKit.SplitView({ children: [
+      SolidAppKit.Toolbar({ ...title, children: [
+        SolidUI.Divider({}), SolidAppKit.ToolbarGroup({ children: SolidUI.Button(command) }), SolidUI.TextField(search),
       ] }),
-      S.Sidebar({ ...sidebar, children: [
-        S.SidebarSection({ ...section, children: S.SidebarItem(row) }),
-        S.SidebarFooter({ children: S.Text({ children: "Synced" }) }),
+      SolidAppKit.Sidebar({ ...sidebar, children: [
+        SolidAppKit.SidebarSection({ ...section, children: SolidAppKit.SidebarItem(row) }),
+        SolidAppKit.SidebarFooter({ children: SolidUI.Text({ children: "Synced" }) }),
       ] }),
-      S.SplitPane({ children: S.Text({ children: "Albums" }) }),
+      SolidAppKit.SplitPane({ children: SolidUI.Text({ children: "Albums" }) }),
     ] })),
     appkit(new A.SplitView([
       new A.Toolbar([new UI.Divider(), new A.ToolbarGroup([new UI.Button(command)]), new UI.TextField(search)], title),

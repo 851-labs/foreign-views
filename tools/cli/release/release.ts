@@ -3,7 +3,7 @@ import { mkdir } from "node:fs/promises";
 import { resolve } from "node:path";
 import { nativePackage, nativeRelease } from "../../../packages/core/src/native-paths";
 import { stageBundle, stageHost, stageSwiftProduct, stageWindow } from "./bundle";
-import { sourceDirectory } from "../project";
+import { sourceDirectory, usesSolid } from "../project";
 import { buildModules, buildWindowHost, nativeOmissions } from "../modules";
 
 let stockHostBuilt = false;
@@ -48,7 +48,7 @@ export async function buildApplication({
       for (const [file, script] of scripts) await Bun.write(contents + "/Resources/" + file, script);
     } else {
       let graph: Bun.BuildMetafile | undefined;
-      if (solid) {
+      if (solid || usesSolid(await Bun.file(entry).text(), "ts")) {
         const { buildSolid } = await import("@foreign-views/solid/compiler");
         graph = await buildSolid(entry, exe);
       } else {

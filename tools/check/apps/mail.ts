@@ -103,7 +103,8 @@ try {
       '  return column([new NSButton({ title: "Reveal", onPress: () => table.command("reveal", 1) }), table]);',
       '}',
     ] : [
-      'import { Button, nativeComponent, VStack } from "@foreign-views/' + name + '";',
+      'import { nativeComponent } from "@foreign-views/' + name + '";',
+      'import { Button, VStack } from "@foreign-views/swiftui/' + name + '";',
       solid ? '' : 'import { useRef } from "react";',
       'const Rows = nativeComponent(summaryList);',
       'export default function Demo() {',
@@ -116,7 +117,8 @@ try {
     ];
     const source = [solid ? "/** @jsxImportSource @foreign-views/solid */" : "", ...setup, ...code].join("\n");
     const navigation = source.replace("export default function Demo", "function Messages") + "\n" + [
-      'import { Sidebar, SidebarItem, SplitView, SplitPane, Toolbar } from "@foreign-views/' + name + '";',
+      'import { Sidebar, SidebarItem, SplitView, SplitPane, Toolbar } from "@foreign-views/appkit' +
+        (name === "appkit" ? "" : "/" + name) + '";',
       ...(name === "appkit" ? [
         'import { Button } from "@foreign-views/swiftui";',
         'export default function Demo() { return new SplitView([',

@@ -125,7 +125,7 @@ export function renderType(checker: ts.TypeChecker, item: Binding, exported: Rea
   const members: ApiEntry[] = [];
   const terms: string[] = [];
   const factoryClass = ts.isVariableDeclaration(d) && constructs.length &&
-    (item.source.includes("appkit/src/navigation.ts") || endpoint.name === "swiftui")
+    (item.source.includes("appkit/src/navigation.ts") || endpoint.specifier === "@foreign-views/swiftui")
     ? factory(item, call(constructs[0])) : undefined;
   const baseClass = ts.isClassDeclaration(d) ? d.heritageClauses?.[0]?.types[0] : undefined;
   const classProps = baseClass?.typeArguments?.[0];
@@ -154,10 +154,10 @@ export function renderType(checker: ts.TypeChecker, item: Binding, exported: Rea
       if (ts.isObjectLiteralExpression(d.initializer.expression) || ts.isArrayLiteralExpression(d.initializer.expression))
         return "const " + name + " = " + d.initializer.getText();
     }
-    if (ts.isVariableDeclaration(d) && d.initializer && ts.isCallExpression(d.initializer) &&
-        d.initializer.expression.getText() === "component" && item.source.includes("/src/components.ts#")) {
-      const shape = 'ComponentProps<' + (endpoint.name === "react" ? "ReactNode" : "JSX.Element") + '>["' + name + '"]';
-      return "const " + name + ": " + (endpoint.name === "react"
+    if (endpoint.renderer && ts.isVariableDeclaration(d) && d.initializer && ts.isCallExpression(d.initializer) &&
+        d.initializer.expression.getText() === "hostComponent") {
+      const shape = 'ComponentProps<' + (endpoint.renderer === "react" ? "ReactNode" : "JSX.Element") + '>["' + name + '"]';
+      return "const " + name + ": " + (endpoint.renderer === "react"
         ? "ComponentType<" + shape + ">" : "(props: " + shape + " & { ref?: Ref<Instance> }) => JSX.Element");
     }
     const declared = ts.isVariableDeclaration(d) && d.type ? print(d.type) : text(type);

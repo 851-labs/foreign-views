@@ -1,8 +1,30 @@
-import { describeComponent, type ComponentName } from "../../../packages/core/src/describe";
+import { componentNames, describeComponent, toolkitFor, type ComponentName } from "../../../packages/core/src/describe";
 import type { Example } from "../../src/reference/model";
 
-type Renderer = "React" | "Solid";
+export const renderers = ["React", "Solid"] as const;
+type Renderer = typeof renderers[number];
 type PageName = ComponentName | "Style";
+
+export function componentPackage(name: ComponentName, renderer: Renderer) {
+  return toolkitFor(name) + "/" + renderer.toLowerCase();
+}
+
+// A single JSX tree can use several toolkits. Derive imports from every tag,
+// including the SwiftUI controls inside an AppKit toolbar or sidebar.
+function exampleImports(view: string, renderer: Renderer) {
+  const tags = new Set(Array.from(view.matchAll(/<([A-Z]\w*)\b/g), match => match[1]));
+  const groups = new Map<string, ComponentName[]>();
+  for (const tag of componentNames) {
+    if (!tags.delete(tag)) continue;
+    const path = componentPackage(tag, renderer);
+    const group = groups.get(path);
+    if (group) group.push(tag);
+    else groups.set(path, [tag]);
+  }
+  if (tags.size) throw Error("Unknown example components " + [...tags].join(", "));
+  return [...groups].map(([path, names]) =>
+    `import { ${names.sort().join(", ")} } from "@foreign-views/${path}";`);
+}
 
 // Both renderers show the same screen. Keep Solid signal reads inside JSX,
 // where the universal compiler can track them.
@@ -154,14 +176,13 @@ function screen(name: PageName, renderer: Renderer) {
 }
 
 export function componentExamples(name: PageName): Example[] {
-  return (["React", "Solid"] as const).map(renderer => {
+  return renderers.map(renderer => {
     const { state, view } = screen(name, renderer);
     const solid = renderer === "Solid";
-    const tags = new Set(Array.from(view.matchAll(/<([A-Z]\w*)\b/g), match => match[1]));
     const lines = [
       ...(solid ? ["/** @jsxImportSource @foreign-views/solid */"] : []),
       ...(state.length ? [solid ? 'import { createSignal } from "solid-js";' : 'import { useState } from "react";'] : []),
-      `import { ${[...tags].sort().join(", ")} } from "@foreign-views/${renderer.toLowerCase()}";`,
+      ...exampleImports(view, renderer),
       "",
       `export const windowOptions = { title: "${name}", width: 760, height: 460 };`,
       "",

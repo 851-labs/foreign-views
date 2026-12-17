@@ -21,6 +21,7 @@ function sourceFor({ path, group }: Page) {
   if (family === "config") return base + "config-schema.ts";
   if (family === "appkit") return base + "appkit-content.ts";
   if (family === "components") return base + (name === "style" ? "component-fields.ts" : "component-notes.ts");
+  if (family === "packages" && (part === "react" || part === "solid")) return base + "notes/jsx.ts";
   const notes = name === "appkit" ? "appkit" : ["react", "solid"].includes(name) ? "jsx" :
     name === "core" && !["generator", "source-plugin"].includes(part) ? "core" : "native";
   return base + "notes/" + notes + ".ts";
@@ -43,6 +44,7 @@ export function PageActions({ guide, headings, hash, view, copy, copied }: {
   guide: string; headings: Page["headings"]; hash: string; view?: () => void; copy: () => void; copied: boolean;
 }) {
   const ready = useHydrated();
+  const popup = useRef<HTMLDivElement>(null);
   const [open, setOpen] = useState(false);
   useLayoutEffect(() => {
     // A portal can outlive its trigger when the desktop outline takes over.
@@ -71,7 +73,15 @@ export function PageActions({ guide, headings, hash, view, copy, copied }: {
       <Popover.Trigger className="page-tools-trigger">{trigger}</Popover.Trigger>
       <Popover.Portal>
         <Popover.Positioner className="tools-position" align="end" sideOffset={8}>
-          <Popover.Popup className="more-tools" aria-label={label} onClick={() => setOpen(false)}>
+          <Popover.Popup ref={popup} className="more-tools" aria-label={label} onClick={() => setOpen(false)}
+            initialFocus={() => {
+              // Focusing the first link can scroll a deep-linked article back
+              // to the trigger. Keep the reading position and focus its row.
+              const link = popup.current?.querySelector<HTMLElement>("a[aria-current=location]");
+              if (!link) return true;
+              link.focus({ preventScroll: true });
+              return false;
+            }}>
             {links}
           </Popover.Popup>
         </Popover.Positioner>

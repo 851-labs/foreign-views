@@ -12,7 +12,8 @@ const entry = dir + "/App.tsx";
 const child = dir + "/Counter.tsx";
 const counter = (label: string, initialize = true, version = 1) => `
   import { createRenderEffect, createSignal, onMount } from "solid-js";
-  import { createHotSignal, Text } from "@foreign-views/solid";
+  import { createHotSignal } from "@foreign-views/solid";
+  import { Text } from "@foreign-views/swiftui/solid";
   function Readout(props: { label: string; value: number; saved: number }) {
     createRenderEffect(() => console.log("visible", props.label, props.value, props.saved));
     return <Text>{props.label} {props.value} {props.saved}</Text>;

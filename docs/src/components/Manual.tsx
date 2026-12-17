@@ -2,6 +2,7 @@ import { Drawer } from "@base-ui/react/drawer";
 import { useMediaQuery } from "@base-ui/react/unstable-use-media-query";
 import { useContext, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { owner } from "../navigation";
+import { useHeadings } from "../registry";
 import { fragmentOf, home, repository } from "../site";
 import { memberId } from "../reference/model";
 import { Renderer } from "./Examples";
@@ -51,7 +52,7 @@ export function Manual({ guide, hash, media, href, navigate, restoreY, offline, 
   const anchor = ready && hash && hash !== guide && owner(hash) === guide ? hash : "";
   const position = positionFor(guide, anchor);
   const { current, section, group } = position;
-  const headings = ready && current === "apps" ? [] : position.headings;
+  const headings = useHeadings(guide, ready && current === "apps" ? [] : position.headings);
   const actions = usePageActions(guide, current);
   // A standalone HTML file has no sibling Markdown routes.
   const view = offline ? actions.view : undefined;

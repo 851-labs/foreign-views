@@ -1,7 +1,8 @@
 import { mkdir, writeFile } from "node:fs/promises";
 import { $ } from "bun";
 import { useState } from "react";
-import { HStack, Text, Toggle, VStack, createRoot } from "@foreign-views/react";
+import { createRoot } from "@foreign-views/react";
+import { HStack, Text, Toggle, VStack } from "@foreign-views/swiftui/react";
 import { EventID } from "@foreign-views/core";
 import { measureRelay } from "./relay";
 import { buildFixture } from "./native";
