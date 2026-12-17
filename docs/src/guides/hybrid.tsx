@@ -5,9 +5,9 @@ export default function Hybrid() {
   return (
     <article id="hybrid">
       <h1>Mix native views</h1>
-      <p>Choose a root for the window, then add each control where it belongs. One view tree can contain AppKit controls, SwiftUI stacks, Metal surfaces and local WebKit content.</p>
+      <p>Put an AppKit button inside a SwiftUI panel, then follow the same pattern in a graphics editor and a PDF reader. The parent sizes each child. The child keeps its own drawing, input and native resources.</p>
       <h2 id="hosting">Cross a framework boundary</h2>
-      <p>Save this as <code>Mixed.ts</code>. The outer column is an AppKit stack. It hosts a SwiftUI glass panel, which contains an AppKit button.</p>
+      <p>After <GuideLink id="setup">setup</GuideLink>, save <code>Mixed.ts</code> in the checkout root. An AppKit column hosts a SwiftUI stack with a text label and a native AppKit button.</p>
       <Snippet file="Mixed.ts">{`import { column, NSButton } from "@foreign-views/appkit";
 import { HStack, Text } from "@foreign-views/swiftui";
 
@@ -24,14 +24,33 @@ export default function Mixed() {
   const bar = new HStack([message, button], { spacing: 12 });
   return column([bar.padding(12).glass()], { padding: 40 });
 }`}</Snippet>
+      <p>Run this from <code>foreign-views/</code>. In the window, click <strong>Confirm</strong>. The label changes from <strong>Ready</strong> to <strong>Confirmed</strong> because the callback updates the existing SwiftUI text object.</p>
       <Snippet>{`bun run dev Mixed.ts`}</Snippet>
-      <p>An <code>NSHostingView</code> hosts each continuous SwiftUI subtree under AppKit. An <code>NSViewRepresentable</code> wraps an AppKit child under SwiftUI. The parent decides the available bounds. Each child owns drawing, input and cleanup. Give a scrollable child a size or flexible layout.</p>
+      <p>An <code>NSHostingView</code> hosts each continuous SwiftUI subtree under AppKit. An <code>NSViewRepresentable</code> wraps an AppKit child under SwiftUI. If a table or canvas collapses, give it a height or room to grow. AppKit uses constraints and SwiftUI proposes sizes. A child without an intrinsic size needs a usable proposal.</p>
       <h2 id="ordered-modifiers">Order modifiers</h2>
       <p>Each modifier wraps the preceding SwiftUI view. In <code>message.padding(8).background(0x124777)</code>, the background covers the padding. Reverse those calls to leave the padding outside. The <code>modifier(style)</code> method accepts the <GuideLink id="modifiers">shared style fields</GuideLink>.</p>
-      <h2 id="drawing-local">Keep drawing native</h2>
-      <p><GuideLink id="scope">Scope</GuideLink> uses <code>new MetalView(...)</code> from <code>@foreign-views/metal</code> in an AppKit pane. A retained <code>MTKView</code> handles rotation locally. The worker updates settings and receives the end of a drag. A nearby SwiftUI panel can host real AppKit controls without sending pixels through TypeScript.</p>
-      <p>Only <GuideLink id="webview">WebView</GuideLink> creates a WebKit document. In <GuideLink id="lumen">Lumen</GuideLink> that document is a small editor. The animated artwork is a Metal view.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/hybrid.md">Hosting guide</a> · <GuideLink id="metal-input">Pointer interaction</GuideLink> · <GuideLink id="native-modules">Custom SwiftUI views</GuideLink></p>
+      <h2 id="drawing-local">Follow a change in Scope</h2>
+      <p>From the checkout root, open <GuideLink id="scope">Scope</GuideLink> on a Mac with Metal support. Select <strong>Halo</strong>, then change <strong>Ribbon width</strong>. The title should show Halo with a <strong>5 : 9</strong> ratio while the same knot changes thickness.</p>
+      <Snippet>{`bun run dev scope`}</Snippet>
+      <ol>
+        <li>AppKit owns the split view and preset table. Selecting a row calls <code>onSelect</code> with the preset name.</li>
+        <li>TypeScript updates two SwiftUI labels and calls <code>surface.set</code> with new <GuideLink id="bindings">shader uniforms</GuideLink>. The shader and the 19 strands stay mounted.</li>
+        <li>The SwiftUI settings panel hosts an AppKit <code>NSSegmentedControl</code>. Changing the palette follows the same update path. <GuideLink id="metal-input">Drag input</GuideLink> stays on the Metal view until release.</li>
+      </ol>
+      <p>Compare <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/App.ts">Scope’s control wiring</a> with <GuideLink id="web-lumen">Lumen’s curve editor</GuideLink>. Lumen uses a local WebKit document for its five control points. Metal draws the artwork in both apps.</p>
+
+      <h2 id="hybrid-folio">Keep a document in PDFKit</h2>
+      <p>Close Scope and run the next command from the checkout. <GuideLink id="folio">Folio</GuideLink> opens its built-in guide. Press <kbd>⌘ F</kbd>, enter <code>current</code> and press Return to cycle through three matching pages. Press <kbd>⌘ L</kbd> to return keyboard focus to the PDF.</p>
+      <Snippet>{`bun run dev folio`}</Snippet>
+      <p>SwiftUI lays out the sidebar and toolbar. AppKit owns the search field. The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/native/Reader.swift">PDFKit controller</a> keeps the document and file URL in Swift. TypeScript receives an opaque book ID, titles, page positions and small previews. Selecting a row sends <code>{`reader.command("show", { book, index })`}</code>. The controller checks the book ID before navigating, so a late click cannot jump inside a different document.</p>
+      <p>Each page button exposes its title, selection and bookmark state. Its decorative thumbnail is hidden from accessibility. Keep the action itself reachable and label it even while a preview is loading.</p>
+
+      <h2 id="hybrid-dispose">Cancel outstanding work</h2>
+      <p>The <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/model.ts">Folio model</a> aborts stale searches and ignores late results. <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/App.ts">The app</a> calls <code>library.dispose()</code> on hot disposal to cancel searches and thumbnails. When the native view unmounts, its controller removes observers and cancels pending loads and sheets.</p>
+      <p>Run both checks from the checkout. The first exercises stable view identity, late replies and cancellation without a window. The second checks six thumbnails, search, focus and navigation in a hidden Folio window using only the sample document.</p>
+      <Snippet>{`bun test ./apps/scope ./apps/folio
+bun run check:folio`}</Snippet>
+      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/native/Tests/ForeignViewsNativeTests/HybridTests.swift">Native teardown test</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/tests/App.test.ts">Folio tests</a> · <GuideLink id="native-modules">Add a native module</GuideLink> · <GuideLink id="shipping">Build a signed app</GuideLink></p>
     </article>
   );
 }

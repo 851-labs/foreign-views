@@ -8,7 +8,7 @@ export default function Overview() {
       <div className="hero">
         <h1>Foreign Views</h1>
         <p>Build native macOS apps in TypeScript with AppKit, React or Solid.</p>
-        <div className="actions"><GuideLink id="quickstart">Quickstart</GuideLink><GuideLink id="apps">Apps</GuideLink></div>
+        <div className="actions"><GuideLink id="quickstart">Quickstart</GuideLink><GuideLink id="api">API reference</GuideLink></div>
       </div>
 
       <h2 id="counter">Your first window</h2>
@@ -86,6 +86,8 @@ export default function Counter() {
         </>
       </Examples>
       <p>Click <strong>Add one</strong> a few times. Change the button label in the file and save. <GuideLink id="refresh">Fast Refresh</GuideLink> updates compatible edits in the same window.</p>
+
+      <p>Next, <GuideLink id="mail-guide">build a Mail sidebar</GuideLink> that remembers which folders you opened, or <GuideLink id="apps">find an example app</GuideLink> by renderer and feature. Look up <GuideLink id="api-appkit-ns-button">NSButton</GuideLink> and <GuideLink id="api-components-button">Button</GuideLink> to compare how each handles clicks.</p>
 
       <h2 id="native-rendering">How it renders</h2>
       <p>Bun runs your TypeScript in a worker. All three versions use <GuideLink id="shared-core">@foreign-views/core</GuideLink> to send changed properties and child ranges to Swift through <code>bun:ffi</code>, Bun’s foreign function interface. AppKit creates the window. AppKit and SwiftUI handle layout, focus, accessibility and drawing for their respective controls.</p>

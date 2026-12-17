@@ -5,38 +5,56 @@ export default function Lists() {
   return (
     <article id="lists">
       <h1>Lists &amp; scrolling</h1>
-      <p>Use <code>ScrollView</code> for flexible content and <code>List</code> for a long collection of equal-height rows. Both delegate scrolling to SwiftUI. If you need a native data source with reusable cells, see <GuideLink id="native-table">NSTableView</GuideLink>.</p>
-      <h2 id="scrollview">ScrollView</h2>
-      <p>Children appear in a vertical stack with optional <code>spacing</code> and horizontal <code>align</code>. SwiftUI lays out children lazily by default. Set <code>{`lazy={false}`}</code> for eager layout or <code>{`indicator={false}`}</code> to hide the scroll indicator. The renderer still mounts every child. Set <code>scrollToEnd</code> to a numeric token to start at the bottom. Change the token to scroll to the end after adding a message.</p>
-      <h2 id="windowing">Windowed list</h2>
-      <p>Give <code>List</code> the full dataset, a stable key function, and a fixed row height. The renderer mounts the visible range plus extra rows on both sides. SwiftUI reports new ranges as you scroll.</p>
-      <Snippet file="Catalog.tsx">{`import { Action, List, Text } from "@foreign-views/react";
+      <p>Choose a scrolling view based on two questions. Do the rows have the same height? Is the whole dataset already in memory?</p>
+      <dl>
+        <dt>Different heights</dt>
+        <dd>Use <GuideLink id="scrollview">ScrollView</GuideLink> for a transcript, settings page or short feed.</dd>
+        <dt>Equal heights, data in memory</dt>
+        <dd>Use <GuideLink id="windowing">List</GuideLink> for custom rows. For a grid with columns, local filtering and keyboard selection, use <GuideLink id="api-appkit-ns-table-view">NSTableView</GuideLink>.</dd>
+        <dt>Data loaded on demand</dt>
+        <dd>Give <GuideLink id="api-appkit-paged-table-view">PagedTableView</GuideLink> a range reader. It cancels superseded requests. Try <GuideLink id="native-pages">jumping to the millionth row</GuideLink>.</dd>
+      </dl>
 
-export const windowOptions = {
-  title: "Catalog", width: 360, height: 440,
-};
+      <h2 id="windowing">Select a track in a long list</h2>
+      <p>After <GuideLink id="setup">setup</GuideLink>, save <code>Catalog.tsx</code> in the checkout root. This window holds 10,000 tracks but mounts only a slice around the visible rows. The heading always shows the selected track.</p>
+      <Snippet file="Catalog.tsx">{`import { useState } from "react";
+import { Action, List, Spacer, Symbol, Text, VStack } from "@foreign-views/react";
 
-const items = Array.from({ length: 10_000 }, (_, i) => ({
+export const windowOptions = { title: "Catalog", width: 380, height: 460 };
+const tracks = Array.from({ length: 10_000 }, (_, i) => ({
   id: i, name: "Track " + (i + 1),
 }));
 
 export default function Catalog() {
+  const [selected, select] = useState(tracks[0]);
   return (
-    <List data={items} keyOf={item => item.id}
-      rowHeight={40} top={36} fill grow>
-      {item => (
-        <Action label={item.name} fill insetX={16}
-          onPress={() => console.log(item.id)}>
-          <Text digits>{item.name}</Text>
-        </Action>
-      )}
-    </List>
+    <VStack spacing={8} top={40}>
+      <Text weight="bold">Selected: {selected.name}</Text>
+      <List data={tracks} keyOf={track => track.id}
+        rowHeight={40} fill grow>
+        {track => (
+          <Action label={track.name} selected={selected.id === track.id}
+            fill insetX={16} onPress={() => select(track)}>
+            <Text digits>{track.name}</Text>
+            <Spacer />
+            {selected.id === track.id && <Symbol icon="checkmark" />}
+          </Action>
+        )}
+      </List>
+    </VStack>
   );
 }`}</Snippet>
-      <p>Return one native root per row. React passes the item and its absolute index. Solid passes accessors, so read <code>item().name</code> and <code>index()</code> in its row function. Set <code>rowHeight</code> to at least one point and include any desired gap in that height.</p>
-      <h2 id="row-state">Keeping row state</h2>
-      <p>Rows unmount as they leave the rendered range. Store durable state, such as favorite items, in a parent or store keyed by ID. Set <code>{`windowed={false}`}</code> to mount every row and native model node. SwiftUI still draws a visible page of rows.</p>
-      <p>See <GuideLink id="relay-load">Relay’s Burst mode</GuideLink> for the performance tradeoff.</p>
+      <Snippet>{`bun run dev Catalog.tsx`}</Snippet>
+      <p>Select Track 3, scroll several hundred rows down and come back. The heading stays on Track 3 and the checkmark returns with the row.</p>
+
+      <h2 id="row-state">Keep selection when rows leave the screen</h2>
+      <p>The row can unmount when it leaves the rendered range. Keep selection and edits in the parent or a store, keyed by <GuideLink id="api-packages-react--ListProps--keyOf">stable record ID</GuideLink>. Change <code>data</code> to <code>{`{tracks.toReversed()}`}</code> and save. Scroll to the end. The checkmark should follow the track.</p>
+      <p>Return one native root per row, including any gap inside <GuideLink id="api-packages-react--ListProps--rowHeight"><code>rowHeight</code></GuideLink>. React passes the item and its absolute index. <GuideLink id="api-packages-solid--ListProps--children">Solid passes accessors</GuideLink>, so read <code>item().name</code> and <code>index()</code>.</p>
+      <p>Use <GuideLink id="api-components-fixed-rows--onRange"><code>FixedRows.onRange</code></GuideLink> if you need to supply the slice yourself. To compare against mounting every row, set <code>{`windowed={false}`}</code> or try <GuideLink id="relay-load">Relay’s Burst mode</GuideLink>.</p>
+
+      <h2 id="scrollview">Follow the end of a conversation</h2>
+      <p>For messages of different heights, put each bubble directly in a <GuideLink id="api-components-scroll-view">ScrollView</GuideLink>. SwiftUI lays out the rows lazily, while TypeScript mounts every child. Wrapping the entire conversation in one stack gives the scroll view only one child to lay out.</p>
+      <p>Set <GuideLink id="api-components-scroll-view--scrollToEnd"><code>scrollToEnd</code></GuideLink> to a numeric token and change it when a new message arrives. Omit the token while the reader browses earlier messages. See <GuideLink id="siri">Siri’s conversation</GuideLink> or <GuideLink id="mail-lists">compare Mail’s two list implementations</GuideLink>.</p>
     </article>
   );
 }

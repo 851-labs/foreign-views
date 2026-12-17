@@ -1,3 +1,4 @@
+import { fragmentOf } from "../site";
 import { createContext, useContext, type ComponentProps, type ComponentType } from "react";
 
 export type GuideLinkProps = Omit<ComponentProps<"a">, "href"> & { id: string };
@@ -8,10 +9,13 @@ export const LinkComponent = createContext<ComponentType<GuideLinkProps>>(
 );
 
 export function scrollToAnchor(id: string) {
-  const target = document.getElementById(id);
+  const target = document.getElementById(fragmentOf(id));
   const section = target?.parentElement?.dataset.section;
   const destination = section ? document.getElementById(section) : target;
   if (!destination) return;
+  for (let el = destination.parentElement; el; el = el.parentElement) {
+    if (el instanceof HTMLDetailsElement) el.open = true;
+  }
   if (destination.localName === "article") window.scrollTo(0, 0);
   else destination.scrollIntoView({ block: "start" });
   destination.tabIndex = -1;

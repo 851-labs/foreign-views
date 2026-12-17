@@ -1,7 +1,8 @@
 import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from "react";
 import { guides } from "../guides";
 import { owner, pages } from "../navigation";
-import { home } from "../site";
+import { fragmentOf, home } from "../site";
+import { memberId } from "../reference/model";
 import { Renderer } from "./Examples";
 import { GuideLink, scrollToAnchor } from "./GuideLink";
 import { Icon } from "./Icon";
@@ -42,8 +43,11 @@ function ThemeButton() {
 }
 
 function Pager({ guide }: { guide: string }) {
-  const i = guides.findIndex(entry => entry.id === guide);
-  const previous = guides[i - 1], next = guides[i + 1];
+  const page = pages.get(guide)!;
+  const siblings = page.path.startsWith("api/") ? [...pages.values()].filter(p => p.group === page.group) : guides;
+  const i = siblings.findIndex(entry => entry.id === guide);
+  if (i === -1 || page.group === "Reference") return null;
+  const previous = siblings[i - 1], next = siblings[i + 1];
   return <nav className="pager" aria-label="Adjacent guides">
     {previous && <GuideLink id={previous.id} className="previous"><small>Previous</small>{previous.title}</GuideLink>}
     {next && <GuideLink id={next.id} className="next"><small>Next</small>{next.title}</GuideLink>}
@@ -51,6 +55,8 @@ function Pager({ guide }: { guide: string }) {
 }
 
 export function Manual({ guide, hash, media, href, navigate, children }: ManualProps) {
+  const [ready, setReady] = useState(false);
+  useLayoutEffect(() => setReady(true), []);
   const [open, setOpen] = useState(false);
   const menu = useRef<HTMLButtonElement>(null);
   const preview = useRef<HTMLDialogElement>(null);
@@ -88,7 +94,7 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
       if (!hash) document.getElementById("main")?.focus({ preventScroll: true });
     }
     if (!hash || owner(hash) !== guide) return;
-    const target = document.getElementById(hash);
+    const target = document.getElementById(fragmentOf(hash));
     const section = target?.parentElement?.dataset.section;
     if (section) setRenderer(hash.split("-").at(-1)!);
     // A local tab click updates its share URL without moving the page.
@@ -106,13 +112,14 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
     else navigate(id);
   }
 
-  function select(id: string) {
+  function select(anchor: string) {
+    const id = guide.startsWith("api-") ? memberId(guide, anchor) : anchor;
     if (id === hash) return;
     selected.current = id;
     navigate(id, true);
   }
 
-  return <div className={open ? "enhanced nav-open" : "enhanced"}
+  return <div className={!ready ? "static-reader" : open ? "enhanced nav-open" : "enhanced"}
     onKeyDown={event => { if (open && event.key === "Escape") closeMenu(); }}>
     <a className="skip" href="#main" onClick={event => {
       event.preventDefault();
@@ -122,6 +129,7 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
     }}>Skip to content</a>
     <header>
       <div className="toolbar">
+        {!ready && <a className="icon-button menu" href="#topics" aria-label="Documentation menu"><Icon name="menu" /></a>}
         <button type="button" className="icon-button menu" ref={menu} aria-controls="topics"
           aria-expanded={open} aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
           <Icon name={open ? "close" : "menu"} />
@@ -129,7 +137,15 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
         <GuideLink className="brand" id={home} aria-label="Foreign Views docs home" onClick={enterGuide}>
           <img src={media("fold-rounded-64.png")} width="32" height="32" alt="" />Foreign Views<span>Docs</span>
         </GuideLink>
-        <Search href={href} navigate={openResult} onOpen={() => { setOpen(false); preview.current?.close(); }} />
+        <div className="resources">
+          <nav aria-label="Sections" className="sections">
+            <GuideLink id="overview" aria-current={!guide.startsWith("api") && guide !== "apps" ? "true" : undefined} onClick={enterGuide}>Guides</GuideLink>
+            <GuideLink id="api" aria-current={guide.startsWith("api") ? "true" : undefined} onClick={enterGuide}>API reference</GuideLink>
+            <GuideLink id="apps" aria-current={guide === "apps" ? "true" : undefined} onClick={enterGuide}>Apps</GuideLink>
+          </nav>
+          <Search href={href} navigate={openResult}
+            onOpen={() => { setOpen(false); preview.current?.close(); }} />
+        </div>
         <div className="utilities">
           <a href="https://github.com/851-labs/foreign-views" className="github" aria-label="Foreign Views on GitHub">
             <Icon name="github" /><span>GitHub</span>
@@ -140,7 +156,7 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
     </header>
 
     <div className="workspace">
-      <Sidebar current={guide} open={open} close={enterGuide} />
+      <Sidebar catalog={pages} current={guide} open={open} close={enterGuide} />
       <button type="button" hidden={!open} className="scrim" aria-label="Dismiss navigation" tabIndex={-1} onClick={closeMenu} />
       <main id="main" tabIndex={-1} inert={open}>
         <Renderer value={{ current: renderer, select }}>

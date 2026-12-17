@@ -5,24 +5,23 @@ export default function Controls() {
   return (
     <article id="controls">
       <h1>Native controls</h1>
-      <p>Import controls from <code>@foreign-views/react</code> or <code>@foreign-views/solid</code>. SwiftUI handles input and focus. The examples here use React hooks. In Solid, bind the same props to signals and call their setters in the handlers.</p>
-      <h2 id="component-lookup">Look up a component</h2>
-      <p>List built-in components or look up an individual control. The terminal report includes property types, callbacks and a JSX example. Add <code>--json</code> for tooling. For plain TypeScript controls see <GuideLink id="appkit">AppKit</GuideLink>.</p>
-      <Snippet>{`bun run describe
-bun run describe Button
-bun run describe Slider --json`}</Snippet>
-      <p>Use <code>bindProps</code> to drive <code>disabled</code>, <code>opacity</code> or <code>selected</code> on supported controls from a source. Give each property one writer. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/bindings.md#bind-a-control">control bindings</a>.</p>
-      <h2 id="buttons">Buttons &amp; actions</h2>
-      <p>Give <code>Button</code> text children or a <code>label</code> and an <code>onPress</code> handler. Glass is the default style. Use <code>prominent</code> for the primary action, <code>large</code> for a larger control, or <code>variant="plain"</code> or <code>variant="borderless"</code> for a quieter style.</p>
-      <Snippet file="Playback.tsx">{`import { useState } from "react";
-import { Action, Button, HStack, Symbol, Text } from "@foreign-views/react";
+      <p>Wire a click and a keyboard shortcut to the same command, then keep a field, switch and slider in sync. These examples use React state. In <GuideLink id="solid">Solid</GuideLink>, read a signal in each prop and call its setter in the handler. For plain TypeScript, see <GuideLink id="api-appkit">AppKit controls</GuideLink>.</p>
 
-export function Playback() {
+      <h2 id="buttons">Make an action work by mouse and keyboard</h2>
+      <p>After <GuideLink id="setup">setup</GuideLink>, save <code>Playback.tsx</code> in the checkout root. Use <GuideLink id="api-components-button">Button</GuideLink> for a standard command and <GuideLink id="api-components-action">Action</GuideLink> to make a custom row one clickable target.</p>
+      <Snippet file="Playback.tsx">{`import { useState } from "react";
+import { Action, Button, HStack, Menu, Symbol, Text } from "@foreign-views/react";
+
+export const windowOptions = { title: "Player", width: 440, height: 180 };
+
+export default function Playback() {
   const [playing, setPlaying] = useState(false);
   const [saved, setSaved] = useState(false);
+  const [speed, setSpeed] = useState(1);
   return (
-    <HStack spacing={16}>
-      <Button prominent icon={playing ? "pause.fill" : "play.fill"}
+    <HStack spacing={18}>
+      <Button prominent shortcut="space"
+        icon={playing ? "pause.fill" : "play.fill"}
         label={playing ? "Pause" : "Play"}
         onPress={() => setPlaying(v => !v)} />
       <Action label="Favorite" selected={saved}
@@ -30,59 +29,62 @@ export function Playback() {
         <Symbol icon={saved ? "star.fill" : "star"} />
         <Text>Favorite</Text>
       </Action>
+      <Menu label={"Speed " + speed + "×"}>
+        {[1, 1.5, 2].map(rate => (
+          <Button key={rate} label={rate + "×"}
+            selected={speed === rate} onPress={() => setSpeed(rate)} />
+        ))}
+      </Menu>
     </HStack>
   );
 }`}</Snippet>
-      <p>With <code>icon</code>, a button shows an SF Symbol and uses <code>label</code> for accessibility. Set <code>symbolSize</code> or change the <code>bounce</code> number to animate the symbol. Use <code>Action</code> for custom children inside a plain native button. It requires <code>label</code> and <code>onPress</code> and supports <code>selected</code>.</p>
-      <h2 id="menus">Menus &amp; shortcuts</h2>
-      <p>Use <code>Menu</code> to present native commands. Its children can be buttons, dividers, or nested menus. Give every icon-only control a descriptive label. A menu item can show its selection with <code>selected</code>.</p>
-      <Snippet file="SortMenu.tsx">{`import { useState } from "react";
-import { Button, Divider, Menu } from "@foreign-views/react";
+      <Snippet>{`bun run dev Playback.tsx`}</Snippet>
+      <p>Click Play, then press Space. The icon changes to Pause and back. This example changes the controls without playing audio. The icon replaces the visible title, so update its <GuideLink id="api-components-button--label">accessible label</GuideLink> along with the symbol.</p>
 
-export function SortMenu() {
-  const [sort, setSort] = useState("Name");
-  return (
-    <Menu label="Sort" icon="arrow.up.arrow.down">
-      {["Name", "Date"].map(key => (
-        <Button key={key} label={key} selected={sort === key}
-          onPress={() => setSort(key)} />
-      ))}
-      <Divider />
-      <Button label="Reset" onPress={() => setSort("Name")} />
-    </Menu>
-  );
-}`}</Snippet>
-      <p>Assign a keyboard shortcut to <code>Button</code> or <code>Action</code> using <code>shortcut="cmd+n"</code>, <code>shortcut="cmd+shift+r"</code>, or a named key such as <code>"space"</code>. The shortcut follows the native control’s availability. Place one direct <code>Menu</code> child with <code>variant="context"</code> inside an <code>Action</code> to add a right-click menu.</p>
-      <h2 id="inputs">Fields, switches &amp; sliders</h2>
-      <p>All three take a descriptive <code>label</code>, a controlled <code>value</code>, and an <code>onChange</code> callback. The callback receives the new value directly.</p>
+      <h2 id="menus">Show which menu command is active</h2>
+      <p>Choose 1.5× from Speed and reopen the menu. Each item gets a boolean <GuideLink id="api-components-button--selected"><code>selected</code></GuideLink> derived from one speed. Favorite uses the same prop to expose its state to assistive technology and a filled star to show that state visually.</p>
+      <p>Use <GuideLink id="api-components-button--shortcut"><code>shortcut</code></GuideLink> for a command such as <code>cmd+shift+r</code>. For a right-click command, put a <GuideLink id="api-components-menu--variant"><code>Menu variant="context"</code></GuideLink> directly inside an <code>Action</code> or <code>SidebarItem</code>. Capture the clicked row’s ID, as in <GuideLink id="mail-target">Mail’s mailbox menu</GuideLink>.</p>
+
+      <h2 id="inputs">Connect a field, switch and slider</h2>
+      <p>Save <code>Settings.tsx</code> in the same directory. Each <code>onChange</code> receives the new value directly. The switch controls whether the slider accepts input.</p>
       <Snippet file="Settings.tsx">{`import { useState } from "react";
 import { Slider, Text, TextField, Toggle, VStack } from "@foreign-views/react";
 
-export function Settings() {
+export const windowOptions = { title: "Settings", width: 380, height: 300 };
+
+export default function Settings() {
   const [name, setName] = useState("");
+  const [preset, save] = useState("Untitled");
   const [sound, setSound] = useState(true);
   const [volume, setVolume] = useState(0.5);
   return (
-    <VStack spacing={16} insetX={24}>
-      <TextField label="Your name" variant="rounded"
+    <VStack spacing={14} insetX={32} top={32}>
+      <Text weight="bold">{preset}</Text>
+      <TextField label="Preset name" variant="rounded"
         value={name} onChange={setName}
-        onSubmit={() => console.log(name)} />
+        onSubmit={() => save(name.trim() || "Untitled")} />
       <Toggle label="Sound" value={sound} onChange={setSound} />
       <Slider label="Volume" value={volume} disabled={!sound}
         onChange={setVolume} />
-      <Text digits>{Math.round(volume * 100)}%</Text>
+      <Text digits>Volume {Math.round(volume * 100)}%</Text>
     </VStack>
   );
 }`}</Snippet>
-      <dl>
-        <dt>TextField</dt><dd>Uses a string. <code>onSubmit()</code> fires on Return after pending edits have reached React. The default style is plain. Set <code>variant="rounded"</code> for a bordered field. Use <code>size</code> to set the font size.</dd>
-        <dt>Toggle</dt><dd>Uses a boolean. SwiftUI renders a switch with the label beside it.</dd>
-        <dt>Slider</dt><dd>Uses a finite number within the inclusive range from <code>min</code> to <code>max</code>. The default is 0 through 1. The label is available to accessibility tools. Add a separate <code>Text</code> for a visible readout.</dd>
-      </dl>
-      <h2 id="focus">Focus &amp; multiline text</h2>
-      <p>Change <code>focusToken</code> to a positive number to request focus, then set it to zero to blur. Increment it for each new request. With <code>multiline</code>, the field becomes a native text editor and Return inserts a newline. Give the editor a height and provide a separate submit button.</p>
-      <h2 id="controlled-input">Handling edits</h2>
-      <p>SwiftUI reflects an edit immediately. Accepting the value in React avoids sending it back to the control. If your handler rejects or adjusts it, the renderer sends a corrective update. See <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/src/components.ts">component types</a> for all available props.</p>
+      <Snippet>{`bun run dev Settings.tsx`}</Snippet>
+      <p>Type Studio and press Return. <GuideLink id="api-components-text-field--onSubmit"><code>onSubmit</code></GuideLink> reads the latest name and updates the heading. Drag Volume and turn Sound off. The slider keeps its last value. Its default range is 0–1, so the visible readout multiplies by 100.</p>
+
+      <h2 id="focus">Move focus or accept a line break</h2>
+      <p>Change <GuideLink id="api-components-text-field--focusToken"><code>focusToken</code></GuideLink> to a positive number to focus a field. Increment it for each request and set it to zero to clear focus in content. For a longer draft, use <code>multiline</code> and a height. Return now inserts a newline, so give the draft a separate submit button.</p>
+
+      <h2 id="controlled-input">Diagnose a value that snaps back</h2>
+      <p>Turn Sound back on. Try replacing <code>{`onChange={setVolume}`}</code> with <code>{`onChange={() => {}}`}</code>. The native slider moves, then the renderer restores the value your component kept. Accept the change in state to keep the edit. For <GuideLink id="api-components-style--bindProps">bound properties</GuideLink>, omit the competing static prop.</p>
+      <p>From the checkout root, run <code>bun test ./packages/react/tests/renderer.test.tsx</code> to check accepted and rejected edits in memory. See <GuideLink id="testing">State &amp; testing</GuideLink> to write a similar test.</p>
+
+      <h2 id="component-lookup">Look up another control</h2>
+      <p>Browse the <GuideLink id="api-components">component reference</GuideLink> or run these commands in the checkout root. They print component names, a typed example and machine-readable slider details without opening a window.</p>
+      <Snippet>{`bun run describe
+bun run describe Button
+bun run describe Slider --json`}</Snippet>
     </article>
   );
 }

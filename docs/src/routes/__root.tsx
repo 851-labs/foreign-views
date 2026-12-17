@@ -17,7 +17,7 @@ export const Route = createRootRoute({
     ],
   }),
   shellComponent: Document,
-  notFoundComponent: () => <main className="missing"><h1>Guide not found</h1><a href="/">Back to Foreign Views</a></main>,
+  notFoundComponent: () => <main className="missing"><h1>Page not found</h1><a href="/">Back to Foreign Views</a></main>,
 });
 
 function Document({ children }: { children: ReactNode }) {

@@ -5,20 +5,19 @@ import { tanstackStart } from "@tanstack/react-start/plugin/vite";
 import react from "@vitejs/plugin-react";
 import { origin, pathOf } from "./src/site.ts";
 
-function indexGuides() {
+function indexDocumentation() {
   execFileSync("bun", ["scripts/prepare.ts"], { stdio: "inherit" });
 }
 
-indexGuides();
 const { metadata } = JSON.parse(readFileSync("src/generated/navigation.json", "utf-8"));
 
 export default defineConfig({
   build: { assetsInlineLimit: 0 },
   plugins: [
     {
-      name: "foreign-views-guides",
+      name: "foreign-views-docs",
       handleHotUpdate({ file }) {
-        if (/\/src\/(guides|components)[/.]/.test(file)) indexGuides();
+        if (/\/docs\/(?:src\/(?:guides|components|reference)|library|reference|scripts\/reference)[/.]/.test(file)) indexDocumentation();
       },
     },
     tanstackStart({
@@ -29,7 +28,7 @@ export default defineConfig({
         autoSubfolderIndex: false,
         failOnError: true,
       },
-      pages: metadata.map(({ id }: { id: string }) => ({ path: pathOf(id) })),
+      pages: metadata.map(({ path }: { path: string }) => ({ path: pathOf(path) })),
       sitemap: { host: origin },
     }),
     react(),

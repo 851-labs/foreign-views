@@ -5,84 +5,56 @@ export default function NativeModules() {
   return (
     <article id="native-modules">
       <h1>Native modules</h1>
-      <p>When you need an Apple API the SDK doesn’t expose, write the missing part in Swift. A manifest generates typed properties, event methods and constructors for TypeScript, React and Solid.</p>
-      <h2 id="module-manifest">Declare a component</h2>
-      <p>Create <code>apps/BadgeLab</code> and a <code>native</code> directory inside it. Save these files relative to <code>apps/BadgeLab</code>. The app lists local source directories explicitly. Use trusted sources because they compile into the app.</p>
-      <Snippet file="foreign-views.json">{`{ "modules": ["./native"] }`}</Snippet>
-      <Snippet file="native/module.json">{`{
-  "module": "BadgeControls",
-  "sources": ["Badge.swift"],
-  "views": [{
-    "name": "studio.badge@1",
-    "type": "Badge",
-    "kind": "swiftui",
-    "props": { "title": "string" },
-    "events": { "onClear": "void" },
-    "children": true
-  }]
-}`}</Snippet>
-      <p>The name ends in a major version. Properties accept <code>string</code>, <code>boolean</code>, finite <code>number</code> and safe <code>integer</code>. Append <code>?</code> for an optional property. Events can also use <code>void</code>.</p>
-      <h2 id="module-swift">Write the SwiftUI view</h2>
-      <p>The generator supplies <code>BadgeOptions</code> and <code>BadgeEvents</code> in the same Swift target. The button can call back into TypeScript. SwiftUI owns layout and focus.</p>
-      <Snippet file="native/Badge.swift">{`import ForeignViewsModules
-import SwiftUI
+      <p>Expose a control from the installed macOS SDK, or link your own Swift implementation. This guide uses an AppKit slider, a SwiftUI toggle and Scope’s playback controls. For one complete project, <GuideLink id="extensions">build an inbox search</GuideLink>.</p>
 
-struct Badge: View {
-    let options: BadgeOptions
-    let events: BadgeEvents
-    let children: NativeChildren
+      <h2 id="module-manifest">Connect the two manifests</h2>
+      <p>Follow <GuideLink id="setup">setup</GuideLink> first. Unless a step names a starter project, run it at the SDK checkout root. The two examples below use separate, new directories under <code>apps</code>.</p>
+      <ol>
+        <li>Put <code>{`{"modules":["./native"]}`}</code> in <GuideLink id="api-config-foreign-views">foreign-views.json</GuideLink> beside <code>App.ts</code>. Each path resolves from this file. Only include directories you trust to compile into the app.</li>
+        <li>Put the control declaration in <GuideLink id="api-config-module">native/module.json</GuideLink>. The <code>module</code> names a Swift target. Each <code>type</code> supplies the generated TypeScript names. The versioned <code>name</code> identifies the interface at runtime.</li>
+        <li>Run <code>bun run modules</code> with the app directory name. Keep <code>foreign-views.generated.ts</code> with the sources. Change the manifest and regenerate to edit the contract.</li>
+      </ol>
+      <p>Use <code>string</code>, <code>boolean</code>, finite <code>number</code> or safe <code>integer</code> for scalar properties. Append <code>?</code> for an optional property. An event can carry a value or <code>void</code>. Use <GuideLink id="module-records">records</GuideLink> for structured data.</p>
 
-    var body: some View {
-        GroupBox(options.title) {
-            HStack {
-                children
-                Button("Clear") { events.onClear() }
-            }.padding()
-        }
-    }
-}`}</Snippet>
-      <h2 id="module-build">Build and launch</h2>
-      <p>The development runner uses <code>App.ts</code>. A standalone build also needs <code>main.ts</code>. The required view list checks that the native host supports these specific interfaces before a window opens.</p>
-      <Snippet file="App.ts">{`import { column } from "@foreign-views/appkit";
-import { Text } from "@foreign-views/swiftui";
-import { BadgeView, requiredViews } from "./foreign-views.generated";
+      <h2 id="module-controls">Generate an AppKit slider</h2>
+      <p>Use a declaration for an <code>NSControl</code> with <code>init(frame:)</code>, writable scalar properties and target-action. Inspect a slider, then ask Swift to check the complete selection. These commands print the accepted properties and one JSON module without opening a window.</p>
+      <Snippet>{`bun run appkit NSSlider
+bun run appkit NSSlider --props minValue,maxValue,isContinuous --bind doubleValue --emit`}</Snippet>
+      <p>In <code>apps/Mixer</code>, add the app manifest above. Save the second command’s JSON as <code>native/module.json</code>. For an existing module, merge the new entry into its <code>views</code> array. Pick distinct names and types when exposing two forms of the same control.</p>
+      <p>Save this example as <code>apps/Mixer/App.ts</code>. <code>--bind</code> connects the current value to <code>onChange</code>. The callback accepts a value up to 80 and corrects larger edits.</p>
+      <Snippet>{`import { column, NSTextField } from "@foreign-views/appkit";
+import { SystemNSSliderView, requiredViews } from "./foreign-views.generated";
 
 export const windowOptions = {
-  title: "BadgeLab", width: 360, height: 200, requires: requiredViews,
+  title: "Mixer", width: 380, height: 180, requires: requiredViews,
 };
 
 export default function App() {
-  const label = new Text("12 items");
-  const badge = new BadgeView({
-    title: "Inbox", onClear: () => label.setText("Empty"),
-  }, [label]);
-  return column([badge], { padding: 38 });
+  const value = new NSTextField({ text: "25%" });
+  const slider = new SystemNSSliderView({
+    minValue: 0, maxValue: 100, isContinuous: true, doubleValue: 25,
+    layout: { accessible: "Gain", width: 220 },
+    onChange(next) {
+      const gain = Math.min(next, 80);
+      slider.set({ doubleValue: gain });
+      value.stringValue = Math.round(gain) + "%";
+    },
+  });
+  return column([slider, value], { align: "center", spacing: 12, padding: 44 });
 }`}</Snippet>
-      <Snippet file="main.ts">{`import { runApp } from "@foreign-views/appkit";
-import App, { windowOptions } from "./App";
-runApp(windowOptions, App);`}</Snippet>
-      <p>Run these commands from the repository root.</p>
-      <Snippet>{`bun run modules BadgeLab
-bun run dev BadgeLab`}</Snippet>
-      <p>Click <strong>Clear</strong>. The count changes to “Empty”. Close the window, then build a standalone version.</p>
-      <Snippet>{`bun run build --project apps/BadgeLab --open`}</Snippet>
-      <p>Commit the generated <code>foreign-views.generated.ts</code> alongside your sources. Regenerate after manifest changes. Restart after a Swift edit. Run <code>bun run modules --check</code> to find stale bindings.</p>
-      <h2 id="module-controls">Use an AppKit control</h2>
-      <p>Run <code>bun run appkit</code> for the list of controls. Inspect a class, then choose which properties TypeScript should set. For a slider, set the limits first. Bind its value to receive changes through <code>onChange</code>.</p>
-      <Snippet>{`bun run appkit NSSlider
-bun run appkit --html > AppKit.html
-bun run appkit NSSlider --props minValue,maxValue --bind doubleValue --emit
-bun run appkit NSButton --props title --press --emit`}</Snippet>
-      <p>Open <code>AppKit.html</code> to pick properties offline. Try moving <code>doubleValue</code> ahead of the range to see why assignment order matters. Choose <strong>Reset</strong> to restore the slider. The output tabs show the module, a typed factory and matching React and Solid components. The page uses your SDK scan. Run its suggested command to compile your full selection before copying the declaration.</p>
-      <p>Each export includes a complete declaration. Save one in a new <code>native/module.json</code> or merge the desired entries under <code>views</code>. Add the module to your project and regenerate the bindings. The Swift compiler checks the selected properties. You supply valid values for the control.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#discover-appkit-controls">AppKit discovery and slider example</a></p>
-      <h2 id="module-initializers">Use a SwiftUI initializer</h2>
-      <p>Run <code>bun run swiftui</code> for the list of calls your installed SDK can compile. Compare the signatures with <code>bun run swiftui Toggle</code>. Add <code>--emit</code> to get a complete declaration. The tool checks Swift compilation. Your app supplies the right values and the surrounding views.</p>
-      <Snippet>{`bun run swiftui Stepper Gauge --emit
+      <p>Generate the bindings, then open the development window. Drag to the right edge, check that the readout settles at <strong>80%</strong> and close the window.</p>
+      <Snippet>{`bun run modules Mixer
+bun run dev Mixer`}</Snippet>
+      <p>If the generator reports <code>Set the control range before setting its value</code>, move <code>minValue</code> and <code>maxValue</code> ahead of <code>doubleValue</code> in <code>control.properties</code>. The assignment order comes from the declaration. A push button can use <code>--press</code> for a single <code>onPress</code> event instead of a binding.</p>
+      <p>For an offline picker, <code>bun run appkit --html &gt; AppKit.html</code> writes a local catalog. Check the final selection with its suggested command. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-appkit.ts">slider and switch test</a> shows how to exercise a generated view without a visible launch.</p>
+
+      <h2 id="module-initializers">Generate a SwiftUI toggle</h2>
+      <p>Inspect the call forms on this Mac. <code>--emit</code> prints a complete module for the shortest checked form of each requested control. Add <code>--form</code> with an ID from the first command to choose a particular overload for one control.</p>
+      <Snippet>{`bun run swiftui Toggle
+bun run swiftui Stepper Gauge --emit
 bun run swiftui --html > SwiftUI.html`}</Snippet>
-      <p>Open <code>SwiftUI.html</code> for a searchable offline catalog. Pick a call to see its declaration and matching code in plain TypeScript, React or Solid.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#discover-swiftui-controls">Discover SwiftUI controls</a></p>
-      <p>To expose an existing SwiftUI control, declare the initializer. In a new <code>apps/Preferences</code> directory, use <code>{`{"modules":["./native"]}`}</code> for <code>foreign-views.json</code>. Put the declaration below in <code>native/module.json</code>. The module needs no handwritten Swift.</p>
+      <p>The last command writes a local catalog with TypeScript, React and Solid examples. Compilation checks the call shape. You supply valid values, resources and the enclosing SwiftUI environment.</p>
+      <p>For a toggle with a custom caption, create <code>apps/Preferences/native</code> and put the <GuideLink id="module-manifest">app manifest</GuideLink> in <code>apps/Preferences</code>. Save the next two files relative to <code>apps</code>. This declaration needs no handwritten Swift.</p>
       <Snippet file="Preferences/native/module.json">{`{
   "module": "Preferences",
   "views": [{
@@ -122,10 +94,11 @@ export default function App() {
   }, { caption: new Text("Notifications") });
   return new VStack([toggle, state], { spacing: 12 });
 }`}</Snippet>
+      <p>From the checkout root, generate the bindings and open Preferences. Switch <strong>Notifications</strong> on and off. The text below it should follow each edit.</p>
       <Snippet>{`bun run modules Preferences
 bun run dev Preferences`}</Snippet>
-      <p>Swift checks the argument labels and overload. Use <code>_</code> for an unlabeled argument. Use <code>value</code> for a scalar prop, <code>binding</code> for a two-way value, <code>action</code> for a void callback and <code>slot</code> for a view builder. An optional <code>minimumMacOS</code> string such as <code>"27.0"</code> gates registration. For complex types or custom behavior, write the view in Swift.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#generate-a-swiftui-initializer">Argument mapping and availability</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/fixtures/initializers/module.json">Six declarations</a></p>
+      <p>Swift checks argument labels and order. Use <code>_</code> for an unlabeled argument, <code>value</code> for a scalar, <code>binding</code> for a two-way value, <code>action</code> for a void callback and <code>slot</code> for a view builder. The <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-initializers.ts">initializer tests</a> exercise each renderer and reject incorrect labels and types.</p>
+      <p>For React or Solid, import <code>nativeComponent</code> and <code>Text</code> from the renderer. Wrap the generated <code>Notifications</code> definition once, outside the component. Supply the same <code>enabled</code> state and <code>onChange</code> handler, plus <code>{`slots={{ caption: <Text>Notifications</Text> }}`}</code>.</p>
 
       <h2 id="module-pickers">Connect dates and colors</h2>
       <p>Both frameworks can use the same TypeScript state. Pick an instant with <code>Date.UTC(2026, 5, 21, 16, 30)</code> and a fixed sRGB color with <code>0x186d67ff</code>. The last byte is alpha. The generated <code>onChange</code> receives a number in the same format.</p>
@@ -144,10 +117,49 @@ bun run appkit NSColorWell --bind color --emit`}</Snippet>
 ]`}</Snippet>
       <p>Use <code>member</code> for a style such as <code>.teal</code>, <code>literal</code> for a constant or <code>value</code> for a prop that changes while the app runs. You can also pass bindings, named slots and actions. Regenerate the bindings and restart after changing a declaration.</p>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#apply-swiftui-modifiers-in-order">Modifier arguments and validation</a></p>
-      <h2 id="module-slots">Named slots</h2>
+      <h2 id="module-swift">Write a SwiftUI view</h2>
+      <p>Use a handwritten SwiftUI view when the interaction needs local state or a custom layout. In <GuideLink id="scope">Scope</GuideLink>, SwiftUI owns whether the speed popover is open. The app owns the speed it displays.</p>
+      <p>List <code>PlaybackRate.swift</code> in <code>sources</code>. This entry in <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/module.json">Scope’s views array</a> describes the data the generator supplies to the <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/PlaybackRate.swift">SwiftUI implementation</a>.</p>
+      <Snippet>{`{
+  "type": "PlaybackRate",
+  "name": "scope.playback-rate@3",
+  "kind": "swiftui",
+  "props": { "speed": "number" },
+  "events": { "onRate": "number" },
+  "bindings": { "speed": "onRate" },
+  "slots": ["label", "heading"]
+}`}</Snippet>
+      <p>The generated factory passes <code>options</code> and <code>events</code> first. This view also takes <code>bindings</code> and <code>slots</code>. For a single group of children, see <GuideLink id="extensions-swift">Badge and NativeChildren</GuideLink>. A leaf can omit both kinds of child content.</p>
+
+      <h2 id="module-slots">Place content in named slots</h2>
       <p>Use <code>"slots": ["label", "heading"]</code> in place of <code>"children": true</code> to put content in separate parts of a SwiftUI view. In <GuideLink id="scope">Scope</GuideLink>, the button uses <code>slots.label</code>. The popover uses <code>slots.heading</code>. Their native groups keep separate identities even if one contains several views.</p>
       <p>Pass a keyed object as the constructor’s second argument in plain TypeScript. In JSX, wrap the definition with <code>nativeComponent</code> and pass a <code>slots</code> prop. The order of the object’s keys doesn’t matter. Adding or reordering names in the manifest changes the compiled interface.</p>
-      <h2 id="module-records">Records and arrays</h2>
+      <Snippet>{`import { Text } from "@foreign-views/swiftui";
+import { PlaybackRateView } from "./foreign-views.generated";
+
+const label = new Text("1×");
+const rate = new PlaybackRateView({
+  speed: 1,
+  onRate(value) {
+    const speed = Math.round(value * 100) / 100;
+    rate.set({ speed });
+    label.setText(speed + "×");
+  },
+}, { heading: new Text("Playback speed"), label });`}</Snippet>
+      <p>Supply every slot. To replace a single slot later, call <code>rate.setSlot("heading", new Text("Choose speed"))</code>. In JSX, an empty fragment keeps an unused slot present.</p>
+
+      <h2 id="module-bindings">Accept or correct a native edit</h2>
+      <p>Pair one required scalar prop with a distinct event of the same type. A SwiftUI component receives a <code>Binding</code> for each pair. It can write a value before the script worker has processed the previous edit. In Scope the slider and the presets write the same <code>Binding&lt;Double&gt;</code>.</p>
+      <Snippet>{`Slider(value: bindings.speed, in: 0.25...2, step: 0.05)
+Button("Normal speed") { bindings.speed.wrappedValue = 1 }`}</Snippet>
+      <ol>
+        <li>Accept an edit by setting the prop in its handler, as <code>rate.set</code> does above. In JSX, update the corresponding state or signal.</li>
+        <li>Set a corrected value to normalize the input. Leaving the prop unchanged tells the control to return to the previous value. The generated binding sends the event automatically.</li>
+        <li>For asynchronous work, accept the value first. After awaiting the result, check <code>edit.isCurrent()</code> using the second argument of <code>onRate(value, edit)</code>. A newer native edit to that field or removing the view invalidates it. Track requests started by programmatic changes separately.</li>
+      </ol>
+      <p>Each field has its own revision. An old reply for the slider cannot overwrite a newer drag or block a correction to a different field. The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/fixtures/native/ProbeAdjust.swift">binding test</a> writes a level, flips a toggle and writes another level in one turn. Run <code>bun run check:modules</code> offscreen to see the worker correct 4 to 3.</p>
+
+      <h2 id="module-records">Pass records and arrays</h2>
       <p>A view’s <code>records</code> section describes nested props, command arguments and event results. This excerpt from <GuideLink id="tidepool">Tidepool</GuideLink> generates <code>TidePlotSample</code> and <code>TidePlotCursor</code> types in both languages.</p>
       <Snippet>{`"records": {
   "Sample": { "minute": "integer", "height": "number" },
@@ -155,24 +167,55 @@ bun run appkit NSColorWell --bind color --emit`}</Snippet>
 }`}</Snippet>
       <p>The chart takes <code>samples: "Sample[]"</code> and returns <code>onSelect: "Cursor"</code>. A drag changes only the cursor and the readout. Append <code>?</code> to an optional field type. Prefer a separate binary payload for bulk data.</p>
       <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#records-and-arrays">Limits and examples</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/tidepool/native/module.json">Manifest</a></p>
-      <h2 id="module-bindings">Two-way SwiftUI bindings</h2>
-      <p>In <GuideLink id="scope">Scope</GuideLink>, open the speed popover and drag the slider. SwiftUI reads the change immediately, even while TypeScript is processing an earlier edit. Declare <code>{`"bindings": { "speed": "onRate" }`}</code> for a numeric property and its numeric event. The generator supplies a <code>Binding&lt;Double&gt;</code> to <code>Slider(value: bindings.speed, in: 0.25...2)</code>.</p>
-      <p>Set the new speed in <code>onRate(value, edit)</code>. You can round it or keep the previous value. Call <code>edit.isCurrent()</code> after an asynchronous lookup. It returns false after a newer edit to that field or after the view closes. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#two-way-swiftui-bindings">See the manifest and both sides of the binding</a>.</p>
-      <h2 id="module-packages">Use a local Swift library</h2>
-      <p>If your app and <code>Color Kit</code> are siblings, put <code>{`"packages": [{ "path": "../../Color Kit", "product": "InkLabels" }]`}</code> alongside <code>sources</code> in <code>native/module.json</code>. Use the library product from <code>Package.swift</code> and import its Swift target in your view.</p>
-      <p>Choose a trusted package. SwiftPM runs the manifest and resolves its dependencies. Restart development after editing Swift or package resources. The app builder includes companion dynamic libraries and resource bundles. <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-swiftpm.ts">The local package test</a> also verifies a moved app after removing the package checkout.</p>
-      <h2 id="module-appkit">Bring an NSView</h2>
-      <p>Use <code>kind: "appkit"</code> and implement <code>NativeComponent</code> to retain a native object. Validate input in <code>prepare</code>, apply accepted changes in <code>update</code> and remove delegates in <code>dismantle</code>. A binary property can carry a separate <code>Uint8Array</code> for larger datasets.</p>
-      <h2 id="module-controller">Bring an NSViewController</h2>
-      <p>Use <code>kind: "controller"</code> and implement <code>NativeControllerComponent</code> for a leaf with native appearance and focus handling. Return one stable <code>controller</code>. The host gives it a parent and sets its outer bounds. Use <code>dismantle</code> for final cleanup. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#bring-an-nsviewcontroller">Read the controller example</a>.</p>
-      <h2 id="module-services">Call a Swift service</h2>
-      <p>Declare a service and its method inputs and outputs in <code>native/module.json</code>. Write static <code>async throws</code> methods in Swift. Generate the bindings, use <code>requires: requiredNative</code> and call <code>{`await BookIndex.search({ text: "harbor" }, { signal, timeoutMs: 3000 })`}</code> inside an event handler. The result is a typed array. A service adds no views.</p>
-      <p>Cancel obsolete work with <code>AbortController</code>. Each panel or window has its own 64-request limit. The request and response are capped at 256 KiB each. Swift can return a specific error via <code>NativeServiceFailure</code>. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#call-a-swift-service">See both sides of the call</a>.</p>
-      <p>In <GuideLink id="folio">Folio</GuideLink>, a Swift actor searches a PDF while PDFKit keeps displaying the current page. The service sends matching page numbers and counts to TypeScript. A separate method fetches thumbnails in batches of six.</p>
-      <h2 id="module-commands">Send a command</h2>
-      <p>A meter’s limit is a property. An increment is a request. Declare <code>{`"commands": { "increment": "integer", "reset": "void" }`}</code> in the AppKit view’s manifest. Implement <code>perform</code> in Swift with the generated command enum. Use <code>meter.command("increment", 3)</code> on a mounted view or JSX ref. Two calls advance the meter twice.</p>
-      <p>The native host validates the whole packet before applying state changes and running requests in order. A rejected packet drops its commands. A detached ref throws. Use an event for a result. <a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#native-commands">Try the working meter</a> with all three renderers.</p>
-      <p className="references"><a href="https://github.com/851-labs/foreign-views/blob/main/docs/modules.md#named-swiftui-slots">Typed examples</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/PlaybackRate.swift">SwiftUI popover</a> · <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/GridInk.swift">AppKit color well</a></p>
+      <p>When a data source can change under an event, use a required integer <code>revision</code> property. Increment it when the snapshot changes and send the originating value with <code>events.onSelect(cursor, revision: options.revision)</code>. The worker ignores stale selections. Reserve this pattern for a separate view from two-way bindings.</p>
+
+      <h2 id="module-appkit">Manage a retained NSView</h2>
+      <p>Choose <code>kind: "appkit"</code> for an existing view, a delegate or a data source. The <GuideLink id="extensions-swift">inbox search field</GuideLink> implements <code>NativeComponent</code>. Each mounted instance keeps the same <code>view</code> through updates.</p>
+      <ol>
+        <li>Validate inputs in <code>prepare(_:data:previous:)</code>. Keep it free of UI changes because another operation in the packet can still fail. The default accepts plain options. To consume a <code>Uint8Array</code>, declare <code>binary: true</code> and decode the separate data there.</li>
+        <li>Connect delegates in <code>init(context:)</code>. Apply accepted state on the main actor in <code>update</code>. Containers opt into <code>acceptsChildren</code> and lay out the views received by <code>setChildren</code>.</li>
+        <li>On removal, stop timers, cancel work and disconnect targets and delegates in <code>dismantle()</code>. A retired <code>NativeContext</code> drops late events.</li>
+      </ol>
+      <p>Scope’s <a href="https://github.com/851-labs/foreign-views/blob/main/apps/scope/native/GridInk.swift">color well</a> deactivates the shared color panel and clears its action and target. See the <GuideLink id="api-swift">Swift protocols</GuideLink> for the implementation requirements.</p>
+
+      <h2 id="module-controller">Host an NSViewController</h2>
+      <p>Use <code>kind: "controller"</code> and <code>NativeControllerComponent</code> for a leaf with native appearance and focus handling. Return one stable <code>controller</code>. Load its view in Swift. The host manages containment and the outer frame. Keep internal children in the controller.</p>
+      <p>A parent can hide the view temporarily. Use appearance callbacks for work that depends on visibility and <code>dismantle()</code> for final cleanup. See <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/native/Reader.swift">Folio’s PDF reader</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/native/Tests/ForeignViewsNativeTests/ControllerTests.swift">containment tests</a>.</p>
+
+      <h2 id="module-commands">Send a command to a mounted view</h2>
+      <p>A meter’s limit is a property. An increment is a request. Declare <code>{`"commands": { "increment": "integer", "reset": "void" }`}</code> on a retained AppKit view or controller. Implement <code>perform</code> in Swift with the generated command enum. Call <code>meter.command("increment", 3)</code> on a mounted view or JSX ref. Two calls advance the meter twice.</p>
+      <p>The host validates the whole packet, applies state changes and runs requests in order. Rejection drops the commands. A detached ref throws. Send an event to report the result. The <a href="https://github.com/851-labs/foreign-views/blob/main/packages/core/tests/fixtures/native/ProbeMeter.swift">meter fixture</a> reports 3, 6, 0 and 7 after two increments, a reset and another increment.</p>
+
+      <h2 id="module-services">Call Swift without mounting a control</h2>
+      <p>A module can declare <code>services</code> alone or alongside <code>views</code>. Define a record for multiple arguments and use <code>void</code> for an empty input or output. Write one static <code>async throws</code> method per declaration. Its single input, if present, is unlabeled. Follow <GuideLink id="extensions-contract">InboxIndex</GuideLink> from its method declaration to the <GuideLink id="extensions-bindings">TypeScript caller</GuideLink>.</p>
+      <p>The generated client returns a promise. Call it from an event handler, a renderer effect or the synchronous app builder. A call before a window or panel is available rejects with <code>unavailable</code>. The host dispatches the declared method off the UI thread. Mark UI work <code>@MainActor</code>. Shared mutable service state needs its own isolation even when each panel has an independent request queue.</p>
+      <ul>
+        <li>Use <code>AbortController</code> for superseded work. Aborting rejects with the signal’s reason. A positive <code>timeoutMs</code> expires with <code>NativeServiceError</code> code <code>timeout</code>. Swift receives a cancellation request and late replies are discarded.</li>
+        <li>Throw <code>NativeServiceFailure(code, message)</code> for a specific public error. Other Swift errors reach the caller as <code>failed</code>. Handle errors at the call site and leave the view usable.</li>
+        <li>Each window or panel allows 64 outstanding requests. The next can fail with <code>busy</code>. A cancelled task that keeps running can still occupy a slot. Requests and replies have separate 256 KiB limits. Page larger results.</li>
+      </ul>
+      <p>In <GuideLink id="folio">Folio</GuideLink>, a <a href="https://github.com/851-labs/foreign-views/blob/main/apps/folio/native/Index.swift">Swift actor</a> searches a PDF while PDFKit displays the current page. Run <code>bun run check:folio</code> at the checkout root for an offscreen check.</p>
+
+      <h2 id="module-packages">Link a SwiftPM product</h2>
+      <p>Suppose <code>LibraryApp</code> and <code>Color Kit</code> are siblings. Add these entries under <code>packages</code> in <code>LibraryApp/native/module.json</code>. Paths start at the module directory. Use library product names from the package manifest.</p>
+      <Snippet>{`"packages": [
+  { "path": "../../Color Kit", "product": "InkLabels" },
+  { "path": "../../Color Kit", "product": "TitleFormat" }
+]`}</Snippet>
+      <p>In the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/verify-swiftpm.ts">local package test</a>, those products expose the Swift targets <code>Swatches</code> and <code>Formatting</code>. The view imports the target names. SwiftPM evaluates the trusted package manifest and resolves its dependencies. Use a local checkout for each package.</p>
+      <p>Restart development after editing Swift or package resources. A package-only change leaves the TypeScript contract intact. The app builder copies dynamic libraries into <code>Contents/Frameworks</code> and resource bundles into <code>Contents/Resources</code>. Run <code>bun run check:swiftpm</code> offscreen to verify that both Bun and JavaScriptCore releases work after the test removes its source directories.</p>
+
+      <h2 id="module-build">Register and build a linked host</h2>
+      <p>The <GuideLink id="api-cli-checkout">SDK checkout commands</GuideLink> handle registration for TypeScript-owned windows. They create a SwiftPM target per module and call each target’s <code>ForeignViewsBindings.install(in:)</code>. The Bun app loads the linked library. A standalone JavaScriptCore app links those factories into its Swift executable. For a Swift-owned scene, <GuideLink id="embedded-modules">install the factories in the program</GuideLink>.</p>
+      <p>Try Scope’s existing module from the checkout root. The first command checks its bindings. The others build signed local apps in <code>.build/apps/scope.app</code> and <code>.build/jsc/scope.app</code>. Both use <code>apps/scope/main.ts</code>. Neither command opens the app.</p>
+      <Snippet>{`bun run modules --check scope
+bun run build --project apps/scope
+bun run build --project apps/scope --jsc`}</Snippet>
+      <p>In an <GuideLink id="api-cli-project">independent starter</GuideLink>, use <code>bun run modules</code> and <code>bun run build</code> from the starter root. Include the generated TypeScript file with the manifest. A stale file or missing capability calls for <GuideLink id="extensions-errors">regeneration and a host rebuild</GuideLink>.</p>
+
+      <h2 id="module-availability">Make a control optional</h2>
+      <p>Set <code>minimumMacOS</code> inside <code>initializer</code> or <code>control</code> for a newer API, for example <code>"27.0"</code>. The build SDK must know the API. Older systems skip registration. A required control then fails the capability check before mounting.</p>
+      <p>For a fallback, leave that definition out of <code>requires</code>. In the app builder, import <code>nativeCapabilities</code> and <code>supportsNativeView</code> from <code>@foreign-views/core</code> and check <code>supportsNativeView(Notifications, nativeCapabilities())</code> before creating <code>NotificationsView</code>. Render a simpler control if the check fails. Use <code>supportsNativeService</code> for an optional service. Matching the versioned name alone is insufficient because the generated interface fingerprint must also agree.</p>
     </article>
   );
 }

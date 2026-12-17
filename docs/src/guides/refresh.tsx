@@ -1,23 +1,29 @@
 import { Examples } from "../components/Examples";
+import { GuideLink } from "../components/GuideLink";
 import { Snippet } from "../components/Snippet";
 
 export default function Refresh() {
   return (
     <article id="refresh">
       <h1>Fast Refresh</h1>
-      <p>Save a TypeScript edit without closing the native window. The development runner uses hot module replacement (HMR) to update app code while keeping the worker, native window, and bridge alive.</p>
+      <p>Edit TypeScript while the native window stays open. The development runner uses hot module replacement (HMR) to load the change in the same worker and keep its connection to macOS.</p>
       <h2 id="try-refresh">Try an edit</h2>
+      <p>In a <GuideLink id="new-project">generated starter</GuideLink>, run <code>bun run dev</code> from <code>MyCounter/</code>. The counter opens at 0. <GuideLink id="edit-counter">Change its button caption</GuideLink> after two presses and check that it stays at 2.</p>
+      <p>For a larger example, start in the <GuideLink id="setup">SDK checkout</GuideLink>. Open the React version of Pulse.</p>
       <Snippet>{`bun run dev pulse`}</Snippet>
-      <p>Turn off a pad and change the tempo. In <code>apps/pulse/App.tsx</code>, change “Light sequencer” and save. Compare with <code>bun run dev pulse-solid</code> and the matching view in <code>apps/pulse-solid/App.tsx</code>.</p>
+      <p>Turn off the first coral pad and change the tempo. In <code>apps/pulse/App.tsx</code>, change <strong>Light sequencer</strong> to <strong>Night sequencer</strong> and save. The subtitle changes. Your tempo and the 23 active pads should stay the same.</p>
+      <p>Open Solid Pulse from a second Terminal in the checkout. Repeat the same edit in <code>apps/pulse-solid/App.tsx</code>.</p>
+      <Snippet>{`bun run dev pulse-solid`}</Snippet>
+      <p>The <GuideLink id="compare">comparison test</GuideLink> checks the text in both trees. Keep the two subtitles identical or undo both edits before running it.</p>
       <h2 id="refresh-state">What keeps state</h2>
       <dl>
-        <dt>AppKit</dt><dd>The window stays open while a new builder creates its content. Save data in <code>createHotState</code> and release old subscriptions with <code>onHotDispose</code>. A failed build leaves the previous views and handlers available.</dd>
+        <dt>AppKit</dt><dd>A new <GuideLink id="view-lifetime">builder</GuideLink> replaces the content of the same window. Native handles change. Call <GuideLink id="api-packages-appkit--createHotState"><code>createHotState</code></GuideLink> during construction and register cleanup with <GuideLink id="api-packages-appkit--onHotDispose"><code>onHotDispose</code></GuideLink>. A failed build leaves the previous views and handlers available.</dd>
         <dt>React</dt><dd>Compatible edits preserve hook state. Changing hook order, a key, or the shape of the component tree can remount views. Effects can run again. Clean up timers and subscriptions.</dd>
         <dt>Solid</dt><dd>Named components can keep compatible signal state across JSX-only edits. Changing component logic, dependencies, or root identity can remount a component and reset its state.</dd>
       </dl>
       <p>Imported <code>.metal</code> changes rebuild the GPU pipeline. Editing a <code>WebView</code>’s HTML reloads its document. Changing only the <code>payload</code> keeps the page alive.</p>
       <h2 id="hot-state">Restore a draft after a remount</h2>
-      <p>Use <code>createHotState</code>, <code>useHotState</code> or <code>createHotSignal</code> to keep a particular value even when an edit remounts its component. Save the file below in the repository root and run it.</p>
+      <p>Opt in to restoring a specific value even if an edit replaces its component. Choose a renderer, save its file at the root of <code>foreign-views/</code> and run the command there to open a blank editor.</p>
       <Examples section="hot-state" name="Draft">
         <>
           <Snippet file="Draft.ts">{`import {
@@ -78,12 +84,18 @@ export default function Draft() {
           <p>Type a sentence, rename the component to <code>Editor</code>, and save. The replacement component should recover the same draft.</p>
         </>
       </Examples>
-      <p>The first argument is a stable key. Use a different key for each mounted value. The second argument is the initial value. Change the optional version from 1 to 2 and save to reset the draft.</p>
-      <p>Values live in the current development worker. Ordinary unmounts and app restarts discard them. Duplicate keys are skipped. Cursor position, focus, and scroll position depend on the native view. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/session.md">session lifetime and resets</a>.</p>
+      <p>The first argument is a stable key. Give simultaneous drafts distinct keys such as <code>compose/42/body</code> and <code>compose/83/body</code>. The runner skips duplicate keys. The second argument is the initial value. Change the optional version from 1 to 2 and save to reset this draft.</p>
+      <p>Keep plain data in this temporary snapshot. React and Solid retain references to objects, while AppKit clones them. Recreate subscriptions and controls after a remount. Focus, cursor and scroll position depend on the native view.</p>
+      <p>Ordinary unmounts and app restarts discard these values. Save user drafts separately if they need to survive a relaunch. See <a href="https://github.com/851-labs/foreign-views/blob/main/docs/session.md">session lifetime and resets</a>.</p>
       <h2 id="refresh-errors">Recover from errors</h2>
-      <p>A syntax error leaves the previous UI running. Fix the file and save again to retry. A render exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
+      <p>With a working editor open, temporarily remove a closing parenthesis and save. The syntax error leaves the last working view running. Restore the parenthesis and save again to retry. A render exception can reset affected state. A shader compile error keeps the last working pipeline and calls <code>onError</code>.</p>
+      <p>If an edit never appears, check that you saved the file loaded by the running command. <code>MyCounter/</code> uses its own copy of the SDK under <code>vendor/foreign-views/</code>. See <GuideLink id="troubleshooting">troubleshooting</GuideLink> for startup errors.</p>
       <h2 id="refresh-restart">When to restart</h2>
-      <p>Restart after editing <code>windowOptions</code>, SDK internals, or Swift sources. The development command rebuilds the native library. A standalone app has no file watcher.</p>
+      <p>Restart after editing <code>windowOptions</code>, installed packages, SDK internals or Swift sources. Stop the development command with <kbd>Control</kbd> <kbd>C</kbd>. For a starter with changes to <code>native/module.json</code>, run <GuideLink id="api-cli-project--modules"><code>bun run modules</code></GuideLink> in the starter directory to regenerate the bindings. Rerun the original development command to rebuild the native library and open a fresh window.</p>
+      <p>A <GuideLink id="bundle-counter">standalone build</GuideLink> has no watcher. To verify hot reload itself, run these commands from <code>foreign-views/</code>. They edit temporary files and check the results in offscreen native windows.</p>
+      <Snippet>{`bun run check:appkit-refresh
+bun run check:refresh
+bun run check:solid-refresh`}</Snippet>
       <p>Read the <a href="https://github.com/851-labs/foreign-views/blob/main/tools/dev.ts">development runner</a> and the <a href="https://github.com/851-labs/foreign-views/blob/main/packages/solid/src/compiler.ts">Solid compiler</a>.</p>
     </article>
   );

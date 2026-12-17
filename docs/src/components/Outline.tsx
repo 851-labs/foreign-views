@@ -1,11 +1,12 @@
 import { useEffect, useState } from "react";
+import { fragmentOf } from "../site";
 import { GuideLink } from "./GuideLink";
 
 export function Outline({ headings }: { headings: { id: string; title: string }[] }) {
   const [active, setActive] = useState(headings[0]?.id);
 
   useEffect(() => {
-    const elements = headings.map(item => document.getElementById(item.id));
+    const elements = headings.map(item => document.getElementById(fragmentOf(item.id)));
     function followScroll() {
       const last = window.scrollY > 0 && window.scrollY + innerHeight >= document.documentElement.scrollHeight - 2;
       const index = last ? headings.length - 1 : elements.findLastIndex(h => h && h.getBoundingClientRect().top <= 128);

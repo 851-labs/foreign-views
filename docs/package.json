@@ -4,8 +4,8 @@
   "license": "MIT",
   "type": "module",
   "scripts": {
-    "dev": "vite --host 127.0.0.1",
-    "build": "vite build && tsc --noEmit && bun run test && bun scripts/check.ts",
+    "dev": "bun scripts/prepare.ts && vite --host 127.0.0.1",
+    "build": "bun scripts/prepare.ts && vite build && bun scripts/prepare.ts --check && tsc --noEmit && bun run test && bun scripts/check.ts",
     "deploy": "bun run build && wrangler deploy",
     "test": "bun test ./tests",
     "export": "bun scripts/prepare.ts && bun scripts/export.ts"

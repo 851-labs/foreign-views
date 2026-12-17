@@ -1,3 +1,6 @@
+@import "./apps.css";
+@import "./reference.css";
+
 :root {
   color-scheme: dark;
   --bg: #101013;
@@ -306,13 +309,16 @@ dialog::backdrop { background: rgb(7 7 12 / 57%); backdrop-filter: blur(4px); }
   .choice button { min-width: 0; padding-inline: 12px; }
 }
 
-/* The prerendered pages remain navigable if scripting is disabled. */
-@media (scripting: none) {
-  .menu, .search-open, .theme, .choice, .copy { display: none; }
-  .utilities { margin-left: auto; }
-  .variants > div[hidden] { display: block !important; }
-  .shell pre { padding-right: 15px; }
-  @media (max-width: 900px) {
-    .enhanced #topics { display: block; position: static; width: auto; border: 0; padding-inline: 0; }
-  }
+/* Native navigation before hydration, also for WebKit views that report
+   scripting support while content scripts are disabled. */
+.static-reader :is(button.menu, .search-open, .theme, .choice, .copy, .library-controls) { display: none; }
+.static-reader :is(.api-variant, .library-frame, .variants > div)[hidden] { display: block !important; }
+.static-reader .utilities { margin-left: auto; }
+.static-reader .shell pre { padding-right: 15px; }
+.static-reader .member-list.scrollable { max-height: none; }
+.static-reader figure button { cursor: auto; pointer-events: none; }
+@media (max-width: 900px) {
+  .static-reader .workspace { display: flex; flex-direction: column; }
+  .static-reader main, .static-reader #topics { width: 100%; }
+  .static-reader #topics { order: 1; }
 }

@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState, type KeyboardEvent as ReactKeyEvent } from "react";
-import { ranked, type Section } from "../search";
+import { loadSearch, ranked, type Section } from "../search";
 import { Icon } from "./Icon";
 
 interface SearchProps {
@@ -16,12 +16,12 @@ export function Search({ onOpen, href, navigate }: SearchProps) {
   const [index, setIndex] = useState<Section[] | "loading" | "failed">();
   const [query, setQuery] = useState("");
   const [cursor, setCursor] = useState(0);
-  const matches = useMemo(() => Array.isArray(index) ? ranked(index, query) : [], [index, query]);
+  const matches = useMemo(() => Array.isArray(index) ? ranked(index, query).slice(0, 50) : [], [index, query]);
 
   useEffect(() => {
     if (index !== "loading") return;
     let cancelled = false;
-    import("../generated/search.json").then(m => m.default).then(
+    loadSearch().then(
       sections => { if (!cancelled) setIndex(sections); },
       () => { if (!cancelled) setIndex("failed"); },
     );
@@ -89,7 +89,7 @@ export function Search({ onOpen, href, navigate }: SearchProps) {
       }}>
       <div className="query">
         <Icon name="search" />
-        <input ref={input} type="search" aria-label="Search docs" placeholder="Search docs"
+        <input ref={input} type="search" aria-label="Search docs" placeholder="Search guides, controls and APIs"
           autoComplete="off" spellCheck={false} role="combobox" aria-controls="matches"
           aria-autocomplete="list" aria-expanded={!!matches.length}
           aria-activedescendant={matches[cursor] ? "match-" + cursor : undefined}

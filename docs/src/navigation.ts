@@ -1,20 +1,31 @@
 import navigation from "./generated/navigation.json";
-import { pathOf } from "./site";
+import { fragmentOf, pathOf } from "./site";
+
+export interface Page {
+  id: string;
+  path: string;
+  title: string;
+  description: string;
+  group: string;
+  headings: { id: string; title: string }[];
+}
 
 const anchors: ReadonlyMap<string, string> = new Map(Object.entries(navigation.anchors));
-export const pages = new Map(navigation.metadata.map(item => [item.id, item]));
+export const pages = new Map<string, Page>(navigation.metadata.map(item => [item.id, item]));
+export const routes = new Map([...pages.values()].map(page => [page.path, page]));
 
 export function owner(id: string) {
-  return anchors.get(id);
+  const guide = id.split("--", 1)[0];
+  return pages.has(guide) ? guide : anchors.get(id);
 }
 
 export function destination(id: string) {
   const guide = owner(id);
   if (!guide) throw Error("Unknown documentation target " + id);
-  return { guide, hash: guide === id ? "" : id };
+  return { guide, path: pages.get(guide)!.path, hash: guide === id ? "" : fragmentOf(id) };
 }
 
 export function href(id: string) {
-  const { guide, hash } = destination(id);
-  return pathOf(guide) + (hash ? "#" + hash : "");
+  const { path, hash } = destination(id);
+  return pathOf(path) + (hash ? "#" + hash : "");
 }

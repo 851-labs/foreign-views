@@ -17,7 +17,13 @@ for (const name of files) {
   const file = Bun.file(resolve(root, "media", name));
   media[name] = "data:" + file.type + ";base64," + Buffer.from(await file.arrayBuffer()).toString("base64");
 }
-const css = (await readFile(resolve(root, "styles.css"), "utf8")).replaceAll(
+const styles = await readFile(resolve(root, "styles.css"), "utf8");
+const sheets = new Map(await Promise.all([...styles.matchAll(/@import "\.\/([\w.-]+\.css)";/g)].map(async ([line, file]) =>
+  [line, await readFile(resolve(root, file), "utf8")] as const)));
+const css = styles.replaceAll(/@import .*?;/g, line => {
+  assert(sheets.has(line), "Unexpected offline CSS import " + line);
+  return sheets.get(line)!;
+}).replaceAll(
   /url\("media\/([\w.-]+)"\)/g, (_, name) => {
     assert(media[name], "Missing CSS asset " + name);
     return 'url("' + media[name] + '")';

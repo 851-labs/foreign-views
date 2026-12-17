@@ -1,7 +1,7 @@
 // Exercise the exact snippets rendered by the website and the offline guide.
 // No browser or network access is needed. --windows also checks the live apps.
 import { strict as assert } from "node:assert";
-import { mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from "node:fs/promises";
+import { mkdir, mkdtemp, readFile, readdir, rm, stat, symlink, writeFile } from "node:fs/promises";
 import { dirname, join, relative, resolve } from "node:path";
 import { $ } from "bun";
 import { request } from "@foreign-views/core/inspect/client";
@@ -12,7 +12,9 @@ import reading from "./reading-module.json";
 
 const root = resolve(import.meta.dir, "..");
 const index = join(root, "docs");
-const { html, snippets: blocks }: { html: string; snippets: { file?: string; text: string }[] } =
+const { html, snippets: blocks, referenceIds }: {
+  html: string; snippets: { file?: string; text: string }[]; referenceIds: string[];
+} =
   await $`${process.execPath} ${join(index, "scripts/prepare.ts")} --inspect`.json();
 const ids = new Set<string>();
 const links: string[] = [];
@@ -34,6 +36,11 @@ const rewriter = new HTMLRewriter()
   } });
 await rewriter.transform(new Response(html)).text();
 assert.deepEqual(topics, articles, "Sidebar and article order must match");
+// API pages are checked separately, but guides can link to any API member.
+for (const id of referenceIds) {
+  assert(!ids.has(id), "Duplicate documentation ID " + id);
+  ids.add(id);
+}
 for (const { file: name, text: code } of blocks) {
   if (!name || !/\.(tsx?|swift|json)$/.test(name)) continue;
   assert(/^(Preferences\/)?(native\/)?[\w.-]+$/.test(name) && !snippets.has(name), "Invalid or duplicate snippet " + name);
@@ -71,6 +78,18 @@ for (const [file, source] of guides) {
 }
 console.log(articles.length, "articles ·", checked, "links and control targets");
 
+const library = ["AppKit.ts", "React.tsx", "Solid.tsx"];
+for (const file of library) {
+  assert.equal(snippets.get(file), await readFile(join(index, "library", file), "utf8"),
+    "Library source differs from the rendered example " + file);
+}
+for (const mode of ["development", "production"]) {
+  await $`${process.execPath} ${join(index, "library/check.ts")}`.env({ ...process.env, NODE_ENV: mode });
+}
+if (process.argv.includes("--windows")) {
+  await $`${process.execPath} ${join(index, "scripts/reference/swift.ts")} --check`;
+}
+
 await mkdir(join(root, ".build"), { recursive: true });
 const dir = await mkdtemp(join(root, ".build/docs-"));
 try {
@@ -86,11 +105,19 @@ try {
   await bindings(demo, false);
   await bindings(prefs, false);
   if (process.argv.includes("--windows")) await buildModules(prefs, "debug");
+  // The testing guide writes files at the checkout root. Supply the two
+  // relative app paths inside the disposable directory used by this check.
+  await mkdir(join(dir, "apps"));
+  for (const app of ["pulse", "pulse-solid"])
+    await symlink(join(root, "apps", app), join(dir, "apps", app), "dir");
   const config = join(dir, "tsconfig.json");
   await writeFile(config, JSON.stringify({
-    extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx"],
+    extends: "../../tsconfig.json", include: ["**/*.ts","**/*.tsx"], exclude: ["apps"],
   }));
   await $`bun --no-install tsc --project ${config}`;
+  const tutorialTests = ["Pulse.test.tsx", "PulseSolid.test.ts", "Step.test.tsx"];
+  for (const file of tutorialTests) assert(snippets.has(file), "Missing test example " + file);
+  await $`${process.execPath} test ${tutorialTests.map(file => join(dir, file))}`;
   for (const entry of ["Panel.ts", "ReactPanel.tsx", "SolidPanel.tsx"]) {
     const script = await bundlePanel(join(dir, entry));
     assert(script.includes("__foreignPanel"), "Embedded program " + entry);
@@ -105,12 +132,43 @@ try {
 
   if (process.argv.includes("--windows")) {
     const env = { NODE_ENV: "development", FOREIGN_VIEWS_INSPECT_LABELS: "1", FOREIGN_VIEWS_INSPECT_ACTIONS: "1" };
-    for (const name of ["AppKitCounter.ts", "Counter.tsx", "SolidCounter.tsx", "Draft.ts", "Draft.tsx",
-                        "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Pages.ts", "Search.ts", "Mixed.ts", "BadgeLab/App.ts", "Preferences/App.ts"]) {
+    for (const name of [...library, "AppKitCounter.ts", "Counter.tsx", "SolidCounter.tsx", "Draft.ts", "Draft.tsx",
+                        "SolidDraft.tsx", "Hello.tsx", "Inbox.ts", "Pages.ts", "Search.ts", "Mixed.ts",
+                        "Studio.tsx", "Status.tsx", "Reading.tsx", "Playback.tsx", "Settings.tsx", "Catalog.tsx",
+                        "Hybrid.tsx", "Wash.tsx", "BadgeLab/App.ts", "Preferences/App.ts"]) {
       assert(snippets.has(name) || snippets.has(name.split("/").at(-1)!));
       await checkWindow([process.execPath, "tools/dev.ts", join(dir,name), "--inspect"], { env },
         async ({ pid, commits, until }) => {
+          if (name === "BadgeLab/App.ts") {
+            await until(() => commits.length >= 2, "Swift service result");
+            assert.equal(commits[1].bytes, 19 + Buffer.byteLength("Harbor plan · Studio visit · Harbor notes"));
+          }
           if (name === "Pages.ts") await until(() => commits.length >= 3, "last page and neighbor");
+          if (library.includes(name)) {
+            async function control(label: string, kind = "sidebarItem") {
+              const { nodes } = await request(pid, { cmd: "tree", kind, search: label });
+              const row = nodes.find(node => node.label === label);
+              assert(row, "Missing " + label + " in " + name);
+              return row.id;
+            }
+            async function send(id: number, cmd: "press" | "toggle" | "text", value?: boolean | string) {
+              const before = commits.length;
+              await request(pid, { cmd, id, value });
+              await until(() => commits.length > before, cmd + " in " + name);
+            }
+            const books = await control("Books");
+            const filter = await control("Filter folders", "field");
+            await send(books, "toggle", true);
+            await send(await control("Fiction"), "press");
+            await send(filter, "text", "audio");
+            assert.equal((await request(pid, { cmd: "tree", kind: "sidebarItem" })).total, 0);
+            await send(filter, "text", "");
+            const restored = await control("Books");
+            assert.notEqual(restored, books);
+            assert.equal((await request(pid, { cmd: "node", id: restored })).props.expanded, true);
+            assert.equal((await request(pid, { cmd: "node", id: await control("Fiction") })).props.selected, true);
+            assert.equal((await request(pid, { cmd: "info" })).errors, 0);
+          }
           const label = name.includes("Counter") ? "Add one" : name === "Mixed.ts" ? "Confirm" : undefined;
           if (label) {
             const tree = await request(pid, { cmd: "tree", search: label });
