@@ -10,6 +10,8 @@ import { Outline } from "./Outline";
 import { Enlarge, Media, Preview, type Picture } from "./Screenshot";
 import { Search } from "./Search";
 import { Sidebar } from "./Sidebar";
+import { PageActions, usePageActions } from "./PageActions";
+import { Theme } from "./Theme";
 
 interface ManualProps {
   guide: string;
@@ -18,28 +20,6 @@ interface ManualProps {
   href: (id: string) => string;
   navigate: (id: string, replace?: boolean) => void;
   children: ReactNode;
-}
-
-function ThemeButton() {
-  const [light, setLight] = useState(false);
-  useEffect(() => {
-    try {
-      if (localStorage.getItem("foreign-views-theme") === "light") {
-        setLight(true);
-        document.documentElement.dataset.theme = "light";
-      }
-    } catch { /* Storage can be disabled for file URLs. */ }
-  }, []);
-  function toggle() {
-    const mode = light ? "dark" : "light";
-    setLight(!light);
-    document.documentElement.dataset.theme = mode;
-    try { localStorage.setItem("foreign-views-theme", mode); } catch {}
-  }
-  return <button type="button" className="icon-button theme" onClick={toggle}
-    aria-label={light ? "Switch to dark mode" : "Switch to light mode"}>
-    <Icon name={light ? "moon" : "sun"} />
-  </button>;
 }
 
 function Pager({ guide }: { guide: string }) {
@@ -65,6 +45,7 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
   const selected = useRef<string | null>(null);
   const previous = useRef(guide);
   const headings = pages.get(guide)!.headings;
+  const actions = usePageActions(guide);
 
   function enterGuide() {
     setOpen(false);
@@ -127,38 +108,32 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
       document.getElementById("main")?.focus();
       window.scrollTo(0, 0);
     }}>Skip to content</a>
-    <header>
-      <div className="toolbar">
-        {!ready && <a className="icon-button menu" href="#topics" aria-label="Documentation menu"><Icon name="menu" /></a>}
-        <button type="button" className="icon-button menu" ref={menu} aria-controls="topics"
-          aria-expanded={open} aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
-          <Icon name={open ? "close" : "menu"} />
-        </button>
-        <GuideLink className="brand" id={home} aria-label="Foreign Views docs home" onClick={enterGuide}>
-          <img src={media("fold-rounded-64.png")} width="32" height="32" alt="" />Foreign Views<span>Docs</span>
-        </GuideLink>
-        <div className="resources">
-          <nav aria-label="Sections" className="sections">
-            <GuideLink id="overview" aria-current={!guide.startsWith("api") && guide !== "apps" ? "true" : undefined} onClick={enterGuide}>Guides</GuideLink>
-            <GuideLink id="api" aria-current={guide.startsWith("api") ? "true" : undefined} onClick={enterGuide}>API reference</GuideLink>
-            <GuideLink id="apps" aria-current={guide === "apps" ? "true" : undefined} onClick={enterGuide}>Apps</GuideLink>
-          </nav>
+    <div className="workspace">
+      <aside className="rail" aria-label="Documentation sidebar">
+        <header className="masthead">
+          {!ready && <a className="icon-button menu" href="#topics" aria-label="Documentation menu"><Icon name="menu" /></a>}
+          <button type="button" className="icon-button menu" ref={menu} aria-controls="topics"
+            aria-expanded={open} aria-label={open ? "Close navigation" : "Open navigation"} onClick={() => setOpen(!open)}>
+            <Icon name={open ? "close" : "menu"} />
+          </button>
+          <GuideLink className="brand" id={home} aria-label="Foreign Views docs home" onClick={enterGuide}>
+            <img src={media("fold-rounded-64.png")} width="32" height="32" alt="" />
+            <span aria-hidden="true">/</span>Docs
+          </GuideLink>
           <Search href={href} navigate={openResult}
             onOpen={() => { setOpen(false); preview.current?.close(); }} />
-        </div>
-        <div className="utilities">
+        </header>
+        <Sidebar catalog={pages} current={guide} open={open} close={enterGuide} />
+        <footer className="rail-footer">
           <a href="https://github.com/851-labs/foreign-views" className="github" aria-label="Foreign Views on GitHub">
-            <Icon name="github" /><span>GitHub</span>
+            <Icon name="github" />GitHub<Icon name="external" />
           </a>
-          <ThemeButton />
-        </div>
-      </div>
-    </header>
-
-    <div className="workspace">
-      <Sidebar catalog={pages} current={guide} open={open} close={enterGuide} />
+          <Theme />
+        </footer>
+      </aside>
       <button type="button" hidden={!open} className="scrim" aria-label="Dismiss navigation" tabIndex={-1} onClick={closeMenu} />
       <main id="main" tabIndex={-1} inert={open}>
+        <PageActions key={guide} guide={guide} view={actions.view} copy={actions.copy} copied={actions.copied} />
         <Renderer value={{ current: renderer, select }}>
           <Media value={media}>
             <Enlarge value={setPicture}>{children}</Enlarge>
@@ -166,8 +141,9 @@ export function Manual({ guide, hash, media, href, navigate, children }: ManualP
         </Renderer>
         <Pager guide={guide} />
       </main>
-      <Outline headings={headings} key={guide} />
+      <Outline hash={hash} headings={headings} key={guide} guide={guide} view={actions.view} />
     </div>
+    {actions.dialog}
     <Preview dialog={preview} picture={picture} onClose={() => setPicture(undefined)} />
   </div>;
 }

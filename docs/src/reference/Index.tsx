@@ -54,7 +54,7 @@ export function ReferenceIndex({ id }: { id: string }) {
       <h2>Jump to an API</h2>
       <Related links={curated} />
       <p>To find a property or method, open <strong>Search docs</strong> with <kbd>⌘ K</kbd> and type a name such as <code>SidebarItem.onExpandedChange</code>.</p>
-      <p>New to Foreign Views? <GuideLink id="quickstart">Build your first window</GuideLink> or <GuideLink id="apps">explore the apps</GuideLink>.</p>
+      <p>New to Foreign Views? <GuideLink id="first-app">Build your first window</GuideLink> or <GuideLink id="apps">explore the apps</GuideLink>.</p>
     </> :
       <ul className="api-results" ref={first} aria-label="API pages">
         {matches.map(item => <li key={item.id}>

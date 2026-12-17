@@ -1,5 +1,5 @@
 export const origin = "https://foreign-views-docs.851.workers.dev";
-export const home = "overview";
+export const home = "quickstart";
 export const repository = "https://github.com/851-labs/foreign-views";
 export const codeLink = (source: string) => repository + "/blob/main/" + source;
 export function pathOf(path: string) {

@@ -20,29 +20,26 @@ for (const name of files) {
 const styles = await readFile(resolve(root, "styles.css"), "utf8");
 const sheets = new Map(await Promise.all([...styles.matchAll(/@import "\.\/([\w.-]+\.css)";/g)].map(async ([line, file]) =>
   [line, await readFile(resolve(root, file), "utf8")] as const)));
+const font = await readFile(resolve(root, "public/fonts/InterVariable.woff2"));
+const license = await readFile(resolve(root, "public/fonts/Inter-LICENSE.txt"), "utf8");
 const css = styles.replaceAll(/@import .*?;/g, line => {
   assert(sheets.has(line), "Unexpected offline CSS import " + line);
   return sheets.get(line)!;
-}).replaceAll(
-  /url\("media\/([\w.-]+)"\)/g, (_, name) => {
-    assert(media[name], "Missing CSS asset " + name);
-    return 'url("' + media[name] + '")';
-  },
-);
-assert(!/<\/style|url\(["']?media\//i.test(css));
+}).replace('url("/fonts/InterVariable.woff2")', 'url("data:font/woff2;base64,' + font.toString("base64") + '")');
+assert(css.includes("data:font/woff2;") && !/<\/style|url\(["']?(?:media|\/fonts)\//i.test(css));
+assert(!license.includes("*/"));
 const icon = media["fold-rounded-32.png"];
 delete media["fold-rounded-32.png"];
 delete media["fold-rounded-16.png"];
-delete media["lumen.jpg"];
 const html = `<!doctype html>
 <html lang="en">
 <head>
   <meta charset="utf-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
-  <meta name="color-scheme" content="dark light">
+  <meta name="color-scheme" content="light dark">
   <title>Foreign Views Docs</title>
   <link rel="icon" href="${icon}">
-  <style>${css}</style>
+  <style>/* ${license} */\n${css}</style>
 </head>
 <body>
   <div id="manual"><noscript>Enable JavaScript to browse this offline guide.</noscript></div>
@@ -53,4 +50,4 @@ const html = `<!doctype html>
 const output = resolve(root, "../.build/Foreign-Views-Docs.html");
 await mkdir(resolve(root, "../.build"), { recursive: true });
 await writeFile(output, html);
-console.log(output, "·", Object.keys(media).length + 2, "embedded images");
+console.log(output, "·", Object.keys(media).length + 1, "embedded images");

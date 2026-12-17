@@ -12,7 +12,7 @@ export function projectPage(): ApiPage {
     ],
     links: [
       { title: "Create a project", id: "api-cli-checkout--create-app" },
-      { title: "First edit", id: "quickstart" },
+      { title: "First edit", id: "first-app" },
       { title: "Starter tests", source: "tools/tests/create-app.test.ts" },
     ],
     sections: [

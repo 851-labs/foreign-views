@@ -1,0 +1,98 @@
+.playground {
+  container: playground / inline-size;
+  overflow: hidden;
+  border: 1px solid var(--line);
+  border-radius: 14px;
+  background: var(--bg);
+  color: var(--muted);
+  font-size: 12.5px;
+  line-height: 1.25;
+}
+
+.playground-stage {
+  --dot: #dad8d5;
+  position: relative;
+  height: clamp(172px, 52cqi, clamp(228px, 33.65cqi, 248px));
+  overflow: hidden;
+  background: #fafaf9 radial-gradient(circle at 10.25px 10.25px, var(--dot) .68px, transparent 1.03px) 0 0 / 15px 15px;
+  user-select: none;
+  -webkit-user-select: none;
+}
+
+:root[data-theme="dark"] .playground-stage {
+  --dot: #42403f;
+  background-color: var(--code-bg);
+}
+
+.playground-track {
+  position: absolute;
+  left: 50%;
+  top: calc(50% - 10px);
+  transform: translate(-50%, -50%);
+  width: clamp(100%, 678px, 140%);
+  aspect-ratio: 678 / 208;
+}
+
+.playground-model {
+  width: 100%;
+  height: 100%;
+  display: block;
+  fill: none;
+  stroke: none;
+  pointer-events: none;
+}
+
+.playground .playground-puck {
+  position: absolute;
+  top: 50%;
+  transform: translate(-50%, -50%);
+  width: max(44px, 11.2%);
+  aspect-ratio: 1;
+  border-radius: 50%;
+  cursor: grab;
+  touch-action: none;
+  -webkit-tap-highlight-color: transparent;
+}
+.playground .playground-puck:active { cursor: grabbing; }
+.playground .playground-puck:focus-visible { outline-color: #e65512; }
+
+.playground-actions, .playground-source {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 6px;
+  white-space: nowrap;
+  padding-inline: 17px;
+}
+.playground-actions { position: absolute; inset: auto 12px 11px 0; padding-right: 0; }
+.playground-source { height: clamp(40px, 5.92cqi, 44px); border-top: 1px solid var(--line); }
+.playground-actions > *, .playground-source > * { display: inline-flex; align-items: center; gap: 7px; }
+.playground-actions svg, .playground-source svg { width: 14px; height: 14px; }
+.playground-actions button {
+  height: 30px;
+  padding-inline: 9px;
+  border: 1px solid var(--line);
+  border-radius: 7px;
+  box-shadow: 0 1px 2px #00000009;
+  background: var(--bg);
+  color: var(--body);
+  font-weight: 520;
+}
+.playground-actions button:hover { color: var(--text); border-color: color-mix(in srgb, var(--line), var(--text) 20%); }
+.playground-actions button:active { background: var(--code-bg); box-shadow: inset 0 1px 2px #0001; }
+.playground-source span { font: 500 12px/1.2 var(--mono); }
+.playground-source a { min-height: 32px; font-weight: 500; color: inherit; text-decoration: none; }
+.playground-source a:hover { color: var(--accent); }
+
+@container playground (max-width: 330px) {
+  .playground-source, .playground-actions { padding-left: 11px; font-size: 12px; }
+  .playground-source { padding-right: 11px; }
+  .playground-source span { font-size: 11px; }
+  .playground-source > *, .playground-actions > * { gap: 5px; }
+}
+@container playground (max-width: 268px) {
+  .playground-source svg, .playground-actions span svg { display: none; }
+  .playground-source span { font-size: 10px; }
+}
+
+.static-reader .playground-actions, .static-reader .playground-puck { display: none; }

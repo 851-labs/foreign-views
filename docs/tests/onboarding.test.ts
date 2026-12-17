@@ -3,9 +3,9 @@ import { load } from "cheerio/slim";
 import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import { starter } from "../../tools/starter";
-import Quickstart from "../src/guides/quickstart";
+import FirstApp from "../src/guides/first-app";
 
-const $ = load(renderToStaticMarkup(createElement(Quickstart)));
+const $ = load(renderToStaticMarkup(createElement(FirstApp)));
 
 test("each starter tab matches its generated entry, state and button lookup", () => {
   const edits = $("#edit-counter").nextUntil("h2");

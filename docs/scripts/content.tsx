@@ -25,7 +25,7 @@ export async function content(verify = false) {
   const metadata = articles.map((node, i) => {
     const { id, title, group } = guides[i];
     const article = $(node);
-    for (const target of [node, ...article.find("[id]").toArray()]) anchors[target.attribs.id] = id;
+    for (const target of [node, ...article.find("[id]").not("svg, svg *").toArray()]) anchors[target.attribs.id] = id;
     const headings: { id: string; title: string }[] = [];
     for (const [index, child] of article.children().toArray().entries()) {
       const el = $(child);
@@ -44,7 +44,7 @@ export async function content(verify = false) {
     }
     const description = article.find("p").first().text();
     assert(description, "A guide needs a summary for its page metadata");
-    return { id, title, group, path: id === "mail-guide" ? "mail" : id, description, headings };
+    return { id, title, group, path: id.replace(/-guide$/, ""), description, headings };
   });
 
   const references = new Set<string>();
@@ -59,7 +59,7 @@ export async function content(verify = false) {
     item.content = item.content.replace(/\s+/g, " ").trim();
   }
   for (const control of $("[aria-controls]").toArray()) assert(anchors[control.attribs["aria-controls"]]);
-  const media = new Set(["fold-rounded-16.png", "fold-rounded-32.png", "fold-rounded-64.png", "lumen.jpg"]);
+  const media = new Set(["fold-rounded-16.png", "fold-rounded-32.png", "fold-rounded-64.png"]);
   for (const img of $("img").toArray()) {
     assert.match(img.attribs.src, /^media\/[\w.-]+\.(jpg|png)$/);
     media.add(img.attribs.src.slice(6));

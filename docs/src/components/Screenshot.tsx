@@ -16,7 +16,7 @@ export function Screenshot({ file, name, alt, width, height }: {
         event.currentTarget.focus({ preventScroll: true });
         show({ name, src, alt });
       }}>
-      <img src={src} width={width} height={height} alt={alt} loading="lazy" />
+      <img data-markdown-src={"/media/" + file} src={src} width={width} height={height} alt={alt} loading="lazy" />
     </button>
   </figure>;
 }

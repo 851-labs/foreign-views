@@ -51,7 +51,7 @@ export function AppFinder() {
     <ul className="app-gallery" aria-label="Example walkthroughs" ref={results}>
       {matches.map(app => <li key={app.key}>
         <GuideLink id={app.id}>
-          <img src={media(app.image.file)} alt="" width={app.image.width} height={app.image.height} loading="lazy" />
+          <img data-markdown-src={"/media/" + app.image.file} src={media(app.image.file)} alt="" width={app.image.width} height={app.image.height} loading="lazy" />
           <span>
             <strong>{app.name}</strong>
             <span>{app.task}</span>

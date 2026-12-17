@@ -2,14 +2,11 @@ import { Examples } from "../components/Examples";
 import { GuideLink } from "../components/GuideLink";
 import { Snippet } from "../components/Snippet";
 
-export default function Overview() {
+export default function CounterGuide() {
   return (
-    <article id="overview">
-      <div className="hero">
-        <h1>Foreign Views</h1>
-        <p>Build native macOS apps in TypeScript with AppKit, React or Solid.</p>
-        <div className="actions"><GuideLink id="quickstart">Quickstart</GuideLink><GuideLink id="api">API reference</GuideLink></div>
-      </div>
+    <article id="counter-guide">
+      <h1>Build a counter</h1>
+      <p>Compare one window written three ways. The native button and label look the same, but each version keeps its count in a different place.</p>
 
       <h2 id="counter">Your first window</h2>
       <p>Start with a native AppKit button, or use JSX and let SwiftUI draw the controls. After <GuideLink id="setup">setup</GuideLink>, save one version in the repository root and run the command below it.</p>
@@ -94,7 +91,7 @@ export default function Counter() {
       <p>The counter uses no DOM. The native button sends its event to your <code>onPress</code> handler in Bun. The AppKit version updates an <code>NSTextField</code>. The React and Solid versions send a 20-byte patch to change a SwiftUI label from 0 to 1. <GuideLink id="button-event">Follow the event through the bridge</GuideLink>.</p>
 
       <h2 id="mixing-views">Mixing views</h2>
-      <p>Put a <GuideLink id="metalview">MetalView</GuideLink> behind SwiftUI controls for GPU graphics, or add a <GuideLink id="webview">WebView</GuideLink> for a local HTML editor. Your app can share state among all three kinds of view. <GuideLink id="lumen">Lumen</GuideLink> uses all three to turn an editable curve into the artwork at the top of this page. <GuideLink id="scope">Scope</GuideLink> hosts SwiftUI and Metal in an AppKit split view, with a <GuideLink id="native-modules">custom popover</GuideLink> compiled from the app’s Swift files.</p>
+      <p>Put a <GuideLink id="metalview">MetalView</GuideLink> behind SwiftUI controls for GPU graphics, or add a <GuideLink id="webview">WebView</GuideLink> for a local HTML editor. Your app can share state among all three kinds of view. <GuideLink id="lumen">Lumen</GuideLink> uses all three to turn an editable curve into light trails. <GuideLink id="scope">Scope</GuideLink> hosts SwiftUI and Metal in an AppKit split view, with a <GuideLink id="native-modules">custom popover</GuideLink> compiled from the app’s Swift files.</p>
       <p>See the <a href="https://github.com/851-labs/foreign-views/blob/main/ROADMAP.md">Foreign Views roadmap</a> for current priorities, proposed experiments and shipped features.</p>
     </article>
   );

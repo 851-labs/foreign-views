@@ -1,54 +1,70 @@
 import { Fragment, useLayoutEffect, useRef } from "react";
 import { guides } from "../guides";
-import { directory, groups } from "../reference/groups";
 import type { Page } from "../navigation";
+import { directory, groups } from "../reference/groups";
 import { GuideLink } from "./GuideLink";
-import { Icon, type IconName } from "./Icon";
+
+const featured = ["Button", "Toggle", "Slider", "Menu", "Text", "TextField", "Image", "ScrollView"];
 
 export function Sidebar({ current, open = false, close, catalog }: {
   current?: string; open?: boolean; close?: () => void; catalog?: Map<string, Page>;
 }) {
   const nav = useRef<HTMLElement>(null);
   const page = current && catalog?.get(current);
-  const reference = page && (page.path === "api" || page.path.startsWith("api/"));
-  const family = page && groups.find(item => item.id === current || item.group === page.group);
+  const family = page && groups.find(g => g.id === current || g.group === page.group);
   useLayoutEffect(() => {
     const list = nav.current;
     const link = list?.querySelector<HTMLAnchorElement>("a[aria-current=page]");
-    if (!link || !list || !list.clientHeight) return;
+    if (!link || !list) return;
     if (open) link.focus({ preventScroll: true });
-    if (link.offsetTop < list.scrollTop) list.scrollTop = Math.max(0, link.offsetTop - 40);
-    else if (link.offsetTop + link.offsetHeight > list.scrollTop + list.clientHeight) {
-      list.scrollTop = link.offsetTop + link.offsetHeight - list.clientHeight + 28;
-    }
+    const reveal = () => {
+      if (!list.clientHeight) return;
+      const { top, bottom } = link.getBoundingClientRect();
+      const bounds = list.getBoundingClientRect();
+      if (top < bounds.top || bottom > bounds.bottom) {
+        list.scrollTop += (top + bottom - bounds.top - bounds.bottom) / 2;
+      }
+    };
+    reveal();
+    // Search appears after hydration, reducing the available height on deep links.
+    const observer = new ResizeObserver(reveal);
+    observer.observe(list);
+    return () => observer.disconnect();
   }, [current, open]);
 
-  function item({ id, title, icon }: { id: string; title: string; icon?: IconName }) {
+  function item({ id, title }: { id: string; title: string }) {
     return <GuideLink key={id} id={id} aria-current={current === id ? "page" : undefined} onClick={close}>
-      {icon && <Icon name={icon} />}<span>{title.replace("@foreign-views/", "")}</span>
+      {title.replace("@foreign-views/", "")}
     </GuideLink>;
+  }
+  const api = catalog ? [...catalog.values()].filter(p => p.path.startsWith("api/")) : [];
+  const components = api.filter(p => p.group === "Components").sort((a, b) => {
+    const rank = (p: Page) => featured.includes(p.title) ? featured.indexOf(p.title) : featured.length;
+    return rank(a) - rank(b);
+  });
+  const sections = new Map<string, typeof guides>();
+  for (const g of guides) {
+    if (!sections.has(g.group)) sections.set(g.group, []);
+    sections.get(g.group)!.push(g);
   }
 
   return <nav ref={nav} id="topics" aria-label="Documentation">
-    {reference ? <>
-      {item({ id: "overview", title: "Guides", icon: "book" })}
-      {item({ id: "apps", title: "Example apps", icon: "apps" })}
-      <h2>Reference</h2>
-      {item({ ...directory, title: "All APIs" })}
-      {groups.map(entry => item(entry))}
-      {family && <>
-        <h2>{family.title}</h2>
-        {[...catalog!.values()].filter(row => row.group === family.group).map(row => item(row))}
+    {[...sections].map(([group, list]) => <Fragment key={group}>
+      <h2>{group}</h2>
+      {list.map(item)}
+      {group === "Getting started" && catalog && item(directory)}
+      {group === "Guides" && catalog && <>
+        <h2>Components</h2>
+        {(family && family.group === "Components" ? components : components.slice(0, featured.length)).map(item)}
+        {item({ id: "api-components", title: "All components" })}
+        <h2>Reference</h2>
+        {groups.slice(1).map(g => <Fragment key={g.id}>
+          {item(g)}
+          {family && family.id === g.id && <div className="topic-children">
+            {api.filter(p => p.group === g.group).map(item)}
+          </div>}
+        </Fragment>)}
       </>}
-    </> : guides.map((guide, i) =>
-      <Fragment key={guide.id}>
-        {current && guide.id === "apps" && <>
-          <h2>Reference</h2>
-          {item({ ...directory, icon: "code" })}
-        </>}
-        {guides[i - 1]?.group !== guide.group && <h2>{guide.group}</h2>}
-        {item(guide)}
-      </Fragment>
-    )}
+    </Fragment>)}
   </nav>;
 }

@@ -1,13 +1,3 @@
-/* Navigation and member pages share the reader's tokens and text measure. */
-.resources, .sections { display: flex; align-items: center; }
-.resources { gap: clamp(18px, 3vw, 46px); justify-content: space-between; }
-.sections { gap: 22px; font-size: 14px; font-weight: 525; color: var(--muted); white-space: nowrap; }
-.sections a { padding-block: 8px; }
-.sections a[aria-current] { color: var(--text); }
-.sections a:hover { color: var(--accent); }
-.resources .search-open { max-width: 335px; min-width: 160px; }
-#topics a span, .results a { min-width: 0; overflow-wrap: anywhere; }
-#topics a:has(> span:only-child) { padding-left: 16px; font-family: var(--mono); font-size: 13px; }
 main .crumb, .api-page .context, .entry-title, .library-controls {
   display: flex; align-items: center; flex-wrap: wrap; gap: 8px;
 }
@@ -90,7 +80,7 @@ main .crumb a:hover, .api-page .code-source:hover { text-decoration: underline; 
 .related a span { color: var(--muted); font-size: 12px; }
 
 .library-steps { border: 1px solid var(--line); border-radius: 14px; background: var(--code-bg); margin: 22px 0; overflow: hidden; }
-.library-frame figure { margin: 0; padding: 18px; background: linear-gradient(135deg,#483a82,#285d96 65%,#317f9d); }
+.library-frame figure { margin: 0; padding: 18px; background: color-mix(in srgb, var(--active) 70%, var(--raised)); }
 .library-frame img { box-shadow: 0 5px 12px #0707183a; }
 .library-frame .library-caption { margin: 0; padding: 16px 18px 10px; font-size: 15px; min-height: 6.45em; }
 .library-controls { justify-content: space-between; padding: 6px 18px 16px; }
@@ -102,15 +92,6 @@ main .crumb a:hover, .api-page .code-source:hover { text-decoration: underline; 
 .library-controls button[aria-disabled="true"] { color: var(--muted); cursor: default; }
 .library-controls button:not([aria-disabled="true"]):hover { border-color: var(--accent); }
 .library-controls span { color: var(--muted); font-variant-numeric: tabular-nums; font-size: 13px; }
-@media (max-width: 1050px) {
-  .sections { gap: 16px; }
-  .resources .search-open { min-width: 0; }
-}
-@media (max-width: 900px) {
-  .resources { margin-left: auto; }
-  .sections { display: none; }
-  #topics a:has(> span:only-child) { font-size: 15px; }
-}
 @media (max-width: 700px) {
   .api-page h1 { font-size: 28px; }
   .api-page .context .code-source { margin-left: 0; }

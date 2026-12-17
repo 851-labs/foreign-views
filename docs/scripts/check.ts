@@ -17,6 +17,13 @@ const { anchors, snippets } = await content();
 const search = await loadSearch();
 const routes = [...pages.values()].map(page => pathOf(page.path));
 const assets = new Set((await readdir(resolve(dist, "assets"))).map(file => "/assets/" + file));
+for (const name of ["InterVariable.woff2", "Inter-LICENSE.txt"]) {
+  const file = "/fonts/" + name;
+  const original = Bun.file(resolve(root, "docs/public" + file));
+  const built = Bun.file(dist + file);
+  assert(Buffer.from(await built.arrayBuffer()).equals(Buffer.from(await original.arrayBuffer())), "Missing font asset " + name);
+  assets.add(file);
+}
 const ids = new Map<string, Set<string>>();
 const links: [string, string][] = [];
 const sources = new Set<string>();
@@ -69,7 +76,7 @@ async function verify(page: Page) {
     const target = node.attribs.href;
     assert(target && ($(node).text().trim() || node.attribs["aria-label"]), "Empty link in " + route);
     if (target.startsWith(repository + "/")) {
-      const match = /^(blob|tree)\/main\/([^#]+)/.exec(target.slice(repository.length + 1));
+      const match = /^(blob|tree|edit)\/main\/([^#]+)/.exec(target.slice(repository.length + 1));
       if (match) sources.add(decodeURIComponent(match[2]));
     } else if (!target.startsWith("https://")) links.push([route, target]);
   }

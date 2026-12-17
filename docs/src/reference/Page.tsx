@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState, type ReactNode } from "react";
 import { GuideLink } from "../components/GuideLink";
 import { Icon } from "../components/Icon";
-import { Snippet } from "../components/Snippet";
+import { HighlightedCode, Snippet } from "../components/Snippet";
 import { codeLink, fragmentOf } from "../site";
 import { groupFor, sectionKey } from "./groups";
 import { Inline, Related } from "./Inline";
@@ -11,10 +11,10 @@ function ExampleCode({ example }: { example: Example }) {
   const { language, title, code, note, source } = example;
   const file = language === "sh" ? undefined : title ?? (language === "swift" ? "Swift" : language === "json" ? "JSON" :
     language === "tsx" ? "TSX" : "TypeScript");
-  return <div className="api-example">
+  return <div className="api-example" data-language={language}>
     {language === "sh" && title && <strong>{title}</strong>}
     {note && <p><Inline>{note}</Inline></p>}
-    <Snippet file={file}>{code}</Snippet>
+    <Snippet file={file} language={language}>{code}</Snippet>
     {source && <a className="code-source" href={codeLink(source)}>Example source ↗</a>}
   </div>;
 }
@@ -33,7 +33,7 @@ function Entry({ item, parent, nested = false }: { item: ApiEntry; parent: strin
       {item.source && <a className="code-source" href={codeLink(item.source)}
         aria-label={"Source for " + item.name}>Source ↗</a>}
     </div>
-    {item.signature && <pre className="signature"><code>{item.signature}</code></pre>}
+    {item.signature && <pre className="signature"><HighlightedCode language={parent.startsWith("api-swift-") ? "swift" : "ts"}>{item.signature}</HighlightedCode></pre>}
     <p><Inline>{item.summary}</Inline></p>
     <Details item={item} />
     {!!item.imports?.length && <Snippet file="Import">{item.imports.join("\n")}</Snippet>}
@@ -89,7 +89,7 @@ export function ReferencePage({ page, walkthrough }: { page: ApiPage; walkthroug
       {page.examples!.map((ex, i) => <button type="button" key={i} aria-pressed={i === variant}
         onClick={() => setVariant(i)}>{ex.title}</button>)}
     </div>}
-    {page.imports?.map((line, i) => <div className="api-variant" key={line} hidden={pair && variant !== i}>
+    {page.imports?.map((line, i) => <div className="api-variant" data-markdown-label={pair ? page.examples?.[i].title : undefined} key={line} hidden={pair && variant !== i}>
       <Snippet file="Import">{line}</Snippet></div>)}
     <Jump page={page} />
     <Details item={page} />
