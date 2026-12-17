@@ -34,7 +34,7 @@ export function projectPage(): ApiPage {
           links: [{ title: "Inspect the running app", id: "api-cli-checkout--inspect" }, { title: "State during edits", id: "refresh" }],
         }, "Generated project"),
         command({
-          script: "build", source: "build.ts", summary: "Package main.ts as a locally signed app. Building alone leaves the desktop unchanged.",
+          script: "build", source: "tools/build.ts", summary: "Package main.ts as a locally signed app. Building alone leaves the desktop unchanged.",
           usage: "[--jsc] [--all-native] [--open]", args: "--jsc",
           note: "For MyCounter the result is dist/jsc/MyCounter.app. Omit the runtime flag for dist/MyCounter.app with Bun. The two outputs can coexist.",
           details: [

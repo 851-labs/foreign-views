@@ -22,14 +22,14 @@ const tryDemo: Record<keyof typeof targets, string> = {
 function demos(scripts: Record<string, string>): ApiEntry[] {
   const list: ApiEntry[] = [];
   for (const [script, body] of Object.entries(scripts)) {
-    const match = /^bun run build\.ts ([\w-]+) --open$/.exec(body);
+    const match = /^bun run tools\/build\.ts ([\w-]+) --open$/.exec(body);
     if (!match) continue;
     const id = match[1] as keyof typeof targets;
     if (!targets[id] || !tryDemo[id]) throw Error("Missing demo command notes for " + script);
     const name = targets[id];
     const source = id === "swatchbook" ? "apps/swatchbook/Sources/Swatchbook.swift" : "apps/" + id + "/main.ts";
     list.push(command({
-      script, source: "build.ts", effect: "Opens a window", terms: [name],
+      script, source: "tools/build.ts", effect: "Opens a window", terms: [name],
       summary: (script === "start" ? "Shortcut for Pulse React. " : "") + "Build and open `" + name + ".app` in the checkout root.",
       note: tryDemo[id],
       details: ["For a build without a launch, use `bun run build " + id + "`. The shortcut passes `--open` and stops if offscreen mode is enforced."],
@@ -109,7 +109,7 @@ export function checkoutPage(scripts: Record<string, string>): ApiPage {
       ] },
       { key: "package-windows", title: "Build signed apps", summary: signed, entries: [
         command({
-          script: "build", source: "build.ts", summary: "Build one or more named demos, or a directory that contains main.ts. The default demo is Pulse React.",
+          script: "build", source: "tools/build.ts", summary: "Build one or more named demos, or a directory that contains main.ts. The default demo is Pulse React.",
           usage: "[demo ... | --all | --project directory [--dist] [--solid]] [--jsc] [--all-native] [--open]",
           args: "mail --jsc", note: "Produces .build/jsc/Mail Demo.app without launching it. Omit the runtime flag to produce Mail Demo.app at the repository root.",
           details: [
@@ -119,7 +119,7 @@ export function checkoutPage(scripts: Record<string, string>): ApiPage {
           ], links: release, terms: ["--preview"],
         }),
         command({
-          script: "build:all", source: "build.ts", summary: "Build every default demo using the checkout’s target list. This shortcut supplies the all-targets flag.",
+          script: "build:all", source: "tools/build.ts", summary: "Build every default demo using the checkout’s target list. This shortcut supplies the all-targets flag.",
           usage: "[--jsc] [--all-native] [--open]", args: "--jsc",
           note: "Writes " + windowTargets.length + " standalone windows under .build/jsc. The default build produces " + Object.keys(targets).length + " signed apps at the checkout root.",
           details: [

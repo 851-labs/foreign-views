@@ -35,7 +35,7 @@ function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui:
       appkit: "bun " + vendor + "/tools/appkit.ts",
       embed: "bun " + vendor + "/tools/embed.ts",
       check: "tsc --noEmit && bun test ./tests",
-      build: "bun " + vendor + "/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
+      build: "bun " + vendor + "/tools/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""),
     },
     workspaces: workspaces.map(key => vendor + "/packages/" + key), dependencies, devDependencies,
   };
@@ -81,7 +81,7 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   const swiftManifest = nativePackage + "/Package.swift";
   const manifestSource = await readFile(join(sdk, swiftManifest), "utf8");
   files.set(vendor + "/" + swiftManifest, manifestSource.replace(/^ +\.testTarget\(.*\n/gm, ""));
-  for (const path of ["LICENSE", "Info.plist", "build.ts", "tools/bundle.ts", "tools/release.ts", "tools/dev.ts", "tools/Icons.swift",
+  for (const path of ["LICENSE", "Info.plist", "tools/build.ts", "tools/bundle.ts", "tools/release.ts", "tools/dev.ts", "tools/Icons.swift",
                       "tools/sdk/catalog.ts", "tools/sdk/catalog.js", "tools/sdk/catalog.html",
                       "tools/appkit/selection.ts", "tools/appkit/catalog.html", "tools/appkit/catalog.js", "tools/appkit/catalog.css",
                       "tools/appkit.ts", "tools/appkit/compiler.ts", "tools/appkit/properties.ts",

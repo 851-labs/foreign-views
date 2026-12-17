@@ -12,7 +12,7 @@ type Baseline = {
 const root = resolve(import.meta.dir, "..");
 export const baselinePath = join(root, "benchmarks/bundle-size/baseline.json");
 
-// Keep this in step with build.ts --all and --all --jsc. The Swift panel
+// Keep this in step with tools/build.ts --all and --all --jsc. The Swift panel
 // host ships at the root alongside the Bun apps but runs JavaScriptCore.
 export const bundles = new Map<string, string>();
 for (const name of Object.values(targets)) {

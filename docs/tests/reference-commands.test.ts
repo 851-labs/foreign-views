@@ -53,7 +53,7 @@ test("commands cover the right package scripts with unique anchors and working s
   for (const name of Object.keys(targets)) {
     const demo = list(checkout).find(e => e.key === name)!;
     expect(demo.role).toBe("Opens a window");
-    expect(scripts[name]).toBe("bun run build.ts " + name + " --open");
+    expect(scripts[name]).toBe("bun run tools/build.ts " + name + " --open");
   }
 });
 
@@ -75,10 +75,10 @@ test("a new script, changed wrapper, missing option or undocumented option fails
   // The option still appears in help strings and usages. Its parser entry is gone.
   await expect(change("tools/swiftui.ts", 'form:{type:"string"},', ""))
     .rejects.toThrow("Stale command flag tools/swiftui.ts --form");
-  await expect(change("build.ts", '"--jsc", ', ""))
-    .rejects.toThrow("Stale command flag build.ts --jsc");
-  await expect(change("build.ts", 'const flags = [', 'const flags = ["--future", '))
-    .rejects.toThrow("Undocumented command flag build.ts --future");
+  await expect(change("tools/build.ts", '"--jsc", ', ""))
+    .rejects.toThrow("Stale command flag tools/build.ts --jsc");
+  await expect(change("tools/build.ts", 'const flags = [', 'const flags = ["--future", '))
+    .rejects.toThrow("Undocumented command flag tools/build.ts --future");
   await expect(change("benchmarks/mail/run.ts", 'startsWith("--rounds=")', 'startsWith("--count=")'))
     .rejects.toThrow("Stale command flag benchmarks/mail/run.ts --rounds");
 });
@@ -102,7 +102,7 @@ test("the real starter CLI accepts all adapter choices with and without SwiftUI 
       expect(made.exitCode, made.stderr.toString()).toBe(0);
       const { scripts } = await Bun.file(join(path, "package.json")).json();
       expect(Object.keys(scripts).sort()).toEqual(commands);
-      expect(scripts.build).toBe("bun vendor/foreign-views/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""));
+      expect(scripts.build).toBe("bun vendor/foreign-views/tools/build.ts --project . --dist" + (adapter === "solid" ? " --solid" : ""));
       expect(scripts.dev).toEndWith("tools/dev.ts App." + (adapter === "appkit" ? "ts" : "tsx"));
       if (!reading) expect(scripts.dev).toStartWith("swift build --package-path vendor/foreign-views/" + nativePackage + " && ");
       expect(await Bun.file(join(path, "vendor/foreign-views", nativePackage, "Package.swift")).exists()).toBeTrue();

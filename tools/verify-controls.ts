@@ -131,7 +131,7 @@ launch(() => {
 });
 `;
     await writeFile(file("main.ts"),main);
-    await $`bun run build.ts --project ${dir} --dist --jsc ${solid ? ["--solid"] : []}`;
+    await $`bun run build --project ${dir} --dist --jsc ${solid ? ["--solid"] : []}`;
     const app = basename(dir);
     const cmd = file("dist/jsc/" + app + ".app/Contents/MacOS/" + app);
     const child = Bun.spawnSync([cmd],{timeout:15_000,env:testWindowEnv()});

@@ -119,7 +119,7 @@ test("unrecognized or malformed graphs keep the full host and flags stay on the 
 });
 
 test("a misspelled full-host switch never silently builds a reduced app", () => {
-  const failed = Bun.spawnSync([process.execPath, resolve(import.meta.dir, "../../build.ts"), "-all-native"]);
+  const failed = Bun.spawnSync([process.execPath, resolve(import.meta.dir, "../build.ts"), "-all-native"]);
   expect(failed.exitCode).not.toBe(0);
   expect(failed.stderr.toString()).toContain("--all-native");
 });

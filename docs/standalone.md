@@ -50,7 +50,7 @@ See [seven builds of the same Pulse app](desktop-benchmarks.md) for signed and z
 
 ## What ships in the app
 
-The [release builder](../build.ts) checks which imports survive Bun’s production bundling step. It can leave out **34 groups** of native code before Swift compiles the host.
+The [release builder](../tools/build.ts) checks which imports survive Bun’s production bundling step. It can leave out **34 groups** of native code before Swift compiles the host.
 
 - Nineteen view implementations cover SwiftUI layouts and controls, images, lists, Metal and WebKit. Both JSX renderers keep text support for implicit text children.
 - Fourteen AppKit controls include tables, the [summary list](mail-table.md), search and editing.

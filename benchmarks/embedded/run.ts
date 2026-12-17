@@ -17,7 +17,7 @@ const frames = process.argv.includes("--frames");
 const settled = process.argv.includes("--settled");
 assert(Number.isInteger(rounds) && rounds >= 1 && rounds <= 100, "Choose --rounds=1 to 100");
 await bindings(project, true, true);
-await $`bun run build.ts --project ${project}`.cwd(root).quiet();
+await $`bun run build --project ${project}`.cwd(root).quiet();
 await $`swift build --package-path ${project} -c release --product SwiftHost`.quiet();
 const output = join(root, ".build/apps");
 const bun = join(output, "embedded.app"), swift = join(output, "SwiftHost.app");

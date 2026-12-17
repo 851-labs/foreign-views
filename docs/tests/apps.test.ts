@@ -54,7 +54,7 @@ test("launch options match the checkout scripts and supported JavaScriptCore rel
   for (const app of apps) {
     const scriptsForApp = $("#" + app.id).next().find("pre code").toArray().map(code => $(code).text());
     expect(scriptsForApp).toContain("bun run " + app.key);
-    expect(scripts[app.key]).toBe("bun run build.ts " + app.key + " --open");
+    expect(scripts[app.key]).toBe("bun run tools/build.ts " + app.key + " --open");
     expect(scriptsForApp.includes("bun run build " + app.key + " --jsc --open")).toBe(windowTargets.includes(app.key));
   }
   expect([...windowTargets, "swatchbook"].sort()).toEqual(results({ runtimes: "JavaScriptCore" }).sort());

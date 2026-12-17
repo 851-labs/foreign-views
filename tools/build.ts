@@ -1,7 +1,7 @@
 import { $ } from "bun";
 import { basename, resolve } from "node:path";
-import { targets, windowTargets } from "./tools/targets";
-import { buildApplication } from "./tools/release";
+import { targets, windowTargets } from "./targets";
+import { buildApplication } from "./release";
 
 const args = process.argv.slice(2);
 const flags = ["--all", "--project", "--dist", "--jsc", "--solid", "--preview", "--all-native", "--open"];
@@ -15,8 +15,9 @@ const jsc = args.includes("--jsc");
 const input = args[args.indexOf("--project") + 1];
 if (custom && (!input || input.startsWith("-") || args.includes("--all")))
   throw Error("Use --project <app-directory> with a main.ts entry");
+// Resolve --project in the caller’s directory before running the SDK tools.
 const project = custom ? resolve(input) : undefined;
-process.chdir(import.meta.dir);
+process.chdir(resolve(import.meta.dir, ".."));
 const dist = args.includes("--dist");
 const preview = args.includes("--preview");
 if (preview && (project || args.length !== 2 || !args.includes("swatchbook")))

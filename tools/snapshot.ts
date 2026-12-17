@@ -10,7 +10,7 @@ const output = resolve(file);
 await mkdir(dirname(output), { recursive: true });
 const pending = output + "." + crypto.randomUUID() + ".png";
 const swift = entry === "swatchbook";
-if (swift) await Bun.$`bun build.ts swatchbook --preview`;
+if (swift) await Bun.$`bun run build swatchbook --preview`;
 const command = swift ? [resolve(".build/preview/Swatchbook.app/Contents/MacOS/Swatchbook")]
   : [process.execPath, "tools/dev.ts", entry];
 const child = Bun.spawn(command, {

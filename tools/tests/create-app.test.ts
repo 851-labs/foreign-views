@@ -6,9 +6,13 @@ import { nativePackage, nativeSources } from "../../packages/core/src/native-pat
 import { createProject } from "../create-app";
 import { bindings } from "../modules";
 
-async function verifySwiftPackage(dir: string) {
+async function verifyVendoredSdk(dir: string) {
   const vendor = "vendor/foreign-views";
   const sdk = join(dir, vendor);
+  const project = await Bun.file(join(dir, "package.json")).json();
+  expect(project.scripts.build).toStartWith("bun " + vendor + "/tools/build.ts --project . --dist");
+  expect(await Bun.file(join(sdk, "tools/build.ts")).exists()).toBe(true);
+  expect(await Bun.file(join(sdk, "build.ts")).exists()).toBe(false);
   const swift = join(sdk, nativePackage);
   expect((await readdir(swift)).sort()).toEqual(["Package.swift", "Sources"]);
   expect(await readdir(sdk)).not.toContain("native");
@@ -24,7 +28,6 @@ async function verifySwiftPackage(dir: string) {
     const copied = await Bun.file(join(sdk, nativeSources, file)).text();
     expect(copied).toBe(await Bun.file(join(original, file)).text());
   }
-  const project = await Bun.file(join(dir, "package.json")).json();
   expect(project.workspaces).not.toContain(vendor + "/" + nativePackage);
   expect(project.dependencies["@foreign-views/native"]).toBeUndefined();
   expect(project.devDependencies["@foreign-views/native"]).toBeUndefined();
@@ -44,7 +47,7 @@ test("projects include a local SDK, one renderer, and no other projects or cache
       expect((await readdir(join(sdk, "packages"))).sort()).toEqual([...workspaces, "native"].sort());
       expect(manifest.workspaces.sort()).toEqual(workspaces.map(key => "vendor/foreign-views/packages/" + key));
       expect(manifest.scripts.dev).toStartWith("swift build --package-path vendor/foreign-views/" + nativePackage + " && ");
-      await verifySwiftPackage(dir);
+      await verifyVendoredSdk(dir);
       const config = await Bun.file(join(dir, "tsconfig.json")).json();
       for (const declaration of config.files) {
         expect(await Bun.file(join(dir, declaration)).exists()).toBe(true);
@@ -82,7 +85,7 @@ test("the optional SwiftUI starter carries complete bindings and no handwritten 
   try {
     for (const adapter of ["appkit","react","solid"] as const) {
       const dir = await createProject(join(base,"Read-" + adapter),adapter,{swiftui:true});
-      await verifySwiftPackage(dir);
+      await verifyVendoredSdk(dir);
       const [module] = await bindings(dir,true);
       expect(module.definition.sources).toEqual([]);
       expect(module.definition.views.map(v=>v.initializer?.type)).toEqual(["Stepper","Gauge","Toggle"]);
