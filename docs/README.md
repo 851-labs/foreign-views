@@ -56,6 +56,8 @@ swift docs/tests/Reader.swift http://127.0.0.1:8796
 
 Run `bun run docs:deploy` from the repository root with Wrangler authenticated to the 851 account. The command rebuilds and checks the site before deploying [the Worker](wrangler.jsonc). Only `docs/dist/client` is published. Cloudflare serves each guide as static HTML, redirects trailing slashes, and returns an HTTP 404 for missing pages. No running JavaScript server or API is required.
 
+Each upload gets a public [version URL](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/), even before it receives production traffic. To open a past build, run `./node_modules/.bin/wrangler versions list` in `docs/` and prefix the production hostname with the first eight characters of the version ID and a hyphen. For example, the [original Overview](https://7b4beb70-foreign-views-docs.851.workers.dev/) uses `7b4beb70`. The link works while Cloudflare retains the version.
+
 To check the live routes, anchors, snippets and asset contents against that build, run the following from the repository root.
 
 ```sh

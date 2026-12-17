@@ -156,7 +156,9 @@ test("the docs release is marked as production and the copyable example is a loc
   const worker = JSON.parse(await read("docs/wrangler.jsonc"));
   expect(release.role).toBe("Publishes");
   expect(release.summary).toContain(worker.name);
-  expect(worker.preview_urls).toBe(false);
+  expect(worker.workers_dev).toBe(true);
+  expect(worker.preview_urls).toBe(true);
+  expect(release.details?.join(" ")).toContain("public version URL");
   expect(worker.assets.directory).toBe("./dist/client");
   expect(JSON.parse(await read("docs/package.json")).scripts.deploy).toContain("wrangler deploy");
   const example = release.examples![0].code;

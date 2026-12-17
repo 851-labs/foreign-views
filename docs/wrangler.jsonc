@@ -3,7 +3,7 @@
   "name": "foreign-views-docs",
   "compatibility_date": "2026-12-01",
   "workers_dev": true,
-  "preview_urls": false,
+  "preview_urls": true,
   "assets": {
     "directory": "./dist/client",
     "html_handling": "drop-trailing-slash",
