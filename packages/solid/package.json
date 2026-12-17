@@ -18,12 +18,12 @@
     "@foreign-views/core": "workspace:*"
   },
   "peerDependencies": {
-    "solid-js": "^1.9.17"
+    "solid-js": "catalog:"
   },
   "devDependencies": {
-    "@babel/core": "7.29.19",
-    "@babel/plugin-transform-typescript": "^7",
-    "babel-preset-solid": "^1.9",
-    "solid-refresh": "^0.7.8"
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "babel-preset-solid": "catalog:",
+    "solid-refresh": "catalog:"
   }
 }

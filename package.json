@@ -81,10 +81,10 @@
     "check:inspector": "bun run build:native && bun tools/verify-inspector.ts"
   },
   "dependencies": {
-    "react": "19.3.1",
-    "react-reconciler": "0.34.0",
-    "scheduler": "0.28.0",
-    "solid-js": "^1.9.17",
+    "react": "catalog:",
+    "react-reconciler": "catalog:",
+    "scheduler": "catalog:",
+    "solid-js": "catalog:",
     "@foreign-views/core": "workspace:*",
     "@foreign-views/appkit": "workspace:*",
     "@foreign-views/metal": "workspace:*",
@@ -93,17 +93,41 @@
     "@foreign-views/solid": "workspace:*"
   },
   "devDependencies": {
-    "@babel/core": "7.29.19",
-    "@babel/plugin-transform-typescript": "^7",
-    "@types/bun": "1.4.5",
-    "@types/react": "19.3.3",
-    "babel-preset-solid": "^1.9",
-    "react-refresh": "0.18.0",
-    "solid-refresh": "^0.7.8",
-    "typescript": "6.0.2"
+    "@babel/core": "catalog:",
+    "@babel/plugin-transform-typescript": "catalog:",
+    "@types/bun": "catalog:",
+    "@types/react": "catalog:",
+    "babel-preset-solid": "catalog:",
+    "react-refresh": "catalog:",
+    "solid-refresh": "catalog:",
+    "typescript": "catalog:"
   },
   "workspaces": [
     "packages/*",
     "docs"
-  ]
+  ],
+  "catalog": {
+    "@babel/core": "7.29.19",
+    "@babel/plugin-transform-typescript": "^7",
+    "@base-ui/react": "1.9.0",
+    "@tabler/icons-react": "3.59.0",
+    "@tanstack/react-router": "1.171.0",
+    "@tanstack/react-start": "1.170.1",
+    "@types/bun": "1.4.5",
+    "@types/react": "19.3.3",
+    "@types/react-dom": "19.3.0",
+    "@vitejs/plugin-react": "6.3.1",
+    "babel-preset-solid": "^1.9",
+    "cheerio": "1.2.0",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "react-reconciler": "0.34.0",
+    "react-refresh": "0.18.0",
+    "scheduler": "0.28.0",
+    "solid-js": "^1.9.17",
+    "solid-refresh": "^0.7.8",
+    "typescript": "6.0.2",
+    "vite": "8.4.4",
+    "wrangler": "4.173.1"
+  }
 }

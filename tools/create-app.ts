@@ -5,25 +5,45 @@ import { starter, type Adapter } from "./starter";
 
 const sdk = resolve(import.meta.dir, "..");
 const vendor = "vendor/foreign-views";
-const base = await Bun.file(resolve(sdk, "package.json")).json();
-const versions: Record<string, string> = { ...base.dependencies, ...base.devDependencies };
+const { catalog } = await Bun.file(resolve(sdk, "package.json")).json();
 const json = (value: unknown) => JSON.stringify(value, null, 2) + "\n";
+
+// A starter can leave the checkout. Its app and vendored packages must resolve
+// without access to the SDK root's catalog.
+export function starterVersion(name: string, spec = "catalog:"): string {
+  // Preserve workspace links and explicit compatibility ranges such as the React peer.
+  if (!spec.startsWith("catalog:")) return spec;
+  if (spec !== "catalog:") throw Error("Expected catalog: for " + name);
+  const version = catalog?.[name];
+  if (typeof version !== "string" || !version.trim() || version.startsWith("catalog:"))
+    throw Error("Missing version in the SDK catalog for " + name);
+  return version;
+}
+
+function vendoredManifest(source: string) {
+  const pkg = JSON.parse(source);
+  for (const group of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+    for (const [name, spec] of Object.entries<string>(pkg[group] ?? {}))
+      pkg[group][name] = starterVersion(name, spec);
+  }
+  return json(pkg);
+}
 
 function manifest(name: string, adapter: Adapter, workspaces: string[], swiftui: boolean) {
   const ts = adapter === "appkit";
   const dependencies: Record<string, string> = {};
   const devDependencies: Record<string, string> = {};
   for (const key of workspaces) dependencies["@foreign-views/" + key] = "workspace:*";
-  for (const key of ["typescript", "@types/bun"]) devDependencies[key] = versions[key];
-  if (!ts) devDependencies["@babel/core"] = versions["@babel/core"];
+  for (const key of ["typescript", "@types/bun"]) devDependencies[key] = starterVersion(key);
+  if (!ts) devDependencies["@babel/core"] = starterVersion("@babel/core");
   if (adapter === "react") {
-    dependencies.react = versions.react;
-    for (const key of ["@types/react", "react-refresh"]) devDependencies[key] = versions[key];
+    dependencies.react = starterVersion("react");
+    for (const key of ["@types/react", "react-refresh"]) devDependencies[key] = starterVersion(key);
   }
   if (adapter === "solid") {
-    dependencies["solid-js"] = versions["solid-js"];
+    dependencies["solid-js"] = starterVersion("solid-js");
     for (const key of ["babel-preset-solid", "solid-refresh", "@babel/plugin-transform-typescript"])
-      devDependencies[key] = versions[key];
+      devDependencies[key] = starterVersion(key);
   }
   return {
     name: name.toLowerCase(), private: true, type: "module",
@@ -64,7 +84,8 @@ async function collect(adapter: Adapter, name: string, swiftui: boolean) {
   async function include(path: string) {
     const full = join(sdk, path);
     if (!(await lstat(full)).isFile()) throw Error("Expected a regular SDK source file at " + path);
-    files.set(vendor + "/" + path, await readFile(full, "utf8"));
+    const source = await readFile(full, "utf8");
+    files.set(vendor + "/" + path, path.endsWith("/package.json") ? vendoredManifest(source) : source);
   }
   async function sources(path: string, accepts: RegExp) {
     for (const file of await readdir(join(sdk, path), { withFileTypes: true })) {

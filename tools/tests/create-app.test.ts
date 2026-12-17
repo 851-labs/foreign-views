@@ -1,16 +1,57 @@
 import { test, expect } from "bun:test";
 import { mkdir, mkdtemp, readdir, rm, symlink } from "node:fs/promises";
 import { tmpdir } from "node:os";
-import { join } from "node:path";
+import { basename, join } from "node:path";
 import { nativePackage, nativeSources } from "../../packages/core/src/native-paths";
-import { createProject } from "../create-app";
+import { createProject, starterVersion } from "../create-app";
 import { bindings } from "../modules";
 import type { Adapter } from "../starter";
+
+const checkout = join(import.meta.dir, "../..");
+const { catalog } = await Bun.file(join(checkout, "package.json")).json();
+
+test("unknown dependencies fail generation instead of leaving a missing version", () => {
+  expect(() => starterVersion("unknown-starter-package")).toThrow("SDK catalog for unknown-starter-package");
+});
+
+async function verifyStarterPackages(dir: string, adapter: Adapter) {
+  const app = await Bun.file(join(dir, "package.json")).json();
+  expect(app.catalog).toBeUndefined();
+  expect(JSON.stringify(app)).not.toContain("catalog:");
+  const packages: Record<string, string> = {};
+  for (const path of app.workspaces) {
+    const vendored = await Bun.file(join(dir, path, "package.json")).json();
+    const original = await Bun.file(join(checkout, "packages", basename(path), "package.json")).json();
+    if (original.name === "@foreign-views/react") {
+      expect(app.dependencies.react).toBe(catalog.react);
+      expect(vendored.peerDependencies.react).toBe(original.peerDependencies.react);
+    }
+    for (const group of ["dependencies", "devDependencies", "peerDependencies", "optionalDependencies"]) {
+      for (const name of Object.keys(original[group] ?? {})) {
+        if (original[group][name] === "catalog:") original[group][name] = catalog[name];
+      }
+    }
+    expect(vendored).toEqual(original);
+    expect(JSON.stringify(vendored)).not.toContain("catalog:");
+    packages[vendored.name] = "workspace:*";
+  }
+  const tools = ["typescript", "@types/bun"];
+  if (adapter === "react") {
+    packages.react = catalog.react;
+    tools.push("@babel/core", "@types/react", "react-refresh");
+  } else if (adapter === "solid") {
+    packages["solid-js"] = catalog["solid-js"];
+    tools.push("@babel/core", "babel-preset-solid", "solid-refresh", "@babel/plugin-transform-typescript");
+  }
+  expect(app.dependencies).toEqual(packages);
+  expect(app.devDependencies).toEqual(Object.fromEntries(tools.map(name => [name, catalog[name]])));
+  return app;
+}
 
 async function verifyVendoredSdk(dir: string, adapter: Adapter) {
   const vendor = "vendor/foreign-views";
   const sdk = join(dir, vendor);
-  const project = await Bun.file(join(dir, "package.json")).json();
+  const project = await verifyStarterPackages(dir, adapter);
   expect(project.scripts.build).toStartWith("bun " + vendor + "/tools/build.ts --project . --dist");
   expect(await Bun.file(join(sdk, "tools/build.ts")).exists()).toBe(true);
   expect(await Bun.file(join(sdk, "build.ts")).exists()).toBe(false);

@@ -11,10 +11,10 @@
   },
   "dependencies": {
     "@foreign-views/core": "workspace:*",
-    "react-reconciler": "0.34.0",
-    "scheduler": "0.28.0"
+    "react-reconciler": "catalog:",
+    "scheduler": "catalog:"
   },
   "peerDependencies": {
-    "react": "^19.3.1"
+    "react": "^19.3.0"
   }
 }
