@@ -88,7 +88,7 @@ Run `bun run bench:size` in the SDK checkout to regenerate the current rows. The
 
 ### Catch regressions
 
-`bun run check` includes `bun run check:size` for both label builds. `bun run check:size:all` rebuilds and compares 24 signed apps. [CI](../.github/workflows/bundle-size.yml) runs this comparison for changes to code and build inputs. The [packaging checks](../tools/verify-bundles.ts) also verify native symbols, framework links and startup offscreen. [Graph tests](../tools/tests/native-features.test.ts) cover React, Solid and imperative TypeScript.
+`bun run check` includes `bun run check:size` for both label builds. For the full local check, run `bun run check:size:all` in the SDK checkout. It runs the size, feature selection, lazy import and panel tests first, then builds and compares 24 signed Mac apps (13 Bun and 11 JavaScriptCore). These checks run locally. Pushing a commit or opening a pull request does not start a build. The [packaging checks](../tools/verify-bundles.ts) also verify native symbols, framework links and startup offscreen. [Graph tests](../tools/tests/native-features.test.ts) cover React, Solid and imperative TypeScript.
 
 The [baseline](../benchmarks/bundle-size/baseline.json) records logical bytes for regular files. Symlinks contribute zero. Each app has independent allowances of 96 KiB for the entire app, 64 KiB for native code and 16 KiB for JavaScriptCore scripts or 96 KiB for the Bun executable including its runtime. Frameworks count toward native bytes. The JavaScriptCore executable counts there too. Swatchbook’s three scripts share one allowance. A smaller icon cannot offset an oversized executable.
 

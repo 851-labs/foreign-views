@@ -49,7 +49,7 @@ export default function Performance() {
       <DesktopResults />
       <p>Run the offscreen checks from the SDK checkout.</p>
       <ul>
-        <li><code>bun run check:size</code> checks two signed label apps against size budgets. Use <code>bun run check:size:all</code> for all 24 bundles.</li>
+        <li><code>bun run check:size</code> checks two signed label apps against size budgets. Run <code>bun run check:size:all</code> locally to test native feature selection and check all 24 signed bundles.</li>
         <li><code>bun run bench:size</code> adds handwritten Swift baselines for the label and Mail. The Swift Mail example has a smaller dataset and one list implementation.</li>
         <li><code>bun run bench:desktop</code> runs the full Pulse comparison on Apple silicon. Prepare <a href="https://github.com/851-labs/foreign-views/tree/main/benchmarks/desktop">Rust and the pinned Electron distribution</a> first.</li>
       </ul>

@@ -71,7 +71,7 @@
     "check:jsc": "bun run build:all --jsc && bun tools/verify-bundles.ts --jsc",
     "build:tiny": "bun run build --project benchmarks/bundle-size/TinyWindow && bun run build --project benchmarks/bundle-size/TinyWindow --jsc",
     "check:size": "bun run build:tiny && bun tools/check-size.ts --tiny",
-    "check:size:all": "bun run build:all && bun run build:all --jsc && bun run build:tiny && bun tools/check-size.ts",
+    "check:size:all": "bun test ./tools/tests/bundle-size.test.ts ./tools/tests/native-features.test.ts ./tools/tests/native-lazy.test.ts ./tools/tests/panel-host.test.ts && bun run build:all && bun run build:all --jsc && bun run build:tiny && bun tools/check-size.ts",
     "bench:desktop": "bun benchmarks/desktop/run.ts",
     "bench:size": "bun benchmarks/bundle-size/run.ts",
     "check:bundles": "bun run build:all && bun tools/verify-bundles.ts",
