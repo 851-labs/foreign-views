@@ -8,16 +8,18 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 ## Documentation
 
-Follow the [site plan](docs/site-plan.md). Start with a real lookup in the Library and Mail examples, then expand the verified template.
+The [site](https://foreign-views-docs.851.workers.dev/) covers the [API reference](https://foreign-views-docs.851.workers.dev/api), guides and [example apps](https://foreign-views-docs.851.workers.dev/apps). The [site plan](docs/site-plan.md) explains how to extend and verify coverage.
 
-- [ ] <a name="fv-77"></a>**In progress** · **FV-77 · Inventory the public API**. Classify every import, declaration, command and configuration field. Verify that an extra export appears as missing and two unchanged runs match byte for byte.
-- [ ] <a name="fv-78"></a>**In progress** · **FV-78 · Connect the first guide, reference page and app**. Find `SidebarItem.onExpandedChange`, use it in three renderers and open the Mail implementation. Exercise the same links offline and preserve all existing destinations, including the 132 in the initial audit.
-- [ ] <a name="fv-79"></a>**In progress** · **FV-79 · Generate TypeScript and component reference pages**. Resolve aliases and member links for all six packages. Verify the 28 host tags, 14 AppKit descriptors, shared styles and their examples against the current SDK.
-- [ ] <a name="fv-80"></a>**In progress** · **FV-80 · Document Swift, commands and project configuration**. Verify both Swift products against symbol graphs, run every example in the correct project context and validate positive and negative cases for both manifests.
-- [ ] <a name="fv-81"></a>**In progress** · **FV-81 · Write task guides and index the working apps**. Test all starting paths from a clean checkout. Cover development through distribution, with feature, source and test links for all 13 demo directories.
-- [ ] <a name="fv-82"></a>**In progress** · **FV-82 · Enforce coverage and release the expanded site**. Check signatures, reviewed descriptions, snippets, accessibility, search and offline export. Verify the Cloudflare preview and all existing routes before promotion.
+- [ ] <a name="fv-83"></a>**In progress** · **FV-83 · Redesign the docs reader**. Move search into the sidebar, add page copying, Markdown and source links, and give Quick start an interactive example. Check Inter, orange selection states, code blocks, keyboard access, light and dark modes and the offline reader at desktop and phone widths.
 
 ## Shipped
+
+- [x] <a name="fv-82"></a>**FV-82 · Release the expanded site**. The first [release](https://github.com/851-labs/foreign-views/commit/58d1cbe) passed [checks](docs/scripts/check.ts) for 132 pages, 3,280 destinations and 162 assets locally and on Cloudflare. [Offscreen WebKit](docs/tests/Reader.swift) verified keyboard search, Back, example controls and filtering in both readers.
+- [x] <a name="fv-81"></a>**FV-81 · Write task guides and index the working apps**. The [23 guides](docs/src/guides.ts) include a [tested starter](docs/tests/onboarding.test.ts) for each adapter and a [finder](docs/tests/apps.test.ts) with source, tests and launch commands for all 13 demo directories.
+- [x] <a name="fv-80"></a>**FV-80 · Document Swift, commands and project configuration**. [Symbol graphs](docs/reference/swift/README.md) cover 123 declarations in two products. The [command](docs/tests/reference-commands.test.ts) and [manifest](docs/tests/reference-config.test.ts) checks run against SDK parsers and project fixtures.
+- [x] <a name="fv-79"></a>**FV-79 · Generate TypeScript and component reference pages**. The [generator](docs/scripts/reference/index.ts) covers six packages, 28 host tags, shared styles and 14 AppKit controls. The [example check](docs/tests/package-examples.test.ts) compiles the TypeScript snippets against the current SDK.
+- [x] <a name="fv-78"></a>**FV-78 · Connect the first guide, reference page and app**. Search for [SidebarItem.onExpandedChange](https://foreign-views-docs.851.workers.dev/api/components/sidebar-item#onExpandedChange), exercise the [Library example](docs/library/check.ts) in three renderers and open the [Mail source](apps/mail/Mailboxes.tsx).
+- [x] <a name="fv-77"></a>**FV-77 · Inventory the public API**. [Coverage tests](docs/tests/reference-ts.test.ts) check 395 import entries across 26 paths. Adding an undocumented export fails the build. The clean build reproduced the same inventory and offline HTML.
 
 - [x] <a name="fv-76"></a>**FV-76 · Plan complete SDK documentation**. The [audit and rollout](docs/site-plan.md) identify the public TypeScript and Swift surfaces, missing search results, example gaps and acceptance checks.
 
