@@ -1,10 +1,10 @@
 # Foreign Views documentation
 
-[Quick start](https://foreign-views-docs.851.workers.dev/) · [Your first app](https://foreign-views-docs.851.workers.dev/first-app) · [API reference](https://foreign-views-docs.851.workers.dev/api) · [Example apps](https://foreign-views-docs.851.workers.dev/apps)
+[Quick start](https://foreign-views.851.workers.dev/) · [Your first app](https://foreign-views.851.workers.dev/first-app) · [API reference](https://foreign-views.851.workers.dev/api) · [Example apps](https://foreign-views.851.workers.dev/apps)
 
 Quick start walks through a menu edit in the [Mail example](../apps/mail). The guide [extracts the JSX](library/prepare.ts) from the app and links to the same lines on GitHub. Use **⌘ K** or **Ctrl K** to find a guide, import or API member.
 
-**View as Markdown** opens the page as plain text. Append `.md` to any page path, including [the homepage](https://foreign-views-docs.851.workers.dev/.md) and [TextField](https://foreign-views-docs.851.workers.dev/api/components/text-field.md). **Copy page** includes the title, description and every renderer example. The single-file offline reader displays Markdown in a dialog so it works without a network connection.
+**View as Markdown** opens the page as plain text. Append `.md` to any page path, including [the homepage](https://foreign-views.851.workers.dev/.md) and [TextField](https://foreign-views.851.workers.dev/api/components/text-field.md). **Copy page** includes the title, description and every renderer example. The single-file offline reader displays Markdown in a dialog so it works without a network connection.
 
 The [site plan](site-plan.md) records coverage and verification for each part of the SDK. Track changes in the [roadmap](../ROADMAP.md#documentation).
 
@@ -27,7 +27,7 @@ Visit the local address printed by Vite. The first run generates route types, se
 
 ## Edit a guide
 
-The [guide list](src/guides.ts) determines the sidebar, previous and next links and build targets. Each [guide](src/guides) exports a React component with an `article` ID matching its entry. Quick start lives at `/`. Other guides use their ID with a final `-guide` removed. For example, `mail-guide` becomes [`/mail`](https://foreign-views-docs.851.workers.dev/mail).
+The [guide list](src/guides.ts) determines the sidebar, previous and next links and build targets. Each [guide](src/guides) exports a React component with an `article` ID matching its entry. Quick start lives at `/`. Other guides use their ID with a final `-guide` removed. For example, `mail-guide` becomes [`/mail`](https://foreign-views.851.workers.dev/mail).
 
 Use a unique, stable `id` on every `h2`. The first paragraph supplies the page description. The [indexer](scripts/content.tsx) renders the components to derive the section list, search entries and image imports. A `GuideLink` can target any article, section or example by ID. The [TanStack Start reader](src/reader.tsx) resolves guide and API routes from one catalog. The [offline reader](src/offline.tsx) keeps the same content and controls with fragment links.
 
@@ -60,12 +60,12 @@ swift docs/tests/Reader.swift http://127.0.0.1:8796
 
 Run `bun run docs:deploy` from the repository root with Wrangler authenticated to the 851 account. The command rebuilds and checks the site before deploying [the Worker](wrangler.jsonc). Only `docs/dist/client` is published. Cloudflare serves each guide as static HTML, redirects trailing slashes, and returns an HTTP 404 for missing pages. No running JavaScript server or API is required.
 
-Each upload gets a public [version URL](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/), even before it receives production traffic. To open a past build, run `./node_modules/.bin/wrangler versions list` in `docs/` and prefix the production hostname with the first eight characters of the version ID and a hyphen. For example, the [original Overview](https://7b4beb70-foreign-views-docs.851.workers.dev/) uses `7b4beb70`. The link works while Cloudflare retains the version.
+Each upload gets a public [version URL](https://developers.cloudflare.com/workers/versions-and-deployments/version-urls/), even before it receives production traffic. To open a past build, run `./node_modules/.bin/wrangler versions list` in `docs/` and prefix the production hostname with the first eight characters of the version ID and a hyphen. For example, the [original Overview](https://7b4beb70-foreign-views.851.workers.dev/) uses `7b4beb70`. The link works while Cloudflare retains the version.
 
 To check the live routes, anchors, snippets and asset contents against that build, run the following from the repository root.
 
 ```sh
-bun docs/scripts/check.ts https://foreign-views-docs.851.workers.dev
+bun docs/scripts/check.ts https://foreign-views.851.workers.dev
 ```
 
 Publishing is manual. The [site origin](src/site.ts) supplies canonical URLs and the sitemap. Update it if the public hostname changes.

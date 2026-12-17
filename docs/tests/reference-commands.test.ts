@@ -4,6 +4,7 @@ import { tmpdir } from "node:os";
 import { join, resolve } from "node:path";
 import { nativePackage } from "../../packages/core/src/native-paths";
 import { commandPages } from "../scripts/reference/commands";
+import { origin } from "../src/site";
 import { memberId, pageId, type ApiPage } from "../src/reference/model";
 import { targets } from "../../tools/targets";
 
@@ -167,6 +168,8 @@ test("the docs release is marked as production and the copyable example is a loc
   expect(release.summary).toContain(worker.name);
   expect(worker.workers_dev).toBe(true);
   expect(worker.preview_urls).toBe(true);
+  expect(origin).toBe("https://" + worker.name + ".851.workers.dev");
+  expect(release.details?.join(" ")).toContain(new URL(origin).hostname);
   expect(release.details?.join(" ")).toContain("public version URL");
   expect(worker.assets.directory).toBe("./dist/client");
   expect(JSON.parse(await read("docs/package.json")).scripts.deploy).toContain("wrangler deploy");

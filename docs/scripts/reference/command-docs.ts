@@ -37,9 +37,9 @@ export function docsPage(): ApiPage {
         {
           key: "docs-deploy", name: "bun run docs:deploy", signature: "bun run docs:deploy", role: "Publishes",
           source: "docs/package.json", terms: ["docs:deploy", "Wrangler", "--dry-run", "Cloudflare"],
-          summary: "Rebuild, verify and publish docs/dist/client to the production foreign-views-docs Worker.",
+          summary: "Rebuild, verify and publish docs/dist/client to the production foreign-views Worker.",
           details: [
-            "The release command requires authorization to publish and Wrangler authentication for the 851 account. The production target is `foreign-views-docs.851.workers.dev`. Each upload also has a public version URL while Cloudflare retains it, even before it receives production traffic.",
+            "The release command requires authorization to publish and Wrangler authentication for the 851 account. The production target is `foreign-views.851.workers.dev`. Each upload also has a public version URL while Cloudflare retains it, even before it receives production traffic.",
             "To check packaging locally, use the dry run below. If validation fails, check the static build and asset directory before considering a release.",
           ],
           examples: [{ title: "SDK checkout · Local dry run", language: "sh", code: "bun run docs:build && (cd docs && ./node_modules/.bin/wrangler deploy --dry-run)",
