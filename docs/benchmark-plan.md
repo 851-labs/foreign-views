@@ -1,6 +1,6 @@
 # Benchmarking Foreign Views on macOS
 
-**Status** · The [live Mail measurements](mail-performance.md) compare hosting the same AppKit control in two hierarchies. The [window benchmarks](window-benchmarks.md) compare handwritten Swift with TypeScript at launch and during Pulse edits.
+**Status** · The [desktop comparison](desktop-benchmarks.md) measures signed app size, ZIP size, clean builds and cached rebuilds across seven Pulse implementations. The [live Mail measurements](mail-performance.md) compare hosting the same AppKit control in two hierarchies. The [window benchmarks](window-benchmarks.md) compare handwritten Swift with TypeScript at launch and during Pulse edits.
 
 **How much time and memory does a TypeScript app add over a handwritten SwiftUI app with the same behavior?** Compare SwiftUI, Foreign Views with React, and Foreign Views with Solid on the same Mac. Start with one window, then test an interaction. A timing difference between apps measures the whole implementation. To attribute it to the bridge, measure the bridge separately.
 

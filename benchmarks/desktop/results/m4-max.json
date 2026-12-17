@@ -1,0 +1,698 @@
+{
+  "version": 1,
+  "started": "2026-12-16T23:50:05.437Z",
+  "finished": "2026-12-17T00:05:53.213Z",
+  "git": {
+    "commit": "1aabf70ae75c482cdc0fae54b662ae86fc4b00a3",
+    "modified": false
+  },
+  "environment": {
+    "chip": "Apple M4 Max",
+    "arch": "arm64",
+    "cpus": 14,
+    "ramBytes": 38654705664,
+    "macOS": "27.2.1",
+    "build": "26B131",
+    "sdk": "27.3",
+    "swift": "Apple Swift version 6.4.4 (swiftlang-6.4.4.3.6 clang-2100.5.3.3)",
+    "rust": "rustc 1.100.1 (20ddd0171 2026-11-25) (Homebrew)",
+    "cargo": "cargo 1.100.1 (3acc79c0c 2026-11-05) (Homebrew)",
+    "bun": "1.4.5",
+    "react": "19.3.1",
+    "solid": "1.9.21",
+    "electron": "40.10.2",
+    "tauri": "2.13.1",
+    "iconBytes": 1375134,
+    "iconSHA256": "273705995d1c73413e6464a407a2976f4a28939dacac2fdba41f503a5c020179"
+  },
+  "powerSources": [
+    "AC Power",
+    "AC Power",
+    "AC Power",
+    "AC Power",
+    "AC Power",
+    "AC Power",
+    "AC Power",
+    "AC Power"
+  ],
+  "fixture": {
+    "width": 826,
+    "height": 446,
+    "pads": 64,
+    "before": "Light sequencer",
+    "after": "Step sequencer v2",
+    "initialFVPackets": {
+      "Light sequencer": [
+        234,
+        14001
+      ],
+      "Step sequencer v2": [
+        234,
+        14003
+      ]
+    }
+  },
+  "warmup": [
+    {
+      "variant": "solid-bun",
+      "cleanMs": 11058.870542,
+      "rebuildMs": 1022.424167,
+      "appBytes": 91116156,
+      "zipBytes": 41490343,
+      "editedBytes": 91116156
+    },
+    {
+      "variant": "swiftui",
+      "cleanMs": 1795.505542,
+      "rebuildMs": 1654.631084,
+      "appBytes": 1831526,
+      "zipBytes": 1456705,
+      "editedBytes": 1831526
+    },
+    {
+      "variant": "react-jsc",
+      "cleanMs": 12273.01,
+      "rebuildMs": 973.622125,
+      "appBytes": 2776490,
+      "zipBytes": 1759935,
+      "editedBytes": 2776492
+    },
+    {
+      "variant": "tauri",
+      "cleanMs": 23623.923834,
+      "rebuildMs": 6147.756708,
+      "appBytes": 7750600,
+      "zipBytes": 3601500,
+      "editedBytes": 7750600
+    },
+    {
+      "variant": "solid-jsc",
+      "cleanMs": 12449.900792,
+      "rebuildMs": 989.569791,
+      "appBytes": 2664312,
+      "zipBytes": 1726682,
+      "editedBytes": 2664314
+    },
+    {
+      "variant": "electron",
+      "cleanMs": 1266.50875,
+      "rebuildMs": 1226.526791,
+      "appBytes": 287223079,
+      "zipBytes": 114022571,
+      "editedBytes": 287223081
+    },
+    {
+      "variant": "react-bun",
+      "cleanMs": 10999.7225,
+      "rebuildMs": 1177.133084,
+      "appBytes": 91231068,
+      "zipBytes": 41522019,
+      "editedBytes": 91231068
+    }
+  ],
+  "rounds": [
+    [
+      {
+        "variant": "swiftui",
+        "cleanMs": 1790.95175,
+        "rebuildMs": 1611.287125,
+        "appBytes": 1831526,
+        "zipBytes": 1456705,
+        "editedBytes": 1831526
+      },
+      {
+        "variant": "react-jsc",
+        "cleanMs": 12035.013041,
+        "rebuildMs": 1136.465916,
+        "appBytes": 2776490,
+        "zipBytes": 1759935,
+        "editedBytes": 2776492
+      },
+      {
+        "variant": "tauri",
+        "cleanMs": 24244.86,
+        "rebuildMs": 6219.435708,
+        "appBytes": 7750600,
+        "zipBytes": 3601500,
+        "editedBytes": 7750600
+      },
+      {
+        "variant": "solid-jsc",
+        "cleanMs": 11968.298125,
+        "rebuildMs": 864.738375,
+        "appBytes": 2664312,
+        "zipBytes": 1726682,
+        "editedBytes": 2664314
+      },
+      {
+        "variant": "electron",
+        "cleanMs": 1112.686583,
+        "rebuildMs": 1165.123417,
+        "appBytes": 287223079,
+        "zipBytes": 114022571,
+        "editedBytes": 287223081
+      },
+      {
+        "variant": "react-bun",
+        "cleanMs": 10972.866542,
+        "rebuildMs": 1128.049,
+        "appBytes": 91231068,
+        "zipBytes": 41522019,
+        "editedBytes": 91231068
+      },
+      {
+        "variant": "solid-bun",
+        "cleanMs": 10305.219417,
+        "rebuildMs": 1028.062792,
+        "appBytes": 91116156,
+        "zipBytes": 41490343,
+        "editedBytes": 91116156
+      }
+    ],
+    [
+      {
+        "variant": "react-jsc",
+        "cleanMs": 12113.824625,
+        "rebuildMs": 1003.117625,
+        "appBytes": 2776490,
+        "zipBytes": 1759935,
+        "editedBytes": 2776492
+      },
+      {
+        "variant": "tauri",
+        "cleanMs": 24751.255334,
+        "rebuildMs": 6391.686875,
+        "appBytes": 7750600,
+        "zipBytes": 3601500,
+        "editedBytes": 7750600
+      },
+      {
+        "variant": "solid-jsc",
+        "cleanMs": 12377.866292,
+        "rebuildMs": 881.126917,
+        "appBytes": 2664312,
+        "zipBytes": 1726682,
+        "editedBytes": 2664314
+      },
+      {
+        "variant": "electron",
+        "cleanMs": 1246.996084,
+        "rebuildMs": 1085.020292,
+        "appBytes": 287223079,
+        "zipBytes": 114022571,
+        "editedBytes": 287223081
+      },
+      {
+        "variant": "react-bun",
+        "cleanMs": 11041.393708,
+        "rebuildMs": 1063.80875,
+        "appBytes": 91231068,
+        "zipBytes": 41522019,
+        "editedBytes": 91231068
+      },
+      {
+        "variant": "solid-bun",
+        "cleanMs": 11228.126708,
+        "rebuildMs": 1407.948667,
+        "appBytes": 91116156,
+        "zipBytes": 41490343,
+        "editedBytes": 91116156
+      },
+      {
+        "variant": "swiftui",
+        "cleanMs": 2016.403083,
+        "rebuildMs": 1784.686917,
+        "appBytes": 1831526,
+        "zipBytes": 1456705,
+        "editedBytes": 1831526
+      }
+    ],
+    [
+      {
+        "variant": "tauri",
+        "cleanMs": 27628.663542,
+        "rebuildMs": 6763.838125,
+        "appBytes": 7750600,
+        "zipBytes": 3601500,
+        "editedBytes": 7750600
+      },
+      {
+        "variant": "solid-jsc",
+        "cleanMs": 12729.392916,
+        "rebuildMs": 1190.228125,
+        "appBytes": 2664312,
+        "zipBytes": 1726682,
+        "editedBytes": 2664314
+      },
+      {
+        "variant": "electron",
+        "cleanMs": 1101.652916,
+        "rebuildMs": 1115.831417,
+        "appBytes": 287223079,
+        "zipBytes": 114022571,
+        "editedBytes": 287223081
+      },
+      {
+        "variant": "react-bun",
+        "cleanMs": 10497.107541,
+        "rebuildMs": 1138.182916,
+        "appBytes": 91231068,
+        "zipBytes": 41522019,
+        "editedBytes": 91231068
+      },
+      {
+        "variant": "solid-bun",
+        "cleanMs": 10068.478417,
+        "rebuildMs": 1122.693584,
+        "appBytes": 91116156,
+        "zipBytes": 41490343,
+        "editedBytes": 91116156
+      },
+      {
+        "variant": "swiftui",
+        "cleanMs": 1670.76575,
+        "rebuildMs": 1481.048792,
+        "appBytes": 1831526,
+        "zipBytes": 1456705,
+        "editedBytes": 1831526
+      },
+      {
+        "variant": "react-jsc",
+        "cleanMs": 11437.461666,
+        "rebuildMs": 821.787,
+        "appBytes": 2776490,
+        "zipBytes": 1759935,
+        "editedBytes": 2776492
+      }
+    ],
+    [
+      {
+        "variant": "solid-jsc",
+        "cleanMs": 11183.322875,
+        "rebuildMs": 1107.697583,
+        "appBytes": 2664312,
+        "zipBytes": 1726682,
+        "editedBytes": 2664314
+      },
+      {
+        "variant": "electron",
+        "cleanMs": 1148.437041,
+        "rebuildMs": 1142.062583,
+        "appBytes": 287223079,
+        "zipBytes": 114022571,
+        "editedBytes": 287223081
+      },
+      {
+        "variant": "react-bun",
+        "cleanMs": 10617.919125,
+        "rebuildMs": 1056.591958,
+        "appBytes": 91231068,
+        "zipBytes": 41522019,
+        "editedBytes": 91231068
+      },
+      {
+        "variant": "solid-bun",
+        "cleanMs": 10843.011292,
+        "rebuildMs": 1235.69125,
+        "appBytes": 91116156,
+        "zipBytes": 41490343,
+        "editedBytes": 91116156
+      },
+      {
+        "variant": "swiftui",
+        "cleanMs": 1770.957042,
+        "rebuildMs": 1666.31275,
+        "appBytes": 1831526,
+        "zipBytes": 1456705,
+        "editedBytes": 1831526
+      },
+      {
+        "variant": "react-jsc",
+        "cleanMs": 12142.41975,
+        "rebuildMs": 871.562083,
+        "appBytes": 2776490,
+        "zipBytes": 1759935,
+        "editedBytes": 2776492
+      },
+      {
+        "variant": "tauri",
+        "cleanMs": 24714.881958,
+        "rebuildMs": 6241.599583,
+        "appBytes": 7750600,
+        "zipBytes": 3601500,
+        "editedBytes": 7750600
+      }
+    ],
+    [
+      {
+        "variant": "electron",
+        "cleanMs": 1123.395917,
+        "rebuildMs": 1134.597333,
+        "appBytes": 287223079,
+        "zipBytes": 114022571,
+        "editedBytes": 287223081
+      },
+      {
+        "variant": "react-bun",
+        "cleanMs": 10886.614709,
+        "rebuildMs": 1175.743042,
+        "appBytes": 91231068,
+        "zipBytes": 41522019,
+        "editedBytes": 91231068
+      },
+      {
+        "variant": "solid-bun",
+        "cleanMs": 10810.156708,
+        "rebuildMs": 1290.465083,
+        "appBytes": 91116156,
+        "zipBytes": 41490343,
+        "editedBytes": 91116156
+      },
+      {
+        "variant": "swiftui",
+        "cleanMs": 1825.979875,
+        "rebuildMs": 1673.824416,
+        "appBytes": 1831526,
+        "zipBytes": 1456705,
+        "editedBytes": 1831526
+      },
+      {
+        "variant": "react-jsc",
+        "cleanMs": 12350.15275,
+        "rebuildMs": 903.062084,
+        "appBytes": 2776490,
+        "zipBytes": 1759935,
+        "editedBytes": 2776492
+      },
+      {
+        "variant": "tauri",
+        "cleanMs": 25707.894041,
+        "rebuildMs": 6222.523833,
+        "appBytes": 7750600,
+        "zipBytes": 3601500,
+        "editedBytes": 7750600
+      },
+      {
+        "variant": "solid-jsc",
+        "cleanMs": 12447.26025,
+        "rebuildMs": 793.701041,
+        "appBytes": 2664312,
+        "zipBytes": 1726682,
+        "editedBytes": 2664314
+      }
+    ],
+    [
+      {
+        "variant": "react-bun",
+        "cleanMs": 10138.934791,
+        "rebuildMs": 1065.358167,
+        "appBytes": 91231068,
+        "zipBytes": 41522019,
+        "editedBytes": 91231068
+      },
+      {
+        "variant": "solid-bun",
+        "cleanMs": 10444.537041,
+        "rebuildMs": 1112.096375,
+        "appBytes": 91116156,
+        "zipBytes": 41490343,
+        "editedBytes": 91116156
+      },
+      {
+        "variant": "swiftui",
+        "cleanMs": 1678.34175,
+        "rebuildMs": 1477.149375,
+        "appBytes": 1831526,
+        "zipBytes": 1456705,
+        "editedBytes": 1831526
+      },
+      {
+        "variant": "react-jsc",
+        "cleanMs": 11219.286584,
+        "rebuildMs": 843.571084,
+        "appBytes": 2776490,
+        "zipBytes": 1759935,
+        "editedBytes": 2776492
+      },
+      {
+        "variant": "tauri",
+        "cleanMs": 25747.793,
+        "rebuildMs": 7782.370416,
+        "appBytes": 7750600,
+        "zipBytes": 3601500,
+        "editedBytes": 7750600
+      },
+      {
+        "variant": "solid-jsc",
+        "cleanMs": 12310.163334,
+        "rebuildMs": 991.39475,
+        "appBytes": 2664312,
+        "zipBytes": 1726682,
+        "editedBytes": 2664314
+      },
+      {
+        "variant": "electron",
+        "cleanMs": 1494.490875,
+        "rebuildMs": 1487.157125,
+        "appBytes": 287223079,
+        "zipBytes": 114022571,
+        "editedBytes": 287223081
+      }
+    ],
+    [
+      {
+        "variant": "solid-bun",
+        "cleanMs": 11156.414541,
+        "rebuildMs": 1087.519708,
+        "appBytes": 91116156,
+        "zipBytes": 41490343,
+        "editedBytes": 91116156
+      },
+      {
+        "variant": "swiftui",
+        "cleanMs": 1794.432875,
+        "rebuildMs": 1616.3975,
+        "appBytes": 1831526,
+        "zipBytes": 1456705,
+        "editedBytes": 1831526
+      },
+      {
+        "variant": "react-jsc",
+        "cleanMs": 12377.247959,
+        "rebuildMs": 870.180375,
+        "appBytes": 2776490,
+        "zipBytes": 1759935,
+        "editedBytes": 2776492
+      },
+      {
+        "variant": "tauri",
+        "cleanMs": 26264.624333,
+        "rebuildMs": 6371.0455,
+        "appBytes": 7750600,
+        "zipBytes": 3601500,
+        "editedBytes": 7750600
+      },
+      {
+        "variant": "solid-jsc",
+        "cleanMs": 12182.994833,
+        "rebuildMs": 1082.133083,
+        "appBytes": 2664312,
+        "zipBytes": 1726682,
+        "editedBytes": 2664314
+      },
+      {
+        "variant": "electron",
+        "cleanMs": 1173.44,
+        "rebuildMs": 1179.0285,
+        "appBytes": 287223079,
+        "zipBytes": 114022571,
+        "editedBytes": 287223081
+      },
+      {
+        "variant": "react-bun",
+        "cleanMs": 11048.750708,
+        "rebuildMs": 1068.986416,
+        "appBytes": 91231068,
+        "zipBytes": 41522019,
+        "editedBytes": 91231068
+      }
+    ]
+  ],
+  "summary": [
+    {
+      "variant": "swiftui",
+      "label": "SwiftUI",
+      "n": 7,
+      "appBytes": {
+        "min": 1831526,
+        "median": 1831526,
+        "max": 1831526
+      },
+      "zipBytes": {
+        "min": 1456705,
+        "median": 1456705,
+        "max": 1456705
+      },
+      "cleanMs": {
+        "min": 1670.76575,
+        "median": 1790.95175,
+        "max": 2016.403083
+      },
+      "rebuildMs": {
+        "min": 1477.149375,
+        "median": 1616.3975,
+        "max": 1784.686917
+      }
+    },
+    {
+      "variant": "react-jsc",
+      "label": "Foreign Views · React + JSC",
+      "n": 7,
+      "appBytes": {
+        "min": 2776490,
+        "median": 2776490,
+        "max": 2776490
+      },
+      "zipBytes": {
+        "min": 1759935,
+        "median": 1759935,
+        "max": 1759935
+      },
+      "cleanMs": {
+        "min": 11219.286584,
+        "median": 12113.824625,
+        "max": 12377.247959
+      },
+      "rebuildMs": {
+        "min": 821.787,
+        "median": 871.562083,
+        "max": 1136.465916
+      }
+    },
+    {
+      "variant": "tauri",
+      "label": "Tauri",
+      "n": 7,
+      "appBytes": {
+        "min": 7750600,
+        "median": 7750600,
+        "max": 7750600
+      },
+      "zipBytes": {
+        "min": 3601500,
+        "median": 3601500,
+        "max": 3601500
+      },
+      "cleanMs": {
+        "min": 24244.86,
+        "median": 25707.894041,
+        "max": 27628.663542
+      },
+      "rebuildMs": {
+        "min": 6219.435708,
+        "median": 6371.0455,
+        "max": 7782.370416
+      }
+    },
+    {
+      "variant": "solid-jsc",
+      "label": "Foreign Views · Solid + JSC",
+      "n": 7,
+      "appBytes": {
+        "min": 2664312,
+        "median": 2664312,
+        "max": 2664312
+      },
+      "zipBytes": {
+        "min": 1726682,
+        "median": 1726682,
+        "max": 1726682
+      },
+      "cleanMs": {
+        "min": 11183.322875,
+        "median": 12310.163334,
+        "max": 12729.392916
+      },
+      "rebuildMs": {
+        "min": 793.701041,
+        "median": 991.39475,
+        "max": 1190.228125
+      }
+    },
+    {
+      "variant": "electron",
+      "label": "Electron",
+      "n": 7,
+      "appBytes": {
+        "min": 287223079,
+        "median": 287223079,
+        "max": 287223079
+      },
+      "zipBytes": {
+        "min": 114022571,
+        "median": 114022571,
+        "max": 114022571
+      },
+      "cleanMs": {
+        "min": 1101.652916,
+        "median": 1148.437041,
+        "max": 1494.490875
+      },
+      "rebuildMs": {
+        "min": 1085.020292,
+        "median": 1142.062583,
+        "max": 1487.157125
+      }
+    },
+    {
+      "variant": "react-bun",
+      "label": "Foreign Views · React + Bun",
+      "n": 7,
+      "appBytes": {
+        "min": 91231068,
+        "median": 91231068,
+        "max": 91231068
+      },
+      "zipBytes": {
+        "min": 41522019,
+        "median": 41522019,
+        "max": 41522019
+      },
+      "cleanMs": {
+        "min": 10138.934791,
+        "median": 10886.614709,
+        "max": 11048.750708
+      },
+      "rebuildMs": {
+        "min": 1056.591958,
+        "median": 1068.986416,
+        "max": 1175.743042
+      }
+    },
+    {
+      "variant": "solid-bun",
+      "label": "Foreign Views · Solid + Bun",
+      "n": 7,
+      "appBytes": {
+        "min": 91116156,
+        "median": 91116156,
+        "max": 91116156
+      },
+      "zipBytes": {
+        "min": 41490343,
+        "median": 41490343,
+        "max": 41490343
+      },
+      "cleanMs": {
+        "min": 10068.478417,
+        "median": 10810.156708,
+        "max": 11228.126708
+      },
+      "rebuildMs": {
+        "min": 1028.062792,
+        "median": 1122.693584,
+        "max": 1407.948667
+      }
+    }
+  ]
+}

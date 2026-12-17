@@ -98,7 +98,7 @@ async function verify(variant: Variant, app: string, scratch: string, subtitle: 
   const jsc = variant.endsWith("jsc");
   const bun = variant.endsWith("bun");
   if (jsc || bun) {
-    // Both renderers have identical initial state, node counts and wire packets.
+    // Compare initial node counts and packet lengths. The parity tests compare content.
     const data = await readFile(jsc ? join(app, "Contents/Resources/Main.js") : executable);
     assert(data.includes(subtitle), variant + " has a stale subtitle");
     const binary = bun ? join(app, "Contents/Frameworks/libForeignViewsNative.dylib") : executable;
@@ -130,7 +130,7 @@ export async function pair(scratch: string, variant: Variant, initial: Map<strin
     const first = await verify(variant, path, scratch, subtitle);
     if (!first) continue;
     if (!initial.has(subtitle)) initial.set(subtitle, first);
-    assert.deepEqual(first, initial.get(subtitle), variant + " rendered a different tree");
+    assert.deepEqual(first, initial.get(subtitle), variant + " reported a different node count or packet length");
   }
   const archive = join(work, "Pulse.zip");
   await $`ditto -c -k --keepParent --norsrc --noextattr ${original} ${archive}`.quiet();

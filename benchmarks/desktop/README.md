@@ -17,13 +17,23 @@ The smoke run is optional. It signs, verifies and tests all seven variants befor
 
 See `.build/bench/desktop.json` for the environment, source revision, warm-up, 49 paired trials, medians and ranges. The shorter command writes `desktop-smoke.json`. An incomplete run leaves a separate `.partial` diagnostic. Check `finished` and `git.commit` before using a report.
 
+## Inspect and share
+
+[See the published sample](../../docs/desktop-benchmarks.md) or re-create the two charts from the [recorded trials](results/m4-max.json) without building the apps.
+
+```sh
+bun benchmarks/desktop/report.ts benchmarks/desktop/results/m4-max.json
+```
+
+For your own finished run, use `bun benchmarks/desktop/report.ts`. The optional arguments are an input JSON file followed by a destination directory. The script recalculates each summary and rejects incomplete or inconsistent data. Swift renders the two PNGs on macOS. The destination defaults to `.build/bench/report/` and includes 49 trial pairs, the original report, summaries, image descriptions and two draft posts. Check the draft text and link against your own run before sharing.
+
 ## What counts
 
 - **Signed app** sums regular file lengths inside the original ad hoc signed `Pulse.app`. Symlinks are skipped. System frameworks already on the Mac are excluded. All bundled runtimes, helper apps, locales, licenses and icons count.
 - **ZIP** uses `ditto -c -k --keepParent --norsrc --noextattr` on that app. This is one common distribution format. No notarization, installer, delta updates or network transfer.
 - **Clean release** starts with prepared dependencies and icon, no app, no target-specific build outputs and an empty native host cache. It includes compiling or copying, bundling, stripping where applicable, signing and a signature check. The compiler toolchains, module caches and OS file cache can be warm.
 - **Edited release** changes one subtitle from `Light sequencer` to `Step sequencer v2`. Recreate and sign the app in the same project with that clean build’s cache. Neither interval includes the file edit, archive compression, app launch or interaction tests. This measures producing another signed artifact. Use the development server to study hot reload.
-- The [study](study.ts) rotates the starting target once per round so each variant appears in every position. The first complete pass is excluded. The checks reject a missing sample, changed revision or mismatched initial Foreign Views packets.
+- The [study](study.ts) rotates the starting target once per round so each variant appears in every position. The first complete pass is excluded. The checks reject a missing sample, changed revision or different initial Foreign Views node counts or packet lengths.
 
 | Variant | Clean work | Reused after the edit |
 | --- | --- | --- |
@@ -31,6 +41,8 @@ See `.build/bench/desktop.json` for the environment, source revision, warm-up, 4
 | [Foreign Views](../../tools/release.ts), [React](../../apps/pulse) or [Solid](../../apps/pulse-solid) | Bundle the production entry. SwiftPM builds the selected native host in a separate cache for each of the four variants. Bun packages its runtime. JSC uses system JavaScriptCore. | SwiftPM checks the existing host. The TypeScript entry is bundled again. |
 | [Tauri](tauri/build.ts) | `cargo build --release --frozen` compiles the embedded assets and locked dependencies. The release profile strips symbols. Uses system WebKit. | Cargo’s target directory, including compiled dependencies. The HTML change is re-embedded. |
 | [Electron](electron/build.ts) | Copy prebuilt Electron, package the same web files, rename and sign all helpers and the application | The same unpacked distribution. All app files and signatures are recreated. |
+
+Each adapter checks signatures during its build. The flags vary by adapter. All apps also receive the same strict deep verification outside the timed intervals.
 
 The clean column measures these build pipelines, which do different amounts of work. For example, Electron ships precompiled Chromium. Tauri compiles Rust dependencies. The results apply to these configurations and this workload.
 

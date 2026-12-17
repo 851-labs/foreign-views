@@ -158,6 +158,9 @@ The launch, Pulse, embedded and Mail window benchmarks require a real display. T
 | `bun run check:mail` | Exercise Mail’s native controls and hot-reload a toolbar and sidebar around the AppKit list in all three renderers. |
 | `bun run check:docs` | Check links, type-check the offline examples and launch them in real windows. |
 | `bun run check:inspector` | Exercise both Pulse workers, check idle scheduling and verify cleanup. |
+| `bun run check:size` and `bun run check:size:all` | Check [signed bundle budgets](docs/standalone.md#catch-regressions) for the small label or all 24 releases. |
+| `bun run bench:size` | Measure [label and Mail bundles](docs/standalone.md#what-ships-in-the-app) alongside handwritten Swift references. |
+| `bun run bench:desktop` | Compare [seven Pulse releases](docs/desktop-benchmarks.md) across SwiftUI, Foreign Views, Electron and Tauri. Check the [toolchain requirements](benchmarks/desktop/README.md) first. |
 | `bun run bench:static` and `bun run check:static` | Compare [static JSX](docs/static-jsx.md) in production, then test live edits in four windows. |
 | `bun run bench:pulse` and `bun run bench:pulse:frames` | Drive [matching Pulse windows](docs/window-benchmarks.md#pulse) in handwritten SwiftUI, React and Solid. Include both runtimes with `--jsc`. |
 | `bun run bench:launch` | Compare [six matching release windows](docs/window-benchmarks.md), their glyphs and their memory use. Add `--jsc` for four more windows. Use `--smoke` for a quick check. |
