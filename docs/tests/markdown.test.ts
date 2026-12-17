@@ -110,11 +110,13 @@ test("a package includes collapsed members with qualified headings and source li
   expect(docs).not.toMatch(/View\.View|Find on this page|Jump to a member/);
 });
 
-test("the playground source remains useful without interactive controls", async () => {
+test("Quick start includes the runnable Mail command, its native menu and a link to the matching source", async () => {
   const docs = convert(await render(home));
-  expect(docs).toContain("[View code](https://github.com/851-labs/foreign-views/blob/main/docs/playground/Spring.tsx)");
-  expect(docs).not.toContain("Drag and release");
-  expect(docs).toContain("bun run dev docs/playground/Spring.tsx");
+  expect(docs).toContain("bun run dev mail");
+  expect(docs).toContain("https://github.com/851-labs/foreign-views/blob/main/apps/mail/Mailboxes.tsx#L");
+  expect(docs).toContain('<Menu variant="context"');
+  expect(docs).toContain('<Button label="Open Mailbox"');
+  expect(docs).toContain("https://raw.githubusercontent.com/851-labs/foreign-views/main/docs/media/mail-appkit-window.jpg");
 });
 
 test("every registered article has its public URL and retains each labeled code sample in order", async () => {

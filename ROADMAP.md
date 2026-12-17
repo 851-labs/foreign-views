@@ -10,7 +10,7 @@ The [native implementation plan](docs/native-plan.md) is complete. Start with [A
 
 The [site](https://foreign-views-docs.851.workers.dev/) covers the [API reference](https://foreign-views-docs.851.workers.dev/api), guides and [example apps](https://foreign-views-docs.851.workers.dev/apps). The [site plan](docs/site-plan.md) explains how to extend and verify coverage.
 
-- [ ] <a name="fv-83"></a>**In progress** · **FV-83 · Redesign the docs reader**. Move search into the sidebar, add page copying, Markdown and source links, and give Quick start an interactive example. Check Inter, orange selection states, code blocks, keyboard access, light and dark modes and the offline reader at desktop and phone widths.
+- [ ] <a name="fv-83"></a>**In progress** · **FV-83 · Redesign the docs reader**. Move search into the sidebar, add page copying, Markdown and source links, and walk through a native menu edit in the existing Mail app. Check Inter, orange selection states, code blocks, keyboard access, light and dark modes and the offline reader at desktop and phone widths.
 
 ## Shipped
 

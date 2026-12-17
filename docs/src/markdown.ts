@@ -13,8 +13,7 @@ const controls = new Set("dialog form input nav noscript script select style svg
 function skip(el: Element) {
   return controls.has(el.localName) || el.hasAttribute("data-markdown-ignore") ||
     el.getAttribute("aria-hidden") === "true" || el.getAttribute("role") === "status" ||
-    has(el, "choice") || has(el, "jump") || has(el, "library-controls") ||
-    has(el, "playground-stage") || has(el, "app-finder");
+    has(el, "choice") || has(el, "jump") || has(el, "library-controls") || has(el, "app-finder");
 }
 
 function plain(value: string) {
@@ -188,7 +187,7 @@ export function articleMarkdown(article: HTMLElement, pageId: string): string {
       const step = el.getAttribute("aria-label");
       return join([step ? "**" + plain(step) + "**" : "", flow(el)]);
     }
-    if (has(el, "context") || has(el, "actions") || has(el, "app-links") || has(el, "playground-source")) {
+    if (has(el, "context") || has(el, "actions") || has(el, "app-links")) {
       return join(children(el).map(item => inline(item).trim()), " · ");
     }
     if (has(el, "entry-title")) {

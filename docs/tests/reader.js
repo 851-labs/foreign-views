@@ -56,7 +56,7 @@ let copied;
 Object.defineProperty(navigator, "clipboard", { value: { writeText: async text => { copied = text; } } });
 $(".page-actions .page-copy").click();
 await expect("copy page as Markdown", () => copied?.includes("# Quick start")
-  && copied.includes("bun run dev docs/playground/Spring.tsx") && !copied.includes("Copy page"));
+  && copied.includes("bun run dev mail") && copied.includes('<Menu variant="context"') && !copied.includes("Copy page"));
 const compact = innerWidth <= 1130;
 if (compact) {
   $(".more-tools summary").click();

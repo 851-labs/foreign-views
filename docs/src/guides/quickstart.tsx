@@ -1,37 +1,38 @@
 import { GuideLink } from "../components/GuideLink";
-import { Playground } from "../components/Playground";
+import { Screenshot } from "../components/Screenshot";
 import { Snippet } from "../components/Snippet";
+import { menu } from "../generated/library.json";
 
 export default function QuickStart() {
   return (
     <article id="quickstart">
       <h1>Quick start</h1>
-      <p>Foreign Views lets you build native macOS apps in TypeScript. Use AppKit directly or write React and Solid components that render with SwiftUI.</p>
-      <Playground />
+      <p>Foreign Views lets you build native macOS apps in TypeScript. Run the Mail example, then edit a native context menu in React while the window stays open.</p>
 
-      <h2 id="run-spring">Run the spring playground</h2>
-      <p>You’ll need a Mac running macOS 26 or later, Xcode with Swift 6.2 or newer, and <a href="https://bun.sh/">Bun</a>. Open Terminal and run these commands.</p>
+      <h2 id="open-mail">Run Mail</h2>
+      <p>You’ll need macOS 26 or later, Xcode with Swift 6.2 or newer, and <a href="https://bun.sh/">Bun</a>. Run these commands in Terminal.</p>
       <Snippet>{`git clone https://github.com/851-labs/foreign-views.git
 cd foreign-views
 bun install --frozen-lockfile --ignore-scripts
-bun run dev docs/playground/Spring.tsx`}</Snippet>
-      <p>Drag the orange puck and let go. Click <strong>Replay</strong> to pull the spring back and release it again. The preview above runs in your browser. On the Mac, <a href="https://github.com/851-labs/foreign-views/blob/main/docs/playground/native/SpringStage.swift">SpringStage.swift</a> draws the spring and handles the drag in SwiftUI.</p>
+bun run dev mail`}</Snippet>
+      <p>The first run compiles the Swift host. Mail opens with local sample messages. Select the first message, then right-click <strong>All Inboxes</strong> in the sidebar. Look for <strong>Open Mailbox</strong> and press <kbd>Esc</kbd> to dismiss the menu.</p>
 
-      <h2 id="explore-playground">Explore the code</h2>
-      <p>Open <a href="https://github.com/851-labs/foreign-views/blob/main/docs/playground/Spring.tsx">Spring.tsx</a>. The React button increments a counter on each click. The <GuideLink id="native-modules">native view</GuideLink> responds to the new value and runs the animation without sending every frame through JavaScript.</p>
-      <p>In <code>Spring.tsx</code>, replace <strong>Replay</strong> with <strong>Release</strong> in both the <code>label</code> prop and the button’s <code>Text</code>. Save the file. <GuideLink id="refresh">Fast Refresh</GuideLink> updates the button in the open window. Changes to the Swift implementation require a rebuild.</p>
+      <h2 id="edit-mail-menu">Edit a native menu</h2>
+      <p>Open <a href={menu.href}>apps/mail/Mailboxes.tsx</a>. Each <GuideLink id="api-components-sidebar-item"><code>SidebarItem</code></GuideLink> contains a <GuideLink id="api-components-menu"><code>Menu</code></GuideLink>. AppKit displays its actions when you right-click the row.</p>
+      <Snippet file="Mailboxes.tsx · inside SidebarItem">{menu.code}</Snippet>
+      <p>Change <code>Open Mailbox</code> to <code>Open Folder</code> and save. Right-click <strong>All Inboxes</strong> again. The new label appears and the message you selected stays open. <GuideLink id="refresh">Fast Refresh</GuideLink> applies the edit to the running app.</p>
 
-      <h2 id="try-headless">Try it headless</h2>
-      <p>From the checkout root, capture a frame without taking focus. The snapshot command starts a separate window offscreen, saves its contents and closes it.</p>
-      <Snippet>{`bun run snapshot docs/playground/Spring.tsx .build/spring.png`}</Snippet>
-      <p>Open <code>.build/spring.png</code> to see the result. To test the way a button changes state without drawing anything, follow the <GuideLink id="testing">testing guide</GuideLink>.</p>
+      <h2 id="mail-window">Explore the window</h2>
+      <p>Click <strong>Downloading Messages</strong> in the sidebar to finish the simulated sync. Open <strong>View Options</strong> (•••) above the message list and choose <strong>Use AppKit List</strong>. The message stays open as the app switches to a native table.</p>
+      <Screenshot name="Mail" file="mail-appkit-window.jpg" width={1800} height={1129}
+        alt="Mail with the AppKit message list, a selected message, the mailbox sidebar and the native toolbar." />
+      <p>Follow the <GuideLink id="mail-navigation">window layout</GuideLink> from <a href="https://github.com/851-labs/foreign-views/blob/main/apps/mail/App.tsx">App.tsx</a> into the <GuideLink id="api-components-toolbar">toolbar</GuideLink>, <GuideLink id="api-components-sidebar">sidebar</GuideLink> and <GuideLink id="mail-appkit">AppKit list</GuideLink>. Press <kbd>Control</kbd> <kbd>C</kbd> in Terminal to stop the app.</p>
 
-      <h2 id="choose-start">Choose a starting point</h2>
+      <h2 id="choose-start">Build your own app</h2>
       <ul>
-        <li><GuideLink id="first-app">Create your first app</GuideLink> in a new directory, then test and sign it.</li>
-        <li><GuideLink id="counter-guide">Compare a counter</GuideLink> in AppKit, React and Solid.</li>
-        <li><GuideLink id="mail-guide">Build a Mail sidebar</GuideLink> with nested folders, search and native menus.</li>
-        <li><GuideLink id="apps">Explore the examples</GuideLink> or <GuideLink id="api">look up an API</GuideLink>.</li>
+        <li><GuideLink id="new-project">Create a project</GuideLink> with AppKit, React or Solid.</li>
+        <li><GuideLink id="counter-guide">Compare the three renderers</GuideLink> with the same counter.</li>
+        <li><GuideLink id="testing">Test a view without a window</GuideLink> or <GuideLink id="apps">browse the example apps</GuideLink>.</li>
       </ul>
     </article>
   );
