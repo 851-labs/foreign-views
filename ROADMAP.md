@@ -12,6 +12,8 @@ The [site](https://foreign-views.851.workers.dev/) covers the [API reference](ht
 
 ## Shipped
 
+- [x] <a name="fv-95"></a>**FV-95 · Show the selected snippet tab’s trailing border**. [Snippet tabs](docs/snippet.css) reserve space for the divider inside the scrollable tab list. [Reader checks](docs/tests/reader.js) verify that it matches the header border when switching renderers.
+
 - [x] <a name="fv-94"></a>**FV-94 · Serve the site at [foreign-views.851.workers.dev](https://foreign-views.851.workers.dev/)**. The [Worker](docs/wrangler.jsonc) kept its version history. [Production checks](docs/scripts/check.ts) verified 133 pages and their Markdown URLs, canonical links, sitemap and assets.
 
 - [x] <a name="fv-92"></a>**FV-92 · Use Base UI for the documentation controls**. The web and offline readers share [search](docs/src/components/Search.tsx), [filters](docs/src/components/AppFinder.tsx) and [navigation](docs/src/components/Manual.tsx). [WebKit checks](docs/tests/Reader.swift) cover focus, dialogs and direct links to collapsed API members at desktop and phone widths.

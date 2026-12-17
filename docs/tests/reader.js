@@ -150,7 +150,11 @@ await expect("visible callback", () => {
   const code = panel => panel.querySelector(".snippet > pre").textContent;
   function joinsCode(tab, panel) {
     const pre = panel.querySelector(".snippet > pre");
-    return getComputedStyle(tab).backgroundColor === getComputedStyle(pre).backgroundColor &&
+    const style = getComputedStyle(tab);
+    const line = getComputedStyle(tab.closest(".filename")).borderRightColor;
+    return style.borderRightWidth === "1px" && style.borderRightColor === line &&
+      (tab === tab.parentElement.firstElementChild || style.borderLeftColor === line) &&
+      style.backgroundColor === getComputedStyle(pre).backgroundColor &&
       Math.abs(tab.getBoundingClientRect().bottom - pre.getBoundingClientRect().top) < 1;
   }
   await expect("renderer tabs and copy in both snippet headers", () => blocks.length === 2 &&

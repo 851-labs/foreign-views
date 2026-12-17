@@ -90,7 +90,8 @@
 }
 .snippet-tabs [role=tab] {
   flex: none;
-  padding-inline: 13px;
+  padding-inline: 12px;
+  border-inline: 1px solid transparent;
   font: 400 13px/20px var(--mono);
   letter-spacing: normal;
   color: var(--body);
@@ -99,8 +100,9 @@
 .snippet-tabs [role=tab][aria-selected=true] {
   background: var(--code-bg);
   color: var(--code);
-  box-shadow: 1px 0 var(--line), -1px 0 var(--line);
+  border-inline-color: var(--line);
 }
+.snippet-tabs [role=tab]:first-child { border-inline-start-color: transparent; }
 .snippet-tabs [role=tab]:focus-visible { outline-offset: -3px; }
 .snippet-tabs > [role=tabpanel] { min-width: 0; }
 .snippet-tabs > [role=tabpanel]:focus-visible { border-radius: 0 0 10px 10px; }
